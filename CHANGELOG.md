@@ -21,5 +21,5 @@ First version.
 - `Menu`: action menu with shortcuts, separators, danger and disabled items.
 - `Panel`: solid surface whose header wraps instead of overlapping.
 - Helpers: `place`, `follow`, `portal`, `onPressOutside`, `step`, `edge`, `typeahead`.
-- Logo: the cleaved hexagon mark and the mica wordmark (Inter 600, outlined), one-color and blue accent, plus a theme-aware favicon, in `src/logo/`.
+- Logo: the cleaved hexagon mark and the mica wordmark (Geist 600, outlined), one-color and blue accent, plus a theme-aware favicon, in `src/logo/`.
 - Guidelines in `docs/guidelines.md`; playground with `npm run dev`.
