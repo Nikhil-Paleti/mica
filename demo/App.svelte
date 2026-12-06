@@ -16,6 +16,18 @@
     else root.dataset.theme = theme;
   });
 
+  const labelHues = [
+    "gray",
+    "red",
+    "orange",
+    "amber",
+    "green",
+    "teal",
+    "blue",
+    "purple",
+    "pink",
+  ];
+
   const themes: SelectOption<Theme>[] = [
     { value: "system", label: "System" },
     { value: "light", label: "Light" },
@@ -125,6 +137,17 @@
       {#each grays as step (step)}
         <span style="background: var(--mica-gray-{step})" title="gray-{step}"
         ></span>
+      {/each}
+    </div>
+  </section>
+
+  <section>
+    <h2>Labels</h2>
+    <div class="labels">
+      {#each labelHues as hue (hue)}
+        <span class="label" style="background: var(--mica-label-{hue}-soft)">
+          <i style="background: var(--mica-label-{hue})"></i>{hue}
+        </span>
       {/each}
     </div>
   </section>
@@ -305,6 +328,25 @@ const ids = ["WRK-41", "WRK-42"];</code
     font: var(--mica-type-label);
     font-size: var(--mica-font-size-sm);
     letter-spacing: var(--mica-tracking-normal);
+  }
+  .labels {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mica-space-2);
+  }
+  .labels .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: var(--mica-radius-full);
+    font: var(--mica-type-small);
+  }
+  .labels i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
   }
   .type {
     display: grid;

@@ -76,6 +76,54 @@
   --mica-warn-text: light-dark(#a35b00, #ffc062);
   --mica-warn-soft: light-dark(rgb(255 178 36 / 16%), rgb(255 178 36 / 14%));
 
+  /* Label colors: tags, projects, avatars. Not for state. A label is a dot
+     in --mica-label-<hue> on --mica-label-<hue>-soft with normal text. */
+  --mica-label-gray: #8b8d98;
+  --mica-label-red: #e5484d;
+  --mica-label-orange: #f76b15;
+  --mica-label-amber: #ffc53d;
+  --mica-label-green: #30a46c;
+  --mica-label-teal: #12a594;
+  --mica-label-blue: #0090ff;
+  --mica-label-purple: #8e4ec6;
+  --mica-label-pink: #d6409f;
+  --mica-label-gray-soft: light-dark(
+    color-mix(in srgb, var(--mica-label-gray) 13%, transparent),
+    color-mix(in srgb, var(--mica-label-gray) 20%, transparent)
+  );
+  --mica-label-red-soft: light-dark(
+    color-mix(in srgb, var(--mica-label-red) 13%, transparent),
+    color-mix(in srgb, var(--mica-label-red) 20%, transparent)
+  );
+  --mica-label-orange-soft: light-dark(
+    color-mix(in srgb, var(--mica-label-orange) 13%, transparent),
+    color-mix(in srgb, var(--mica-label-orange) 20%, transparent)
+  );
+  --mica-label-amber-soft: light-dark(
+    color-mix(in srgb, var(--mica-label-amber) 13%, transparent),
+    color-mix(in srgb, var(--mica-label-amber) 20%, transparent)
+  );
+  --mica-label-green-soft: light-dark(
+    color-mix(in srgb, var(--mica-label-green) 13%, transparent),
+    color-mix(in srgb, var(--mica-label-green) 20%, transparent)
+  );
+  --mica-label-teal-soft: light-dark(
+    color-mix(in srgb, var(--mica-label-teal) 13%, transparent),
+    color-mix(in srgb, var(--mica-label-teal) 20%, transparent)
+  );
+  --mica-label-blue-soft: light-dark(
+    color-mix(in srgb, var(--mica-label-blue) 13%, transparent),
+    color-mix(in srgb, var(--mica-label-blue) 20%, transparent)
+  );
+  --mica-label-purple-soft: light-dark(
+    color-mix(in srgb, var(--mica-label-purple) 13%, transparent),
+    color-mix(in srgb, var(--mica-label-purple) 20%, transparent)
+  );
+  --mica-label-pink-soft: light-dark(
+    color-mix(in srgb, var(--mica-label-pink) 13%, transparent),
+    color-mix(in srgb, var(--mica-label-pink) 20%, transparent)
+  );
+
   /* Glass: floating layers only (menus, selects, popovers, palette, toasts) */
   --mica-glass: light-dark(rgb(255 255 255 / 74%), rgb(32 32 36 / 74%));
   --mica-glass-line: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 9%));

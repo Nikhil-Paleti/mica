@@ -57,6 +57,7 @@ mica sets all type. Apps import `mica/base.css` and use the roles; they never lo
 - Blue (`--mica-accent`) marks the primary action, selection and focus. One primary button per view.
 - Red, green and amber mean state only (danger, done, warning), never decoration.
 - Each state has four shades: the plain token for icons, `-solid` for filled badges and buttons, `-text` for words on the page, `-soft` for a tinted background behind them. Amber is light, so text on `--mica-warn-solid` uses `--mica-on-warn`.
+- Labels (tags, projects, avatars) pick from nine hues: `--mica-label-gray`, `red`, `orange`, `amber`, `green`, `teal`, `blue`, `purple`, `pink`. Show a label as a dot in the hue on its `-soft` background, with normal text color, so it stays readable in both themes. Label hues never mean state.
 - Prefer a thin line (`--mica-line`) to a shadow to separate things.
 
 ## Layers

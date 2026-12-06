@@ -77,6 +77,26 @@ describe("state colors", () => {
   });
 });
 
+describe("label colors", () => {
+  it("has a dot and a soft background for every hue", () => {
+    const hues = [
+      "gray",
+      "red",
+      "orange",
+      "amber",
+      "green",
+      "teal",
+      "blue",
+      "purple",
+      "pink",
+    ];
+    for (const hue of hues) {
+      expect([...defined]).toContain(`--mica-label-${hue}`);
+      expect([...defined]).toContain(`--mica-label-${hue}-soft`);
+    }
+  });
+});
+
 describe("fonts", () => {
   it("ships every font file it references, with its license", () => {
     const files = [...fonts.matchAll(/url\("\.\/(fonts\/[^"]+)"\)/g)].map(
