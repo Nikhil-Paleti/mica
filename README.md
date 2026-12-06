@@ -2,9 +2,22 @@
 
 Shared design tokens, guidelines and Svelte 5 components for my apps (slate, tessera, the website and whatever comes next).
 
+## Use in an app
+
+```json
+"mica": "github:Nikhil-Paleti/mica#v0.1.0"
+```
+
+```ts
+import "mica/tokens.css";
+import { Select, Menu, Panel } from "mica";
+```
+
 ## Docs
 
 - [Guidelines](docs/guidelines.md): principles, tokens, themes, layers, components, motion, accessibility, writing.
+- [Versioning](docs/versioning.md): how apps pin a version and how releases are cut.
+- [Changelog](CHANGELOG.md)
 
 ## Develop
 
