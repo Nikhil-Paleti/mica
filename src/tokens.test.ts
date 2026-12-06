@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const read = (file: string) =>
   readFileSync(new URL(file, import.meta.url), "utf8");
 const tokens = read("./tokens.css");
 const base = read("./base.css");
+const fonts = read("./fonts.css");
 
 const defined = new Set(
   [...tokens.matchAll(/^\s*(--mica-[a-z0-9-]+):/gm)].map((m) => m[1]!),
@@ -35,5 +36,67 @@ describe("tokens", () => {
         expect(line, line).toMatch(/light-dark\([^,]+,[^)]+\)/);
       }
     }
+  });
+
+  it("defines every size, weight, leading and type role apps use", () => {
+    const names = [
+      ...["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"].map(
+        (n) => `--mica-font-size-${n}`,
+      ),
+      ...["regular", "medium", "semibold", "bold"].map(
+        (n) => `--mica-weight-${n}`,
+      ),
+      ...["none", "tight", "snug", "relaxed"].map((n) => `--mica-leading-${n}`),
+      "--mica-leading",
+      ...["tighter", "tight", "normal", "wide"].map(
+        (n) => `--mica-tracking-${n}`,
+      ),
+      ...[
+        "caption",
+        "small",
+        "body",
+        "body-lg",
+        "label",
+        "h4",
+        "h3",
+        "h2",
+        "h1",
+        "display",
+        "code",
+      ].map((n) => `--mica-type-${n}`),
+    ];
+    for (const name of names) expect([...defined], name).toContain(name);
+  });
+});
+
+describe("fonts", () => {
+  it("ships every font file it references, with its license", () => {
+    const files = [...fonts.matchAll(/url\("\.\/(fonts\/[^"]+)"\)/g)].map(
+      (m) => m[1]!,
+    );
+    expect(files.length).toBeGreaterThan(0);
+    // A variable path keeps Vite from rewriting new URL() into an asset URL.
+    const licenses = ["fonts/Inter-OFL.txt", "fonts/JetBrainsMono-OFL.txt"];
+    for (const file of [...files, ...licenses]) {
+      expect(existsSync(new URL(file, import.meta.url)), file).toBe(true);
+    }
+  });
+
+  it("loads nothing from outside the package", () => {
+    for (const css of [tokens, base, fonts]) {
+      expect(css).not.toMatch(/url\(\s*["']?(https?:)?\/\//);
+      expect(css).not.toMatch(/@import\s+(url\()?["']?(https?:)?\/\//);
+    }
+  });
+
+  it("is imported by base.css", () => {
+    expect(base).toContain('@import "./fonts.css";');
+  });
+
+  it("names the families the font stacks lead with", () => {
+    expect(fonts).toContain('font-family: "Inter Variable"');
+    expect(fonts).toContain('font-family: "JetBrains Mono Variable"');
+    expect(tokens).toMatch(/--mica-font-sans:\s*"Inter Variable"/);
+    expect(tokens).toMatch(/--mica-font-mono:\s*"JetBrains Mono Variable"/);
   });
 });

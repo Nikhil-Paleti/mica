@@ -13,7 +13,8 @@
       "default": "./src/index.ts"
     },
     "./tokens.css": "./src/tokens.css",
-    "./base.css": "./src/base.css"
+    "./base.css": "./src/base.css",
+    "./fonts.css": "./src/fonts.css"
   },
   "svelte": "./src/index.ts",
   "files": [

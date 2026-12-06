@@ -99,7 +99,7 @@
   let narrow = $state(false);
 </script>
 
-<main>
+<main id="top">
   <header class="top">
     <div>
       <h1>mica</h1>
@@ -126,6 +126,30 @@
         <span style="background: var(--mica-gray-{step})" title="gray-{step}"
         ></span>
       {/each}
+    </div>
+  </section>
+
+  <section>
+    <h2>Type</h2>
+    <div class="card type">
+      <p class="display">Display</p>
+      <h1>Heading 1</h1>
+      <h2>Heading 2</h2>
+      <h3>Heading 3</h3>
+      <h4>Heading 4</h4>
+      <p class="body-lg">
+        Body large, for reading. Inter at 15px with relaxed line height.
+      </p>
+      <p>
+        Body, the default for app text. Press <kbd>⌘</kbd> <kbd>K</kbd> to open
+        search, or see <a href="#top">the guidelines</a>. Inline
+        <code>--mica-type-body</code> sits in the line.
+      </p>
+      <small>Small text for metadata and captions.</small>
+      <pre><code
+          >font: var(--mica-type-code);
+const ids = ["WRK-41", "WRK-42"];</code
+        ></pre>
     </div>
   </section>
 
@@ -271,22 +295,29 @@
     justify-content: space-between;
     gap: var(--mica-space-4);
   }
-  h1 {
-    margin: 0;
-    font-size: var(--mica-font-size-2xl);
-    font-weight: var(--mica-weight-semibold);
-    letter-spacing: var(--mica-tracking-tight);
-    line-height: var(--mica-leading-tight);
-  }
   h1 + p {
     margin: var(--mica-space-1) 0 0;
     color: var(--mica-text-2);
   }
-  h2 {
+  section > h2 {
     margin: 0 0 var(--mica-space-3);
     color: var(--mica-text-2);
+    font: var(--mica-type-label);
     font-size: var(--mica-font-size-sm);
-    font-weight: var(--mica-weight-medium);
+    letter-spacing: var(--mica-tracking-normal);
+  }
+  .type {
+    display: grid;
+    gap: var(--mica-space-3);
+    justify-items: start;
+  }
+  .display {
+    font: var(--mica-type-display);
+    letter-spacing: var(--mica-tracking-tighter);
+  }
+  .body-lg {
+    max-width: 60ch;
+    font: var(--mica-type-body-lg);
   }
   .card {
     padding: var(--mica-space-6);
@@ -327,6 +358,8 @@
     border-radius: var(--mica-radius-lg);
   }
   code {
+    padding: 0;
+    background: none;
     color: var(--mica-text-2);
     font: var(--mica-weight-medium) var(--mica-font-size-xs) /
       var(--mica-leading) var(--mica-font-mono);

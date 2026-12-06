@@ -14,10 +14,35 @@ The rules every app follows. Short on purpose: if a rule isn't here, choose the 
 
 - Use `--mica-*` variables, never raw hex, px radii or font stacks in app code.
 - Spacing is in 4px steps (`--mica-space-1` to `--mica-space-16`). No odd values.
-- Text sizes: 11 (labels, kbd), 12 (meta), 13 (body), 15 (titles), 20 and 32 (page headings).
-- Weights: 400 for text, 500 for labels and buttons, 600 for headings. Nothing else.
+- Type has its own section below.
+
+## Type
+
+mica sets all type. Apps import `mica/base.css` and use the roles; they never load fonts or pick sizes of their own.
+
+- Fonts: Inter for everything, JetBrains Mono for code and IDs. Both ship inside the package (`fonts.css`, imported by `base.css`), so nothing loads from outside. If the files fail, the stacks fall back to the system font.
+- Use a role, not loose sizes: `font: var(--mica-type-body)`. Roles set weight, size, line height and family together.
+
+| Role       | Token                 | Size   | Weight | Line height | Use                         |
+| ---------- | --------------------- | ------ | ------ | ----------- | --------------------------- |
+| Display    | `--mica-type-display` | 36     | 700    | 1.15        | Landing and sign-in screens |
+| Heading 1  | `--mica-type-h1`      | 28     | 600    | 1.15        | Page title, one per page    |
+| Heading 2  | `--mica-type-h2`      | 22     | 600    | 1.15        | Sections                    |
+| Heading 3  | `--mica-type-h3`      | 18     | 600    | 1.3         | Subsections, dialog titles  |
+| Heading 4  | `--mica-type-h4`      | 15     | 600    | 1.3         | Panel and card titles       |
+| Body large | `--mica-type-body-lg` | 15     | 400    | 1.6         | Reading: docs, long notes   |
+| Body       | `--mica-type-body`    | 13     | 400    | 1.45        | App text, the default       |
+| Label      | `--mica-type-label`   | 13     | 500    | 1.3         | Buttons, fields, menu items |
+| Small      | `--mica-type-small`   | 12     | 400    | 1.45        | Meta: dates, counts, IDs    |
+| Caption    | `--mica-type-caption` | 11     | 400    | 1.3         | Hints, kbd, tiny labels     |
+| Code       | `--mica-type-code`    | 0.92em | 400    | 1.45        | Code, IDs, keys             |
+
+- Letter spacing: `--mica-tracking-tighter` on display and h1, `--mica-tracking-tight` on h2 and h3, normal everywhere else. `--mica-tracking-wide` only for uppercase labels, which should be rare.
+- Weights: 400 text, 500 labels and buttons, 600 headings, 700 only for display. Nothing else.
+- The raw scale (`--mica-font-size-xs` to `-4xl`: 11, 12, 13, 15, 18, 22, 28, 36) is there for components; app code uses roles.
+- `base.css` styles headings, paragraphs, links, `small`, `strong`, `code`, `pre`, `kbd` and `hr` with zero specificity, and removes their margins so layouts own spacing.
 - Numbers in tables and counts use `font-variant-numeric: tabular-nums`.
-- IDs and code use `--mica-font-mono`.
+- Headings use `text-wrap: balance`, paragraphs `pretty`. Keep reading text under about 70 characters a line.
 
 ## Light and dark
 

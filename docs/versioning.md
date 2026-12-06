@@ -12,7 +12,7 @@ mica uses semver with git tags. There is no registry: apps install a tag straigh
 
 ```ts
 import "mica/tokens.css";
-import "mica/base.css"; // optional
+import "mica/base.css"; // fonts, body, headings, code
 import { Select, Menu, Panel } from "mica";
 ```
 

@@ -10,6 +10,7 @@ Shared design tokens, guidelines and Svelte 5 components for my apps (slate, tes
 
 ```ts
 import "mica/tokens.css";
+import "mica/base.css"; // fonts, body, headings, code
 import { Select, Menu, Panel } from "mica";
 ```
 

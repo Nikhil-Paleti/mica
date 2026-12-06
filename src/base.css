@@ -1,7 +1,10 @@
 /*
- * Optional base styles. Import after tokens.css in apps that want mica
- * to set the page font, colors and focus ring.
+ * Base styles. Import after tokens.css to get mica's fonts and the page,
+ * heading, text and code defaults. Element rules use :where() so they carry
+ * no specificity and any app or component style wins over them.
  */
+
+@import "./fonts.css";
 
 *,
 *::before,
@@ -9,15 +12,106 @@
   box-sizing: border-box;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
 body {
   margin: 0;
   background: var(--mica-bg);
   color: var(--mica-text);
-  font-family: var(--mica-font-sans);
-  font-size: var(--mica-font-size-md);
-  line-height: var(--mica-leading);
+  font: var(--mica-type-body);
+  font-optical-sizing: auto;
+  letter-spacing: var(--mica-tracking-normal);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* Headings: no margins, so layouts own spacing. */
+:where(h1, h2, h3, h4, h5, h6) {
+  margin: 0;
+  color: var(--mica-text);
+  text-wrap: balance;
+}
+:where(h1) {
+  font: var(--mica-type-h1);
+  letter-spacing: var(--mica-tracking-tighter);
+}
+:where(h2) {
+  font: var(--mica-type-h2);
+  letter-spacing: var(--mica-tracking-tight);
+}
+:where(h3) {
+  font: var(--mica-type-h3);
+  letter-spacing: var(--mica-tracking-tight);
+}
+:where(h4, h5, h6) {
+  font: var(--mica-type-h4);
+}
+
+:where(p, ul, ol, dl, blockquote, figure) {
+  margin: 0;
+}
+:where(p) {
+  text-wrap: pretty;
+}
+
+:where(small) {
+  font-size: var(--mica-font-size-sm);
+}
+:where(strong, b) {
+  font-weight: var(--mica-weight-semibold);
+}
+
+:where(a) {
+  color: var(--mica-accent-text);
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* Form controls take the page font instead of the browser's. */
+:where(button, input, select, textarea) {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+
+/* Code */
+:where(code, kbd, samp, pre) {
+  font: var(--mica-type-code);
+  font-variant-ligatures: none;
+}
+:where(:not(pre) > code) {
+  padding: 1px 4px;
+  border-radius: var(--mica-radius-xs);
+  background: var(--mica-hover);
+}
+:where(pre) {
+  margin: 0;
+  padding: var(--mica-space-3) var(--mica-space-4);
+  overflow-x: auto;
+  border: 1px solid var(--mica-line);
+  border-radius: var(--mica-radius-lg);
+  background: var(--mica-bg-subtle);
+  tab-size: 2;
+}
+:where(kbd) {
+  padding: 2px 5px;
+  border-radius: var(--mica-radius-xs);
+  background: var(--mica-press);
+  color: var(--mica-text-2);
+  font: var(--mica-weight-medium) var(--mica-font-size-xs) /
+    var(--mica-leading-none) var(--mica-font-sans);
+}
+
+:where(hr) {
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background: var(--mica-line);
 }
 
 :focus-visible {
@@ -27,13 +121,4 @@ body {
 
 ::selection {
   background: var(--mica-accent-soft);
-}
-
-kbd {
-  font: var(--mica-weight-medium) var(--mica-font-size-xs) / 1
-    var(--mica-font-sans);
-  padding: 2px 5px;
-  border-radius: var(--mica-radius-xs);
-  background: var(--mica-press);
-  color: var(--mica-text-2);
 }

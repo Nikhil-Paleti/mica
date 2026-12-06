@@ -6,8 +6,10 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 
 First version.
 
-- Tokens: light and dark from one set of `--mica-*` CSS variables (`light-dark()`), a 12-step neutral gray scale, one blue accent, state colors, glass and shadow for floating layers, radius, 4px spacing, type, control sizes, motion and layers. Theme follows the system, `data-theme` forces it.
-- `base.css`: optional page font, colors, focus ring and `kbd`.
+- Tokens: light and dark from one set of `--mica-*` CSS variables (`light-dark()`), a 12-step neutral gray scale, one blue accent, state colors, glass and shadow for floating layers, radius, 4px spacing, control sizes, motion and layers. Theme follows the system, `data-theme` forces it.
+- Type: font families (sans and mono), an 8-step size scale, weights, line heights, letter spacing, and type roles (`--mica-type-display` to `--mica-type-caption`, plus `--mica-type-code`) used as `font` shorthands.
+- Fonts: Inter and JetBrains Mono (variable, Latin and Latin Extended) ship inside the package in `fonts.css`, so apps load nothing from outside. OFL licenses in `src/fonts/`.
+- `base.css`: imports the fonts and sets page colors, body text, headings, links, code, `pre`, `kbd`, `hr` and the focus ring, all with zero specificity.
 - `Select`: styled replacement for native selects with hints, search, icons, sizes and full keyboard support.
 - `Menu`: action menu with shortcuts, separators, danger and disabled items.
 - `Panel`: solid surface whose header wraps instead of overlapping.
