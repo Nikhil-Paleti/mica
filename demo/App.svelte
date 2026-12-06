@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     Button,
+    Dialog,
     Menu,
     Panel,
     Select,
@@ -70,6 +71,9 @@
   let title = $state("");
   let notes = $state("");
   let query = $state("");
+  let editing = $state(false);
+  let confirming = $state(false);
+  let draft = $state("Opaque issue panel");
   function save() {
     saving = true;
     setTimeout(() => {
@@ -339,6 +343,59 @@ const ids = ["WRK-41", "WRK-42"];</code
         description="Markdown works"
       />
     </div>
+  </section>
+
+  <section>
+    <h2>Dialog</h2>
+    <div class="card row">
+      <Button onclick={() => (editing = true)}>Edit issue</Button>
+      <Button variant="danger" onclick={() => (confirming = true)}>
+        Delete issue
+      </Button>
+      <span class="muted">Last action: {last}</span>
+    </div>
+    <Dialog bind:open={editing} title="Edit WRK-41">
+      <div class="fields">
+        <TextField label="Title" bind:value={draft} autofocus />
+        <label class="field">
+          Status
+          <Select label="Status" options={statuses} bind:value={status} />
+        </label>
+      </div>
+      {#snippet footer()}
+        <Button onclick={() => (editing = false)}>Cancel</Button>
+        <Button
+          variant="primary"
+          shortcut="⌘↵"
+          onclick={() => {
+            editing = false;
+            last = `Saved "${draft}"`;
+          }}
+        >
+          Save
+        </Button>
+      {/snippet}
+    </Dialog>
+    <Dialog
+      bind:open={confirming}
+      alert
+      size="sm"
+      title="Delete WRK-41?"
+      description="It moves to the trash for 30 days."
+    >
+      {#snippet footer()}
+        <Button onclick={() => (confirming = false)}>Cancel</Button>
+        <Button
+          variant="danger"
+          onclick={() => {
+            confirming = false;
+            last = "Deleted WRK-41";
+          }}
+        >
+          Delete
+        </Button>
+      {/snippet}
+    </Dialog>
   </section>
 
   <section>

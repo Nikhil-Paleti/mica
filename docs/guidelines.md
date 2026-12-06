@@ -81,6 +81,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Sizes: controls 26 / 32 / 40 px (small, default, touch). Menu and list rows 30 px.
 - Buttons: one `primary` per view, for the main action. `secondary` for the rest, `ghost` in toolbars and headers, `danger` only for an action that destroys something. Labels are verbs ("Save", "Delete issue"), not "OK". While an action runs, use `loading` rather than disabling, so the label and width stay. Icon-only buttons are `ghost` with a `label`.
 - Text fields: always have a label, shown above the field; hide it only where the field's job is obvious (a search box with an icon). Placeholders show an example, never the label. Help text sits under the field; an error replaces it, says what to do ("Add a title"), and appears after the person leaves the field or submits, not while they type the first letter.
+- Dialogs: only for a short task or a decision that has to happen before going on. Anything people read alongside their work goes in a Panel. Widths 400 / 520 / 720 px (`--mica-dialog-sm`, `-md`, `-lg`). The title says the task ("Edit WRK-41", "Delete WRK-41?"); footer buttons sit right, main action last, and a destructive confirmation names the thing and uses `danger`. A confirmation is an `alert` dialog: no close button, no closing by a click outside. Focus starts on the field marked `autofocus`, otherwise the dialog itself, and returns to what opened it.
 - Icons: 14 px next to small text, 16 px by default, 20 px in empty states and on touch (`--mica-icon-sm`, `-md`, `-lg`). Stroke icons use a 1.5 px stroke (`--mica-icon-stroke`) and `currentColor`.
 
 ## Layout
@@ -105,7 +106,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 
 - Every interactive element is reachable by keyboard and shows `:focus-visible`.
 - Menus and selects follow the WAI-ARIA patterns: arrows move, Enter picks, Escape closes and returns focus.
-- An open layer owns the keyboard: the keys it handles, typeahead and search typing included, never reach the app's single-key shortcuts. Chords with Cmd, Ctrl or Alt still reach the app. Custom layers get this from `containKeys`.
+- An open layer owns the keyboard: the keys it handles, typeahead and search typing included, never reach the app's single-key shortcuts. Chords with Cmd, Ctrl or Alt still reach the app. Custom layers get this from `containKeys`. An open Dialog keeps all its keys from the app's shortcuts on `document` and `window`, while key handlers on elements inside it still work.
 - Icon-only buttons get an `aria-label`.
 - Never use color alone to carry meaning; pair it with a label or shape.
 - Touch targets are at least 40 px on touch screens.

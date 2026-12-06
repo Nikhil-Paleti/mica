@@ -1,3 +1,5 @@
+import { topModal } from "./modal";
+
 // Helpers for floating layers (selects, menus, popovers): place them next
 // to an anchor, keep them there, and render them at the top of the page so
 // no parent's overflow, transform or filter can clip them.
@@ -105,9 +107,13 @@ export function follow(
   };
 }
 
-/** Attachment: move the element to the end of <body> while it is mounted. */
+/**
+ * Attachment: move the element to the end of <body> while it is mounted,
+ * or into the open modal dialog, which sits above everything else on the
+ * page and makes the rest of the page inert.
+ */
 export function portal(node: HTMLElement): () => void {
-  document.body.appendChild(node);
+  (topModal() ?? document.body).appendChild(node);
   return () => node.remove();
 }
 

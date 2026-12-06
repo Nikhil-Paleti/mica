@@ -254,6 +254,9 @@
   --mica-header-height: 48px;
   --mica-content-width: 720px;
   --mica-page-width: 1200px;
+  --mica-dialog-sm: 400px;
+  --mica-dialog-md: 520px;
+  --mica-dialog-lg: 720px;
 
   /* Motion. ease for hover, press and small moves; ease-out for things
      arriving (layers opening), ease-in for things leaving. */

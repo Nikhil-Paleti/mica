@@ -28,3 +28,4 @@ export {
   type ButtonVariant,
 } from "./lib/Button.svelte";
 export { default as TextField } from "./lib/TextField.svelte";
+export { default as Dialog } from "./lib/Dialog.svelte";

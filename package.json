@@ -25,7 +25,8 @@
     "!src/test-setup.ts"
   ],
   "sideEffects": [
-    "**/*.css"
+    "**/*.css",
+    "**/lib/modal.ts"
   ],
   "scripts": {
     "dev": "vite demo",
