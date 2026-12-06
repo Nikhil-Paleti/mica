@@ -1,0 +1,39 @@
+/*
+ * Optional base styles. Import after tokens.css in apps that want mica
+ * to set the page font, colors and focus ring.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--mica-bg);
+  color: var(--mica-text);
+  font-family: var(--mica-font-sans);
+  font-size: var(--mica-font-size-md);
+  line-height: var(--mica-leading);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:focus-visible {
+  outline: var(--mica-focus-outline);
+  outline-offset: var(--mica-focus-offset);
+}
+
+::selection {
+  background: var(--mica-accent-soft);
+}
+
+kbd {
+  font: var(--mica-weight-medium) var(--mica-font-size-xs) / 1
+    var(--mica-font-sans);
+  padding: 2px 5px;
+  border-radius: var(--mica-radius-xs);
+  background: var(--mica-press);
+  color: var(--mica-text-2);
+}

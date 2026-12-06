@@ -1,0 +1,148 @@
+/*
+ * mica tokens. Plain CSS variables, usable from any app.
+ *
+ * Theme: light and dark come from one set of variables via light-dark().
+ * By default it follows the system. Set data-theme="light" or
+ * data-theme="dark" on <html> (or any element) to force one.
+ */
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+  }
+}
+
+:root {
+  /* Neutral scale, 12 steps. 1-2 backgrounds, 3-5 fills, 6-8 lines, 9-12 text. */
+  --mica-gray-1: light-dark(#ffffff, #111113);
+  --mica-gray-2: light-dark(#f7f7f8, #18181b);
+  --mica-gray-3: light-dark(#f1f1f3, #202024);
+  --mica-gray-4: light-dark(#ececf0, #26262b);
+  --mica-gray-5: light-dark(#e4e4e9, #2e2e34);
+  --mica-gray-6: light-dark(#dcdce2, #36363d);
+  --mica-gray-7: light-dark(#cdced6, #44444c);
+  --mica-gray-8: light-dark(#b4b6bf, #5c5e67);
+  --mica-gray-9: light-dark(#8b8e97, #7d808a);
+  --mica-gray-10: light-dark(#7c7f88, #8d9099);
+  --mica-gray-11: light-dark(#5f626b, #a8aab2);
+  --mica-gray-12: light-dark(#1b1b1f, #ededf0);
+
+  /* Surfaces */
+  --mica-bg: var(--mica-gray-1);
+  --mica-bg-subtle: var(--mica-gray-2);
+  --mica-surface: light-dark(#ffffff, #18181b);
+  --mica-raised: light-dark(#ffffff, #202024);
+  --mica-hover: light-dark(rgb(0 0 0 / 4%), rgb(255 255 255 / 5%));
+  --mica-press: light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 9%));
+  --mica-scrim: light-dark(rgb(0 0 0 / 20%), rgb(0 0 0 / 45%));
+
+  /* Lines */
+  --mica-line: var(--mica-gray-4);
+  --mica-line-strong: var(--mica-gray-6);
+
+  /* Text */
+  --mica-text: var(--mica-gray-12);
+  --mica-text-2: var(--mica-gray-11);
+  --mica-text-3: var(--mica-gray-9);
+
+  /* Accent: the one color. White text on it passes 4.5:1. */
+  --mica-accent: #1d6ee6;
+  --mica-accent-hover: light-dark(#1a63cf, #3b87f7);
+  --mica-on-accent: #ffffff;
+  --mica-accent-text: light-dark(#1a63cf, #7cb1ff);
+  --mica-accent-soft: light-dark(rgb(29 110 230 / 10%), rgb(59 135 247 / 18%));
+
+  /* State colors, only for state */
+  --mica-danger: #cd2b31;
+  --mica-danger-solid: #e5484d;
+  --mica-danger-text: light-dark(#c4272d, #ff8589);
+  --mica-danger-soft: light-dark(rgb(229 72 77 / 10%), rgb(229 72 77 / 16%));
+  --mica-ok: light-dark(#218358, #3dd68c);
+  --mica-warn: light-dark(#c26b00, #ffa057);
+
+  /* Glass: floating layers only (menus, selects, popovers, palette, toasts) */
+  --mica-glass: light-dark(rgb(255 255 255 / 74%), rgb(32 32 36 / 74%));
+  --mica-glass-line: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 9%));
+  --mica-glass-filter: blur(24px) saturate(1.6);
+
+  /* Elevation: floating layers and dialogs only */
+  --mica-shadow:
+    0 1px 2px light-dark(rgb(0 0 0 / 5%), rgb(0 0 0 / 40%)),
+    0 12px 32px light-dark(rgb(0 0 0 / 9%), rgb(0 0 0 / 55%));
+
+  /* Focus */
+  --mica-focus-outline: 2px solid var(--mica-accent);
+  --mica-focus-offset: 2px;
+
+  /* Radius */
+  --mica-radius-xs: 4px;
+  --mica-radius-sm: 6px;
+  --mica-radius-md: 7px;
+  --mica-radius-lg: 10px;
+  --mica-radius-xl: 12px;
+  --mica-radius-2xl: 14px;
+  --mica-radius-full: 999px;
+
+  /* Spacing, 4px steps */
+  --mica-space-1: 4px;
+  --mica-space-2: 8px;
+  --mica-space-3: 12px;
+  --mica-space-4: 16px;
+  --mica-space-5: 20px;
+  --mica-space-6: 24px;
+  --mica-space-8: 32px;
+  --mica-space-10: 40px;
+  --mica-space-12: 48px;
+  --mica-space-16: 64px;
+
+  /* Type. Apps load Inter themselves; the stack falls back to the system font. */
+  --mica-font-sans:
+    Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --mica-font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --mica-font-size-xs: 11px;
+  --mica-font-size-sm: 12px;
+  --mica-font-size-md: 13px;
+  --mica-font-size-lg: 15px;
+  --mica-font-size-xl: 20px;
+  --mica-font-size-2xl: 32px;
+  --mica-leading: 1.45;
+  --mica-leading-tight: 1.15;
+  --mica-weight-regular: 400;
+  --mica-weight-medium: 500;
+  --mica-weight-semibold: 600;
+  --mica-tracking-tight: -0.02em;
+
+  /* Sizes */
+  --mica-control-sm: 26px;
+  --mica-control-md: 32px;
+  --mica-control-lg: 40px;
+  --mica-row: 30px;
+
+  /* Motion */
+  --mica-ease: cubic-bezier(0.2, 0, 0, 1);
+  --mica-duration-fast: 100ms;
+  --mica-duration-base: 160ms;
+
+  /* Layers, lowest to highest */
+  --mica-z-panel: 10;
+  --mica-z-sticky: 20;
+  --mica-z-dialog: 50;
+  --mica-z-popover: 60;
+  --mica-z-toast: 70;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --mica-duration-fast: 0ms;
+    --mica-duration-base: 0ms;
+  }
+}
