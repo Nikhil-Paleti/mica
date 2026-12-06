@@ -89,6 +89,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Below `sm`: one column, and the sidebar slides over the page. From `md`: the sidebar docks. From `lg`: a side panel can sit next to the content.
 - Radius: 6-7 for controls, 10 for menus and selects, 12 for panels, 14 for dialogs and the palette.
 - Show the shortcut next to the action, right aligned, in `--mica-text-2`.
+- Disabled: a whole control fades to `--mica-disabled-opacity` and shows a not-allowed cursor; an item inside a menu or list keeps full opacity and uses `--mica-text-disabled`. Prefer hiding an action that can never apply to showing it disabled.
 - Headers wrap before they overlap. A long title truncates; actions never cover each other.
 
 ## Motion

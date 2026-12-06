@@ -343,7 +343,7 @@
     outline-offset: var(--mica-focus-offset);
   }
   .trigger:disabled {
-    opacity: 0.5;
+    opacity: var(--mica-disabled-opacity);
     cursor: not-allowed;
   }
   .value {
@@ -418,7 +418,7 @@
     background: var(--mica-accent-soft);
   }
   .option[aria-disabled="true"] {
-    color: var(--mica-text-3);
+    color: var(--mica-text-disabled);
   }
   .label {
     flex: 1;

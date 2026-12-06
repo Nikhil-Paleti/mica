@@ -53,6 +53,10 @@
   --mica-text: var(--mica-gray-12);
   --mica-text-2: var(--mica-gray-11);
   --mica-text-3: var(--mica-gray-9);
+  --mica-text-disabled: var(--mica-gray-8);
+
+  /* Disabled: a whole control fades; an item inside a list only greys its text */
+  --mica-disabled-opacity: 0.45;
 
   /* Accent: the one color. White text on it passes 4.5:1. */
   --mica-accent: #1d6ee6;

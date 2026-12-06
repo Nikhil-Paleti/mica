@@ -252,7 +252,7 @@
     color: var(--mica-danger-text);
   }
   .item[aria-disabled="true"] {
-    color: var(--mica-text-3);
+    color: var(--mica-text-disabled);
   }
   .label {
     flex: 1;

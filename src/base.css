@@ -79,6 +79,12 @@ body {
   color: inherit;
 }
 
+/* Disabled native controls fade the same way mica's components do. */
+:where(button, input, select, textarea):disabled {
+  opacity: var(--mica-disabled-opacity);
+  cursor: not-allowed;
+}
+
 /* Code */
 :where(code, kbd, samp, pre) {
   font: var(--mica-type-code);
