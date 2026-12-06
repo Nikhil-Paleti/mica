@@ -29,11 +29,25 @@ describe("tokens", () => {
   });
 
   it("gives every theme-dependent color a light and a dark value", () => {
-    // Colors are either one value for both themes or light-dark(light, dark).
-    const lines = tokens.split("\n").filter((l) => /^\s*--mica-/.test(l));
-    for (const line of lines) {
-      if (line.includes("light-dark(")) {
-        expect(line, line).toMatch(/light-dark\([^,]+,[^)]+\)/);
+    // Colors are either one value for both themes or light-dark(light, dark),
+    // and each light-dark() takes exactly two top-level arguments.
+    const values = [...tokens.matchAll(/--mica-[a-z0-9-]+:([^;]+);/g)].map(
+      (m) => m[1]!,
+    );
+    for (const value of values) {
+      let from = value.indexOf("light-dark(");
+      while (from !== -1) {
+        let depth = 0;
+        let commas = 0;
+        let i = from + "light-dark(".length;
+        for (; i < value.length; i++) {
+          const c = value[i];
+          if (c === "(") depth++;
+          else if (c === ")" && depth-- === 0) break;
+          else if (c === "," && depth === 0) commas++;
+        }
+        expect(commas, value).toBe(1);
+        from = value.indexOf("light-dark(", i);
       }
     }
   });
