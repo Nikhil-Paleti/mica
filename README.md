@@ -2,6 +2,10 @@
 
 Shared design tokens, guidelines and Svelte 5 components for my apps (slate, tessera, the website and whatever comes next).
 
+## Docs
+
+- [Guidelines](docs/guidelines.md): principles, tokens, themes, layers, components, motion, accessibility, writing.
+
 ## Develop
 
 ```sh
