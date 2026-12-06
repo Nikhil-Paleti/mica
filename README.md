@@ -1,4 +1,9 @@
-# mica
+<h1>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/wordmark-dark.svg" />
+    <img src=".github/wordmark-light.svg" alt="mica" height="40" />
+  </picture>
+</h1>
 
 Shared design tokens, guidelines and Svelte 5 components for my apps (slate, tessera, the website and whatever comes next).
 
@@ -12,6 +17,14 @@ Shared design tokens, guidelines and Svelte 5 components for my apps (slate, tes
 import "mica/tokens.css";
 import "mica/base.css"; // fonts, body, headings, code
 import { Select, Menu, Panel } from "mica";
+```
+
+## Logo
+
+The cleaved hexagon, in `src/logo/`. `mark` and `wordmark` take the text color (`currentColor`); the `-accent` versions add the blue plate. `favicon.svg` carries its own colors and follows the system theme.
+
+```ts
+import markUrl from "mica/logo/mark-accent.svg";
 ```
 
 ## Docs
