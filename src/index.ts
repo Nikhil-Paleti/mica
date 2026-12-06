@@ -19,3 +19,4 @@ export {
   type MenuSeparator,
   type MenuTriggerProps,
 } from "./lib/Menu.svelte";
+export { default as Panel } from "./lib/Panel.svelte";

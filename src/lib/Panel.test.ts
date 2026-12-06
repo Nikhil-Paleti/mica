@@ -1,0 +1,39 @@
+import { render, screen } from "@testing-library/svelte";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import PanelHarness from "./fixtures/PanelHarness.svelte";
+
+describe("Panel", () => {
+  it("renders a named region with title, actions, body and footer", () => {
+    render(PanelHarness);
+    const region = screen.getByRole("region", {
+      name: "WRK-41 Opaque issue panel",
+    });
+    expect(
+      screen.getByRole("heading", { name: "WRK-41 Opaque issue panel" }),
+    ).toBeInTheDocument();
+    expect(region).toContainElement(
+      screen.getByRole("button", { name: "Copy link" }),
+    );
+    expect(region).toHaveTextContent("Body text");
+    expect(screen.getByRole("button", { name: "Done" })).toBeInTheDocument();
+  });
+
+  it("shows a close button only when onclose is given", async () => {
+    const { unmount } = render(PanelHarness);
+    expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
+    unmount();
+
+    const onclose = vi.fn();
+    render(PanelHarness, { props: { onclose } });
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Close" }));
+    expect(onclose).toHaveBeenCalledOnce();
+  });
+
+  it("marks flush panels", () => {
+    render(PanelHarness, { props: { flush: true } });
+    expect(screen.getByRole("region")).toHaveClass("flush");
+  });
+});
