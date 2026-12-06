@@ -15,7 +15,7 @@ First version.
 - Sizes: icon sizes and stroke, sidebar, header, content and page widths as tokens; `breakpoints` and `media()` exported for code, with the same values in the guidelines.
 - Disabled: `--mica-disabled-opacity` and `--mica-text-disabled`, used by Select, Menu and native controls in `base.css`.
 - Type: font families (sans and mono), an 8-step size scale, weights, line heights, letter spacing, and type roles (`--mica-type-display` to `--mica-type-caption`, plus `--mica-type-code`) used as `font` shorthands.
-- Fonts: Inter and JetBrains Mono (variable, Latin and Latin Extended) ship inside the package in `fonts.css`, so apps load nothing from outside. OFL licenses in `src/fonts/`.
+- Fonts: Geist and Geist Mono (variable, Latin and Latin Extended) ship inside the package in `fonts.css`, so apps load nothing from outside. OFL licenses in `src/fonts/`.
 - `base.css`: imports the fonts and sets page colors, body text, headings, links, code, `pre`, `kbd`, `hr` and the focus ring, all with zero specificity.
 - `Select`: styled replacement for native selects with hints, search, icons, sizes and full keyboard support.
 - `Menu`: action menu with shortcuts, separators, danger and disabled items.

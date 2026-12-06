@@ -183,7 +183,7 @@ describe("fonts", () => {
     );
     expect(files.length).toBeGreaterThan(0);
     // A variable path keeps Vite from rewriting new URL() into an asset URL.
-    const licenses = ["fonts/Inter-OFL.txt", "fonts/JetBrainsMono-OFL.txt"];
+    const licenses = ["fonts/Geist-OFL.txt", "fonts/GeistMono-OFL.txt"];
     for (const file of [...files, ...licenses]) {
       expect(existsSync(new URL(file, import.meta.url)), file).toBe(true);
     }
@@ -201,9 +201,9 @@ describe("fonts", () => {
   });
 
   it("names the families the font stacks lead with", () => {
-    expect(fonts).toContain('font-family: "Inter Variable"');
-    expect(fonts).toContain('font-family: "JetBrains Mono Variable"');
-    expect(tokens).toMatch(/--mica-font-sans:\s*"Inter Variable"/);
-    expect(tokens).toMatch(/--mica-font-mono:\s*"JetBrains Mono Variable"/);
+    expect(fonts).toContain('font-family: "Geist Variable"');
+    expect(fonts).toContain('font-family: "Geist Mono Variable"');
+    expect(tokens).toMatch(/--mica-font-sans:\s*"Geist Variable"/);
+    expect(tokens).toMatch(/--mica-font-mono:\s*"Geist Mono Variable"/);
   });
 });

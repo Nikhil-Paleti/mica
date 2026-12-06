@@ -172,14 +172,14 @@
   --mica-space-12: 48px;
   --mica-space-16: 64px;
 
-  /* Type. Families: fonts.css (imported by base.css) serves Inter and
-     JetBrains Mono from the package; the stacks fall back to system fonts. */
+  /* Type. Families: fonts.css (imported by base.css) serves Geist and
+     Geist Mono from the package; the stacks fall back to system fonts. */
   --mica-font-sans:
-    "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    "Geist Variable", Geist, -apple-system, BlinkMacSystemFont, "Segoe UI",
     system-ui, sans-serif;
   --mica-font-mono:
-    "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, SFMono-Regular,
-    Menlo, monospace;
+    "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo,
+    monospace;
 
   /* Size scale */
   --mica-font-size-xs: 11px;

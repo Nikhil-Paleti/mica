@@ -161,7 +161,7 @@
       <h3>Heading 3</h3>
       <h4>Heading 4</h4>
       <p class="body-lg">
-        Body large, for reading. Inter at 15px with relaxed line height.
+        Body large, for reading. Geist at 15px with relaxed line height.
       </p>
       <p>
         Body, the default for app text. Press <kbd>⌘</kbd> <kbd>K</kbd> to open

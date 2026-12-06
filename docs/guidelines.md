@@ -20,7 +20,7 @@ The rules every app follows. Short on purpose: if a rule isn't here, choose the 
 
 mica sets all type. Apps import `mica/base.css` and use the roles; they never load fonts or pick sizes of their own.
 
-- Fonts: Inter for everything, JetBrains Mono for code and IDs. Both ship inside the package (`fonts.css`, imported by `base.css`), so nothing loads from outside. If the files fail, the stacks fall back to the system font.
+- Fonts: Geist for everything, Geist Mono for code and IDs. Both ship inside the package (`fonts.css`, imported by `base.css`), so nothing loads from outside. If the files fail, the stacks fall back to the system font.
 - Use a role, not loose sizes: `font: var(--mica-type-body)`. Roles set weight, size, line height and family together.
 
 | Role       | Token                 | Size   | Weight | Line height | Use                         |
