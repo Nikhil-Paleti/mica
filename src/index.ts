@@ -27,3 +27,4 @@ export {
   type ButtonSize,
   type ButtonVariant,
 } from "./lib/Button.svelte";
+export { default as TextField } from "./lib/TextField.svelte";

@@ -4,6 +4,7 @@
     Menu,
     Panel,
     Select,
+    TextField,
     type MenuItem,
     type SelectOption,
   } from "../src";
@@ -66,6 +67,9 @@
   let project: string | undefined = $state();
   let last = $state("Nothing yet");
   let saving = $state(false);
+  let title = $state("");
+  let notes = $state("");
+  let query = $state("");
   function save() {
     saving = true;
     setTimeout(() => {
@@ -288,6 +292,56 @@ const ids = ["WRK-41", "WRK-42"];</code
   </section>
 
   <section>
+    <h2>Text field</h2>
+    <div class="card fields">
+      <TextField
+        label="Title"
+        placeholder="Issue title"
+        bind:value={title}
+        required
+        error={title.trim() ? undefined : "Add a title"}
+      />
+      <TextField
+        label="Search"
+        hideLabel
+        type="search"
+        placeholder="Search issues"
+        bind:value={query}
+      >
+        {#snippet icon()}
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          >
+            <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+          </svg>
+        {/snippet}
+        {#snippet end()}<kbd>/</kbd>{/snippet}
+      </TextField>
+      <TextField
+        label="Estimate"
+        type="number"
+        size="sm"
+        value="3"
+        description="In points"
+      >
+        {#snippet end()}pts{/snippet}
+      </TextField>
+      <TextField label="Disabled" value="Read only here" disabled />
+      <TextField
+        label="Notes"
+        multiline
+        bind:value={notes}
+        placeholder="Anything else"
+        description="Markdown works"
+      />
+    </div>
+  </section>
+
+  <section>
     <h2>Panel</h2>
     <label class="check">
       <input type="checkbox" bind:checked={narrow} /> Narrow (header wraps)
@@ -350,6 +404,12 @@ const ids = ["WRK-41", "WRK-42"];</code
 </main>
 
 <style>
+  .fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: var(--mica-space-4);
+    align-items: start;
+  }
   main {
     display: flex;
     flex-direction: column;

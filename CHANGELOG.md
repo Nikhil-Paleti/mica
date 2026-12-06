@@ -8,6 +8,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `containKeys(handler)`: the same behavior as an attachment for custom layers.
 - `Button`: secondary, primary, ghost and danger; sm, md and lg; leading icon, icon-only with `label`, shortcut hint, `loading`, and `href` for links that look like buttons.
 - Token: `--mica-on-danger` for text on a danger fill.
+- `TextField`: labelled input or `multiline` textarea with `bind:value`, help text, error (sets `aria-invalid` and is read as the description), required mark, icon and end slot, sm/md/lg, and a visually hidden label option. Other input attributes pass through.
 
 ## 0.1.0
 
