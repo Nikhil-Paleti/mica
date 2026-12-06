@@ -18,7 +18,9 @@
   "svelte": "./src/index.ts",
   "files": [
     "src",
-    "!src/**/*.test.ts"
+    "!src/**/*.test.ts",
+    "!src/**/fixtures",
+    "!src/test-setup.ts"
   ],
   "sideEffects": [
     "**/*.css"

@@ -12,3 +12,10 @@ export {
 } from "./lib/floating";
 export { edge, step, typeahead } from "./lib/list";
 export { default as Select, type SelectOption } from "./lib/Select.svelte";
+export {
+  default as Menu,
+  type MenuAction,
+  type MenuItem,
+  type MenuSeparator,
+  type MenuTriggerProps,
+} from "./lib/Menu.svelte";
