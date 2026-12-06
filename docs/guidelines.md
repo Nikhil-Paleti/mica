@@ -82,7 +82,8 @@ From bottom to top: page, panels, sticky bars, dialogs, floating layers, toasts 
 
 ## Motion
 
-- Short and quiet: 100 ms for hover and press, 160 ms for opening layers, `--mica-ease`.
+- Short and quiet: 100 ms (`--mica-duration-fast`) for hover and press, 160 ms (`-base`) for menus and popovers, 240 ms (`-slow`) for dialogs, sheets and sidebars sliding in.
+- Easing: `--mica-ease` for hover, press and small moves; `--mica-ease-out` for things arriving; `--mica-ease-in` for things leaving, which should also be a little faster than they arrived.
 - Animate opacity and transform only.
 - Respect reduced motion; the tokens set durations to 0 for it.
 

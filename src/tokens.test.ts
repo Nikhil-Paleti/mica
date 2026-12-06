@@ -124,6 +124,21 @@ describe("elevation", () => {
   });
 });
 
+describe("motion", () => {
+  it("turns every duration off under reduced motion", () => {
+    const reduced = tokens.slice(tokens.indexOf("prefers-reduced-motion"));
+    const durations = [...defined].filter((n) =>
+      n.startsWith("--mica-duration-"),
+    );
+    expect(durations).toEqual([
+      "--mica-duration-fast",
+      "--mica-duration-base",
+      "--mica-duration-slow",
+    ]);
+    for (const name of durations) expect(reduced).toContain(`${name}: 0ms`);
+  });
+});
+
 describe("fonts", () => {
   it("ships every font file it references, with its license", () => {
     const files = [...fonts.matchAll(/url\("\.\/(fonts\/[^"]+)"\)/g)].map(

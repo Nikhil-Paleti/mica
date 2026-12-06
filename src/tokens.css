@@ -237,10 +237,14 @@
   --mica-control-lg: 40px;
   --mica-row: 30px;
 
-  /* Motion */
+  /* Motion. ease for hover, press and small moves; ease-out for things
+     arriving (layers opening), ease-in for things leaving. */
   --mica-ease: cubic-bezier(0.2, 0, 0, 1);
+  --mica-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --mica-ease-in: cubic-bezier(0.4, 0, 1, 1);
   --mica-duration-fast: 100ms;
   --mica-duration-base: 160ms;
+  --mica-duration-slow: 240ms;
 
   /* Layers, lowest to highest */
   --mica-z-panel: 10;
@@ -254,5 +258,6 @@
   :root {
     --mica-duration-fast: 0ms;
     --mica-duration-base: 0ms;
+    --mica-duration-slow: 0ms;
   }
 }
