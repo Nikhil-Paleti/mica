@@ -160,6 +160,22 @@ describe("layers", () => {
   });
 });
 
+describe("sizes", () => {
+  it("has icon sizes and layout widths", () => {
+    for (const name of [
+      "--mica-icon-sm",
+      "--mica-icon-md",
+      "--mica-icon-lg",
+      "--mica-icon-stroke",
+      "--mica-sidebar-width",
+      "--mica-header-height",
+      "--mica-content-width",
+      "--mica-page-width",
+    ])
+      expect([...defined]).toContain(name);
+  });
+});
+
 describe("fonts", () => {
   it("ships every font file it references, with its license", () => {
     const files = [...fonts.matchAll(/url\("\.\/(fonts\/[^"]+)"\)/g)].map(

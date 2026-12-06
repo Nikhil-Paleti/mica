@@ -79,6 +79,14 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Build a component in mica only when an app needs it, then use it everywhere.
 - Native controls that can't be styled the same on every platform (select, menus) are replaced; native inputs, checkboxes and buttons stay native with mica styles.
 - Sizes: controls 26 / 32 / 40 px (small, default, touch). Menu and list rows 30 px.
+- Icons: 14 px next to small text, 16 px by default, 20 px in empty states and on touch (`--mica-icon-sm`, `-md`, `-lg`). Stroke icons use a 1.5 px stroke (`--mica-icon-stroke`) and `currentColor`.
+
+## Layout
+
+- Sidebar 240 px (`--mica-sidebar-width`), top bar 48 px (`--mica-header-height`).
+- Reading text stays within `--mica-content-width` (720 px); whole pages within `--mica-page-width` (1200 px).
+- Breakpoints, as min-widths: `sm` 640px, `md` 900px, `lg` 1200px. CSS variables can't be used in `@media`, so write these numbers in stylesheets, and use `breakpoints` or `media("md")` from mica in code.
+- Below `sm`: one column, and the sidebar slides over the page. From `md`: the sidebar docks. From `lg`: a side panel can sit next to the content.
 - Radius: 6-7 for controls, 10 for menus and selects, 12 for panels, 14 for dialogs and the palette.
 - Show the shortcut next to the action, right aligned, in `--mica-text-2`.
 - Headers wrap before they overlap. A long title truncates; actions never cover each other.

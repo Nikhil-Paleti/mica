@@ -237,6 +237,19 @@
   --mica-control-lg: 40px;
   --mica-row: 30px;
 
+  /* Icons: sm inline with small text, md the default, lg in empty states
+     and touch targets. Stroke icons use --mica-icon-stroke. */
+  --mica-icon-sm: 14px;
+  --mica-icon-md: 16px;
+  --mica-icon-lg: 20px;
+  --mica-icon-stroke: 1.5px;
+
+  /* Layout */
+  --mica-sidebar-width: 240px;
+  --mica-header-height: 48px;
+  --mica-content-width: 720px;
+  --mica-page-width: 1200px;
+
   /* Motion. ease for hover, press and small moves; ease-out for things
      arriving (layers opening), ease-in for things leaving. */
   --mica-ease: cubic-bezier(0.2, 0, 0, 1);

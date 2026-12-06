@@ -10,6 +10,7 @@ export {
   type Placement,
   type Side,
 } from "./lib/floating";
+export { breakpoints, media, type Breakpoint } from "./lib/breakpoints";
 export { edge, step, typeahead } from "./lib/list";
 export { default as Select, type SelectOption } from "./lib/Select.svelte";
 export {
