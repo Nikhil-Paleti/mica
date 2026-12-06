@@ -11,3 +11,4 @@ export {
   type Side,
 } from "./lib/floating";
 export { edge, step, typeahead } from "./lib/list";
+export { default as Select, type SelectOption } from "./lib/Select.svelte";
