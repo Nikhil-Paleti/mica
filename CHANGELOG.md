@@ -11,6 +11,7 @@ First version.
 - Label colors: nine hues (`--mica-label-*`) with `-soft` backgrounds for tags, projects and avatars.
 - Elevation: `--mica-shadow-sm` and `--mica-shadow-lg` beside `--mica-shadow`, and `--mica-line-width` / `--mica-line-width-strong`; components use the line width token.
 - Motion: `--mica-duration-slow` (240 ms) for dialogs and sheets, and `--mica-ease-out` / `--mica-ease-in` for things arriving and leaving.
+- Layers: `--mica-z-sidebar` for an overlaid sidebar and `--mica-z-tooltip` as the top layer.
 - Type: font families (sans and mono), an 8-step size scale, weights, line heights, letter spacing, and type roles (`--mica-type-display` to `--mica-type-caption`, plus `--mica-type-code`) used as `font` shorthands.
 - Fonts: Inter and JetBrains Mono (variable, Latin and Latin Extended) ship inside the package in `fonts.css`, so apps load nothing from outside. OFL licenses in `src/fonts/`.
 - `base.css`: imports the fonts and sets page colors, body text, headings, links, code, `pre`, `kbd`, `hr` and the focus ring, all with zero specificity.

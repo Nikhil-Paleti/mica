@@ -139,6 +139,27 @@ describe("motion", () => {
   });
 });
 
+describe("layers", () => {
+  it("stacks layers in the order the guidelines give", () => {
+    const order = [
+      "panel",
+      "sticky",
+      "sidebar",
+      "dialog",
+      "popover",
+      "toast",
+      "tooltip",
+    ];
+    const z = order.map((name) => {
+      const m = tokens.match(new RegExp(`--mica-z-${name}: (\\d+);`));
+      expect(m, name).not.toBeNull();
+      return Number(m![1]);
+    });
+    expect(z).toEqual([...z].sort((a, b) => a - b));
+    expect(new Set(z).size).toBe(z.length);
+  });
+});
+
 describe("fonts", () => {
   it("ships every font file it references, with its license", () => {
     const files = [...fonts.matchAll(/url\("\.\/(fonts\/[^"]+)"\)/g)].map(

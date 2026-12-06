@@ -62,7 +62,10 @@ mica sets all type. Apps import `mica/base.css` and use the roles; they never lo
 
 ## Layers
 
-From bottom to top: page, panels, sticky bars, dialogs, floating layers, toasts (`--mica-z-*`).
+From bottom to top: page, panels, sticky bars, sidebar when it overlays the page, dialogs, floating layers, toasts, tooltips (`--mica-z-*`).
+
+- A docked sidebar sits in the page and needs no layer; `--mica-z-sidebar` is for a sidebar that slides over content on narrow screens.
+- Tooltips are the top layer so they can explain anything, including a toast or an open menu.
 
 - Page and panels are solid. Content never sits on glass, so nothing bleeds through.
 - Glass (`--mica-glass` + `--mica-glass-filter`) is only for floating layers: menus, selects, popovers, the command palette, toasts.

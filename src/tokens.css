@@ -249,9 +249,11 @@
   /* Layers, lowest to highest */
   --mica-z-panel: 10;
   --mica-z-sticky: 20;
+  --mica-z-sidebar: 30;
   --mica-z-dialog: 50;
   --mica-z-popover: 60;
   --mica-z-toast: 70;
+  --mica-z-tooltip: 80;
 }
 
 @media (prefers-reduced-motion: reduce) {
