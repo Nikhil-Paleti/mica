@@ -1,5 +1,6 @@
 // Public entry point.
 export {
+  containKeys,
   follow,
   onPressOutside,
   place,

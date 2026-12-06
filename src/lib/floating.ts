@@ -124,3 +124,22 @@ export function onPressOutside(
   document.addEventListener("pointerdown", listener, true);
   return () => document.removeEventListener("pointerdown", listener, true);
 }
+
+/**
+ * Attachment for an open layer: run `handler` on every key pressed inside
+ * it, then keep the key from reaching the app's own shortcuts on document
+ * or window. Chords with Cmd, Ctrl or Alt still pass, so app commands like
+ * Cmd+K keep working while a menu is open.
+ */
+export function containKeys(handler: (event: KeyboardEvent) => void) {
+  return (node: HTMLElement): (() => void) => {
+    const listener = (event: KeyboardEvent) => {
+      handler(event);
+      if (!event.metaKey && !event.ctrlKey && !event.altKey) {
+        event.stopPropagation();
+      }
+    };
+    node.addEventListener("keydown", listener);
+    return () => node.removeEventListener("keydown", listener);
+  };
+}

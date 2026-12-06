@@ -10,7 +10,7 @@
 
 <script lang="ts" generics="T">
   import type { Snippet } from "svelte";
-  import { follow, onPressOutside, portal } from "./floating";
+  import { containKeys, follow, onPressOutside, portal } from "./floating";
   import { edge, step, typeahead } from "./list";
 
   interface Props {
@@ -100,6 +100,7 @@
   function onTriggerKey(event: KeyboardEvent) {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
+      event.stopPropagation();
       show(event.key === "ArrowUp" ? "last" : "selected");
     }
   }
@@ -223,7 +224,12 @@
 </button>
 
 {#if open}
-  <div class="layer" bind:this={layer} {@attach portal}>
+  <div
+    class="layer"
+    bind:this={layer}
+    {@attach portal}
+    {@attach containKeys(onListKey)}
+  >
     {#if searchable}
       <input
         bind:this={search}
@@ -240,7 +246,6 @@
         autocomplete="off"
         spellcheck="false"
         oninput={onSearch}
-        onkeydown={onListKey}
       />
     {/if}
     <div
@@ -253,7 +258,6 @@
       aria-activedescendant={!searchable && active >= 0
         ? optionId(active)
         : undefined}
-      onkeydown={onListKey}
     >
       {#each shown as option, index (index)}
         {@const isSelected = Object.is(option.value, value)}

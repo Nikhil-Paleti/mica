@@ -20,7 +20,13 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { createAttachmentKey } from "svelte/attachments";
-  import { follow, onPressOutside, portal, type Align } from "./floating";
+  import {
+    containKeys,
+    follow,
+    onPressOutside,
+    portal,
+    type Align,
+  } from "./floating";
   import { edge, step, typeahead } from "./list";
 
   interface Props {
@@ -91,6 +97,7 @@
     onkeydown: (event: KeyboardEvent) => {
       if (event.key === "ArrowDown" || event.key === "ArrowUp") {
         event.preventDefault();
+        event.stopPropagation();
         show(event.key === "ArrowUp" ? "last" : "first");
       }
     },
@@ -164,7 +171,12 @@
 {@render trigger(triggerProps)}
 
 {#if open}
-  <div class="layer" bind:this={layer} {@attach portal}>
+  <div
+    class="layer"
+    bind:this={layer}
+    {@attach portal}
+    {@attach containKeys(onMenuKey)}
+  >
     <div
       bind:this={menu}
       id={menuId}
@@ -173,7 +185,6 @@
       aria-label={label}
       tabindex="-1"
       aria-activedescendant={active >= 0 ? itemId(active) : undefined}
-      onkeydown={onMenuKey}
     >
       {#each items as item, index (index)}
         {#if isAction(item)}

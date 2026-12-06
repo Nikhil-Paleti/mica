@@ -2,6 +2,11 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.2.0 (unreleased)
+
+- Fix: while a `Select` or `Menu` is open, its keys (typeahead, search typing, arrows, Enter, Escape, Tab) stop at the layer, so an app's single-key shortcuts on `document` or `window` no longer fire. Chords with Cmd, Ctrl or Alt still pass. Arrow keys that open them from the trigger stop there too.
+- `containKeys(handler)`: the same behavior as an attachment for custom layers.
+
 ## 0.1.0
 
 First version.

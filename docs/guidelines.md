@@ -103,6 +103,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 
 - Every interactive element is reachable by keyboard and shows `:focus-visible`.
 - Menus and selects follow the WAI-ARIA patterns: arrows move, Enter picks, Escape closes and returns focus.
+- An open layer owns the keyboard: the keys it handles, typeahead and search typing included, never reach the app's single-key shortcuts. Chords with Cmd, Ctrl or Alt still reach the app. Custom layers get this from `containKeys`.
 - Icon-only buttons get an `aria-label`.
 - Never use color alone to carry meaning; pair it with a label or shape.
 - Touch targets are at least 40 px on touch screens.
