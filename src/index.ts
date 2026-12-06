@@ -22,3 +22,8 @@ export {
   type MenuTriggerProps,
 } from "./lib/Menu.svelte";
 export { default as Panel } from "./lib/Panel.svelte";
+export {
+  default as Button,
+  type ButtonSize,
+  type ButtonVariant,
+} from "./lib/Button.svelte";

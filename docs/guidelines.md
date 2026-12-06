@@ -79,6 +79,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Build a component in mica only when an app needs it, then use it everywhere.
 - Native controls that can't be styled the same on every platform (select, menus) are replaced; native inputs, checkboxes and buttons stay native with mica styles.
 - Sizes: controls 26 / 32 / 40 px (small, default, touch). Menu and list rows 30 px.
+- Buttons: one `primary` per view, for the main action. `secondary` for the rest, `ghost` in toolbars and headers, `danger` only for an action that destroys something. Labels are verbs ("Save", "Delete issue"), not "OK". While an action runs, use `loading` rather than disabling, so the label and width stay. Icon-only buttons are `ghost` with a `label`.
 - Icons: 14 px next to small text, 16 px by default, 20 px in empty states and on touch (`--mica-icon-sm`, `-md`, `-lg`). Stroke icons use a 1.5 px stroke (`--mica-icon-stroke`) and `currentColor`.
 
 ## Layout

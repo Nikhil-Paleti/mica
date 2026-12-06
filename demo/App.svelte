@@ -1,5 +1,6 @@
 <script lang="ts">
   import {
+    Button,
     Menu,
     Panel,
     Select,
@@ -64,6 +65,14 @@
   let priority = $state(2);
   let project: string | undefined = $state();
   let last = $state("Nothing yet");
+  let saving = $state(false);
+  function save() {
+    saving = true;
+    setTimeout(() => {
+      saving = false;
+      last = "Saved";
+    }, 1200);
+  }
 
   const items: MenuItem[] = [
     { label: "Open", shortcut: "↵", onselect: () => (last = "Open") },
@@ -236,6 +245,44 @@ const ids = ["WRK-41", "WRK-42"];</code
           </button>
         {/snippet}
       </Menu>
+      <span class="muted">Last action: {last}</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Button</h2>
+    <div class="card row">
+      <Button variant="primary" loading={saving} onclick={save} shortcut="⌘↵">
+        Save
+      </Button>
+      <Button onclick={() => (last = "Cancel")}>Cancel</Button>
+      <Button variant="ghost" onclick={() => (last = "Ghost")}>Ghost</Button>
+      <Button variant="danger" onclick={() => (last = "Delete")}>Delete</Button>
+      <Button disabled>Disabled</Button>
+      <Button
+        variant="ghost"
+        label="Settings"
+        onclick={() => (last = "Settings")}
+      >
+        {#snippet icon()}
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+          >
+            <circle cx="12" cy="12" r="3" /><path
+              d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"
+            />
+          </svg>
+        {/snippet}
+      </Button>
+    </div>
+    <div class="card row">
+      <Button size="sm">Small</Button>
+      <Button>Default</Button>
+      <Button size="lg" variant="primary">Touch</Button>
       <span class="muted">Last action: {last}</span>
     </div>
   </section>
