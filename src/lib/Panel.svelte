@@ -107,7 +107,7 @@
     min-height: 0;
     overflow: hidden;
     isolation: isolate;
-    border: 1px solid var(--mica-line);
+    border: var(--mica-line-width) solid var(--mica-line);
     border-radius: var(--mica-radius-xl);
     background: var(--mica-surface);
     color: var(--mica-text);
@@ -124,7 +124,7 @@
     gap: var(--mica-space-2) var(--mica-space-3);
     min-height: 48px;
     padding: 10px var(--mica-space-4);
-    border-bottom: 1px solid var(--mica-line);
+    border-bottom: var(--mica-line-width) solid var(--mica-line);
   }
   .heading {
     display: flex;
@@ -189,6 +189,6 @@
     justify-content: flex-end;
     gap: var(--mica-space-2);
     padding: var(--mica-space-3) var(--mica-space-4);
-    border-top: 1px solid var(--mica-line);
+    border-top: var(--mica-line-width) solid var(--mica-line);
   }
 </style>

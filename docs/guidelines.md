@@ -66,7 +66,8 @@ From bottom to top: page, panels, sticky bars, dialogs, floating layers, toasts 
 
 - Page and panels are solid. Content never sits on glass, so nothing bleeds through.
 - Glass (`--mica-glass` + `--mica-glass-filter`) is only for floating layers: menus, selects, popovers, the command palette, toasts.
-- Shadows (`--mica-shadow`) are only for floating layers and dialogs.
+- Shadows come in three steps: `--mica-shadow-sm` for a control or card lifted off the page (rare; prefer a line), `--mica-shadow` for floating layers, `--mica-shadow-lg` for dialogs and the command palette.
+- Lines are `--mica-line-width` (1px). `--mica-line-width-strong` (2px) marks a selected or dragged item, never decoration.
 - Dialogs sit on `--mica-scrim` with a solid `--mica-raised` surface.
 - Floating layers render at the top level (fixed position) so a parent's overflow can't clip them.
 

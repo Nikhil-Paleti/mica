@@ -215,7 +215,7 @@
     min-width: 200px;
     max-width: min(320px, calc(100vw - 16px));
     padding: 5px;
-    border: 1px solid var(--mica-glass-line);
+    border: var(--mica-line-width) solid var(--mica-glass-line);
     border-radius: var(--mica-radius-lg);
     background: var(--mica-glass);
     -webkit-backdrop-filter: var(--mica-glass-filter);

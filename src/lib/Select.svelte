@@ -308,7 +308,7 @@
     min-width: 0;
     height: var(--mica-control-md);
     padding: 0 10px;
-    border: 1px solid var(--mica-line-strong);
+    border: var(--mica-line-width) solid var(--mica-line-strong);
     border-radius: var(--mica-radius-md);
     background: var(--mica-surface);
     color: var(--mica-text);
@@ -372,7 +372,7 @@
     min-width: 180px;
     max-width: min(360px, calc(100vw - 16px));
     padding: 5px;
-    border: 1px solid var(--mica-glass-line);
+    border: var(--mica-line-width) solid var(--mica-glass-line);
     border-radius: var(--mica-radius-lg);
     background: var(--mica-glass);
     -webkit-backdrop-filter: var(--mica-glass-filter);
@@ -389,7 +389,7 @@
     margin-bottom: var(--mica-space-1);
     padding: 0 var(--mica-space-2);
     border: 0;
-    border-bottom: 1px solid var(--mica-line);
+    border-bottom: var(--mica-line-width) solid var(--mica-line);
     background: transparent;
     color: var(--mica-text);
     font: inherit;

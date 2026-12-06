@@ -129,10 +129,19 @@
   --mica-glass-line: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 9%));
   --mica-glass-filter: blur(24px) saturate(1.6);
 
-  /* Elevation: floating layers and dialogs only */
+  /* Elevation. sm: a control or card lifted off the page. Default: floating
+     layers (menus, selects, popovers, toasts). lg: dialogs and the palette. */
+  --mica-shadow-sm: 0 1px 2px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 35%));
   --mica-shadow:
     0 1px 2px light-dark(rgb(0 0 0 / 5%), rgb(0 0 0 / 40%)),
     0 12px 32px light-dark(rgb(0 0 0 / 9%), rgb(0 0 0 / 55%));
+  --mica-shadow-lg:
+    0 2px 4px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 45%)),
+    0 24px 64px light-dark(rgb(0 0 0 / 16%), rgb(0 0 0 / 65%));
+
+  /* Line widths: hairlines everywhere, strong for selected or dragged things */
+  --mica-line-width: 1px;
+  --mica-line-width-strong: 2px;
 
   /* Focus */
   --mica-focus-outline: 2px solid var(--mica-accent);

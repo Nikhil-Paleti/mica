@@ -9,6 +9,7 @@ First version.
 - Tokens: light and dark from one set of `--mica-*` CSS variables (`light-dark()`), a 12-step neutral gray scale, one blue accent, state colors, glass and shadow for floating layers, radius, 4px spacing, control sizes, motion and layers. Theme follows the system, `data-theme` forces it.
 - State shades: `--mica-ok-*` and `--mica-warn-*` get `-solid`, `-text` and `-soft` like danger, plus `--mica-on-warn`.
 - Label colors: nine hues (`--mica-label-*`) with `-soft` backgrounds for tags, projects and avatars.
+- Elevation: `--mica-shadow-sm` and `--mica-shadow-lg` beside `--mica-shadow`, and `--mica-line-width` / `--mica-line-width-strong`; components use the line width token.
 - Type: font families (sans and mono), an 8-step size scale, weights, line heights, letter spacing, and type roles (`--mica-type-display` to `--mica-type-caption`, plus `--mica-type-code`) used as `font` shorthands.
 - Fonts: Inter and JetBrains Mono (variable, Latin and Latin Extended) ship inside the package in `fonts.css`, so apps load nothing from outside. OFL licenses in `src/fonts/`.
 - `base.css`: imports the fonts and sets page colors, body text, headings, links, code, `pre`, `kbd`, `hr` and the focus ring, all with zero specificity.

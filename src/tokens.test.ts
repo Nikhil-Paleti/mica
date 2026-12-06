@@ -111,6 +111,19 @@ describe("label colors", () => {
   });
 });
 
+describe("elevation", () => {
+  it("has three shadow steps and two line widths", () => {
+    for (const name of [
+      "--mica-shadow-sm",
+      "--mica-shadow",
+      "--mica-shadow-lg",
+      "--mica-line-width",
+      "--mica-line-width-strong",
+    ])
+      expect([...defined]).toContain(name);
+  });
+});
+
 describe("fonts", () => {
   it("ships every font file it references, with its license", () => {
     const files = [...fonts.matchAll(/url\("\.\/(fonts\/[^"]+)"\)/g)].map(

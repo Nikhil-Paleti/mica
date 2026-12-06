@@ -93,7 +93,7 @@ body {
   margin: 0;
   padding: var(--mica-space-3) var(--mica-space-4);
   overflow-x: auto;
-  border: 1px solid var(--mica-line);
+  border: var(--mica-line-width) solid var(--mica-line);
   border-radius: var(--mica-radius-lg);
   background: var(--mica-bg-subtle);
   tab-size: 2;
@@ -108,7 +108,7 @@ body {
 }
 
 :where(hr) {
-  height: 1px;
+  height: var(--mica-line-width);
   margin: 0;
   border: 0;
   background: var(--mica-line);
