@@ -1,0 +1,403 @@
+<script lang="ts">
+  import {
+    Menu,
+    Panel,
+    Select,
+    type MenuItem,
+    type SelectOption,
+  } from "../src";
+  import StatusRing from "./StatusRing.svelte";
+
+  type Theme = "system" | "light" | "dark";
+  let theme: Theme = $state("system");
+  $effect(() => {
+    const root = document.documentElement;
+    if (theme === "system") delete root.dataset.theme;
+    else root.dataset.theme = theme;
+  });
+
+  const themes: SelectOption<Theme>[] = [
+    { value: "system", label: "System" },
+    { value: "light", label: "Light" },
+    { value: "dark", label: "Dark" },
+  ];
+
+  const statuses: SelectOption<string>[] = [
+    { value: "backlog", label: "Backlog", hint: "1" },
+    { value: "todo", label: "Todo", hint: "2" },
+    { value: "progress", label: "In progress", hint: "3" },
+    { value: "review", label: "In review", hint: "4" },
+    { value: "done", label: "Done", hint: "5" },
+    { value: "canceled", label: "Canceled", disabled: true },
+  ];
+  const priorities: SelectOption<number>[] = [
+    { value: 0, label: "No priority", hint: "0" },
+    { value: 1, label: "Urgent", hint: "1" },
+    { value: 2, label: "High", hint: "2" },
+    { value: 3, label: "Medium", hint: "3" },
+    { value: 4, label: "Low", hint: "4" },
+  ];
+  const projects: SelectOption<string>[] = [
+    "slate v1",
+    "mica",
+    "tessera",
+    "Home server",
+    "Website",
+    "Garage",
+    "Travel video",
+    "Split keyboard",
+  ].map((name) => ({ value: name, label: name }));
+
+  let status = $state("progress");
+  let priority = $state(2);
+  let project: string | undefined = $state();
+  let last = $state("Nothing yet");
+
+  const items: MenuItem[] = [
+    { label: "Open", shortcut: "↵", onselect: () => (last = "Open") },
+    {
+      label: "Copy link",
+      shortcut: "⌘L",
+      onselect: () => (last = "Copy link"),
+    },
+    {
+      label: "Duplicate",
+      shortcut: "⌘D",
+      onselect: () => (last = "Duplicate"),
+    },
+    { label: "Archive", disabled: true, onselect: () => {} },
+    { separator: true },
+    {
+      label: "Move to project",
+      shortcut: "⇧M",
+      onselect: () => (last = "Move"),
+    },
+    { separator: true },
+    {
+      label: "Delete",
+      shortcut: "⌘⌫",
+      danger: true,
+      onselect: () => (last = "Delete"),
+    },
+  ];
+
+  const swatches = [
+    "bg",
+    "bg-subtle",
+    "line",
+    "line-strong",
+    "text-3",
+    "text-2",
+    "text",
+    "accent",
+    "danger-solid",
+    "ok",
+    "warn",
+  ];
+  const grays = Array.from({ length: 12 }, (_, i) => i + 1);
+
+  let narrow = $state(false);
+</script>
+
+<main>
+  <header class="top">
+    <div>
+      <h1>mica</h1>
+      <p>Shared tokens and components for slate, tessera and the site.</p>
+    </div>
+    <label class="field">
+      Theme
+      <Select label="Theme" options={themes} bind:value={theme} size="sm" />
+    </label>
+  </header>
+
+  <section>
+    <h2>Colors</h2>
+    <div class="swatches">
+      {#each swatches as name (name)}
+        <div class="swatch">
+          <span style="background: var(--mica-{name})"></span>
+          <code>{name}</code>
+        </div>
+      {/each}
+    </div>
+    <div class="scale">
+      {#each grays as step (step)}
+        <span style="background: var(--mica-gray-{step})" title="gray-{step}"
+        ></span>
+      {/each}
+    </div>
+  </section>
+
+  <section>
+    <h2>Select</h2>
+    <div class="card row">
+      <label class="field">
+        Status
+        <Select label="Status" options={statuses} bind:value={status}>
+          {#snippet icon(option)}<StatusRing status={option.value} />{/snippet}
+        </Select>
+      </label>
+      <label class="field">
+        Priority
+        <Select label="Priority" options={priorities} bind:value={priority} />
+      </label>
+      <label class="field">
+        Project (searchable)
+        <Select
+          label="Project"
+          options={projects}
+          bind:value={project}
+          placeholder="No project"
+          searchable
+          searchPlaceholder="Move to project…"
+        />
+      </label>
+      <label class="field">
+        Small
+        <Select label="Status" options={statuses} value="todo" size="sm" />
+      </label>
+      <label class="field">
+        Large (touch)
+        <Select label="Status" options={statuses} value="done" size="lg" />
+      </label>
+      <label class="field">
+        Disabled
+        <Select label="Status" options={statuses} value="todo" disabled />
+      </label>
+    </div>
+  </section>
+
+  <section>
+    <h2>Menu</h2>
+    <div class="card row">
+      <Menu label="Issue actions" {items}>
+        {#snippet trigger(props)}
+          <button {...props} class="button">Actions</button>
+        {/snippet}
+      </Menu>
+      <Menu label="More" {items} align="end">
+        {#snippet trigger(props)}
+          <button {...props} class="icon-button" aria-label="More">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="5" cy="12" r="1.8" /><circle
+                cx="12"
+                cy="12"
+                r="1.8"
+              /><circle cx="19" cy="12" r="1.8" />
+            </svg>
+          </button>
+        {/snippet}
+      </Menu>
+      <span class="muted">Last action: {last}</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>Panel</h2>
+    <label class="check">
+      <input type="checkbox" bind:checked={narrow} /> Narrow (header wraps)
+    </label>
+    <div class="stage">
+      <div class="behind">
+        {#each Array.from({ length: 8 }, (_, i) => i) as i (i)}
+          <div class="list-row">
+            <code>WRK-{40 + i}</code> A row behind the panel
+          </div>
+        {/each}
+      </div>
+      <Panel
+        element="aside"
+        title="WRK-41 Opaque issue panel, no bleed-through from the list behind"
+        onclose={() => (last = "Closed panel")}
+        style="position: absolute; top: 16px; right: 16px; bottom: 16px; width: {narrow
+          ? 300
+          : 520}px;"
+      >
+        {#snippet actions()}
+          <button class="button sm">Copy link</button>
+          <Menu label="Issue actions" {items} align="end">
+            {#snippet trigger(props)}
+              <button {...props} class="icon-button" aria-label="More">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                >
+                  <circle cx="5" cy="12" r="1.8" /><circle
+                    cx="12"
+                    cy="12"
+                    r="1.8"
+                  /><circle cx="19" cy="12" r="1.8" />
+                </svg>
+              </button>
+            {/snippet}
+          </Menu>
+        {/snippet}
+        <div class="props">
+          <span class="muted">Status</span>
+          <Select label="Status" options={statuses} bind:value={status}>
+            {#snippet icon(option)}<StatusRing
+                status={option.value}
+              />{/snippet}
+          </Select>
+          <span class="muted">Priority</span>
+          <Select label="Priority" options={priorities} bind:value={priority} />
+        </div>
+        <p>
+          The panel is solid and owns its stacking context, so the list behind
+          never shows through. Open a select near the bottom: the list floats
+          above the panel and can't be clipped by it.
+        </p>
+      </Panel>
+    </div>
+  </section>
+</main>
+
+<style>
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mica-space-10);
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: var(--mica-space-12) var(--mica-space-6);
+  }
+  .top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--mica-space-4);
+  }
+  h1 {
+    margin: 0;
+    font-size: var(--mica-font-size-2xl);
+    font-weight: var(--mica-weight-semibold);
+    letter-spacing: var(--mica-tracking-tight);
+    line-height: var(--mica-leading-tight);
+  }
+  h1 + p {
+    margin: var(--mica-space-1) 0 0;
+    color: var(--mica-text-2);
+  }
+  h2 {
+    margin: 0 0 var(--mica-space-3);
+    color: var(--mica-text-2);
+    font-size: var(--mica-font-size-sm);
+    font-weight: var(--mica-weight-medium);
+  }
+  .card {
+    padding: var(--mica-space-6);
+    border-radius: var(--mica-radius-xl);
+    background: var(--mica-bg-subtle);
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: var(--mica-space-4);
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    color: var(--mica-text-2);
+    font-size: var(--mica-font-size-sm);
+    font-weight: var(--mica-weight-medium);
+  }
+  .field :global(.trigger) {
+    width: 200px;
+  }
+  .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mica-space-3);
+  }
+  .swatch {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    width: 80px;
+  }
+  .swatch span {
+    height: 32px;
+    border: 1px solid var(--mica-line);
+    border-radius: var(--mica-radius-lg);
+  }
+  code {
+    color: var(--mica-text-2);
+    font: var(--mica-weight-medium) var(--mica-font-size-xs) /
+      var(--mica-leading) var(--mica-font-mono);
+  }
+  .scale {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    height: 24px;
+    margin-top: var(--mica-space-4);
+    overflow: hidden;
+    border: 1px solid var(--mica-line);
+    border-radius: var(--mica-radius-md);
+  }
+  .button {
+    height: var(--mica-control-md);
+    padding: 0 var(--mica-space-3);
+    border: 1px solid var(--mica-line-strong);
+    border-radius: var(--mica-radius-md);
+    background: var(--mica-surface);
+    color: var(--mica-text);
+    font: inherit;
+    font-weight: var(--mica-weight-medium);
+  }
+  .button.sm {
+    height: var(--mica-control-sm);
+    padding: 0 9px;
+    border-radius: var(--mica-radius-sm);
+    font-size: var(--mica-font-size-sm);
+  }
+  .icon-button {
+    display: grid;
+    place-items: center;
+    width: var(--mica-control-md);
+    height: var(--mica-control-md);
+    border: 0;
+    border-radius: var(--mica-radius-md);
+    background: var(--mica-hover);
+    color: var(--mica-text-2);
+  }
+  .muted {
+    color: var(--mica-text-2);
+  }
+  .check {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mica-space-2);
+    margin-bottom: var(--mica-space-3);
+  }
+  .stage {
+    position: relative;
+    height: 420px;
+    overflow: hidden;
+    border: 1px solid var(--mica-line);
+    border-radius: var(--mica-radius-xl);
+    background: var(--mica-bg);
+  }
+  .list-row {
+    display: flex;
+    align-items: center;
+    gap: var(--mica-space-3);
+    height: 38px;
+    padding: 0 var(--mica-space-4);
+    border-bottom: 1px solid var(--mica-line);
+  }
+  .props {
+    display: grid;
+    grid-template-columns: 80px minmax(0, 220px);
+    align-items: center;
+    gap: var(--mica-space-2) var(--mica-space-3);
+  }
+  p {
+    color: var(--mica-text-2);
+  }
+</style>

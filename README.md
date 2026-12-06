@@ -10,6 +10,7 @@ Shared design tokens, guidelines and Svelte 5 components for my apps (slate, tes
 
 ```sh
 npm install
+npm run dev     # playground with every component, light and dark
 npm run check   # svelte-check, warnings fail
 npm run lint    # prettier
 npm test        # vitest

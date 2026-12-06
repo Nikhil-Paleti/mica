@@ -26,6 +26,8 @@
     "**/*.css"
   ],
   "scripts": {
+    "dev": "vite demo",
+    "build": "vite build demo",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "lint": "prettier --check .",
     "format": "prettier --write .",
