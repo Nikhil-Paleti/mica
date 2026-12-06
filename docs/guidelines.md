@@ -56,6 +56,7 @@ mica sets all type. Apps import `mica/base.css` and use the roles; they never lo
 - Grays do almost everything. Steps 1-2 backgrounds, 3-5 fills, 6-8 lines, 9-12 text.
 - Blue (`--mica-accent`) marks the primary action, selection and focus. One primary button per view.
 - Red, green and amber mean state only (danger, done, warning), never decoration.
+- Each state has four shades: the plain token for icons, `-solid` for filled badges and buttons, `-text` for words on the page, `-soft` for a tinted background behind them. Amber is light, so text on `--mica-warn-solid` uses `--mica-on-warn`.
 - Prefer a thin line (`--mica-line`) to a shadow to separate things.
 
 ## Layers

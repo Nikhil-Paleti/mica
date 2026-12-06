@@ -67,7 +67,14 @@
   --mica-danger-text: light-dark(#c4272d, #ff8589);
   --mica-danger-soft: light-dark(rgb(229 72 77 / 10%), rgb(229 72 77 / 16%));
   --mica-ok: light-dark(#218358, #3dd68c);
+  --mica-ok-solid: #30a46c;
+  --mica-ok-text: light-dark(#1e7a52, #4ee09c);
+  --mica-ok-soft: light-dark(rgb(48 164 108 / 11%), rgb(48 164 108 / 18%));
   --mica-warn: light-dark(#c26b00, #ffa057);
+  --mica-warn-solid: #ffb224;
+  --mica-on-warn: #2b1a00;
+  --mica-warn-text: light-dark(#a35b00, #ffc062);
+  --mica-warn-soft: light-dark(rgb(255 178 36 / 16%), rgb(255 178 36 / 14%));
 
   /* Glass: floating layers only (menus, selects, popovers, palette, toasts) */
   --mica-glass: light-dark(rgb(255 255 255 / 74%), rgb(32 32 36 / 74%));

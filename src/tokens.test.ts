@@ -69,6 +69,14 @@ describe("tokens", () => {
   });
 });
 
+describe("state colors", () => {
+  it("gives danger, ok and warn the same set of shades", () => {
+    for (const state of ["danger", "ok", "warn"])
+      for (const shade of ["", "-solid", "-text", "-soft"])
+        expect([...defined]).toContain(`--mica-${state}${shade}`);
+  });
+});
+
 describe("fonts", () => {
   it("ships every font file it references, with its license", () => {
     const files = [...fonts.matchAll(/url\("\.\/(fonts\/[^"]+)"\)/g)].map(
