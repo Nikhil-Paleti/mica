@@ -28,33 +28,39 @@ const options = [
 
 describe("open layers keep their keys", () => {
   it("Select: typeahead, arrows, Enter and Escape stay inside", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
     render(Select<string>, { props: { options, label: "Pick" } });
-    await user.click(screen.getByRole("button"));
+    await user.click(screen.getByRole("combobox"));
+    await screen.findByRole("listbox");
     const { onDocument, onWindow } = listen();
     await user.keyboard("c{ArrowDown}{ArrowUp}{Enter}");
-    await user.click(screen.getByRole("button"));
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+    await user.click(screen.getByRole("combobox"));
+    await screen.findByRole("listbox");
     await user.keyboard("{Escape}");
     expect(onDocument).not.toHaveBeenCalled();
     expect(onWindow).not.toHaveBeenCalled();
   });
 
   it("Select: search typing stays inside", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
     render(Select<string>, {
       props: { options, label: "Pick", searchable: true },
     });
     await user.click(screen.getByRole("button"));
+    const search = await screen.findByRole("combobox");
+    await waitFor(() => expect(search).toHaveFocus());
     const { onDocument } = listen();
     await user.keyboard("br");
-    expect(screen.getByRole("combobox")).toHaveValue("br");
+    expect(search).toHaveValue("br");
     expect(onDocument).not.toHaveBeenCalled();
   });
 
   it("Select: shortcut chords with Cmd or Ctrl still reach the app", async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
     render(Select<string>, { props: { options, label: "Pick" } });
-    await user.click(screen.getByRole("button"));
+    await user.click(screen.getByRole("combobox"));
+    await screen.findByRole("listbox");
     const { onDocument } = listen();
     await user.keyboard("{Meta>}k{/Meta}");
     expect(onDocument).toHaveBeenCalled();
@@ -63,10 +69,10 @@ describe("open layers keep their keys", () => {
   it("Select: arrow keys that open it from the trigger stay inside", async () => {
     const user = userEvent.setup();
     render(Select<string>, { props: { options, label: "Pick" } });
-    screen.getByRole("button").focus();
+    screen.getByRole("combobox").focus();
     const { onDocument } = listen();
     await user.keyboard("{ArrowDown}");
-    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    expect(await screen.findByRole("listbox")).toBeInTheDocument();
     expect(onDocument).not.toHaveBeenCalled();
   });
 

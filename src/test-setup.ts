@@ -91,3 +91,10 @@ if (typeof document !== "undefined") {
     get: () => window.innerHeight,
   });
 }
+
+// Pointer capture, which Bits UI's Select uses, isn't in jsdom either.
+if (typeof Element !== "undefined") {
+  Element.prototype.hasPointerCapture ??= () => false;
+  Element.prototype.setPointerCapture ??= () => {};
+  Element.prototype.releasePointerCapture ??= () => {};
+}

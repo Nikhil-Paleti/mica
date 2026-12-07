@@ -9,13 +9,13 @@ const labelFor = (control: HTMLElement) =>
 describe("visible labels", () => {
   it("shows a Select's label above it, pointing at the trigger", () => {
     render(FieldHarness);
-    const trigger = screen.getByRole("button", { name: "Status: Todo" });
+    const trigger = screen.getByRole("combobox", { name: "Status: Todo" });
     expect(labelFor(trigger)).toHaveTextContent("Status");
   });
 
   it("keeps the label hidden unless asked", () => {
     render(FieldHarness);
-    const trigger = screen.getByRole("button", { name: "Quiet" });
+    const trigger = screen.getByRole("combobox", { name: "Quiet" });
     expect(labelFor(trigger)).toBeNull();
     expect(trigger.closest(".mica-field")).toBeNull();
   });
@@ -23,7 +23,7 @@ describe("visible labels", () => {
   it("opens the Select from its label, like a native one", async () => {
     render(FieldHarness);
     await userEvent.setup().click(screen.getByText("Status"));
-    expect(screen.getByRole("listbox")).toBeTruthy();
+    expect(await screen.findByRole("listbox")).toBeTruthy();
   });
 
   it("shows a DateField's label", () => {
