@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Progress } from "bits-ui";
   import { colorValue } from "./color";
 
   interface Props {
@@ -27,17 +28,13 @@
   const fill = $derived(colorValue(color));
 </script>
 
-<div
-  class="bar {size} {className}"
-  role="progressbar"
-  aria-label={label}
-  aria-valuemin={0}
-  aria-valuemax={max}
-  aria-valuenow={clamped}
-  style:--fill={fill}
->
-  <span class="fill" style:transform="scaleX({ratio})"></span>
-</div>
+<Progress.Root value={clamped} {max} aria-label={label}>
+  {#snippet child({ props })}
+    <div {...props} class="bar {size} {className}" style:--fill={fill}>
+      <span class="fill" style:transform="scaleX({ratio})"></span>
+    </div>
+  {/snippet}
+</Progress.Root>
 
 <style>
   .bar {
@@ -46,7 +43,8 @@
     height: 6px;
     overflow: hidden;
     border-radius: var(--mica-radius-full);
-    background: var(--mica-gray-4);
+    background: color-mix(in srgb, var(--mica-text) 10%, transparent);
+    box-shadow: var(--mica-shadow-mini-inset);
   }
   .sm {
     height: 4px;
