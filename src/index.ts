@@ -57,3 +57,4 @@ export { default as Subhead } from "./lib/Subhead.svelte";
 export { default as Sidebar } from "./lib/Sidebar.svelte";
 export { default as NavSection } from "./lib/NavSection.svelte";
 export { default as NavItem } from "./lib/NavItem.svelte";
+export { default as TabBar, type Tab } from "./lib/TabBar.svelte";

@@ -20,6 +20,7 @@
   import EmptyDemo from "./v3/EmptyDemo.svelte";
   import HeaderDemo from "./v3/HeaderDemo.svelte";
   import SidebarDemo from "./v3/SidebarDemo.svelte";
+  import TabBarDemo from "./v3/TabBarDemo.svelte";
 
   type Theme = "system" | "light" | "dark";
   let theme: Theme = $state("system");
@@ -478,6 +479,7 @@ const ids = ["WRK-41", "WRK-42"];</code
   <EmptyDemo />
   <HeaderDemo />
   <SidebarDemo />
+  <TabBarDemo />
 </main>
 
 <style>
