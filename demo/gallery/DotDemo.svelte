@@ -20,7 +20,7 @@
 
 <Section
   title="Status dot and stats"
-  note="StatusDot shows a state that changes on its own (sync, connection, a service) with a word for it; `live` announces changes. Stat is one number with its label, a change and a line under it."
+  note="StatusDot shows a state that changes on its own (sync, connection, a service) with a word for it; `live` announces changes. A label cut short by its space, or hidden, shows whole in a tooltip. Stat is one number with its label, a change and a line under it."
 >
   <div class="v3-stack">
     <div class="v3-row">
@@ -39,6 +39,9 @@
       </button>
       <StatusDot {state} label={words[state]} live />
       <StatusDot {state} label={words[state]} hideLabel size="sm" />
+      <span class="narrow">
+        <StatusDot state="warn" label="Sync delayed: the server is slow" />
+      </span>
     </div>
     <div class="stats">
       <Stat
@@ -61,6 +64,10 @@
 </Section>
 
 <style>
+  .narrow {
+    display: flex;
+    width: 120px;
+  }
   .stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));

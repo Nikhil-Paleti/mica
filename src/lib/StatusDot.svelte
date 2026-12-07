@@ -4,12 +4,14 @@
 </script>
 
 <script lang="ts">
+  import Tooltip, { type TooltipTriggerProps } from "./Tooltip.svelte";
+
   interface Props {
     /** ok green, busy pulsing accent, warn amber, error red, off gray. */
     state: DotState;
     /** What the state means here ("Synced", "Offline"). Read by screen readers; shown unless `hideLabel`. */
     label: string;
-    /** Show only the dot; the label still names it, and shows as a tooltip. */
+    /** Show only the dot; the label still names it, and shows as a tooltip. A label cut short by its space shows as a tooltip too. */
     hideLabel?: boolean;
     /** Announce changes politely, for states that change on their own (sync, connection). */
     live?: boolean;
@@ -18,24 +20,61 @@
   }
 
   let {
-    state,
+    state: dotState,
     label,
     hideLabel = false,
     live = false,
     size = "md",
     class: className = "",
   }: Props = $props();
+
+  let text: HTMLElement | null = $state(null);
+  /** The label doesn't fit and ends in an ellipsis. */
+  let cut = $state(false);
+  $effect(() => {
+    void label;
+    if (!text || hideLabel) {
+      cut = false;
+      return;
+    }
+    const el = text;
+    const check = () => (cut = el.scrollWidth > el.clientWidth + 0.5);
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(el);
+    return () => observer.disconnect();
+  });
+
+  /**
+   * The label is already the element's text, so the tooltip only shows it
+   * to the eye: no tab stop of its own and no second description.
+   */
+  function quiet(props: TooltipTriggerProps): TooltipTriggerProps {
+    const {
+      tabindex: _tabindex,
+      "aria-describedby": _describedby,
+      ...rest
+    } = props;
+    return rest;
+  }
 </script>
 
-<span
-  class="mica-status-dot {state} {size} {className}"
-  role={live ? "status" : undefined}
-  title={hideLabel ? label : undefined}
-  data-state={state}
->
-  <i class="dot" aria-hidden="true"></i>
-  <span class="text" class:hidden={hideLabel}>{label}</span>
-</span>
+<Tooltip content={label} disabled={!hideLabel && !cut}>
+  {#snippet trigger(props)}
+    <span
+      {...quiet(props)}
+      class="mica-status-dot {dotState} {size} {className}"
+      role={live ? "status" : undefined}
+      data-state={dotState}
+      data-cut={cut || undefined}
+    >
+      <i class="dot" aria-hidden="true"></i>
+      <span class="text" class:hidden={hideLabel} bind:this={text}>
+        {label}
+      </span>
+    </span>
+  {/snippet}
+</Tooltip>
 
 <style>
   .mica-status-dot {
