@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Avatar } from "bits-ui";
   import type { Snippet } from "svelte";
   import { colorValue } from "./color";
   import Icon from "./Icon.svelte";
@@ -57,7 +58,21 @@
   {:else if icon}
     <Icon name={icon} size={Math.round(px * 0.6)} />
   {:else if src}
-    <img {src} alt="" />
+    <!-- The letter shows until the image loads, and stays if it fails. -->
+    <Avatar.Root>
+      {#snippet child({ props })}
+        <span {...props} class="avatar">
+          <Avatar.Image {src} alt="">
+            {#snippet child({ props })}<img {...props} alt="" />{/snippet}
+          </Avatar.Image>
+          <Avatar.Fallback>
+            {#snippet child({ props })}
+              <span {...props} class="letter">{letter}</span>
+            {/snippet}
+          </Avatar.Fallback>
+        </span>
+      {/snippet}
+    </Avatar.Root>
   {:else}
     <span class="letter">{letter}</span>
   {/if}
@@ -93,6 +108,12 @@
     height: 100%;
   }
   .glyph :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+  .avatar {
+    display: grid;
+    place-items: center;
     width: 100%;
     height: 100%;
   }
