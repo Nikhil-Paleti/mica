@@ -34,8 +34,9 @@ describe("DateField", () => {
     await waitFor(() => expect(today).toHaveFocus());
     await user.keyboard("{ArrowRight}{ArrowDown}{Enter}");
     expect(screen.getByText(/date 2026-12-15/)).toBeTruthy();
-    expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("button", { name: /Due date/ })).toHaveFocus();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    const trigger = screen.getByRole("button", { name: /Due date/ });
+    await waitFor(() => expect(trigger).toHaveFocus());
   });
 
   it("offers shortcuts and Clear", async () => {
