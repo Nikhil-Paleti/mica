@@ -12,6 +12,7 @@
   import StatusRing from "./StatusRing.svelte";
   import KbdDemo from "./v3/KbdDemo.svelte";
   import BadgeDemo from "./v3/BadgeDemo.svelte";
+  import ProgressDemo from "./v3/ProgressDemo.svelte";
 
   type Theme = "system" | "light" | "dark";
   let theme: Theme = $state("system");
@@ -462,6 +463,7 @@ const ids = ["WRK-41", "WRK-42"];</code
   </section>
   <KbdDemo />
   <BadgeDemo />
+  <ProgressDemo />
 </main>
 
 <style>

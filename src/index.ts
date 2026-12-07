@@ -32,3 +32,5 @@ export { default as Dialog } from "./lib/Dialog.svelte";
 export { default as Kbd } from "./lib/Kbd.svelte";
 export { colorValue, labelHues, type LabelHue } from "./lib/color";
 export { default as Badge, type BadgeColor } from "./lib/Badge.svelte";
+export { default as ProgressBar } from "./lib/ProgressBar.svelte";
+export { default as ProgressRing } from "./lib/ProgressRing.svelte";

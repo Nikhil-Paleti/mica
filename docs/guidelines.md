@@ -85,6 +85,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Icons: 14 px next to small text, 16 px by default, 20 px in empty states and on touch (`--mica-icon-sm`, `-md`, `-lg`). Stroke icons use a 1.5 px stroke (`--mica-icon-stroke`) and `currentColor`.
 - Keyboard hints: draw keys with `Kbd`, one cap per key, using the platform's symbols (⌘ ⇧ ⌥ on Apple devices, Ctrl elsewhere). `solid` inside menus and buttons, `outline` in running text.
 - Badges: labels, tags and small states. `dot` (default) for labels in lists, `soft` for a state that needs to stand out, `outline` for neutral facts. Pick colors from the nine label hues by name; never use danger, ok or warn colors for labels. A removable badge's button is named "Remove Bug", not "x".
+- Progress: a `ProgressBar` where there is room (a project header, a checklist), a `ProgressRing` inline in rows and next to titles. Show the numbers beside it ("12 of 31") when they matter; the bar alone is only a glance.
 
 ## Layout
 

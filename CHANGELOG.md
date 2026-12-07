@@ -7,6 +7,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - Guidelines: [interaction patterns](docs/patterns.md) for creating things (one global New menu, C, "New X" in headers and empty states, quick-add first), navigation, page headers, empty states, confirmations and undo, and shared keyboard shortcuts.
 - `Kbd`: keyboard keys drawn as caps (`["⌘", "K"]`), solid or outline, sm/md, read aloud as words ("Command K").
 - `Badge`: a label or tag in any of the nine label hues (or any CSS color), as a dot, soft or outline chip, sm/md, with an icon and an optional remove button. `labelHues` and `colorValue()` exported for apps that draw their own colored things.
+- `ProgressBar` and `ProgressRing`: how much of something is done, as a bar (sm/md) or a small ring for rows and headers, in the accent or a label hue, with `progressbar` semantics.
 
 ## 0.2.0
 
