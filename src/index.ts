@@ -43,6 +43,10 @@ export {
   default as Popover,
   type PopoverTriggerProps,
 } from "./lib/Popover.svelte";
+export {
+  default as Accordion,
+  type AccordionItem,
+} from "./lib/Accordion.svelte";
 export { default as Slider } from "./lib/Slider.svelte";
 export { default as Tabs, type TabItem } from "./lib/Tabs.svelte";
 export {

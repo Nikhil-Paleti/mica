@@ -1,4 +1,5 @@
 import type { Component } from "svelte";
+import AccordionDemo from "./AccordionDemo.svelte";
 import BadgeDemo from "./BadgeDemo.svelte";
 import BoardDemo from "./BoardDemo.svelte";
 import ButtonDemo from "./ButtonDemo.svelte";
@@ -109,6 +110,7 @@ export const groups: Group[] = [
       e("tree-row", "TreeRow", TreeDemo),
       e("board", "Board", BoardDemo),
       e("card-disclosure", "CardDisclosure", DisclosureDemo),
+      e("accordion", "Accordion", AccordionDemo),
       e("parent-line", "ParentLine", ParentLineDemo),
     ],
   },
