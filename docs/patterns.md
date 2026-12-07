@@ -1,0 +1,59 @@
+# Interaction patterns
+
+How common jobs work in every app built on mica, so the same action is found in the same place and behaves the same way. The [guidelines](guidelines.md) say how things look; this page says where they go and how they act. When an app needs a pattern this page doesn't cover, add it here first.
+
+## Creating things
+
+Every app creates things the same three ways, and each one opens the same dialog.
+
+- **One global "New".** The sidebar has one "New" button near the top. It opens a small `Menu` listing everything the app can create ("Issue", "Project", "Habit"), most common first, each with its shortcut. There is no second create button elsewhere in the sidebar, and no page-specific create action hides inside it.
+- **C creates the most common thing.** Pressing C anywhere outside a text field opens the quick-add for the app's most common item (an issue in slate). Other items get a two-key shortcut shown in the "New" menu, such as `N` then `P` for a project. The "New" menu, the command palette and the page header all show the same shortcut.
+- **"New X" where the list is.** Each list page (projects, habits) has a "New project" `Button` in its `PageHeader` actions, `secondary` unless creating is the page's main job. The same action sits in the page's `EmptyState`, as its `primary` button, so a new person sees it without looking for it.
+- **Quick-add first.** Creating opens a headerless `Dialog` (`headerless`, near the top of the screen): one title field with focus in it, the few properties people set most often as small controls under it, and Enter to save. A "More options" link opens the full dialog with everything typed so far carried over. Cmd+Enter saves and keeps the quick-add open for the next one.
+- **Where it lands.** A new item is created in the context it was started from (the project page creates in that project, the board column in that status) and shows up in place, focused or selected, without a full reload. A toast confirms only when the new item isn't visible from where the person is, with "Open" as its action.
+
+## Navigation
+
+- **Sidebar on wide screens, tab bar on phones.** The `Sidebar` holds the app's places in `NavSection`s: the global "New" and search at the top, the main places next (Inbox, My issues, Today), then the person's own lists (projects, spaces). A `NavItem` shows a count only for things waiting on the person, never a total. Below 760 px the sidebar becomes an overlay opened from the header, and the four most used places move to the `TabBar`.
+- **The command palette reaches everything.** Cmd+K (Ctrl+K elsewhere) opens the `CommandPalette` from anywhere, including inside a panel. It lists places ("Go to"), actions ("Create issue") and items by name. Every action in a menu, header or shortcut also exists in the palette, under the same words.
+- **One way back.** Opening an item from a list shows it in a `Panel` beside the list on wide screens and as its own page on phones. Escape or the panel's close button returns to the list with the same row selected and scrolled into view. The browser's back button does the same.
+- **The URL says where you are.** Every place and every open item has its own URL, so a reload, a link or a new tab shows the same thing.
+
+## Page headers
+
+- Every page starts with a `PageHeader`: the page's name as the one `h1`, a breadcrumb when the page sits inside something else ("Work / Website redesign"), and actions on the right.
+- Actions run left to right: view controls (a `SegmentedControl` for list or board, filters), then a "More" ghost button with a `Menu` for everything else, then the page's "New X" last, at the right edge. Keep it to those three groups. On narrow screens the header wraps rather than hiding actions.
+- Groups inside a page use a `Subhead`, with its count and its own small actions.
+
+## Empty states
+
+- An empty list says what goes there and how to add the first one: `EmptyState` with a short title ("No projects yet"), one line on what a project is for, and the same "New project" action as the header, as its `primary` button.
+- An empty result of a search or filter says so and offers to clear it ("No issues match these filters", "Clear filters"), not a create action.
+- A list that is empty because the work is done says that kindly and plainly ("Nothing left for today"), with no action. Use the `inline` variant inside a group or a board column.
+
+## Confirmations and destructive actions
+
+- **Prefer undo to asking.** Archiving, moving, completing and deleting a single item happen at once and show a toast with "Undo" for eight seconds. Nothing is asked first.
+- **Ask only when undo can't work.** Deleting many items at once, deleting something other people use, or anything that can't be restored gets an `alert` `Dialog`: the title names the thing ("Delete 12 issues?"), one line says what is lost, and the buttons are "Cancel" and a `danger` button that repeats the verb ("Delete issues"). Focus starts on "Cancel".
+- **Never ask twice.** An action confirmed in a dialog doesn't also get an undo toast saying the same thing; it gets a plain toast ("12 issues deleted") only when the result isn't visible.
+- **Failures stay.** A failed save or sync shows a `problem` toast that stays until dismissed and says what to do ("Couldn't save. Check your connection and try again", with "Retry"). The item stays as the person left it, marked as not saved.
+
+## Keyboard
+
+The same keys do the same things in every app. Single-letter shortcuts only fire outside text fields, and never while a menu, dialog or palette is open.
+
+| Keys               | Does                                                                         |
+| ------------------ | ---------------------------------------------------------------------------- |
+| Cmd/Ctrl+K         | Command palette                                                              |
+| C                  | Quick-add the most common item                                               |
+| /                  | Focus search or the list's filter                                            |
+| Up, Down (or J, K) | Move through a list                                                          |
+| Enter              | Open the selected item                                                       |
+| Escape             | Close the top layer: menu, then dialog, then panel; then clear the selection |
+| Shift+arrows       | Move the focused card on a board, or a row in an ordered list                |
+| X                  | Select the focused row, for bulk actions                                     |
+| Cmd/Ctrl+Enter     | Save a dialog or a comment                                                   |
+| ?                  | Show all shortcuts                                                           |
+
+- Show shortcuts where people look for actions: in `Menu` items, in the "New" menu, in the palette and on `Button` `shortcut` hints, drawn with `Kbd`. Use the platform's symbols (⌘ on Apple devices, Ctrl elsewhere).
+- Every shortcut has a visible way to do the same thing with a pointer. A shortcut is a faster path, never the only one.

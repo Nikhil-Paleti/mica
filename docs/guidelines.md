@@ -1,6 +1,6 @@
 # mica guidelines
 
-The rules every app follows. Short on purpose: if a rule isn't here, choose the simpler option.
+The rules every app follows. Short on purpose: if a rule isn't here, choose the simpler option. Where actions go and how they behave is in [interaction patterns](patterns.md).
 
 ## Principles
 
