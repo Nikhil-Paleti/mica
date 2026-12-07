@@ -1,5 +1,7 @@
-import { render, screen } from "@testing-library/svelte";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen } from "@testing-library/svelte";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import RingHarness from "./fixtures/RingHarness.svelte";
 import ProgressBar from "./ProgressBar.svelte";
 import ProgressRing from "./ProgressRing.svelte";
 
@@ -47,5 +49,91 @@ describe("ProgressRing", () => {
     expect(
       container.querySelector(".done")!.getAttribute("stroke-dasharray"),
     ).toMatch(/^0 /);
+  });
+});
+
+describe("ProgressRing with press actions", () => {
+  it("is a button named by its label that presses on click", async () => {
+    const onpress = vi.fn();
+    const { container } = render(RingHarness, { props: { onpress } });
+    const button = screen.getByRole("button", { name: "Read" });
+    expect(button.getAttribute("data-value")).toBe("2");
+    expect(container.querySelector("[data-center]")).not.toBeNull();
+    await userEvent.setup().click(button);
+    expect(onpress).toHaveBeenCalledOnce();
+  });
+
+  it("calls onlongpress after a hold, and the click after it does nothing", async () => {
+    vi.useFakeTimers();
+    try {
+      const onpress = vi.fn();
+      const onlongpress = vi.fn();
+      render(RingHarness, { props: { onpress, onlongpress } });
+      const button = screen.getByRole("button");
+      await fireEvent.pointerDown(button, { button: 0 });
+      vi.advanceTimersByTime(499);
+      expect(onlongpress).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(1);
+      expect(onlongpress).toHaveBeenCalledOnce();
+      await fireEvent.pointerUp(button);
+      await fireEvent.click(button);
+      expect(onpress).not.toHaveBeenCalled();
+      // The next ordinary tap presses again.
+      await fireEvent.pointerDown(button, { button: 0 });
+      await fireEvent.pointerUp(button);
+      await fireEvent.click(button);
+      expect(onpress).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("a short tap is only a press", async () => {
+    vi.useFakeTimers();
+    try {
+      const onpress = vi.fn();
+      const onlongpress = vi.fn();
+      render(RingHarness, { props: { onpress, onlongpress } });
+      const button = screen.getByRole("button");
+      await fireEvent.pointerDown(button, { button: 0 });
+      vi.advanceTimersByTime(200);
+      await fireEvent.pointerUp(button);
+      await fireEvent.click(button);
+      vi.advanceTimersByTime(1000);
+      expect(onpress).toHaveBeenCalledOnce();
+      expect(onlongpress).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("long-presses from the keyboard and on right-click, and says how", async () => {
+    const onpress = vi.fn();
+    const onlongpress = vi.fn();
+    render(RingHarness, {
+      props: { onpress, onlongpress, longPressLabel: "Skip today" },
+    });
+    const button = screen.getByRole("button", { name: "Read" });
+    expect(button).toHaveAccessibleDescription(
+      "Skip today: hold, or Shift+Enter",
+    );
+    expect(button.getAttribute("aria-keyshortcuts")).toBe("Shift+Enter");
+    button.focus();
+    const user = userEvent.setup();
+    await user.keyboard("{Shift>}{Enter}{/Shift}");
+    expect(onlongpress).toHaveBeenCalledOnce();
+    expect(onpress).not.toHaveBeenCalled();
+    await user.keyboard("{Enter}");
+    expect(onpress).toHaveBeenCalledOnce();
+    await fireEvent.contextMenu(button, { button: 2 });
+    expect(onlongpress).toHaveBeenCalledTimes(2);
+    await user.click(button);
+    expect(onpress).toHaveBeenCalledTimes(2);
+  });
+
+  it("stays a plain progressbar with no actions", () => {
+    render(RingHarness);
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.getByRole("progressbar", { name: "Read" })).toBeTruthy();
   });
 });
