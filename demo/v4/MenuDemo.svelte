@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Menu, type MenuItem } from "../../src";
+  import { Button, Menu, type MenuItem } from "../../src";
   import Section from "../v3/Section.svelte";
 
   let showDone = $state(true);
@@ -39,7 +39,7 @@
   <div class="v3-row">
     <Menu {items} label="View options">
       {#snippet trigger(props)}
-        <button {...props} class="trigger">View</button>
+        <Button {...props}>View</Button>
       {/snippet}
     </Menu>
     <span class="v3-muted">
@@ -49,15 +49,3 @@
     </span>
   </div>
 </Section>
-
-<style>
-  .trigger {
-    height: var(--mica-control-md);
-    padding: 0 var(--mica-space-3);
-    border: var(--mica-line-width) solid var(--mica-line-strong);
-    border-radius: var(--mica-radius-md);
-    background: var(--mica-surface);
-    color: var(--mica-text);
-    font: var(--mica-type-label);
-  }
-</style>

@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import type { HTMLButtonAttributes } from "svelte/elements";
+  import type { Attachment } from "svelte/attachments";
 
   export interface MenuAction {
     label: string;
@@ -24,8 +24,20 @@
     separator: true;
   }
   export type MenuItem = MenuAction | MenuSeparator;
-  /** Props to spread onto the trigger button. */
-  export type MenuTriggerProps = HTMLButtonAttributes;
+  /**
+   * Props to spread onto the trigger: a native button or mica's `Button`.
+   * Only what the menu sets, so it fits any button component.
+   */
+  export type MenuTriggerProps = {
+    type: "button";
+    "aria-haspopup": "menu";
+    "aria-expanded": boolean;
+    "aria-controls": string | undefined;
+    onclick: (event: MouseEvent) => void;
+    onkeydown: (event: KeyboardEvent) => void;
+    /** Attaches the menu to the trigger, so it opens next to it. */
+    [key: symbol]: Attachment<HTMLElement>;
+  };
 </script>
 
 <script lang="ts">

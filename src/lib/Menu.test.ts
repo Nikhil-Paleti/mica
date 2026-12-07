@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import MenuButtonHarness from "./fixtures/MenuButtonHarness.svelte";
 import MenuHarness from "./fixtures/MenuHarness.svelte";
 
 function setup() {
@@ -155,5 +156,24 @@ describe("Menu", () => {
     );
     expect(toggle).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole("menu")).toBeNull();
+  });
+});
+
+describe("Menu with mica's Button as the trigger", () => {
+  it("opens from the Button, runs items and hands focus back to it", async () => {
+    const onselect = vi.fn();
+    render(MenuButtonHarness, { props: { onselect } });
+    const trigger = screen.getByRole("button", { name: "Actions" });
+    expect(trigger).toHaveAttribute("aria-haspopup", "menu");
+    const user = userEvent.setup();
+    await user.click(trigger);
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("menu", { name: "Issue actions" })).toBeTruthy();
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("menu")).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+    trigger.focus();
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(onselect).toHaveBeenCalledOnce();
   });
 });
