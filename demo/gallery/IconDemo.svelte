@@ -1,5 +1,6 @@
 <script lang="ts">
   import { addIcons, AppMark, Icon, iconNames } from "../../src";
+  import logo from "../../src/logo/favicon.svg";
   import Section from "./Section.svelte";
 
   addIcons({ leaf: "M5 19c0-8 5-14 14-14 0 9-6 14-14 14ZM5 19l7-7" });
@@ -7,7 +8,7 @@
 
 <Section
   title="Icons and app marks"
-  note="One stroke set on a 24px grid, drawn in currentColor. Apps add their own glyphs with addIcons() (leaf below is added by this page). AppMark is the slot for an app's own mark, with an icon, an image or the first letter as fallbacks."
+  note="One stroke set on a 24px grid, drawn in currentColor. Apps add their own glyphs with addIcons() (leaf below is added by this page). AppMark is the slot for an app's own mark, with an icon, an image or the first letter as fallbacks. The last image doesn't load, so its letter shows."
 >
   <div class="grid">
     {#each [...iconNames, "leaf"] as name (name)}
@@ -30,6 +31,8 @@
     <AppMark name="tessera" size="lg" color="teal" />
     <AppMark name="garden" size="lg" icon="leaf" color="green" />
     <AppMark name="mica" size="lg" bare icon="layers" />
+    <AppMark name="photos" size="lg" src={logo} color="gray" />
+    <AppMark name="notes" size="lg" src="/missing-mark.png" color="purple" />
   </div>
 </Section>
 
