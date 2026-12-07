@@ -25,6 +25,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `DateField`: a date as a button that opens a calendar with Today, Tomorrow, Next week and Clear, full keyboard movement (arrows, Page Up/Down, Home/End), min/max and an overdue tint. `TimeField`: types times loosely ("9", "930", "9:30 pm") and steps with the arrow keys. Date helpers for "YYYY-MM-DD" days exported.
 - `prose.css`: styles for rendered Markdown inside `class="mica-prose"` (headings, lists, task lists, code, quotes, tables), at zero specificity, with a `small` size. Import it as `mica/prose.css`. Tests now check that every component uses only tokens that exist.
 - `YearGrid`: a year of days as small squares (not done, partly, done, skipped), with month labels, today outlined, weeks starting Monday or Sunday, and clickable days you can move between with the arrow keys.
+- `TimerBar`: the running timer, with a live dot, what's being timed, a clock that ticks every second and a stop button. `formatClock()` formats elapsed time.
 
 ## 0.2.0
 
