@@ -39,6 +39,7 @@
   import MenuDemo from "./v4/MenuDemo.svelte";
   import SheetDemo from "./v4/SheetDemo.svelte";
   import IconDemo from "./v4/IconDemo.svelte";
+  import HighlightDemo from "./v4/HighlightDemo.svelte";
 
   type Theme = "system" | "light" | "dark";
   let theme: Theme = $state("system");
@@ -516,6 +517,7 @@ const ids = ["WRK-41", "WRK-42"];</code
   <MenuDemo />
   <SheetDemo />
   <IconDemo />
+  <HighlightDemo />
 </main>
 
 <style>

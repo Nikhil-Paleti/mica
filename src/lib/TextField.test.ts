@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import TextField from "./TextField.svelte";
+import HighlightFieldHarness from "./fixtures/HighlightFieldHarness.svelte";
 import TextFieldHarness from "./fixtures/TextFieldHarness.svelte";
 
 describe("TextField", () => {
@@ -57,5 +58,55 @@ describe("TextField", () => {
       "type",
       "email",
     );
+  });
+});
+
+describe("TextField highlight", () => {
+  it("draws the value with the app's marks under the real field", async () => {
+    const { container } = render(HighlightFieldHarness);
+    const input = screen.getByRole("textbox", { name: "Quick add" });
+    const mirror = container.querySelector(".mirror") as HTMLElement;
+    expect(mirror.getAttribute("aria-hidden")).toBe("true");
+    expect(mirror.textContent).toBe("Ship !high #ui");
+    const priority = mirror.querySelector('[data-kind="priority"]');
+    expect(priority?.textContent).toBe("!high");
+    expect((priority as HTMLElement).style.getPropertyValue("--hue")).toBe(
+      "var(--mica-label-red)",
+    );
+
+    const user = userEvent.setup();
+    await user.type(input, " @mica #bug");
+    expect(mirror.textContent).toBe("Ship !high #ui @mica #bug");
+    expect(
+      [...mirror.querySelectorAll('[data-kind="label"]')].map(
+        (el) => el.textContent,
+      ),
+    ).toEqual(["#ui", "#bug"]);
+    // The app's own oninput still runs.
+    expect(screen.getByTestId("typed")).toHaveTextContent("11");
+  });
+
+  it("follows the field when it scrolls", async () => {
+    const { container } = render(HighlightFieldHarness);
+    const input = screen.getByRole("textbox") as HTMLInputElement;
+    const mirror = container.querySelector(".mirror") as HTMLElement;
+    input.scrollLeft = 40;
+    input.dispatchEvent(new Event("scroll"));
+    expect(mirror.scrollLeft).toBe(40);
+  });
+
+  it("works in a multiline field", () => {
+    const { container } = render(HighlightFieldHarness, {
+      props: { multiline: true },
+    });
+    expect(screen.getByRole("textbox").tagName).toBe("TEXTAREA");
+    expect(container.querySelector(".mirror")?.textContent).toBe(
+      "Ship !high #ui​",
+    );
+  });
+
+  it("adds nothing to a plain field", () => {
+    const { container } = render(TextFieldHarness);
+    expect(container.querySelector(".mirror")).toBeNull();
   });
 });

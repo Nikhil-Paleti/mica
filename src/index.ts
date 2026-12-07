@@ -29,6 +29,13 @@ export {
   type ButtonVariant,
 } from "./lib/Button.svelte";
 export { default as TextField } from "./lib/TextField.svelte";
+export {
+  findMarks,
+  splitMarks,
+  tidyMarks,
+  type TextMark,
+  type TextPattern,
+} from "./lib/marks";
 export { default as Field, type FieldControl } from "./lib/Field.svelte";
 export { default as Dialog } from "./lib/Dialog.svelte";
 export { default as Kbd } from "./lib/Kbd.svelte";

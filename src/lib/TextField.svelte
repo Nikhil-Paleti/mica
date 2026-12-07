@@ -4,6 +4,8 @@
     HTMLInputAttributes,
     HTMLTextareaAttributes,
   } from "svelte/elements";
+  import { colorValue } from "./color";
+  import { splitMarks, type TextMark } from "./marks";
 
   type Common = {
     /** Visible label above the field. Also names it for screen readers. */
@@ -20,6 +22,8 @@
     /** Content inside the field, on the right, e.g. a unit or a clear button. */
     end?: Snippet;
     value?: string;
+    /** Colours parts of the text as it's typed: marks, or a function from the value to marks (see `findMarks`). */
+    highlight?: TextMark[] | ((value: string) => TextMark[]);
     class?: string;
   };
   type Props = Common &
@@ -43,6 +47,7 @@
     icon,
     end,
     value = $bindable(""),
+    highlight,
     multiline = false,
     class: className = "",
     id: givenId,
@@ -53,6 +58,34 @@
   const id = $derived(givenId ?? `${uid}-field`);
   const noteId = `${uid}-note`;
   const note = $derived(error || description);
+
+  const runs = $derived.by(() => {
+    if (!highlight) return undefined;
+    const text = value ?? "";
+    return splitMarks(
+      text,
+      typeof highlight === "function" ? highlight(text) : highlight,
+    );
+  });
+
+  let field = $state<HTMLInputElement | HTMLTextAreaElement>();
+  let mirror = $state<HTMLElement>();
+
+  // Keep the coloured copy under the text as the field scrolls or the caret moves.
+  $effect(() => {
+    const el = field;
+    const copy = mirror;
+    if (!el || !copy) return;
+    const sync = () => {
+      copy.scrollLeft = el.scrollLeft;
+      copy.scrollTop = el.scrollTop;
+    };
+    const events = ["scroll", "input", "keyup", "pointerup", "select"];
+    for (const name of events) el.addEventListener(name, sync);
+    return () => {
+      for (const name of events) el.removeEventListener(name, sync);
+    };
+  });
 </script>
 
 <div class="text-field {size} {className}" class:invalid={!!error}>
@@ -63,24 +96,36 @@
   </label>
   <div class="box" class:multiline>
     {#if icon}<span class="icon" aria-hidden="true">{@render icon()}</span>{/if}
-    {#if multiline}
-      <textarea
-        rows={3}
-        {...rest as HTMLTextareaAttributes}
-        {id}
-        bind:value
-        aria-invalid={error ? true : undefined}
-        aria-describedby={note ? noteId : undefined}></textarea>
-    {:else}
-      <input
-        type="text"
-        {...rest as HTMLInputAttributes}
-        {id}
-        bind:value
-        aria-invalid={error ? true : undefined}
-        aria-describedby={note ? noteId : undefined}
-      />
-    {/if}
+    <div class="ink" class:marked={!!runs}>
+      {#if runs}
+        <!-- prettier-ignore -->
+        <div class="mirror" bind:this={mirror} aria-hidden="true">{#each runs as run, index (index)}{#if run.mark}<span
+                class="mark"
+                data-kind={run.mark.kind}
+                style:--hue={colorValue(run.mark.color)}>{run.text}</span
+              >{:else}{run.text}{/if}{/each}{multiline ? "\u200b" : ""}</div>
+      {/if}
+      {#if multiline}
+        <textarea
+          rows={3}
+          {...rest as HTMLTextareaAttributes}
+          {id}
+          bind:value
+          aria-invalid={error ? true : undefined}
+          aria-describedby={note ? noteId : undefined}
+          bind:this={field}></textarea>
+      {:else}
+        <input
+          type="text"
+          {...rest as HTMLInputAttributes}
+          {id}
+          bind:value
+          aria-invalid={error ? true : undefined}
+          aria-describedby={note ? noteId : undefined}
+          bind:this={field}
+        />
+      {/if}
+    </div>
     {#if end}<span class="end">{@render end()}</span>{/if}
   </div>
   {#if note}
@@ -163,6 +208,52 @@
   .box:has(:disabled) {
     opacity: var(--mica-disabled-opacity);
     cursor: not-allowed;
+  }
+
+  .ink {
+    position: relative;
+    display: flex;
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+  }
+  .multiline .ink {
+    align-self: auto;
+  }
+  .mirror {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    white-space: pre;
+    color: var(--mica-text);
+    pointer-events: none;
+  }
+  .multiline .mirror {
+    display: block;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    line-height: var(--mica-leading);
+  }
+  .mark {
+    --hue: var(--mica-accent);
+    border-radius: var(--mica-radius-xs);
+    background: color-mix(in srgb, var(--hue) 14%, transparent);
+    color: var(--hue);
+    font-weight: var(--mica-weight-medium);
+  }
+  /* The real text is drawn by the mirror; the field keeps the caret. */
+  .marked input,
+  .marked textarea {
+    position: relative;
+    color: transparent;
+    caret-color: var(--mica-text);
+  }
+  .marked input::selection,
+  .marked textarea::selection {
+    color: transparent;
+    background: var(--mica-accent-soft);
   }
 
   input,
