@@ -21,6 +21,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - Toasts: `toast(text, { action, tone, duration, id })` from anywhere, shown by one `<Toaster />`. An action ("Undo") keeps it 8 seconds, a `problem` toast stays until dismissed, at most three show, hover or focus pauses the timer.
 - `Dialog`: `headerless` for quick-add and the command palette (the title still names the dialog for screen readers, no close button), `placement` center or top (headerless dialogs sit near the top), and `glass`.
 - `Combobox`: a text field that filters a list as you type, with matched letters highlighted, keywords, hints, and an optional "Create …" row. `match()` and `rank()` do the loose matching (whole words first, then letters in order, preferring word starts); `Highlight` draws the matched letters.
+- `CommandPalette`: a headerless glass dialog listing commands in groups with shortcuts, filtered loosely as you type with the best group first, run with Enter. `bind:query` lets the app add results such as matching items.
 
 ## 0.2.0
 

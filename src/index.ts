@@ -81,3 +81,7 @@ export {
   default as Combobox,
   type ComboboxOption,
 } from "./lib/Combobox.svelte";
+export {
+  default as CommandPalette,
+  type Command,
+} from "./lib/CommandPalette.svelte";

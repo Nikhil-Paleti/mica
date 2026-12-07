@@ -99,6 +99,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Toasts: confirm what happened out of view, offer "Undo" instead of asking first, and keep failures (`problem`) until dismissed. One `Toaster` per app.
 - Quick-add: creating opens a `headerless` Dialog near the top with one title field, then "More options" for the full dialog. See [interaction patterns](patterns.md#creating-things).
 - Combobox: when there are too many options to scroll (projects, people, labels) or new ones can be made on the spot. Fewer than about ten fixed options use a `Select`.
+- Command palette: Cmd/Ctrl+K opens it everywhere. Every action in a menu or header is also a command, under the same words.
 
 ## Layout
 
