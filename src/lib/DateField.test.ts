@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/svelte";
+import { render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DateHarness from "./fixtures/DateHarness.svelte";
@@ -18,15 +18,20 @@ describe("DateField", () => {
     await userEvent.setup().click(trigger);
     expect(screen.getByRole("dialog", { name: "Due date" })).toBeTruthy();
     expect(screen.getByRole("grid", { name: "December 2026" })).toBeTruthy();
-    expect(
-      screen.getByRole("button", { name: "Tuesday, December 8, 2026" }),
-    ).toHaveFocus();
+    const chosen = screen.getByRole("button", {
+      name: "Tuesday, December 8, 2026",
+    });
+    await waitFor(() => expect(chosen).toHaveFocus());
   });
 
   it("moves by day and week with arrows and picks with Enter", async () => {
     render(DateHarness);
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Due date" }));
+    const today = screen.getByRole("button", {
+      name: "Monday, December 7, 2026",
+    });
+    await waitFor(() => expect(today).toHaveFocus());
     await user.keyboard("{ArrowRight}{ArrowDown}{Enter}");
     expect(screen.getByText(/date 2026-12-15/)).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -48,6 +53,10 @@ describe("DateField", () => {
     render(DateHarness);
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Due date" }));
+    const today = screen.getByRole("button", {
+      name: "Monday, December 7, 2026",
+    });
+    await waitFor(() => expect(today).toHaveFocus());
     await user.keyboard("{PageDown}");
     expect(screen.getByRole("grid", { name: "January 2027" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Previous month" }));

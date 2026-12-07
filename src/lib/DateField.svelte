@@ -1,14 +1,14 @@
 <script lang="ts">
-  import Field from "./Field.svelte";
-  import { containKeys, follow, onPressOutside, portal } from "./floating";
   import {
-    addDays,
-    addMonths,
-    formatDate,
-    fromISODate,
-    monthGrid,
-    toISODate,
-  } from "./dates";
+    CalendarDate,
+    parseDate,
+    type DateValue,
+  } from "@internationalized/date";
+  import { Calendar, Popover } from "bits-ui";
+  import { tick } from "svelte";
+  import Field from "./Field.svelte";
+  import { layerRoot, themeHere } from "./floating";
+  import { addDays, formatDate, fromISODate, toISODate } from "./dates";
 
   interface Props {
     /** "YYYY-MM-DD", or undefined for no date. Bindable. */
@@ -56,120 +56,98 @@
   const uid = $props.id();
   const triggerId = $derived(id ?? `${uid}-trigger`);
   let open = $state(false);
-  let focused = $state(toISODate(new Date()));
-  let trigger: HTMLButtonElement | undefined = $state();
-  let layer: HTMLDivElement | undefined = $state();
-  let grid: HTMLDivElement | undefined = $state();
+  /** Theme of the section it opened from, kept while it is open. */
+  let theme: string | undefined = $state();
 
   const today = $derived(toISODate(new Date()));
-  const weeks = $derived(monthGrid(focused, weekStart));
-  const month = $derived(fromISODate(focused)!.getMonth());
-  const title = $derived(
-    fromISODate(focused)!.toLocaleDateString(locale, {
-      month: "long",
-      year: "numeric",
-    }),
-  );
-  const dayNames = $derived(
-    weeks[0]!.map((iso) =>
-      fromISODate(iso)!.toLocaleDateString(locale, { weekday: "narrow" }),
-    ),
-  );
   const past = $derived(warnPast && !!value && value < today);
-  const outOfRange = (iso: string) =>
-    (!!min && iso < min) || (!!max && iso > max);
 
-  function show() {
-    if (disabled) return;
-    focused = value && fromISODate(value) ? value : today;
-    open = true;
-  }
+  const toDate = (iso: string | undefined): CalendarDate | undefined => {
+    if (!iso || !fromISODate(iso)) return undefined;
+    try {
+      return parseDate(iso);
+    } catch {
+      return undefined;
+    }
+  };
 
-  function hide(refocus = true) {
-    open = false;
-    if (refocus) trigger?.focus();
-  }
+  /** The month on show; opens on the chosen date, else today. */
+  let shown: DateValue = $state(parseDate(toISODate(new Date())));
+
+  $effect.pre(() => {
+    if (open) {
+      theme = themeHere();
+      shown = toDate(value) ?? parseDate(today);
+    }
+  });
 
   function set(iso: string | undefined) {
-    if (iso && outOfRange(iso)) return;
+    const date = toDate(iso);
+    if (date && ((min && iso! < min) || (max && iso! > max))) return;
     value = iso;
     onchange?.(iso);
-    hide();
+    open = false;
   }
 
+  let layer: HTMLElement | null = $state(null);
+
+  /** Focus starts on the chosen day, else today: the day Bits UI makes tabbable. */
+  function focusDay(event: Event) {
+    event.preventDefault();
+    layer?.querySelector<HTMLElement>(".day[tabindex='0']")?.focus();
+  }
+
+  /** "December 2026", naming a month's grid. */
+  const monthName = (date: DateValue) =>
+    new Date(date.year, date.month - 1, 1).toLocaleDateString(locale, {
+      month: "long",
+      year: "numeric",
+    });
+
+  /**
+   * Keys pressed in the open calendar stay in it, so an app's single-key
+   * shortcuts don't fire while someone moves through days. Escape too: the
+   * calendar closes itself rather than leave it to Bits UI's listener on
+   * document. Chords with Cmd, Ctrl or Alt still pass.
+   */
   function onKey(event: KeyboardEvent) {
-    const moves: Record<string, () => string> = {
-      ArrowLeft: () => addDays(focused, -1),
-      ArrowRight: () => addDays(focused, 1),
-      ArrowUp: () => addDays(focused, -7),
-      ArrowDown: () => addDays(focused, 7),
-      PageUp: () => addMonths(focused, event.shiftKey ? -12 : -1),
-      PageDown: () => addMonths(focused, event.shiftKey ? 12 : 1),
-      Home: () =>
-        addDays(
-          focused,
-          -((fromISODate(focused)!.getDay() - weekStart + 7) % 7),
-        ),
-      End: () =>
-        addDays(
-          focused,
-          6 - ((fromISODate(focused)!.getDay() - weekStart + 7) % 7),
-        ),
-    };
+    // A month (a year with Shift) back or on, which Bits UI's calendar lacks.
+    if (
+      (event.key === "PageUp" || event.key === "PageDown") &&
+      event.target instanceof HTMLElement &&
+      event.target.matches(".day")
+    ) {
+      event.preventDefault();
+      const step =
+        (event.key === "PageUp" ? -1 : 1) * (event.shiftKey ? 12 : 1);
+      shown = shown.add({ months: step });
+      const next = shown.toString();
+      tick().then(() =>
+        layer
+          ?.querySelector<HTMLElement>(`.day[data-value="${next}"]`)
+          ?.focus(),
+      );
+    }
     if (event.key === "Escape") {
       event.preventDefault();
+      open = false;
+    }
+    if (!event.metaKey && !event.ctrlKey && !event.altKey) {
       event.stopPropagation();
-      hide();
-      return;
-    }
-    if (event.target instanceof HTMLElement && !grid?.contains(event.target)) {
-      return;
-    }
-    const move = moves[event.key];
-    if (move) {
-      event.preventDefault();
-      focused = move();
-      return;
-    }
-    if (event.key === "Enter" || event.key === " ") {
-      event.preventDefault();
-      set(focused);
     }
   }
-
-  $effect(() => {
-    if (!open || !trigger || !layer) return;
-    const stopFollow = follow(trigger, layer);
-    const stopOutside = onPressOutside(
-      () => [trigger, layer],
-      () => hide(false),
-    );
-    return () => {
-      stopFollow();
-      stopOutside();
-    };
-  });
-
-  // Keep focus on the focused day as it moves.
-  $effect(() => {
-    if (!open || !grid) return;
-    grid.querySelector<HTMLElement>(`[data-date="${focused}"]`)?.focus();
-  });
 </script>
 
-{#snippet button()}
+{#snippet button(props: Record<string, unknown>)}
   <button
-    bind:this={trigger}
+    {...props}
     id={triggerId}
     type="button"
     class="trigger {size} {className}"
     class:empty={!value}
     class:past
     {disabled}
-    aria-haspopup="dialog"
-    aria-expanded={open}
     aria-label={value ? `${label}: ${formatDate(value, locale)}` : label}
-    onclick={() => (open ? hide() : show())}
   >
     <svg
       width="14"
@@ -189,125 +167,188 @@
   </button>
 {/snippet}
 
-{#if showLabel}
-  <Field {label} id={triggerId} class="mica-date-field">
-    {#snippet children()}{@render button()}{/snippet}
-  </Field>
-{:else}
-  {@render button()}
-{/if}
-
-{#if open}
-  <div
-    class="layer"
-    role="dialog"
-    aria-label={label}
-    bind:this={layer}
-    {@attach portal}
-    {@attach containKeys(onKey)}
+{#snippet chevron(path: string)}
+  <svg
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
   >
-    {#if shortcuts}
-      <div class="shortcuts">
-        <button type="button" onclick={() => set(today)}>Today</button>
-        <button type="button" onclick={() => set(addDays(today, 1))}>
-          Tomorrow
-        </button>
-        <button type="button" onclick={() => set(addDays(today, 7))}>
-          Next week
-        </button>
-        {#if value}
-          <button type="button" class="clear" onclick={() => set(undefined)}>
-            Clear
-          </button>
-        {/if}
-      </div>
-    {/if}
-    <div class="month">
-      <span id="{uid}-month" class="title" aria-live="polite">{title}</span>
-      <button
-        type="button"
-        class="nav"
-        aria-label="Previous month"
-        onclick={() => (focused = addMonths(focused, -1))}
-      >
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="m15 6-6 6 6 6" />
-        </svg>
-      </button>
-      <button
-        type="button"
-        class="nav"
-        aria-label="Next month"
-        onclick={() => (focused = addMonths(focused, 1))}
-      >
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="m9 6 6 6-6 6" />
-        </svg>
-      </button>
-    </div>
-    <div
-      bind:this={grid}
-      class="grid"
-      role="grid"
-      aria-labelledby="{uid}-month"
+    <path d={path} />
+  </svg>
+{/snippet}
+
+<Popover.Root bind:open>
+  <Popover.Trigger {disabled}>
+    {#snippet child({ props })}
+      {#if showLabel}
+        <Field {label} id={triggerId} class="mica-date-field">
+          {#snippet children()}{@render button(props)}{/snippet}
+        </Field>
+      {:else}
+        {@render button(props)}
+      {/if}
+    {/snippet}
+  </Popover.Trigger>
+  <Popover.Portal to={open ? layerRoot() : undefined}>
+    <Popover.Content
+      bind:ref={layer}
+      align="start"
+      sideOffset={6}
+      collisionPadding={8}
+      aria-label={label}
+      onOpenAutoFocus={focusDay}
     >
-      <div class="row" role="row">
-        {#each dayNames as name, index (index)}
-          <span class="dow" role="columnheader">{name}</span>
-        {/each}
-      </div>
-      {#each weeks as week (week[0])}
-        <div class="row" role="row">
-          {#each week as iso (iso)}
-            {@const date = fromISODate(iso)!}
-            <span role="gridcell" aria-selected={iso === value}>
-              <button
-                type="button"
-                class="day"
-                class:other={date.getMonth() !== month}
-                class:today={iso === today}
-                class:chosen={iso === value}
-                data-date={iso}
-                tabindex={iso === focused ? 0 : -1}
-                disabled={outOfRange(iso)}
-                aria-label={date.toLocaleDateString(locale, {
-                  weekday: "long",
-                  month: "long",
-                  day: "numeric",
-                  year: "numeric",
-                })}
-                aria-current={iso === today ? "date" : undefined}
-                onclick={() => set(iso)}
-              >
-                {date.getDate()}
-              </button>
-            </span>
-          {/each}
+      {#snippet child({ wrapperProps, props })}
+        <div {...wrapperProps} class="layer-wrap">
+          <div
+            {...props}
+            class="layer"
+            data-theme={theme}
+            onkeydown={(event) => {
+              (props.onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(
+                event,
+              );
+              onKey(event);
+            }}
+          >
+            {#if shortcuts}
+              <div class="shortcuts">
+                <button type="button" onclick={() => set(today)}>Today</button>
+                <button type="button" onclick={() => set(addDays(today, 1))}>
+                  Tomorrow
+                </button>
+                <button type="button" onclick={() => set(addDays(today, 7))}>
+                  Next week
+                </button>
+                {#if value}
+                  <button
+                    type="button"
+                    class="clear"
+                    onclick={() => set(undefined)}
+                  >
+                    Clear
+                  </button>
+                {/if}
+              </div>
+            {/if}
+            <Calendar.Root
+              type="single"
+              value={toDate(value)}
+              onValueChange={(next) => set(next?.toString())}
+              bind:placeholder={shown}
+              weekStartsOn={weekStart as 0 | 1 | 2 | 3 | 4 | 5 | 6}
+              minValue={toDate(min)}
+              maxValue={toDate(max)}
+              {locale}
+              weekdayFormat="narrow"
+              fixedWeeks
+              initialFocus
+              calendarLabel={label}
+            >
+              {#snippet children({ months, weekdays })}
+                <Calendar.Header>
+                  {#snippet child({ props })}
+                    <div {...props} class="month">
+                      <Calendar.Heading>
+                        {#snippet child({ props, headingValue })}
+                          <span {...props} class="title">{headingValue}</span>
+                        {/snippet}
+                      </Calendar.Heading>
+                      <Calendar.PrevButton>
+                        {#snippet child({ props })}
+                          <button
+                            {...props}
+                            class="nav"
+                            aria-label="Previous month"
+                          >
+                            {@render chevron("m15 6-6 6 6 6")}
+                          </button>
+                        {/snippet}
+                      </Calendar.PrevButton>
+                      <Calendar.NextButton>
+                        {#snippet child({ props })}
+                          <button
+                            {...props}
+                            class="nav"
+                            aria-label="Next month"
+                          >
+                            {@render chevron("m9 6 6 6-6 6")}
+                          </button>
+                        {/snippet}
+                      </Calendar.NextButton>
+                    </div>
+                  {/snippet}
+                </Calendar.Header>
+                {#each months as month (month.value.toString())}
+                  <Calendar.Grid>
+                    {#snippet child({ props })}
+                      <table
+                        {...props}
+                        class="grid"
+                        aria-label={monthName(month.value)}
+                      >
+                        <Calendar.GridHead>
+                          <Calendar.GridRow>
+                            {#snippet child({ props })}
+                              <tr {...props} class="row">
+                                {#each weekdays as day, index (index)}
+                                  <Calendar.HeadCell>
+                                    {#snippet child({ props })}
+                                      <th {...props} class="dow">{day}</th>
+                                    {/snippet}
+                                  </Calendar.HeadCell>
+                                {/each}
+                              </tr>
+                            {/snippet}
+                          </Calendar.GridRow>
+                        </Calendar.GridHead>
+                        <Calendar.GridBody>
+                          {#each month.weeks as week, w (w)}
+                            <Calendar.GridRow>
+                              {#snippet child({ props })}
+                                <tr {...props} class="row">
+                                  {#each week as date (date.toString())}
+                                    <Calendar.Cell {date} month={month.value}>
+                                      {#snippet child({ props })}
+                                        <td {...props} class="cell">
+                                          <Calendar.Day>
+                                            {#snippet child({ props, day })}
+                                              <button
+                                                {...props}
+                                                type="button"
+                                                class="day"
+                                              >
+                                                {day}
+                                              </button>
+                                            {/snippet}
+                                          </Calendar.Day>
+                                        </td>
+                                      {/snippet}
+                                    </Calendar.Cell>
+                                  {/each}
+                                </tr>
+                              {/snippet}
+                            </Calendar.GridRow>
+                          {/each}
+                        </Calendar.GridBody>
+                      </table>
+                    {/snippet}
+                  </Calendar.Grid>
+                {/each}
+              {/snippet}
+            </Calendar.Root>
+          </div>
         </div>
-      {/each}
-    </div>
-  </div>
-{/if}
+      {/snippet}
+    </Popover.Content>
+  </Popover.Portal>
+</Popover.Root>
 
 <style>
   .trigger {
@@ -367,39 +408,44 @@
     white-space: nowrap;
   }
 
+  .layer-wrap {
+    z-index: var(--mica-z-popover) !important;
+  }
   .layer {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: var(--mica-z-popover);
-    width: 264px;
-    padding: var(--mica-space-2);
+    width: 308px;
+    padding: var(--mica-space-3);
     border: var(--mica-line-width) solid var(--mica-glass-line);
-    border-radius: var(--mica-radius-lg);
+    border-radius: var(--mica-radius-xl);
     background: var(--mica-glass);
-    -webkit-backdrop-filter: var(--mica-glass-filter);
-    backdrop-filter: var(--mica-glass-filter);
-    box-shadow: var(--mica-shadow);
+    box-shadow: var(--mica-shadow-popover);
     color: var(--mica-text);
     font: var(--mica-type-small);
-    animation: pop var(--mica-duration-base) var(--mica-ease);
+    transform-origin: var(--bits-popover-content-transform-origin);
+    outline: none;
+  }
+  .layer[data-state="open"] {
+    animation: enter var(--mica-duration-base) var(--mica-ease);
+  }
+  .layer[data-state="closed"] {
+    animation: leave var(--mica-duration-fast) var(--mica-ease-in);
   }
   .shortcuts {
     display: flex;
     flex-wrap: wrap;
     gap: var(--mica-space-1);
-    padding-bottom: var(--mica-space-2);
-    margin-bottom: var(--mica-space-1);
-    border-bottom: var(--mica-line-width) solid var(--mica-glass-line);
+    padding-bottom: var(--mica-space-3);
+    margin-bottom: var(--mica-space-2);
+    border-bottom: var(--mica-line-width) solid var(--mica-line);
   }
   .shortcuts button {
-    height: 24px;
+    height: 28px;
     padding: 0 var(--mica-space-2);
     border: 0;
     border-radius: var(--mica-radius-sm);
-    background: var(--mica-hover);
+    background: var(--mica-muted);
     color: var(--mica-text);
     font: inherit;
+    font-weight: var(--mica-weight-medium);
     cursor: pointer;
   }
   .shortcuts button:hover {
@@ -414,7 +460,7 @@
     display: flex;
     align-items: center;
     gap: 2px;
-    height: 32px;
+    height: 36px;
     padding-left: 6px;
   }
   .title {
@@ -424,58 +470,68 @@
   .nav {
     display: grid;
     place-items: center;
-    width: 26px;
-    height: 26px;
+    width: 32px;
+    height: 32px;
     padding: 0;
     border: 0;
-    border-radius: var(--mica-radius-sm);
+    border-radius: var(--mica-radius-md);
     background: none;
     color: var(--mica-text-2);
     cursor: pointer;
   }
   .nav:hover {
-    background: var(--mica-hover);
+    background: var(--mica-muted);
     color: var(--mica-text);
   }
-  .row {
-    display: grid;
-    grid-template-columns: repeat(7, 1fr);
+  .grid {
+    width: 100%;
+    border-collapse: collapse;
+    user-select: none;
   }
   .dow {
-    display: grid;
-    place-items: center;
-    height: 26px;
-    color: var(--mica-text-3);
-    font: var(--mica-type-caption);
-  }
-  [role="gridcell"] {
-    display: grid;
-    place-items: center;
-    padding: 1px;
-  }
-  .day {
-    width: 32px;
     height: 32px;
     padding: 0;
-    border: 0;
-    border-radius: 50%;
+    color: var(--mica-text-3);
+    font: var(--mica-type-caption);
+    font-weight: var(--mica-weight-medium);
+  }
+  .cell {
+    padding: 1px;
+    text-align: center;
+  }
+  .day {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: var(--mica-line-width) solid transparent;
+    border-radius: var(--mica-radius-md);
     background: none;
     color: var(--mica-text);
     font: inherit;
+    font-weight: var(--mica-weight-medium);
     font-variant-numeric: tabular-nums;
     cursor: pointer;
   }
-  .day:hover:not(:disabled, .chosen) {
-    background: var(--mica-hover);
+  .day:hover:not([data-disabled], [data-selected]) {
+    border-color: var(--mica-text);
   }
-  .day.other {
+  .day[data-outside-month] {
     color: var(--mica-text-3);
   }
-  .day.today {
-    color: var(--mica-accent-text);
-    font-weight: var(--mica-weight-semibold);
+  /* Today: a small dot under the number. */
+  .day[data-today]::after {
+    content: "";
+    position: absolute;
+    bottom: 5px;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: currentColor;
   }
-  .day.chosen {
+  .day[data-selected] {
     background: var(--mica-accent);
     color: var(--mica-on-accent);
   }
@@ -485,14 +541,21 @@
     outline: var(--mica-focus-outline);
     outline-offset: 0;
   }
-  .day:disabled {
+  .day[data-disabled],
+  .day[data-unavailable] {
     color: var(--mica-text-disabled);
     cursor: not-allowed;
   }
-  @keyframes pop {
+  @keyframes enter {
     from {
       opacity: 0;
-      transform: scale(0.98);
+      transform: scale(var(--mica-enter-scale));
+    }
+  }
+  @keyframes leave {
+    to {
+      opacity: 0;
+      transform: scale(var(--mica-enter-scale));
     }
   }
 </style>
