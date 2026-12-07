@@ -25,6 +25,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `CardDisclosure` opens and closes through Bits UI's `Collapsible`. Props, `aria-expanded` and the label are unchanged.
 - `ListGroup` folds through Bits UI's `Collapsible`. Props, `collapsed` binding and the slide are unchanged. It now has tests.
 - `ProgressBar` is built on Bits UI's `Progress`, with unchanged props and ARIA. The track is tinted and inset, after bits-ui.com.
+- New `Tooltip`, on Bits UI's `Tooltip`: a short phrase or snippet shown on hover or keyboard focus, linked to its trigger by `aria-describedby`. It takes `content`, a `trigger(props)` snippet (as `Menu` does), `side`, `align`, `delay` (default 400ms), a bindable `open` and `disabled`. It portals to the body and keeps the theme of the section its trigger sits in. `themeHere()` in `floating.ts` takes an optional element to read the theme from.
 
 ## 0.4.0 (unreleased)
 

@@ -1,0 +1,107 @@
+<script lang="ts" module>
+  /** Props to spread onto the trigger: ids, ARIA and handlers from Bits UI. */
+  export type TooltipTriggerProps = Record<string, unknown>;
+</script>
+
+<script lang="ts">
+  import { Tooltip } from "bits-ui";
+  import type { Snippet } from "svelte";
+  import { themeHere } from "./floating";
+
+  interface Props {
+    /** What the tooltip says. A short phrase; never the only way to learn something. */
+    content: string | Snippet;
+    /**
+     * The element it describes. Spread the props onto it:
+     * `{#snippet trigger(props)}<button {...props}>…</button>{/snippet}`
+     */
+    trigger: Snippet<[TooltipTriggerProps]>;
+    side?: "top" | "bottom" | "left" | "right";
+    align?: "start" | "center" | "end";
+    /** Milliseconds of hover before it shows. */
+    delay?: number;
+    /** Open state. Bindable. */
+    open?: boolean;
+    disabled?: boolean;
+    class?: string;
+  }
+
+  let {
+    content,
+    trigger,
+    side = "top",
+    align = "center",
+    delay = 400,
+    open = $bindable(false),
+    disabled = false,
+    class: className = "",
+  }: Props = $props();
+
+  /** Names the trigger, so a tooltip opened from code knows its anchor. */
+  const uid = $props.id();
+  let theme: string | undefined = $state();
+  $effect.pre(() => {
+    if (open) theme = themeHere(document.getElementById(uid));
+  });
+</script>
+
+<Tooltip.Provider delayDuration={delay} {disabled}>
+  <Tooltip.Root bind:open triggerId={uid}>
+    <Tooltip.Trigger id={uid}>
+      {#snippet child({ props })}{@render trigger(props)}{/snippet}
+    </Tooltip.Trigger>
+    <Tooltip.Portal>
+      <Tooltip.Content {side} {align} sideOffset={6} collisionPadding={8}>
+        {#snippet child({ wrapperProps, props })}
+          <div {...wrapperProps} class="layer">
+            <div
+              {...props}
+              role="tooltip"
+              class="tooltip {className}"
+              data-theme={theme}
+            >
+              {#if typeof content === "string"}{content}{:else}{@render content()}{/if}
+            </div>
+          </div>
+        {/snippet}
+      </Tooltip.Content>
+    </Tooltip.Portal>
+  </Tooltip.Root>
+</Tooltip.Provider>
+
+<style>
+  .layer {
+    z-index: var(--mica-z-popover) !important;
+  }
+  .tooltip {
+    max-width: min(280px, calc(100vw - 16px));
+    padding: 6px var(--mica-space-3);
+    border: var(--mica-line-width) solid var(--mica-line);
+    border-radius: var(--mica-radius-lg);
+    background: var(--mica-raised);
+    box-shadow: var(--mica-shadow-popover);
+    color: var(--mica-text);
+    font: var(--mica-type-small);
+    font-weight: var(--mica-weight-medium);
+    transform-origin: var(--bits-tooltip-content-transform-origin);
+  }
+  .tooltip[data-state="delayed-open"],
+  .tooltip[data-state="instant-open"] {
+    animation: enter var(--mica-duration-fast) var(--mica-ease);
+  }
+  .tooltip[data-state="closed"] {
+    animation: leave var(--mica-duration-fast) var(--mica-ease-in);
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: scale(var(--mica-enter-scale));
+    }
+  }
+  @keyframes leave {
+    to {
+      opacity: 0;
+      transform: scale(var(--mica-enter-scale));
+    }
+  }
+</style>

@@ -123,12 +123,13 @@ export function layerRoot(): HTMLElement | undefined {
 }
 
 /**
- * The `data-theme` of the part of the page that has focus, so a layer
- * portalled to the body keeps the theme of a section that overrides it.
+ * The `data-theme` of the part of the page that has focus (or of `from`),
+ * so a layer portalled to the body keeps the theme of a section that
+ * overrides it.
  */
-export function themeHere(): string | undefined {
+export function themeHere(from?: Element | null): string | undefined {
   if (typeof document === "undefined") return undefined;
-  const at = document.activeElement?.closest("[data-theme]");
+  const at = (from ?? document.activeElement)?.closest("[data-theme]");
   return at && at !== document.documentElement
     ? (at.getAttribute("data-theme") ?? undefined)
     : undefined;

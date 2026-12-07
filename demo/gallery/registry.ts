@@ -36,6 +36,7 @@ import TextFieldDemo from "./TextFieldDemo.svelte";
 import TimerDemo from "./TimerDemo.svelte";
 import ToastDemo from "./ToastDemo.svelte";
 import ToggleDemo from "./ToggleDemo.svelte";
+import TooltipDemo from "./TooltipDemo.svelte";
 import TreeDemo from "./TreeDemo.svelte";
 import TypeDemo from "./TypeDemo.svelte";
 import YearDemo from "./YearDemo.svelte";
@@ -93,6 +94,7 @@ export const groups: Group[] = [
       e("sheet", "Sheet", SheetDemo),
       e("panel", "Panel", PanelDemo),
       e("toast", "Toast", ToastDemo),
+      e("tooltip", "Tooltip", TooltipDemo),
     ],
   },
   {
