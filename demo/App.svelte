@@ -33,6 +33,7 @@
   import TimerDemo from "./v3/TimerDemo.svelte";
   import ProgressCountDemo from "./v3/ProgressCountDemo.svelte";
   import ParentLineDemo from "./v3/ParentLineDemo.svelte";
+  import TreeDemo from "./v3/TreeDemo.svelte";
 
   type Theme = "system" | "light" | "dark";
   let theme: Theme = $state("system");
@@ -504,6 +505,7 @@ const ids = ["WRK-41", "WRK-42"];</code
   <TimerDemo />
   <ProgressCountDemo />
   <ParentLineDemo />
+  <TreeDemo />
 </main>
 
 <style>

@@ -106,6 +106,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Running timer: one `TimerBar` where the person will see it (top of the sidebar, above the tab bar on phones), never more than one.
 - Counts with a bar: `ProgressCount` for how many of a few things are done (sub-tasks, checklist items). Short form on list rows, long form on cards and in panels.
 - Parent line: a `ParentLine` under a sub-task that is shown away from its parent. Leave it out when the sub-task sits right under its parent.
+- Nested rows: `TreeRow` for things that sit under other things in a list (sub-tasks). Right unfolds, Left folds, and Left on a child moves to its parent.
 
 ## Layout
 
