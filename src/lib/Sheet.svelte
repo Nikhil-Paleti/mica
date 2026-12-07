@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { Dialog } from "bits-ui";
   import type { Snippet } from "svelte";
+  import { themeHere } from "./floating";
+  import { MODAL_ATTR } from "./modal";
   import Panel from "./Panel.svelte";
-  import "./modal";
 
   interface Props {
     /** Open or closed. Bind it: the sheet sets it to false when it closes itself. */
@@ -49,37 +51,20 @@
     class: className = "",
   }: Props = $props();
 
-  let dialog: HTMLDialogElement | undefined = $state();
-  let returnTo: HTMLElement | null = null;
-  let pressedOutside = false;
-
-  $effect(() => {
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      returnTo =
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null;
-      if (modal) dialog.showModal();
-      else dialog.show();
-      const first = dialog.querySelector<HTMLElement>("[autofocus]");
-      (first ?? dialog).focus();
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
+  let content: HTMLElement | null = $state(null);
+  /** Theme of the section it opened from, kept while it is open. */
+  let theme: string | undefined = $state();
+  $effect.pre(() => {
+    if (open) theme = themeHere();
   });
 
   function hide() {
     open = false;
   }
 
-  function onClosed() {
-    open = false;
-    if (returnTo?.isConnected) returnTo.focus();
-    returnTo = null;
-    onclose?.();
-  }
-
+  // mica's modal guard keeps keys pressed in a modal sheet from the app's
+  // shortcuts on document, and so from Bits UI's Escape listener there too;
+  // the sheet closes itself on Escape instead.
   function onKey(event: KeyboardEvent) {
     if (event.key === "Escape" && !event.defaultPrevented) {
       event.preventDefault();
@@ -87,55 +72,88 @@
     }
   }
 
-  // The scrim belongs to the dialog element and the panel fills only part of
-  // it, so a press that starts and ends on the dialog itself is outside.
-  function onPointerDown(event: PointerEvent) {
-    pressedOutside = event.target === dialog;
-  }
-  function onClick(event: MouseEvent) {
-    if (modal && pressedOutside && event.target === dialog) hide();
-    pressedOutside = false;
+  /** Focus starts on the field marked autofocus, otherwise the sheet. */
+  function onOpenAutoFocus(event: Event) {
+    event.preventDefault();
+    const first = content?.querySelector<HTMLElement>("[autofocus]");
+    (first ?? content)?.focus();
   }
 </script>
 
-<dialog
-  bind:this={dialog}
-  class="mica-sheet {className}"
-  class:modal
-  aria-label={title ?? label}
-  tabindex="-1"
-  data-mica-modal={modal ? "" : undefined}
-  style:--width={width}
-  onkeydown={onKey}
-  oncancel={(event) => {
-    event.preventDefault();
-    hide();
+<Dialog.Root
+  bind:open
+  onOpenChangeComplete={(isOpen) => {
+    if (!isOpen) onclose?.();
   }}
-  onclose={onClosed}
-  onpointerdown={onPointerDown}
-  onclick={onClick}
 >
-  {#if open}
-    <Panel
-      {title}
-      {header}
-      {actions}
-      {footer}
-      {padded}
-      {closeLabel}
-      label={title ? undefined : label}
-      onclose={hide}
-      element="div"
-      class="mica-sheet-panel"
+  <Dialog.Portal>
+    {#if modal}
+      <Dialog.Overlay>
+        {#snippet child({ props })}
+          <div {...props} class="scrim" data-theme={theme}></div>
+        {/snippet}
+      </Dialog.Overlay>
+    {/if}
+    <Dialog.Content
+      bind:ref={content}
+      escapeKeydownBehavior="ignore"
+      interactOutsideBehavior={modal ? "close" : "ignore"}
+      trapFocus={modal}
+      preventScroll={modal}
+      {onOpenAutoFocus}
     >
-      {@render children()}
-    </Panel>
-  {/if}
-</dialog>
+      {#snippet child({ props })}
+        <div
+          {...props}
+          {...modal ? { [MODAL_ATTR]: "" } : {}}
+          class="mica-sheet {className}"
+          class:modal
+          aria-modal={modal ? "true" : undefined}
+          aria-label={title ?? label}
+          aria-labelledby={undefined}
+          aria-describedby={undefined}
+          data-theme={theme}
+          tabindex="-1"
+          style:--width={width}
+          onkeydown={(event) => {
+            (props.onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(
+              event,
+            );
+            onKey(event);
+          }}
+        >
+          <Panel
+            {title}
+            {header}
+            {actions}
+            {footer}
+            {padded}
+            {closeLabel}
+            label={title ? undefined : label}
+            onclose={hide}
+            element="div"
+            class="mica-sheet-panel"
+          >
+            {@render children()}
+          </Panel>
+        </div>
+      {/snippet}
+    </Dialog.Content>
+  </Dialog.Portal>
+</Dialog.Root>
 
 <style>
-  :global(html:has(dialog.mica-sheet.modal[open])) {
-    overflow: hidden;
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--mica-z-dialog);
+    background: var(--mica-scrim);
+  }
+  .scrim[data-state="open"] {
+    animation: fade var(--mica-duration-slow) var(--mica-ease-out);
+  }
+  .scrim[data-state="closed"] {
+    animation: fade var(--mica-duration-base) var(--mica-ease-in) reverse;
   }
 
   /* Wide screens: a full-height panel on the right that slides in. */
@@ -145,6 +163,7 @@
     z-index: var(--mica-z-dialog);
     width: min(var(--width, var(--mica-sheet-width)), 100vw);
     max-width: 100vw;
+    display: flex;
     height: 100dvh;
     max-height: 100dvh;
     margin: 0;
@@ -158,20 +177,18 @@
   .mica-sheet:focus {
     outline: none;
   }
-  .mica-sheet[open] {
-    display: flex;
+  .mica-sheet[data-state="open"] {
     animation: slide-in var(--mica-duration-slow) var(--mica-ease-out);
   }
-  .mica-sheet::backdrop {
-    background: var(--mica-scrim);
-    animation: fade var(--mica-duration-slow) var(--mica-ease-out);
+  .mica-sheet[data-state="closed"] {
+    animation: slide-out var(--mica-duration-base) var(--mica-ease-in);
   }
   .mica-sheet :global(.mica-sheet-panel) {
     flex: 1;
     border-width: 0 0 0 var(--mica-line-width);
-    border-radius: var(--mica-radius-xl) 0 0 var(--mica-radius-xl);
+    border-radius: var(--mica-radius-3xl) 0 0 var(--mica-radius-3xl);
     background: var(--mica-raised);
-    box-shadow: var(--mica-shadow-lg);
+    box-shadow: var(--mica-shadow-popover);
   }
 
   /* Phones: the whole screen, sliding up. */
@@ -180,8 +197,11 @@
       inset: 0;
       width: 100vw;
     }
-    .mica-sheet[open] {
+    .mica-sheet[data-state="open"] {
       animation-name: slide-up;
+    }
+    .mica-sheet[data-state="closed"] {
+      animation-name: slide-down;
     }
     .mica-sheet :global(.mica-sheet-panel) {
       border-width: 0;
@@ -200,6 +220,18 @@
   }
   @keyframes slide-up {
     from {
+      transform: translateY(32px);
+      opacity: 0;
+    }
+  }
+  @keyframes slide-out {
+    to {
+      transform: translateX(24px);
+      opacity: 0;
+    }
+  }
+  @keyframes slide-down {
+    to {
       transform: translateY(32px);
       opacity: 0;
     }
