@@ -11,6 +11,16 @@ describe("colorShades", () => {
     });
   });
 
+  it("gives a state name the state shades", () => {
+    expect(colorShades("info")).toEqual({
+      fill: "var(--mica-info-solid)",
+      soft: "var(--mica-info-soft)",
+      text: "var(--mica-info-text)",
+      on: "var(--mica-on-info)",
+    });
+    expect(colorValue("danger")).toBe("var(--mica-danger-solid)");
+  });
+
   it("mixes shades from any other CSS color", () => {
     const s = colorShades("#123456");
     expect(s.fill).toBe("#123456");

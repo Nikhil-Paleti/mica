@@ -31,6 +31,7 @@
 <svg
   class="priority {className}"
   class:urgent={priority === 1}
+  class:high={priority === 2}
   class:none={priority === 0}
   width={size}
   height={size}
@@ -72,18 +73,21 @@
   .bar.on {
     fill: var(--mica-text-2);
   }
+  .high .bar.on {
+    fill: var(--mica-warn);
+  }
   .none .bar {
     fill: var(--mica-text-3);
   }
   .box {
-    fill: var(--mica-warn-solid);
+    fill: var(--mica-danger-solid);
   }
   .bang {
-    stroke: var(--mica-on-warn);
+    stroke: var(--mica-on-danger);
     stroke-width: 1.8;
     stroke-linecap: round;
   }
   .dot {
-    fill: var(--mica-on-warn);
+    fill: var(--mica-on-danger);
   }
 </style>

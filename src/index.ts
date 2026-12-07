@@ -61,8 +61,10 @@ export {
   colorShades,
   colorValue,
   labelHues,
+  stateTones,
   type ColorShades,
   type LabelHue,
+  type StateTone,
 } from "./lib/color";
 export { default as Badge, type BadgeColor } from "./lib/Badge.svelte";
 export { default as ProgressBar } from "./lib/ProgressBar.svelte";

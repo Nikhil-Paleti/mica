@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Badge, labelHues } from "../../src";
+  import { Badge, labelHues, stateTones } from "../../src";
   import Section from "./Section.svelte";
 
   let tags = $state(["Bug", "Design", "Backend"]);
@@ -18,6 +18,14 @@
       {/each}
       <Badge variant="outline">Outline</Badge>
       <Badge color="purple" size="md">Medium</Badge>
+    </div>
+    <div class="v3-row">
+      {#each stateTones as tone (tone)}
+        <Badge color={tone}>{tone}</Badge>
+      {/each}
+      {#each stateTones as tone (tone)}
+        <Badge color={tone} variant="soft">{tone}</Badge>
+      {/each}
     </div>
     <div class="v3-row">
       {#each tags as tag, index (tag)}

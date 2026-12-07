@@ -14,9 +14,22 @@ export const labelHues = [
 
 export type LabelHue = (typeof labelHues)[number];
 
-/** A hue name becomes its token; anything else passes through as CSS. */
+/** State colors, usable by name wherever a component takes a color. They mean
+ * state only: ok is done, warn needs a look, danger is wrong or urgent, info
+ * is moving or waiting on someone. */
+export const stateTones = ["ok", "warn", "danger", "info"] as const;
+
+export type StateTone = (typeof stateTones)[number];
+
+function isTone(color: string): color is StateTone {
+  return (stateTones as readonly string[]).includes(color);
+}
+
+/** A hue or state name becomes its token; anything else passes through as CSS. */
 export function colorValue(color: string | undefined): string | undefined {
-  return color && (labelHues as readonly string[]).includes(color)
+  if (!color) return color;
+  if (isTone(color)) return `var(--mica-${color}-solid)`;
+  return (labelHues as readonly string[]).includes(color)
     ? `var(--mica-label-${color})`
     : color;
 }
@@ -38,11 +51,20 @@ export type ColorShades = {
 };
 
 /**
- * A hue name gives its token shades, checked for contrast in light and dark.
+ * A hue or state name gives its token shades, checked for contrast in light
+ * and dark.
  * Any other CSS color gets shades mixed from it; those aren't checked, so
  * prefer a hue name where the text matters.
  */
 export function colorShades(color: string): ColorShades {
+  if (isTone(color)) {
+    return {
+      fill: `var(--mica-${color}-solid)`,
+      soft: `var(--mica-${color}-soft)`,
+      text: `var(--mica-${color}-text)`,
+      on: `var(--mica-on-${color})`,
+    };
+  }
   if (isHue(color)) {
     return {
       fill: `var(--mica-label-${color})`,

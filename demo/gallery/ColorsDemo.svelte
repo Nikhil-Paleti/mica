@@ -17,6 +17,7 @@
     "danger-solid",
     "ok",
     "warn",
+    "info",
   ];
   const grays = Array.from({ length: 12 }, (_, i) => i + 1);
 </script>
