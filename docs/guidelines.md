@@ -87,6 +87,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Badges: labels, tags and small states. `dot` (default) for labels in lists, `soft` for a state that needs to stand out, `outline` for neutral facts. Pick colors from the nine label hues by name; never use danger, ok or warn colors for labels. A removable badge's button is named "Remove Bug", not "x".
 - Progress: a `ProgressBar` where there is room (a project header, a checklist), a `ProgressRing` inline in rows and next to titles. Show the numbers beside it ("12 of 31") when they matter; the bar alone is only a glance.
 - Checkboxes and switches: a `Checkbox` selects or ticks something off (round for to-dos and checklists, square for selection and settings that save with a button); a `Switch` turns a setting on or off at once. Labels say what is on ("Sync on cellular"), never "Enable".
+- Toggle buttons: for a view option that is on or off ("Show completed", a star). Its name stays the same in both states; the pressed look says which.
 
 ## Layout
 
