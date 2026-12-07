@@ -1,0 +1,52 @@
+<script lang="ts">
+  import { iconPath, type IconName } from "./icons";
+
+  interface Props {
+    name: IconName;
+    /** sm 14, md 16 (default), lg 20, or a size in px. */
+    size?: "sm" | "md" | "lg" | number;
+    /** Name for screen readers when the icon stands alone. Without it the icon is decoration. */
+    label?: string;
+    class?: string;
+  }
+
+  let { name, size = "md", label, class: className = "" }: Props = $props();
+
+  const path = $derived(iconPath(name));
+  const sizes = {
+    sm: "var(--mica-icon-sm)",
+    md: "var(--mica-icon-md)",
+    lg: "var(--mica-icon-lg)",
+  };
+  const px = $derived(typeof size === "number" ? `${size}px` : sizes[size]);
+</script>
+
+<svg
+  class="mica-icon {className}"
+  viewBox="0 0 24 24"
+  style:width={px}
+  style:height={px}
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+  data-icon={name}
+>
+  {#if path}<path d={path} />{/if}
+</svg>
+
+<style>
+  .mica-icon {
+    display: inline-block;
+    flex: none;
+    vertical-align: middle;
+    overflow: visible;
+  }
+  path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: var(--mica-icon-stroke);
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+</style>
