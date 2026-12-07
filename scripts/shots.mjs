@@ -55,7 +55,9 @@ try {
       await entry.waitFor();
       // The sticky bar would cover the top of tall entries.
       await page.addStyleTag({
-        content: ".bar { position: static !important; }",
+        // Only the gallery's own header: components use .bar too.
+        content:
+          "body > #app > * > header.bar { position: static !important; }",
       });
       await page.evaluate(() => document.fonts.ready);
       await entry.screenshot({
