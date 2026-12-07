@@ -1,0 +1,118 @@
+<script lang="ts" module>
+  export type Status =
+    "backlog" | "todo" | "in_progress" | "in_review" | "done" | "canceled";
+
+  export const statusNames: Record<Status, string> = {
+    backlog: "Backlog",
+    todo: "Todo",
+    in_progress: "In progress",
+    in_review: "In review",
+    done: "Done",
+    canceled: "Canceled",
+  };
+</script>
+
+<script lang="ts">
+  interface Props {
+    status: Status;
+    /** How far along an in-progress item is, 0 to 1. Default a half. */
+    progress?: number;
+    /** Name read by screen readers. Defaults to the status name; pass "" when the name is written next to it. */
+    label?: string;
+    /** Diameter in px. Default 14. */
+    size?: number;
+    class?: string;
+  }
+
+  let {
+    status,
+    progress = 0.5,
+    label,
+    size = 14,
+    class: className = "",
+  }: Props = $props();
+
+  const name = $derived(label ?? statusNames[status]);
+  const share = $derived(Math.max(0, Math.min(progress, 1)));
+  // A pie slice from 12 o'clock, inside a 14-unit box.
+  const slice = $derived.by(() => {
+    if (share >= 1) return "M7 3a4 4 0 1 1 0 8a4 4 0 1 1 0-8z";
+    const angle = share * 2 * Math.PI;
+    const x = 7 + 4 * Math.sin(angle);
+    const y = 7 - 4 * Math.cos(angle);
+    return `M7 7V3A4 4 0 ${share > 0.5 ? 1 : 0} 1 ${x.toFixed(3)} ${y.toFixed(3)}z`;
+  });
+</script>
+
+<svg
+  class="status {status} {className}"
+  width={size}
+  height={size}
+  viewBox="0 0 14 14"
+  role={name ? "img" : undefined}
+  aria-label={name || undefined}
+  aria-hidden={name ? undefined : "true"}
+>
+  {#if status === "done" || status === "canceled"}
+    <circle cx="7" cy="7" r="6.25" class="solid" />
+    {#if status === "done"}
+      <path d="m4.3 7.2 1.9 1.9 3.6-3.9" class="mark" />
+    {:else}
+      <path d="m5 5 4 4m0-4-4 4" class="mark" />
+    {/if}
+  {:else}
+    <circle cx="7" cy="7" r="5.75" class="ring" />
+    {#if status === "in_progress" || status === "in_review"}
+      <path
+        d={status === "in_review" ? "M7 3a4 4 0 1 1 0 8a4 4 0 1 1 0-8z" : slice}
+        class="fill"
+      />
+    {/if}
+  {/if}
+</svg>
+
+<style>
+  .status {
+    flex: none;
+    --tone: var(--mica-text-3);
+  }
+  .in_progress {
+    --tone: var(--mica-warn);
+  }
+  .in_review {
+    --tone: var(--mica-ok);
+  }
+  .done {
+    --tone: var(--mica-accent);
+  }
+  .canceled {
+    --tone: var(--mica-gray-8);
+  }
+  .ring {
+    fill: none;
+    stroke: var(--tone);
+    stroke-width: 1.5;
+  }
+  .backlog .ring {
+    stroke-dasharray: 2.4 1.6;
+  }
+  .fill {
+    fill: var(--tone);
+  }
+  .in_review .fill {
+    fill: none;
+    stroke: var(--tone);
+    stroke-width: 1.6;
+    stroke-dasharray: 3.1 1;
+  }
+  .solid {
+    fill: var(--tone);
+  }
+  .mark {
+    fill: none;
+    stroke: var(--mica-on-accent);
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

@@ -11,6 +11,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `Checkbox`: native checkbox with mica styles, square for settings and selection or round for to-dos (round strikes through its label when checked), indeterminate, sm/md. `Switch`: native checkbox with the `switch` role, a label and an optional description.
 - `ToggleButton`: a button that stays pressed (`aria-pressed`), with text or icon only, sm/md, `bind:pressed`.
 - `SegmentedControl`: pick one of a few options (list or board, day/week/month) as a radio group with arrow keys, icons or icon-only segments, sm/md and full width.
+- `StatusIcon` (backlog, todo, in progress with a pie for how far, in review, done, canceled) and `PriorityIcon` (none, urgent, high, medium, low as bars), with `statusNames` and `priorityNames`.
 
 ## 0.2.0
 

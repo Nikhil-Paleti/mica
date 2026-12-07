@@ -41,3 +41,13 @@ export {
   default as SegmentedControl,
   type Segment,
 } from "./lib/SegmentedControl.svelte";
+export {
+  default as StatusIcon,
+  statusNames,
+  type Status,
+} from "./lib/StatusIcon.svelte";
+export {
+  default as PriorityIcon,
+  priorityNames,
+  type Priority,
+} from "./lib/PriorityIcon.svelte";
