@@ -37,3 +37,7 @@ export { default as ProgressRing } from "./lib/ProgressRing.svelte";
 export { default as Checkbox } from "./lib/Checkbox.svelte";
 export { default as Switch } from "./lib/Switch.svelte";
 export { default as ToggleButton } from "./lib/ToggleButton.svelte";
+export {
+  default as SegmentedControl,
+  type Segment,
+} from "./lib/SegmentedControl.svelte";
