@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { colorValue } from "./color";
+  import { colorShades } from "./color";
 
   interface Props {
     value: number;
@@ -22,6 +22,19 @@
     /** How long a press must be held to count as long. Default 500ms. */
     holdMs?: number;
     disabled?: boolean;
+    /**
+     * How a full ring looks. "ring" (default) keeps the full arc. "tick" fills
+     * the circle with the color and draws a check in its on-color; reaching
+     * full plays a small pop and burst (still with reduced motion). Use it at
+     * 24px and up, where a done thing is worth a moment.
+     */
+    doneStyle?: "ring" | "tick";
+    /**
+     * The press switches the ring between done and not done, so screen
+     * readers hear a toggle button that is pressed when full (aria-pressed).
+     * Leave it off when a press adds one of several.
+     */
+    toggle?: boolean;
     /** Drawn in the middle of the ring, e.g. an icon, a count or an emoji. */
     children?: Snippet;
     class?: string;
@@ -39,6 +52,8 @@
     longPressLabel,
     holdMs = 500,
     disabled = false,
+    doneStyle = "ring",
+    toggle = false,
     children,
     class: className = "",
   }: Props = $props();
@@ -49,8 +64,21 @@
   const stroke = $derived(thickness ?? Math.max(2, size / 7));
   const radius = $derived((size - stroke) / 2);
   const length = $derived(2 * Math.PI * radius);
-  const fill = $derived(colorValue(color));
+  const shades = $derived(color ? colorShades(color) : undefined);
+  const fill = $derived(shades?.fill);
+  const on = $derived(shades?.on ?? "var(--mica-on-accent)");
   const pressable = $derived(!!(onpress || onlongpress));
+  const full = $derived(max > 0 && clamped >= max);
+  const ticked = $derived(doneStyle === "tick" && full);
+
+  /** Counts each time the ring becomes full after it first showed, to replay the pop. */
+  let pops = $state(0);
+  let wasFull: boolean | undefined;
+  $effect(() => {
+    const now = ticked;
+    if (wasFull === false && now) pops += 1;
+    wasFull = now;
+  });
 
   let timer: ReturnType<typeof setTimeout> | undefined;
   let start: { x: number; y: number } | undefined;
@@ -149,8 +177,27 @@
       stroke-dasharray="{ratio * length} {length}"
       transform="rotate(-90 {size / 2} {size / 2})"
     />
+    {#if ticked}
+      <circle class="solid" cx={size / 2} cy={size / 2} r={size / 2} />
+      <path
+        class="check"
+        d="M7.5 12.5l3 3L16.5 9"
+        pathLength="1"
+        transform="scale({size / 24})"
+      />
+    {/if}
   </svg>
-  {#if children}<span class="center">{@render children()}</span>{/if}
+  {#if children && !ticked}<span class="center">{@render children()}</span>{/if}
+  {#if pops > 0}
+    {#key pops}
+      <span class="burst" aria-hidden="true">
+        <i class="ripple"></i>
+        {#each Array.from({ length: 8 }, (_, i) => i) as i (i)}
+          <i class="spark" style:--turn="{i * 45}deg"></i>
+        {/each}
+      </span>
+    {/key}
+  {/if}
 {/snippet}
 
 {#if pressable}
@@ -158,10 +205,14 @@
     type="button"
     class="mica-progress-ring press {className}"
     class:holding
+    class:ticked
+    class:popped={pops > 0}
     style:--fill={fill}
+    style:--on={on}
     style:--size="{size}px"
     style:--hold="{holdMs}ms"
     aria-label={label}
+    aria-pressed={toggle ? full : undefined}
     aria-describedby={longPressLabel ? `${id}-long` : undefined}
     aria-keyshortcuts={onlongpress ? "Shift+Enter" : undefined}
     {disabled}
@@ -175,20 +226,23 @@
     onkeydown={key}
     oncontextmenu={menu}
   >
-    {@render ring()}
+    {#key pops}{@render ring()}{/key}
     {#if longPressLabel}
       <span id="{id}-long" class="hint">
         {longPressLabel}: hold, or Shift+Enter
       </span>
     {/if}
   </button>
-{:else if children}
+{:else if children || doneStyle === "tick"}
   <span
     class="mica-progress-ring {className}"
+    class:ticked
+    class:popped={pops > 0}
     style:--fill={fill}
+    style:--on={on}
     style:--size="{size}px"
   >
-    {@render ring()}
+    {#key pops}{@render ring()}{/key}
   </span>
 {:else}
   {@render ring(true)}
@@ -208,6 +262,107 @@
     stroke: var(--fill, var(--mica-accent));
     stroke-linecap: round;
     transition: stroke-dasharray var(--mica-duration-base) var(--mica-ease);
+  }
+
+  .solid {
+    fill: var(--fill, var(--mica-accent));
+  }
+  .check {
+    fill: none;
+    stroke: var(--on);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  /* Reaching full: the ring pops, the check draws, a ripple and eight sparks
+     fly out. Only after the ring has shown, never on first paint. */
+  .burst {
+    grid-area: 1 / 1;
+    position: relative;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+  }
+  .ripple,
+  .spark {
+    position: absolute;
+    border-radius: 50%;
+  }
+  .ripple {
+    inset: calc(var(--size) / -2);
+    border: 2px solid var(--fill, var(--mica-accent));
+    opacity: 0;
+    animation: mica-ring-ripple 0.5s var(--mica-ease-out);
+  }
+  .spark {
+    left: -3px;
+    top: -3px;
+    width: 6px;
+    height: 6px;
+    background: var(--fill, var(--mica-accent));
+    opacity: 0;
+    animation: mica-ring-spark 0.55s var(--mica-ease-out);
+  }
+  .spark:nth-child(odd) {
+    left: -2px;
+    top: -2px;
+    width: 4px;
+    height: 4px;
+    background: var(--mica-text-2);
+  }
+  .popped .ring {
+    animation: mica-ring-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .popped .check {
+    animation: mica-ring-draw 0.3s var(--mica-ease-out) 0.08s backwards;
+  }
+  @keyframes mica-ring-pop {
+    from {
+      transform: scale(0.82);
+    }
+    60% {
+      transform: scale(1.08);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
+  @keyframes mica-ring-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+  @keyframes mica-ring-ripple {
+    from {
+      opacity: 0.5;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(1.6);
+    }
+  }
+  @keyframes mica-ring-spark {
+    from {
+      opacity: 1;
+      transform: rotate(var(--turn)) translateY(calc(var(--size) * -0.32));
+    }
+    to {
+      opacity: 0;
+      transform: rotate(var(--turn)) translateY(calc(var(--size) * -0.78));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .burst {
+      display: none;
+    }
+    .popped .ring,
+    .popped .check {
+      animation: none;
+    }
   }
 
   span.mica-progress-ring,
