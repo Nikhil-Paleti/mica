@@ -8,6 +8,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `Sheet` and `TextField` take `bind:ref`: the sheet's element while it is open, and the field's input or textarea, for focusing, selecting, scrolling or measuring them, as with Bits UI's components.
 - `Field` takes `labelWidth` with `inline`: the label column's width, any CSS length, so the rows of a properties panel line up whatever their labels. Without it the label keeps a third of the row, at least 6rem.
 - Each label hue has a text shade, `--mica-label-<hue>-text` (4.5:1 on the page and on the hue's `-soft` wash, light and dark), and an on-color, `--mica-on-label-<hue>`, for icons and ticks on the solid hue. `colorShades(color)` returns fill, soft, text and on for a hue name or any CSS color. `--mica-gradient-warm` runs orange up into amber.
+- `ProgressRing` takes `doneStyle="tick"`: a full ring fills with its color and shows a check in the color's on-shade, and reaching full plays a short pop, ripple and burst (skipped with reduced motion, never on first paint). `toggle` makes a pressable ring a toggle button with `aria-pressed`, for a ring that a press marks done or not done.
 
 ## 0.5.0
 

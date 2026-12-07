@@ -137,3 +137,66 @@ describe("ProgressRing with press actions", () => {
     expect(screen.getByRole("progressbar", { name: "Read" })).toBeTruthy();
   });
 });
+
+describe("ProgressRing done style", () => {
+  it("keeps the plain ring by default when full", () => {
+    const { container } = render(ProgressRing, {
+      props: { value: 1, max: 1, size: 44 },
+    });
+    expect(container.querySelector(".solid")).toBeNull();
+  });
+
+  it("fills and ticks when full with doneStyle tick, without a burst on first paint", () => {
+    const { container } = render(ProgressRing, {
+      props: { value: 1, max: 1, size: 44, doneStyle: "tick", color: "teal" },
+    });
+    expect(container.querySelector(".solid")).not.toBeNull();
+    expect(container.querySelector(".check")).not.toBeNull();
+    expect(container.querySelector(".burst")).toBeNull();
+    const root = container.querySelector(".mica-progress-ring") as HTMLElement;
+    expect(root.style.getPropertyValue("--on")).toBe(
+      "var(--mica-on-label-teal)",
+    );
+  });
+
+  it("bursts when it becomes full and hides its center", async () => {
+    const { container, rerender } = render(ProgressRing, {
+      props: { value: 0, max: 1, size: 44, doneStyle: "tick" },
+    });
+    expect(container.querySelector(".burst")).toBeNull();
+    await rerender({ value: 1, max: 1, size: 44, doneStyle: "tick" });
+    expect(container.querySelectorAll(".burst .spark")).toHaveLength(8);
+    expect(container.querySelector(".check")).not.toBeNull();
+  });
+
+  it("is a toggle button with aria-pressed when toggle is set", async () => {
+    const { rerender } = render(ProgressRing, {
+      props: {
+        value: 0,
+        max: 1,
+        label: "Water",
+        toggle: true,
+        doneStyle: "tick",
+        onpress: () => {},
+      },
+    });
+    const button = screen.getByRole("button", { name: "Water" });
+    expect(button).toHaveAttribute("aria-pressed", "false");
+    await rerender({
+      value: 1,
+      max: 1,
+      label: "Water",
+      toggle: true,
+      doneStyle: "tick",
+      onpress: () => {},
+    });
+    expect(button).toHaveAttribute("aria-pressed", "true");
+  });
+
+  it("has no aria-pressed without toggle", () => {
+    render(ProgressRing, {
+      props: { value: 1, max: 3, label: "Read", onpress: () => {} },
+    });
+    expect(screen.getByRole("button")).not.toHaveAttribute("aria-pressed");
+  });
+});
