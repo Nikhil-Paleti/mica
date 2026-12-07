@@ -7,6 +7,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `Sheet` takes `fullscreenBelow`, the screen width in px below which it fills the screen and slides up. Default 640 (`breakpoints.sm`), as before; an app whose phone layout starts at another width (slate: 760) passes that, so the sheet changes with the rest of the layout.
 - `Sheet` and `TextField` take `bind:ref`: the sheet's element while it is open, and the field's input or textarea, for focusing, selecting, scrolling or measuring them, as with Bits UI's components.
 - `Field` takes `labelWidth` with `inline`: the label column's width, any CSS length, so the rows of a properties panel line up whatever their labels. Without it the label keeps a third of the row, at least 6rem.
+- Each label hue has a text shade, `--mica-label-<hue>-text` (4.5:1 on the page and on the hue's `-soft` wash, light and dark), and an on-color, `--mica-on-label-<hue>`, for icons and ticks on the solid hue. `colorShades(color)` returns fill, soft, text and on for a hue name or any CSS color. `--mica-gradient-warm` runs orange up into amber.
 
 ## 0.5.0
 

@@ -60,6 +60,8 @@ mica sets all type. Apps import `mica/base.css` and use the roles; they never lo
 - Red, green and amber mean state only (danger, done, warning), never decoration.
 - Each state has four shades: the plain token for icons, `-solid` for filled badges and buttons, `-text` for words on the page, `-soft` for a tinted background behind them. Amber is light, so text on `--mica-warn-solid` uses `--mica-on-warn`.
 - Labels (tags, projects, avatars) pick from nine hues: `--mica-label-gray`, `red`, `orange`, `amber`, `green`, `teal`, `blue`, `purple`, `pink`. Show a label as a dot in the hue on its `-soft` background, with normal text color, so it stays readable in both themes. Label hues never mean state.
+- Each hue has three more shades. `--mica-label-<hue>-text` is for words in the hue (a count, a label name, a link-like mention): 4.5:1 on the page and on the hue's `-soft` wash in both themes. `--mica-on-label-<hue>` is for icons, ticks and bold numbers drawn on the solid hue: white on most, a dark brown on amber and orange, where white falls under 3:1. `colorShades(hue)` returns all four for a component that takes a `color`. Any other CSS color gets mixed shades that aren't contrast-checked, so prefer a hue name.
+- `--mica-gradient-warm` runs orange up into amber. Use it once on a screen, for a streak or a celebration, never as a background.
 - Prefer a thin line (`--mica-line`) to a shadow to separate things.
 - Selected text is `--mica-selection`, a pale yellow with black text.
 

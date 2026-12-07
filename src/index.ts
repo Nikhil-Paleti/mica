@@ -55,7 +55,13 @@ export {
   type BuiltinIcon,
   type IconName,
 } from "./lib/icons";
-export { colorValue, labelHues, type LabelHue } from "./lib/color";
+export {
+  colorShades,
+  colorValue,
+  labelHues,
+  type ColorShades,
+  type LabelHue,
+} from "./lib/color";
 export { default as Badge, type BadgeColor } from "./lib/Badge.svelte";
 export { default as ProgressBar } from "./lib/ProgressBar.svelte";
 export { default as ProgressRing } from "./lib/ProgressRing.svelte";

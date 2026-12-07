@@ -21,7 +21,10 @@
   const grays = Array.from({ length: 12 }, (_, i) => i + 1);
 </script>
 
-<Section title="Colors" note="Semantic colors, the gray scale and label hues.">
+<Section
+  title="Colors"
+  note="Semantic colors, the gray scale and label hues. Each hue has a soft wash, a text shade and an on-color for glyphs on the solid fill."
+>
   <div class="v3-stack">
     <div class="swatches">
       {#each swatches as name (name)}
@@ -43,6 +46,30 @@
           <i style="background: var(--mica-label-{hue})"></i>{hue}
         </span>
       {/each}
+    </div>
+    <div class="labels">
+      {#each labelHues as hue (hue)}
+        <span
+          class="label"
+          style="background: var(--mica-label-{hue}-soft); color: var(--mica-label-{hue}-text)"
+        >
+          {hue} text
+        </span>
+      {/each}
+    </div>
+    <div class="labels">
+      {#each labelHues as hue (hue)}
+        <span
+          class="solid"
+          style="background: var(--mica-label-{hue}); color: var(--mica-on-label-{hue})"
+          title="{hue} with on-label-{hue}"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+        </span>
+      {/each}
+      <span class="warm" title="gradient-warm"></span>
     </div>
   </div>
 </Section>
@@ -87,6 +114,28 @@
     padding: 0 8px;
     border-radius: var(--mica-radius-full);
     font: var(--mica-type-small);
+  }
+  .solid {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+  }
+  .solid svg {
+    width: 18px;
+    height: 18px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .warm {
+    width: 76px;
+    height: 32px;
+    border-radius: var(--mica-radius-md);
+    background: var(--mica-gradient-warm);
   }
   .label i {
     width: 8px;
