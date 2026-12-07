@@ -2,6 +2,15 @@ import { render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import CommandPalette from "./CommandPalette.svelte";
+import PaletteHarness from "./fixtures/PaletteHarness.svelte";
+import { createRawSnippet } from "svelte";
+import type { Command } from "./CommandPalette.svelte";
+
+const footerSnippet = createRawSnippet(
+  (command: () => Command | undefined) => ({
+    render: () => `<span>On: ${command()?.label ?? ""}</span>`,
+  }),
+);
 
 function commands() {
   const ran = vi.fn();
@@ -81,5 +90,53 @@ describe("CommandPalette", () => {
     render(CommandPalette, { props: { open: true, commands: list } });
     await userEvent.setup().keyboard("zzzz");
     expect(screen.getByText("No results")).toBeTruthy();
+  });
+
+  it("exposes the highlighted command", async () => {
+    const { list } = commands();
+    render(PaletteHarness, { props: { commands: list } });
+    const out = screen.getByTestId("highlighted");
+    expect(out).toHaveTextContent("new");
+    await userEvent.setup().keyboard("{ArrowDown}");
+    expect(out).toHaveTextContent("theme");
+  });
+
+  it("runs a command's modifier actions with Ctrl, Alt or Shift and Enter", async () => {
+    const { list, ran } = commands();
+    const task = list.find((c) => c.id === "w41")!;
+    Object.assign(task, {
+      enterLabel: "Open",
+      actions: [
+        { modifier: "mod", label: "Open in panel", run: () => ran("panel") },
+        { modifier: "alt", label: "Copy link", run: () => ran("copy") },
+      ],
+    });
+    render(PaletteHarness, { props: { commands: list } });
+    const user = userEvent.setup();
+    await user.keyboard("opaque");
+    const footer = document.querySelector(".footer")!;
+    expect(footer).toHaveTextContent("Open");
+    expect(footer).toHaveTextContent("Open in panel");
+    expect(footer).toHaveTextContent("Copy link");
+    // jsdom is not an Apple device, so mod is Ctrl.
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    await waitFor(() => expect(ran).toHaveBeenCalledWith("panel"));
+    expect(ran).not.toHaveBeenCalledWith("w41");
+  });
+
+  it("does nothing on a modifier the command has no action for", async () => {
+    const { list, ran } = commands();
+    render(PaletteHarness, { props: { commands: list } });
+    const user = userEvent.setup();
+    await user.keyboard("{Alt>}{Enter}{/Alt}");
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    await user.keyboard("{Enter}");
+    await waitFor(() => expect(ran).toHaveBeenCalledWith("new"));
+  });
+
+  it("draws a footer of the app's own", () => {
+    const { list } = commands();
+    render(PaletteHarness, { props: { commands: list, ownFooter: true } });
+    expect(document.querySelector(".footer")).toHaveTextContent("On: New task");
   });
 });

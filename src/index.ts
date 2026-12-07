@@ -84,7 +84,9 @@ export {
 } from "./lib/Combobox.svelte";
 export {
   default as CommandPalette,
+  isApple,
   type Command,
+  type CommandAction,
 } from "./lib/CommandPalette.svelte";
 export {
   addDays,

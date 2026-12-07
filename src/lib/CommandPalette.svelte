@@ -1,4 +1,13 @@
 <script lang="ts" module>
+  /** A second way to run a command, with a modifier held on Enter. */
+  export interface CommandAction {
+    /** `mod` is ⌘ on Apple devices and Ctrl elsewhere. */
+    modifier: "mod" | "alt" | "shift";
+    /** What it does, verb first: "Open in new tab", "Copy link". Shown in the hints. */
+    label: string;
+    run: () => void;
+  }
+
   export interface Command {
     id: string;
     /** What it does, verb first: "New task", "Go to Habits". */
@@ -12,6 +21,19 @@
     /** A second, quieter text after the label, e.g. a task's key. */
     detail?: string;
     run: () => void;
+    /** Other ways to run it: ⌘↵, ⌥↵ or ⇧↵. */
+    actions?: CommandAction[];
+    /** What Enter does, for the hints ("Open", "Run"). Default "Run". */
+    enterLabel?: string;
+  }
+
+  /** True on Apple devices, where `mod` means ⌘. */
+  export function isApple(): boolean {
+    if (typeof navigator === "undefined") return false;
+    const platform =
+      (navigator as Navigator & { userAgentData?: { platform?: string } })
+        .userAgentData?.platform ?? navigator.platform;
+    return /mac|iphone|ipad|ipod/i.test(platform ?? "");
   }
 </script>
 
@@ -39,6 +61,12 @@
     groups?: string[];
     /** Most rows shown per group while filtering. */
     limit?: number;
+    /** The command the keyboard or pointer is on. Bindable (read it, e.g. for a preview). */
+    highlighted?: Command;
+    /** Draw a hint row under the list: Enter and the highlighted command's modifier actions. */
+    hints?: boolean;
+    /** Your own row under the list, given the highlighted command. Replaces `hints`. */
+    footer?: Snippet<[Command | undefined]>;
   }
 
   let {
@@ -51,7 +79,18 @@
     icon,
     groups = [],
     limit = 8,
+    highlighted = $bindable(),
+    hints = false,
+    footer,
   }: Props = $props();
+
+  const apple = isApple();
+  const modKey = apple ? "⌘" : "Ctrl";
+  const symbols: Record<CommandAction["modifier"], string> = {
+    mod: modKey,
+    alt: apple ? "⌥" : "Alt",
+    shift: "⇧",
+  };
 
   const uid = $props.id();
   const optionId = (index: number) => `${uid}-option-${index}`;
@@ -88,6 +127,10 @@
   const rows = $derived(sections.flatMap((s) => s.rows));
 
   $effect(() => {
+    highlighted = open ? rows[active]?.command : undefined;
+  });
+
+  $effect(() => {
     void query;
     active = 0;
   });
@@ -104,12 +147,26 @@
     }
   });
 
-  function run(index: number) {
+  function run(index: number, modifier?: CommandAction["modifier"]) {
     const command = rows[index]?.command;
     if (!command) return;
+    const action = modifier
+      ? command.actions?.find((a) => a.modifier === modifier)
+      : undefined;
+    // A modifier the command has no action for does nothing.
+    if (modifier && !action) return;
     open = false;
     // Let the dialog close and focus return before the command runs.
-    queueMicrotask(command.run);
+    queueMicrotask(action ? action.run : command.run);
+  }
+
+  function modifierOf(
+    event: KeyboardEvent | MouseEvent,
+  ): CommandAction["modifier"] | undefined {
+    if (apple ? event.metaKey : event.ctrlKey) return "mod";
+    if (event.altKey) return "alt";
+    if (event.shiftKey) return "shift";
+    return undefined;
   }
 
   function onKey(event: KeyboardEvent) {
@@ -118,7 +175,7 @@
       active = step(rows.length, active, event.key === "ArrowDown" ? 1 : -1);
     } else if (event.key === "Enter" && !event.isComposing) {
       event.preventDefault();
-      run(active);
+      run(active, modifierOf(event));
     } else if (event.key === "Home" && event.ctrlKey) {
       active = 0;
     }
@@ -190,7 +247,7 @@
               aria-selected={index === active}
               onmousedown={(event) => event.preventDefault()}
               onpointermove={() => (active = index)}
-              onclick={() => run(index)}
+              onclick={(event) => run(index, modifierOf(event))}
             >
               {#if icon}<span class="icon">
                   {@render icon(row.command)}
@@ -214,6 +271,23 @@
         <div class="empty">{emptyText}</div>
       {/each}
     </div>
+    {#if footer}
+      <div class="footer">{@render footer(highlighted)}</div>
+    {:else if hints}
+      <div class="footer hints" aria-hidden="true">
+        {#if highlighted}
+          <span class="hint">
+            <Kbd keys="↵" />{highlighted.enterLabel ?? "Run"}
+          </span>
+          {#each highlighted.actions ?? [] as action (action.modifier)}
+            <span class="hint">
+              <Kbd keys={[symbols[action.modifier], "↵"]} />{action.label}
+            </span>
+          {/each}
+        {/if}
+        <span class="hint end"><Kbd keys="esc" />Close</span>
+      </div>
+    {/if}
   </div>
 </Dialog>
 
@@ -300,6 +374,26 @@
     overflow: hidden;
     color: var(--mica-text-3);
     text-overflow: ellipsis;
+  }
+  .footer {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mica-space-1) var(--mica-space-4);
+    min-height: 36px;
+    padding: 6px var(--mica-space-4);
+    border-top: var(--mica-line-width) solid var(--mica-glass-line);
+    color: var(--mica-text-3);
+    font: var(--mica-type-small);
+  }
+  .hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .hint.end {
+    margin-left: auto;
   }
   .empty {
     padding: var(--mica-space-8) var(--mica-space-4);

@@ -52,6 +52,11 @@
       detail: "WRK-41",
       group: "Issues",
       run: run("Open WRK-41"),
+      enterLabel: "Open",
+      actions: [
+        { modifier: "mod", label: "Open in panel", run: run("Panel WRK-41") },
+        { modifier: "alt", label: "Copy link", run: run("Copy WRK-41") },
+      ],
     },
     {
       id: "42",
@@ -59,6 +64,11 @@
       detail: "WRK-42",
       group: "Issues",
       run: run("Open WRK-42"),
+      enterLabel: "Open",
+      actions: [
+        { modifier: "mod", label: "Open in panel", run: run("Panel WRK-42") },
+        { modifier: "alt", label: "Copy link", run: run("Copy WRK-42") },
+      ],
     },
   ];
 
@@ -72,7 +82,10 @@
 
 <svelte:window {onkeydown} />
 
-<Section title="CommandPalette">
+<Section
+  title="CommandPalette"
+  note="Type 'glass': the hint row shows Enter, ⌘↵ and ⌥↵ for the highlighted issue."
+>
   <div class="v3-row">
     <Button onclick={() => (open = true)}>Open palette</Button>
     <span class="v3-muted">
@@ -81,4 +94,9 @@
   </div>
 </Section>
 
-<CommandPalette bind:open {commands} groups={["Actions", "Go to", "Issues"]} />
+<CommandPalette
+  bind:open
+  {commands}
+  hints
+  groups={["Actions", "Go to", "Issues"]}
+/>
