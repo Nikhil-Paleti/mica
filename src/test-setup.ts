@@ -1,7 +1,10 @@
 import "@testing-library/jest-dom/vitest";
 
-// jsdom has <dialog> but not showModal() or close().
+// jsdom has <dialog> but not show(), showModal() or close().
 if (typeof HTMLDialogElement !== "undefined") {
+  HTMLDialogElement.prototype.show ??= function (this: HTMLDialogElement) {
+    this.open = true;
+  };
   HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
     this.open = true;
   };
