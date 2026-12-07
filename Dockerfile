@@ -1,6 +1,6 @@
 # One image for all of mica's tooling: Node, npm and a headless Chromium.
 # Nothing gets installed on the host; ./dev.sh is the only entry point.
-FROM mcr.microsoft.com/playwright:v1.57.0-noble
+FROM mcr.microsoft.com/playwright:v1.65.2-noble
 
 # Run as the host user, so files written into the mounted repo (builds,
 # lockfile, formatting) belong to you rather than root.
