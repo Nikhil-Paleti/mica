@@ -59,7 +59,7 @@
 
 <Section
   title="Board"
-  note="Drag cards with the mouse or by the grip (touch too), tap or click to open, or focus one and press Shift with the arrow keys."
+  note="Drag cards with the mouse, or hold one on touch; tap or click to open; or focus one and press Shift with the arrow keys. Escape cancels a drag."
 >
   <div class="frame">
     <Board
