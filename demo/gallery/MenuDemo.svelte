@@ -55,7 +55,7 @@
 
 <Section
   title="Menu"
-  note="Shortcuts, a disabled item, separators and a danger item; aligned to start or end. Headings name the groups under them; N then S is a key sequence."
+  note="Shortcuts, a disabled item, separators and a danger item; aligned to start or end. Headings name the groups under them; N then S is a key sequence. The row opens its menu on right-click, a held touch or Shift+F10."
 >
   <div class="v3-row">
     <Menu label="Issue actions" {items}>
@@ -83,6 +83,29 @@
         <Button {...props}>With headings</Button>
       {/snippet}
     </Menu>
+    <Menu label="Row actions" items={grouped} opensOn="context">
+      {#snippet trigger(props)}
+        <button {...props} type="button" class="row">
+          Right-click or hold this row
+        </button>
+      {/snippet}
+    </Menu>
     <span class="v3-muted">Last action: {last}</span>
   </div>
 </Section>
+
+<style>
+  .row {
+    height: var(--mica-row);
+    padding: 0 var(--mica-space-3);
+    border: var(--mica-line-width) dashed var(--mica-line-strong);
+    border-radius: var(--mica-radius-md);
+    background: none;
+    color: var(--mica-text-2);
+    font: var(--mica-type-body);
+  }
+  .row:focus-visible {
+    outline: var(--mica-focus-outline);
+    outline-offset: var(--mica-focus-offset);
+  }
+</style>
