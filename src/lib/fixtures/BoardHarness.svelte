@@ -1,5 +1,6 @@
 <script lang="ts">
   import Board, { type BoardColumn } from "../Board.svelte";
+  import DragHandle from "../DragHandle.svelte";
 
   interface Item {
     id: string;
@@ -31,6 +32,11 @@
 <Board {columns} id={(item) => item.id} {onmove} {onopen} selected="b">
   {#snippet card(item, state)}
     <span data-selected={state.selected}>{item.title}</span>
+    {#if item.id === "a"}
+      <DragHandle label="Drag Alpha" />
+      <input aria-label="Note on Alpha" />
+      <input type="checkbox" aria-label="Done Alpha" />
+    {/if}
   {/snippet}
   {#snippet empty()}No tasks{/snippet}
 </Board>

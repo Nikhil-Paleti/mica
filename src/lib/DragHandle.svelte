@@ -4,7 +4,7 @@
   type Props = Omit<HTMLButtonAttributes, "children"> & {
     /** What dragging does, for screen readers. */
     label?: string;
-    /** Only show on hover or focus of the nearest `.mica-drag-scope` ancestor. */
+    /** Only show on hover or focus of the nearest `.mica-drag-scope` ancestor. Always shown on touch screens. */
     reveal?: boolean;
   };
 
@@ -21,6 +21,7 @@
   {...rest}
   class="drag-handle {className}"
   class:reveal
+  data-drag-handle=""
   aria-label={label}
   title={label}
 >
@@ -68,5 +69,11 @@
   :global(.mica-drag-scope:hover) .reveal,
   .reveal:focus-visible {
     opacity: 1;
+  }
+  /* Touch screens can't hover, so the handle always shows there. */
+  @media (hover: none) {
+    .reveal {
+      opacity: 1;
+    }
   }
 </style>

@@ -23,7 +23,7 @@
     card: Snippet<[T, CardState]>;
     /** Called when a card is dropped or moved with Shift and the arrows: the item, its new column and its place there (0 is the top, counting the other cards). */
     onmove?: (item: T, to: string, index: number) => void;
-    /** A press or Enter on a card. */
+    /** A click, tap or Enter on a card. Presses on controls inside the card don't open it. */
     onopen?: (item: T) => void;
     /** The card that is open or picked, by id. */
     selected?: string;
@@ -69,6 +69,8 @@
   }
 
   let drag: Drag | null = $state(null);
+  /** True between the end of a real drag and the click that follows it. */
+  let dragged = false;
   let said = $state("");
   const columnEls: Record<string, HTMLElement> = {};
   let board: HTMLElement | undefined = $state();
@@ -89,11 +91,21 @@
     );
   }
 
+  const controls =
+    "button, a[href], input, select, textarea, label, summary, [contenteditable], [data-no-drag]";
+
   function down(event: PointerEvent, itemId: string) {
-    // Touch scrolls the board; on touch, cards open with a tap.
-    if (event.button !== 0 || event.pointerType === "touch") return;
-    if ((event.target as Element).closest("button, a, input, [data-no-drag]")) {
-      return;
+    if (event.button !== 0) return;
+    const target = event.target as Element;
+    // A DragHandle drags with any pointer, touch included. Elsewhere touch
+    // scrolls the board and a tap opens the card; other controls in the card
+    // keep their own presses.
+    const handle = target.closest("[data-drag-handle]");
+    if (!handle) {
+      if (event.pointerType === "touch") return;
+      if (target.closest(controls)) return;
+    } else {
+      event.preventDefault();
     }
     drag = {
       id: itemId,
@@ -107,7 +119,20 @@
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up, { once: true });
+    window.addEventListener("pointercancel", abort, { once: true });
     window.addEventListener("keydown", cancel, true);
+  }
+
+  /** A press on the card that didn't drag opens it: mouse, pen, touch or a click from assistive tech. */
+  function click(event: MouseEvent, itemId: string) {
+    if (dragged) return;
+    const card = event.currentTarget as HTMLElement;
+    const hit = (event.target as Element).closest(
+      `${controls}, [data-drag-handle]`,
+    );
+    if (hit && hit !== card && card.contains(hit)) return;
+    const at = find(itemId);
+    if (at) onopen?.(columns[at.col]!.items[at.row]!);
   }
 
   function move(event: PointerEvent) {
@@ -142,15 +167,18 @@
     stop();
     const done = drag;
     drag = null;
-    if (!done) return;
+    if (!done?.active) return;
+    // Swallow the click the browser sends after the drop.
+    dragged = true;
+    setTimeout(() => (dragged = false));
     const at = find(done.id);
-    if (!at) return;
-    const item = columns[at.col]!.items[at.row]!;
-    if (!done.active) {
-      onopen?.(item);
-      return;
-    }
-    if (done.over) commit(item, done.over, done.index);
+    if (!at || !done.over) return;
+    commit(columns[at.col]!.items[at.row]!, done.over, done.index);
+  }
+
+  function abort() {
+    stop();
+    drag = null;
   }
 
   function cancel(event: KeyboardEvent) {
@@ -164,6 +192,7 @@
   function stop() {
     window.removeEventListener("pointermove", move);
     window.removeEventListener("pointerup", up);
+    window.removeEventListener("pointercancel", abort);
     window.removeEventListener("keydown", cancel, true);
   }
 
@@ -174,6 +203,9 @@
   }
 
   function onKey(event: KeyboardEvent, itemId: string) {
+    // Keys pressed in a control inside the card (a field, a checkbox, a
+    // menu button) belong to that control.
+    if (event.target !== event.currentTarget) return;
     const at = find(itemId);
     if (!at) return;
     const column = columns[at.col]!;
@@ -275,6 +307,7 @@
               tabindex="0"
               aria-describedby="{uid}-how"
               onpointerdown={(event) => down(event, itemId)}
+              onclick={(event) => click(event, itemId)}
               onkeydown={(event) => onKey(event, itemId)}
             >
               {@render card(item, {
