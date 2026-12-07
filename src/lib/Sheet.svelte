@@ -37,6 +37,8 @@
      * app's own phone layout starts, so the sheet changes with the rest.
      */
     fullscreenBelow?: number;
+    /** The sheet's element while it is open, e.g. to scroll it or find a field in it: `bind:ref`. */
+    ref?: HTMLElement | null;
     /** Called after the sheet closes, however it closed. */
     onclose?: () => void;
     closeLabel?: string;
@@ -55,12 +57,12 @@
     padded = true,
     width,
     fullscreenBelow = breakpoints.sm,
+    ref = $bindable(null),
     onclose,
     closeLabel = "Close",
     class: className = "",
   }: Props = $props();
 
-  let content: HTMLElement | null = $state(null);
   const phone = $derived(
     new MediaQuery(`(width < ${fullscreenBelow}px)`, false),
   );
@@ -87,8 +89,8 @@
   /** Focus starts on the field marked autofocus, otherwise the sheet. */
   function onOpenAutoFocus(event: Event) {
     event.preventDefault();
-    const first = content?.querySelector<HTMLElement>("[autofocus]");
-    (first ?? content)?.focus();
+    const first = ref?.querySelector<HTMLElement>("[autofocus]");
+    (first ?? ref)?.focus();
   }
 </script>
 
@@ -107,7 +109,7 @@
       </Dialog.Overlay>
     {/if}
     <Dialog.Content
-      bind:ref={content}
+      bind:ref
       escapeKeydownBehavior="ignore"
       interactOutsideBehavior={modal ? "close" : "ignore"}
       trapFocus={modal}

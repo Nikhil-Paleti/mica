@@ -24,6 +24,8 @@
     value?: string;
     /** Colours parts of the text as it's typed: marks, or a function from the value to marks (see `findMarks`). */
     highlight?: TextMark[] | ((value: string) => TextMark[]);
+    /** The input or textarea element, for focusing, selecting or measuring it: `bind:ref`. */
+    ref?: HTMLInputElement | HTMLTextAreaElement | null;
     class?: string;
   };
   type Props = Common &
@@ -48,6 +50,7 @@
     end,
     value = $bindable(""),
     highlight,
+    ref = $bindable(null),
     multiline = false,
     class: className = "",
     id: givenId,
@@ -68,12 +71,11 @@
     );
   });
 
-  let field = $state<HTMLInputElement | HTMLTextAreaElement>();
   let mirror = $state<HTMLElement>();
 
   // Keep the coloured copy under the text as the field scrolls or the caret moves.
   $effect(() => {
-    const el = field;
+    const el = ref;
     const copy = mirror;
     if (!el || !copy) return;
     const sync = () => {
@@ -113,7 +115,7 @@
           bind:value
           aria-invalid={error ? true : undefined}
           aria-describedby={note ? noteId : undefined}
-          bind:this={field}></textarea>
+          bind:this={ref}></textarea>
       {:else}
         <input
           type="text"
@@ -122,7 +124,7 @@
           bind:value
           aria-invalid={error ? true : undefined}
           aria-describedby={note ? noteId : undefined}
-          bind:this={field}
+          bind:this={ref}
         />
       {/if}
     </div>
