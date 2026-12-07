@@ -9,9 +9,9 @@
 </script>
 
 <script lang="ts" generics="T">
+  import { RadioGroup } from "bits-ui";
   import type { Snippet } from "svelte";
   import Field from "./Field.svelte";
-  import { step } from "./list";
 
   interface Props {
     options: Segment<T>[];
@@ -45,14 +45,10 @@
     class: className = "",
   }: Props = $props();
 
-  let buttons: HTMLButtonElement[] = $state([]);
   const current = $derived(options.findIndex((o) => Object.is(o.value, value)));
-  const focusable = $derived(
-    current >= 0 ? current : options.findIndex((o) => !o.disabled),
-  );
 
-  function choose(index: number) {
-    const option = options[index];
+  function choose(next: string) {
+    const option = options[Number(next)];
     if (!option || option.disabled) return;
     if (!Object.is(option.value, value)) {
       value = option.value;
@@ -60,65 +56,67 @@
     }
   }
 
-  function onKey(event: KeyboardEvent, index: number) {
-    const dir =
-      event.key === "ArrowRight" || event.key === "ArrowDown"
-        ? 1
-        : event.key === "ArrowLeft" || event.key === "ArrowUp"
-          ? -1
-          : 0;
-    let next = -1;
-    if (dir)
-      next = step(options.length, index, dir, (i) => !!options[i]?.disabled);
-    else if (event.key === "Home")
-      next = step(options.length, -1, 1, (i) => !!options[i]?.disabled);
-    else if (event.key === "End")
-      next = step(
-        options.length,
-        options.length,
-        -1,
-        (i) => !!options[i]?.disabled,
-      );
-    if (next < 0) return;
-    event.preventDefault();
-    event.stopPropagation();
-    choose(next);
-    buttons[next]?.focus();
+  /** Arrow keys are the control's, not the app's shortcuts. */
+  function itemProps(props: Record<string, unknown>) {
+    const onkeydown = props.onkeydown as
+      ((e: KeyboardEvent) => void) | undefined;
+    return {
+      ...props,
+      onkeydown(event: KeyboardEvent) {
+        onkeydown?.(event);
+        if (
+          [
+            "ArrowLeft",
+            "ArrowRight",
+            "ArrowUp",
+            "ArrowDown",
+            "Home",
+            "End",
+          ].includes(event.key)
+        )
+          event.stopPropagation();
+      },
+    };
   }
 </script>
 
 {#snippet control(labelledBy?: string)}
-  <div
-    class="segmented {size} {className}"
-    class:fill
-    role="radiogroup"
+  <RadioGroup.Root
+    value={current >= 0 ? String(current) : ""}
+    onValueChange={choose}
+    orientation="horizontal"
+    loop
     aria-label={labelledBy ? undefined : label}
     aria-labelledby={labelledBy}
   >
-    {#each options as option, index (index)}
-      <button
-        bind:this={buttons[index]}
-        type="button"
-        class="segment"
-        role="radio"
-        aria-checked={index === current}
-        aria-label={iconOnly ? option.label : undefined}
-        title={iconOnly ? option.label : undefined}
-        tabindex={index === focusable ? 0 : -1}
-        disabled={option.disabled}
-        onclick={() => choose(index)}
-        onkeydown={(event) => onKey(event, index)}
-      >
-        {#if icon}<span class="icon" aria-hidden="true">
-            {@render icon(option)}
-          </span>{/if}
-        {#if !iconOnly}<span class="text">{option.label}</span>{/if}
-        {#if option.hint && !iconOnly}<span class="hint" aria-hidden="true">
-            {option.hint}
-          </span>{/if}
-      </button>
-    {/each}
-  </div>
+    {#snippet child({ props })}
+      <div {...props} class="segmented {size} {className}" class:fill>
+        {#each options as option, index (index)}
+          <RadioGroup.Item value={String(index)} disabled={option.disabled}>
+            {#snippet child({ props })}
+              <button
+                {...itemProps(props)}
+                class="segment"
+                aria-label={iconOnly ? option.label : undefined}
+                title={iconOnly ? option.label : undefined}
+              >
+                {#if icon}<span class="icon" aria-hidden="true">
+                    {@render icon(option)}
+                  </span>{/if}
+                {#if !iconOnly}<span class="text">{option.label}</span>{/if}
+                {#if option.hint && !iconOnly}<span
+                    class="hint"
+                    aria-hidden="true"
+                  >
+                    {option.hint}
+                  </span>{/if}
+              </button>
+            {/snippet}
+          </RadioGroup.Item>
+        {/each}
+      </div>
+    {/snippet}
+  </RadioGroup.Root>
 {/snippet}
 
 {#if showLabel}
@@ -134,9 +132,10 @@
     display: inline-flex;
     gap: 2px;
     max-width: 100%;
-    padding: 2px;
+    padding: var(--mica-space-1);
     border-radius: var(--mica-radius-md);
-    background: var(--mica-gray-4);
+    background: color-mix(in srgb, var(--mica-text) 8%, transparent);
+    box-shadow: var(--mica-shadow-mini-inset);
   }
   .fill {
     display: flex;
@@ -150,14 +149,15 @@
     justify-content: center;
     gap: 6px;
     min-width: 0;
-    height: calc(var(--mica-control-md) - 4px);
-    padding: 0 10px;
+    height: calc(var(--mica-control-md) - 8px);
+    padding: 0 var(--mica-space-3);
     border: 0;
-    border-radius: var(--mica-radius-sm);
+    border-radius: 7px;
     background: transparent;
     color: var(--mica-text-2);
     font: var(--mica-type-label);
     font-size: var(--mica-font-size-md);
+    font-weight: var(--mica-weight-semibold);
     line-height: 1;
     white-space: nowrap;
     cursor: pointer;
@@ -166,17 +166,17 @@
       color var(--mica-duration-fast) var(--mica-ease);
   }
   .sm .segment {
-    height: calc(var(--mica-control-sm) - 4px);
+    height: calc(var(--mica-control-sm) - 8px);
     padding: 0 var(--mica-space-2);
     border-radius: var(--mica-radius-xs);
     font-size: var(--mica-font-size-sm);
   }
-  .segment:hover:not(:disabled, [aria-checked="true"]) {
+  .segment:hover:not(:disabled, [data-state="checked"]) {
     color: var(--mica-text);
   }
-  .segment[aria-checked="true"] {
-    background: var(--mica-raised);
-    box-shadow: var(--mica-shadow-sm);
+  .segment[data-state="checked"] {
+    background: light-dark(var(--mica-raised), var(--mica-muted));
+    box-shadow: var(--mica-shadow-mini);
     color: var(--mica-text);
   }
   .segment:focus-visible {
