@@ -22,11 +22,3 @@ function guard(event: KeyboardEvent) {
 if (typeof document !== "undefined") {
   document.addEventListener("keydown", guard);
 }
-
-/** The open modal dialog on top, if any: floating layers render inside it. */
-export function topModal(): HTMLElement | null {
-  const open = document.querySelectorAll<HTMLElement>(
-    `dialog[open][${MODAL_ATTR}]`,
-  );
-  return open[open.length - 1] ?? null;
-}

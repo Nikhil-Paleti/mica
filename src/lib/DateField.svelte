@@ -7,7 +7,7 @@
   import { Calendar, Popover } from "bits-ui";
   import { tick } from "svelte";
   import Field from "./Field.svelte";
-  import { layerRoot, themeHere } from "./floating";
+  import { themeHere } from "./floating";
   import { addDays, formatDate, fromISODate, toISODate } from "./dates";
 
   interface Props {
@@ -195,7 +195,7 @@
       {/if}
     {/snippet}
   </Popover.Trigger>
-  <Popover.Portal to={open ? layerRoot() : undefined}>
+  <Popover.Portal>
     <Popover.Content
       bind:ref={layer}
       align="start"
