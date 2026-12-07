@@ -32,6 +32,7 @@
 <script lang="ts">
   import { DropdownMenu } from "bits-ui";
   import type { Snippet } from "svelte";
+  import { layerRoot } from "./floating";
   import Kbd from "./Kbd.svelte";
 
   interface Props {
@@ -172,7 +173,7 @@
   <DropdownMenu.Trigger>
     {#snippet child({ props })}{@render trigger(triggerProps(props))}{/snippet}
   </DropdownMenu.Trigger>
-  <DropdownMenu.Portal>
+  <DropdownMenu.Portal to={open ? layerRoot() : undefined}>
     <DropdownMenu.Content
       bind:ref={content}
       {onOpenAutoFocus}
