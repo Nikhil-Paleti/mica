@@ -138,6 +138,36 @@
     color-mix(in srgb, var(--mica-label-pink) 20%, transparent)
   );
 
+  /* Label hue shades. -text is the hue dark enough (light) or bright enough
+     (dark) for normal text, 4.5:1 on the page and on its own -soft wash.
+     on-label-<hue> is the glyph color on the solid hue: icons, ticks and
+     bold numbers (3:1 or better), not body text. */
+  --mica-label-gray-text: light-dark(#60646c, #b0b4ba);
+  --mica-label-red-text: light-dark(#c82b30, #ff9592);
+  --mica-label-orange-text: light-dark(#b54500, #ff9e57);
+  --mica-label-amber-text: light-dark(#a15e00, #ffca16);
+  --mica-label-green-text: light-dark(#1e7850, #3dd68c);
+  --mica-label-teal-text: light-dark(#007969, #0bd8b6);
+  --mica-label-blue-text: light-dark(#0c6abc, #70b8ff);
+  --mica-label-purple-text: light-dark(#8145b5, #d19dff);
+  --mica-label-pink-text: light-dark(#bc2886, #ff8dcc);
+  --mica-on-label-gray: #ffffff;
+  --mica-on-label-red: #ffffff;
+  --mica-on-label-orange: #2b1a00;
+  --mica-on-label-amber: #2b1a00;
+  --mica-on-label-green: #ffffff;
+  --mica-on-label-teal: #ffffff;
+  --mica-on-label-blue: #ffffff;
+  --mica-on-label-purple: #ffffff;
+  --mica-on-label-pink: #ffffff;
+
+  /* Warm gradient: orange rising into amber, for a streak or a celebration. */
+  --mica-gradient-warm: linear-gradient(
+    to top,
+    var(--mica-label-orange),
+    var(--mica-label-amber)
+  );
+
   /* Floating layers (menus, selects, popovers, palette, toasts) are solid,
      as on bits-ui.com. The glass names stay so apps that use them keep
      working; set them to a see-through color and a blur to bring glass back. */
