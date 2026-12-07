@@ -259,6 +259,8 @@
   --mica-dialog-sm: 400px;
   --mica-dialog-md: 520px;
   --mica-dialog-lg: 720px;
+  /* Side sheet (Sheet) width on wide screens; phones get the full screen. */
+  --mica-sheet-width: 480px;
 
   /* Motion. ease for hover, press and small moves; ease-out for things
      arriving (layers opening), ease-in for things leaving. */
