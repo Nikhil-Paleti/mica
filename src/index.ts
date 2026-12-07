@@ -54,3 +54,6 @@ export {
 export { default as EmptyState } from "./lib/EmptyState.svelte";
 export { default as PageHeader, type Crumb } from "./lib/PageHeader.svelte";
 export { default as Subhead } from "./lib/Subhead.svelte";
+export { default as Sidebar } from "./lib/Sidebar.svelte";
+export { default as NavSection } from "./lib/NavSection.svelte";
+export { default as NavItem } from "./lib/NavItem.svelte";

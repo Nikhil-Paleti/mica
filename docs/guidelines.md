@@ -92,6 +92,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Status and priority: always drawn with `StatusIcon` and `PriorityIcon`, so the same state looks the same in every app. Pass `label=""` when the name is written next to the icon.
 - Empty states: say what goes here and offer the same "New X" as the page header. See [interaction patterns](patterns.md#empty-states).
 - Page headers: every page starts with a `PageHeader` holding its one `h1`; groups inside use `Subhead`. Actions order: view controls, then More, then the page's "New X" last.
+- Sidebar: the app's places in `NavSection`s, with one global "New" in its header. Counts show only what waits on the person. Below 760 px use `overlay`, opened from the header.
 
 ## Layout
 
