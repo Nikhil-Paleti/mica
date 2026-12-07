@@ -70,6 +70,12 @@ export {
   type Priority,
 } from "./lib/PriorityIcon.svelte";
 export { default as EmptyState } from "./lib/EmptyState.svelte";
+export {
+  default as StatusDot,
+  dotStates,
+  type DotState,
+} from "./lib/StatusDot.svelte";
+export { default as Stat } from "./lib/Stat.svelte";
 export { default as PageHeader, type Crumb } from "./lib/PageHeader.svelte";
 export { default as Subhead } from "./lib/Subhead.svelte";
 export { default as Sidebar } from "./lib/Sidebar.svelte";

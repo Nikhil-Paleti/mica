@@ -40,6 +40,7 @@
   import SheetDemo from "./v4/SheetDemo.svelte";
   import IconDemo from "./v4/IconDemo.svelte";
   import HighlightDemo from "./v4/HighlightDemo.svelte";
+  import DotDemo from "./v4/DotDemo.svelte";
 
   type Theme = "system" | "light" | "dark";
   let theme: Theme = $state("system");
@@ -518,6 +519,7 @@ const ids = ["WRK-41", "WRK-42"];</code
   <SheetDemo />
   <IconDemo />
   <HighlightDemo />
+  <DotDemo />
 </main>
 
 <style>
