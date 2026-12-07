@@ -33,8 +33,11 @@ cmd=${1:-serve}
 
 case "$cmd" in
   serve)
+    # One gallery at a time: replace one left running, e.g. from before a
+    # dependency change rebuilt the image.
+    docker rm --force mica-gallery >/dev/null 2>&1 || true
     echo "mica gallery: http://localhost:$port"
-    run --publish "127.0.0.1:$port:5173" "$image" \
+    run --name mica-gallery --publish "127.0.0.1:$port:5173" "$image" \
       npx vite demo --host 0.0.0.0 --port 5173 --strictPort
     ;;
   verify | lint | check | test | build | format)
