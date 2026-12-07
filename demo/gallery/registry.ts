@@ -30,6 +30,7 @@ import SegmentedDemo from "./SegmentedDemo.svelte";
 import SelectDemo from "./SelectDemo.svelte";
 import SheetDemo from "./SheetDemo.svelte";
 import SidebarDemo from "./SidebarDemo.svelte";
+import SliderDemo from "./SliderDemo.svelte";
 import StatusDemo from "./StatusDemo.svelte";
 import SwitchDemo from "./SwitchDemo.svelte";
 import TabBarDemo from "./TabBarDemo.svelte";
@@ -85,6 +86,7 @@ export const groups: Group[] = [
       e("checkbox", "Checkbox", CheckboxDemo),
       e("switch", "Switch", SwitchDemo),
       e("segmented-control", "SegmentedControl", SegmentedDemo),
+      e("slider", "Slider", SliderDemo),
       e("date-field", "DateField and TimeField", DateDemo),
     ],
   },

@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { ProgressBar, ProgressRing } from "../../src";
+  import { ProgressBar, ProgressRing, Slider } from "../../src";
   import Section from "./Section.svelte";
 
   let value = $state(64);
@@ -15,10 +15,10 @@
       <ProgressRing {value} label="Project progress" />
       <ProgressRing {value} size={20} color="purple" label="Cycle" />
       <ProgressRing value={100} size={28} color="green" label="Done" />
-      <label class="v3-muted">
-        <input type="range" min="0" max="100" bind:value />
-        {value}%
-      </label>
+      <span style="display: flex; width: 160px">
+        <Slider label="Progress" size="sm" bind:value />
+      </span>
+      <span class="v3-muted">{value}%</span>
     </div>
     <div class="v3-row">
       <ProgressRing
