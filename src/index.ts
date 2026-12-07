@@ -75,3 +75,9 @@ export {
   type ToastOptions,
 } from "./lib/toast.svelte";
 export { default as Toaster } from "./lib/Toaster.svelte";
+export { match, rank, type Match } from "./lib/match";
+export { default as Highlight } from "./lib/Highlight.svelte";
+export {
+  default as Combobox,
+  type ComboboxOption,
+} from "./lib/Combobox.svelte";
