@@ -102,3 +102,4 @@ export { default as YearGrid, type YearDay } from "./lib/YearGrid.svelte";
 export { default as TimerBar, formatClock } from "./lib/TimerBar.svelte";
 export { default as ProgressCount } from "./lib/ProgressCount.svelte";
 export { default as ParentLine } from "./lib/ParentLine.svelte";
+export { default as TreeRow } from "./lib/TreeRow.svelte";

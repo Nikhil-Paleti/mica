@@ -8,6 +8,8 @@
     href?: string;
     /** Opens the row. With neither href nor onclick the row is static. */
     onclick?: (event: MouseEvent) => void;
+    /** Keys pressed while the row's link or button has focus. */
+    onkeydown?: (event: KeyboardEvent) => void;
     /** The row the keyboard is on, or the open one: highlighted, marked aria-current. */
     selected?: boolean;
     /** Before the text: a checkbox, status icon or key. Controls here stay pressable. */
@@ -21,6 +23,8 @@
     size?: "sm" | "md";
     /** Attributes for the row element, e.g. data ids for the app. */
     class?: string;
+    /** Inline style for the row element, e.g. custom properties. */
+    style?: string;
     id?: string;
   }
 
@@ -28,6 +32,7 @@
     children,
     href,
     onclick,
+    onkeydown,
     selected = false,
     leading,
     end,
@@ -35,12 +40,14 @@
     muted = false,
     size = "md",
     class: className = "",
+    style,
     id,
   }: Props = $props();
 </script>
 
 <li
   {id}
+  {style}
   class="list-row {size} {className}"
   class:selected
   class:muted
@@ -53,6 +60,7 @@
         class="text open"
         {href}
         {onclick}
+        {onkeydown}
         aria-current={selected || undefined}
       >
         {@render children()}
@@ -62,6 +70,7 @@
         type="button"
         class="text open"
         {onclick}
+        {onkeydown}
         aria-current={selected || undefined}
       >
         {@render children()}

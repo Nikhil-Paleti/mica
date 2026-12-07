@@ -28,6 +28,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `TimerBar`: the running timer, with a live dot, what's being timed, a clock that ticks every second and a stop button. `formatClock()` formats elapsed time.
 - `ProgressCount`: a small bar with the count beside it, short ("1/3") or long ("1 of 3 done"), that turns green when everything is done.
 - `ParentLine`: "↳ PER-3 Visit DMV…" under a sub-task shown away from its parent, cut short when long, as a link, a button or plain text.
+- `TreeRow`: a `ListRow` that nests, with indent by depth, a guide line back to its parent, a fold chevron and Left/Right arrow keys to fold, unfold and step up to the parent. `ListRow` gains `onkeydown` and `style`.
 
 ## 0.2.0
 
