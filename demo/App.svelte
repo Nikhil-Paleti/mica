@@ -15,6 +15,7 @@
   import ProgressDemo from "./v3/ProgressDemo.svelte";
   import ChecksDemo from "./v3/ChecksDemo.svelte";
   import ToggleDemo from "./v3/ToggleDemo.svelte";
+  import SegmentedDemo from "./v3/SegmentedDemo.svelte";
 
   type Theme = "system" | "light" | "dark";
   let theme: Theme = $state("system");
@@ -468,6 +469,7 @@ const ids = ["WRK-41", "WRK-42"];</code
   <ProgressDemo />
   <ChecksDemo />
   <ToggleDemo />
+  <SegmentedDemo />
 </main>
 
 <style>
