@@ -57,3 +57,13 @@ The same keys do the same things in every app. Single-letter shortcuts only fire
 
 - Show shortcuts where people look for actions: in `Menu` items, in the "New" menu, in the palette and on `Button` `shortcut` hints, drawn with `Kbd`. Use the platform's symbols (⌘ on Apple devices, Ctrl elsewhere).
 - Every shortcut has a visible way to do the same thing with a pointer. A shortcut is a faster path, never the only one.
+
+## Sub-tasks
+
+A sub-task is a task that belongs to another one. People turn sub-tasks on as a view option with two settings, **Nested** and **Separate**, and every list, board and search follows the same rules.
+
+- **Nested (default).** A parent shows its sub-tasks under it. In a list they are `TreeRow`s one level in, with a guide line back to the parent; the parent's fold button and the Left and Right arrow keys hide or show them. On a board the parent's card carries a `CardDisclosure` bar that opens the sub-tasks inside the card, where they can be ticked without opening anything. A sub-task is never shown twice: it sits under its parent, not also on its own in a group or column.
+- **Separate.** Every task, sub-task or not, is its own row or card, grouped and sorted like the rest. Use it to see all the work in one status at once.
+- **Progress on the parent.** A parent shows how many of its sub-tasks are done with `ProgressCount`: the short form ("1/3") on a list row, the long form ("1 of 3 done") on a card or in a panel. It turns green when all are done.
+- **The parent line.** A sub-task shown away from its parent gets a `ParentLine` ("↳ PER-3 Visit DMV…") that opens the parent: in Separate mode, in search results, in another status's group, and anywhere its parent is filtered out. When the sub-task sits right under its parent, the line is left out, since the tree already says it.
+- **Search.** A search finds sub-tasks by their own words. In Nested mode, a matching sub-task whose parent also matches sits under it; one whose parent doesn't match shows on its own, with its parent line.
