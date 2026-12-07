@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.4.0 (unreleased)
+
+- Checks run locally: `npm run verify` runs lint, typecheck, tests and the playground build. The GitHub Actions workflow runs only when started by hand, since Actions minutes are used up.
+
 ## 0.3.0
 
 - Guidelines: [interaction patterns](docs/patterns.md) for creating things (one global New menu, C, "New X" in headers and empty states, quick-add first), navigation, page headers, empty states, confirmations and undo, and shared keyboard shortcuts.
