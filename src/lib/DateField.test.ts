@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { render, screen, within, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import DateHarness from "./fixtures/DateHarness.svelte";
@@ -66,26 +66,33 @@ describe("DateField", () => {
 });
 
 describe("TimeField", () => {
-  it("reads typed times and shows them in 12-hour form", async () => {
+  it("is a named group of hour, minute and AM/PM spinbuttons that take typing", async () => {
     render(DateHarness);
     const user = userEvent.setup();
-    const field = screen.getByRole("textbox", { name: "Start" });
-    await user.click(field);
-    await user.keyboard("930p{Enter}");
+    const group = screen.getByRole("group", { name: "Start" });
+    const parts = within(group).getAllByRole("spinbutton");
+    expect(parts).toHaveLength(3);
+    await user.click(parts[0]!);
+    await user.keyboard("9");
+    await user.keyboard("30");
+    await user.keyboard("p");
     expect(screen.getByText(/time 21:30/)).toBeTruthy();
-    expect(field).toHaveValue("9:30 PM");
+    expect(group).toHaveTextContent("9:30 PM");
   });
 
-  it("steps with arrows and flags what it can't read", async () => {
+  it("steps the minutes by step with the arrows, and keeps keys from the app", async () => {
+    const onkey = vi.fn();
+    document.addEventListener("keydown", onkey);
     render(DateHarness, { props: { time: "09:00" } });
     const user = userEvent.setup();
-    const field = screen.getByRole("textbox", { name: "Start" });
-    await user.click(field);
+    const group = screen.getByRole("group", { name: "Start" });
+    const minute = within(group).getAllByRole("spinbutton")[1]!;
+    minute.focus();
     await user.keyboard("{ArrowUp}");
     expect(screen.getByText(/time 09:15/)).toBeTruthy();
-    await user.clear(field);
-    await user.keyboard("later{Enter}");
-    expect(field).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByText(/time 09:15/)).toBeTruthy();
+    await user.keyboard("{ArrowDown}{ArrowDown}");
+    expect(screen.getByText(/time 08:45/)).toBeTruthy();
+    expect(onkey).not.toHaveBeenCalled();
+    document.removeEventListener("keydown", onkey);
   });
 });
