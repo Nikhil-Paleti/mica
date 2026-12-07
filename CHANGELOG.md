@@ -2,7 +2,11 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
-## Unreleased
+## 1.0.0
+
+mica's components are now built on [Bits UI](https://bits-ui.com), and the look follows bits-ui.com. This release also carries everything planned for 0.4.0, which was never tagged. Breaking changes are marked **Breaking** below; read those before upgrading from 0.3.0.
+
+### Bits UI and the new look
 
 - New look, after [bits-ui.com](https://bits-ui.com): neutral zinc grays, a monochrome accent (near-black in light, near-white in dark), see-through lines, solid floating layers, short flat shadows, a 2px text-colored focus ring 2px off the control, and quicker motion. Geist, the logo and the `--mica-*` names stay. **Breaking (visual):** `--mica-accent` is no longer blue; body text is 14px (was 13) and the type scale moves up (xs to 2xl: 12, 13, 14, 15, 17, 20); controls are 32 / 40 / 48px (were 26 / 32 / 40) and rows 40px (were 30); radius steps are 5, 6, 9, 10, 12, 16 (were 4, 6, 7, 10, 12, 14); `--mica-dialog-md` is 490px (was 520); `--mica-glass` is solid and `--mica-glass-filter` is `none`; `--mica-shadow-sm`, `--mica-shadow` and `--mica-shadow-lg` point at the new shadows; `--mica-scrim` is darker. Selected text is pale yellow.
 - New tokens: `--mica-muted`, `--mica-line-hover`, `--mica-radius-3xl`, `--mica-shadow-mini`, `-mini-inset`, `-card`, `-kbd`, `-popover`, `--mica-focus-ring`, `--mica-focus-field`, `--mica-enter-scale`, `--mica-press-scale`, `--mica-selection`, `--mica-on-selection`.
@@ -37,7 +41,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `TimeField` is built on Bits UI's `TimeField`: a named group with an hour, minute and AM/PM spinbutton, in place of a free-typed text box. `value` ("HH:MM"), `label`, `hour12`, `step` (now the minute arrows), `disabled`, `size` and `id` work as before, and `required` and `name` are new. Keys typed into it don't reach app shortcuts. **Breaking:** free text like "930p" is no longer parsed: people type each part, e.g. 9, 30, P. `placeholder` is removed, since empty parts show dashes. Tests that read the text box should use the spinbuttons.
 - `AppMark` loads its `src` image through Bits UI's `Avatar`. The first letter shows until the image loads, and stays if the image fails, instead of a broken image. Props are unchanged.
 
-## 0.4.0 (unreleased)
+### Also in 1.0.0 (planned as 0.4.0)
 
 - Checks run locally: `npm run verify` runs lint, typecheck, tests and the playground build. The GitHub Actions workflow runs only when started by hand, since Actions minutes are used up.
 - Touch screens: text typed into `TextField`, `Combobox`, `Select` search, `TimeField` and the `CommandPalette` is at least 16px, so iOS no longer zooms the page when a field gets focus. `base.css` does the same for an app's own inputs, textareas and selects. New token `--mica-font-size-touch` (16px).

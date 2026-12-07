@@ -6,7 +6,7 @@ mica uses semver with git tags. There is no registry: apps install a tag straigh
 
 ```json
 "dependencies": {
-  "mica": "github:Nikhil-Paleti/mica#v0.3.0"
+  "mica": "github:Nikhil-Paleti/mica#v1.0.0"
 }
 ```
 
@@ -26,7 +26,7 @@ The repo is private, so the machine that installs needs GitHub read access: your
 - **Minor** (0.1.0 → 0.2.0): a new component, token or prop.
 - **Major** (0.x → 1.0, 1.x → 2.0): renaming or removing a token, component or prop, or changing what one means.
 
-While on 0.x, breaking changes still go in a minor and are marked **Breaking** in the CHANGELOG.
+From 1.0, breaking changes go only in a major, and are marked **Breaking** in the CHANGELOG.
 
 Before removing or renaming something, keep the old name working as a deprecated alias for at least one minor release.
 
@@ -34,11 +34,11 @@ Before removing or renaming something, keep the old name working as a deprecated
 
 1. Add the changes under a new version heading in `CHANGELOG.md`.
 2. Set the same version in `package.json`.
-3. Run `npm run verify` (lint, typecheck, tests, build) on the release branch, then merge to main.
+3. Run `./dev.sh verify` (lint, typecheck, tests, build) on the release branch, then merge to main.
 4. Tag main and push the tag:
 
 ```sh
-git tag v0.2.0 && git push origin v0.2.0
+git tag v1.0.0 && git push origin v1.0.0
 ```
 
 Tags are never moved or deleted once an app may pin them.
