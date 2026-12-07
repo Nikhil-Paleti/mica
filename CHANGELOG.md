@@ -2,7 +2,7 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
-## 1.0.0
+## 0.5.0
 
 mica's components are now built on [Bits UI](https://bits-ui.com), and the look follows bits-ui.com. This release also carries everything planned for 0.4.0, which was never tagged. Breaking changes are marked **Breaking** below; read those before upgrading from 0.3.0.
 
@@ -41,7 +41,7 @@ mica's components are now built on [Bits UI](https://bits-ui.com), and the look 
 - `TimeField` is built on Bits UI's `TimeField`: a named group with an hour, minute and AM/PM spinbutton, in place of a free-typed text box. `value` ("HH:MM"), `label`, `hour12`, `step` (now the minute arrows), `disabled`, `size` and `id` work as before, and `required` and `name` are new. Keys typed into it don't reach app shortcuts. **Breaking:** free text like "930p" is no longer parsed: people type each part, e.g. 9, 30, P. `placeholder` is removed, since empty parts show dashes. Tests that read the text box should use the spinbuttons.
 - `AppMark` loads its `src` image through Bits UI's `Avatar`. The first letter shows until the image loads, and stays if the image fails, instead of a broken image. Props are unchanged.
 
-### Also in 1.0.0 (planned as 0.4.0)
+### Also in 0.5.0 (planned as 0.4.0)
 
 - Checks run locally: `npm run verify` runs lint, typecheck, tests and the playground build. The GitHub Actions workflow runs only when started by hand, since Actions minutes are used up.
 - Touch screens: text typed into `TextField`, `Combobox`, `Select` search, `TimeField` and the `CommandPalette` is at least 16px, so iOS no longer zooms the page when a field gets focus. `base.css` does the same for an app's own inputs, textareas and selects. New token `--mica-font-size-touch` (16px).
