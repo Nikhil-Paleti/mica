@@ -99,3 +99,4 @@ export {
 export { default as DateField } from "./lib/DateField.svelte";
 export { default as TimeField } from "./lib/TimeField.svelte";
 export { default as YearGrid, type YearDay } from "./lib/YearGrid.svelte";
+export { default as TimerBar, formatClock } from "./lib/TimerBar.svelte";

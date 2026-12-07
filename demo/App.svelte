@@ -30,6 +30,7 @@
   import DateDemo from "./v3/DateDemo.svelte";
   import ProseDemo from "./v3/ProseDemo.svelte";
   import YearDemo from "./v3/YearDemo.svelte";
+  import TimerDemo from "./v3/TimerDemo.svelte";
 
   type Theme = "system" | "light" | "dark";
   let theme: Theme = $state("system");
@@ -498,6 +499,7 @@ const ids = ["WRK-41", "WRK-42"];</code
   <DateDemo />
   <ProseDemo />
   <YearDemo />
+  <TimerDemo />
 </main>
 
 <style>

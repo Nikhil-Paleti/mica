@@ -103,6 +103,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Dates and times: values are plain "YYYY-MM-DD" days and "HH:MM" times, with no time zone. Show dates in words ("Tue, Dec 8"); add the year only when it isn't this year.
 - Markdown and other text you don't control: put it in `class="mica-prose"` from `mica/prose.css` rather than styling elements by hand.
 - Year grid: a year at a glance for habits and streaks. Every day has a name for screen readers ("Mon, Dec 7, 2026: done").
+- Running timer: one `TimerBar` where the person will see it (top of the sidebar, above the tab bar on phones), never more than one.
 
 ## Layout
 
