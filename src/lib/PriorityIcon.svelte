@@ -1,0 +1,89 @@
+<script lang="ts" module>
+  /** 0 none, 1 urgent, 2 high, 3 medium, 4 low. */
+  export type Priority = 0 | 1 | 2 | 3 | 4;
+
+  export const priorityNames: Record<Priority, string> = {
+    0: "No priority",
+    1: "Urgent",
+    2: "High",
+    3: "Medium",
+    4: "Low",
+  };
+</script>
+
+<script lang="ts">
+  interface Props {
+    priority: Priority;
+    /** Name read by screen readers. Defaults to the priority name; pass "" when it's written next to it. */
+    label?: string;
+    size?: number;
+    class?: string;
+  }
+
+  let { priority, label, size = 14, class: className = "" }: Props = $props();
+
+  const name = $derived(label ?? priorityNames[priority]);
+  const filled = $derived(
+    ({ 0: 0, 1: 3, 2: 3, 3: 2, 4: 1 } as const)[priority],
+  );
+</script>
+
+<svg
+  class="priority {className}"
+  class:urgent={priority === 1}
+  class:none={priority === 0}
+  width={size}
+  height={size}
+  viewBox="0 0 14 14"
+  role={name ? "img" : undefined}
+  aria-label={name || undefined}
+  aria-hidden={name ? undefined : "true"}
+>
+  {#if priority === 1}
+    <rect x="1" y="1" width="12" height="12" rx="3" class="box" />
+    <path d="M7 4v3.6" class="bang" />
+    <circle cx="7" cy="9.9" r="0.95" class="dot" />
+  {:else if priority === 0}
+    {#each [1.5, 5.5, 9.5] as x (x)}
+      <rect {x} y="6.25" width="3" height="1.5" rx="0.75" class="bar" />
+    {/each}
+  {:else}
+    {#each [{ x: 1.5, h: 5 }, { x: 5.5, h: 8 }, { x: 9.5, h: 11 }] as bar, index (bar.x)}
+      <rect
+        x={bar.x}
+        y={12.5 - bar.h}
+        width="3"
+        height={bar.h}
+        rx="1"
+        class="bar"
+        class:on={index < filled}
+      />
+    {/each}
+  {/if}
+</svg>
+
+<style>
+  .priority {
+    flex: none;
+  }
+  .bar {
+    fill: var(--mica-gray-6);
+  }
+  .bar.on {
+    fill: var(--mica-text-2);
+  }
+  .none .bar {
+    fill: var(--mica-text-3);
+  }
+  .box {
+    fill: var(--mica-warn-solid);
+  }
+  .bang {
+    stroke: var(--mica-on-warn);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+  .dot {
+    fill: var(--mica-on-warn);
+  }
+</style>

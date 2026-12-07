@@ -1,0 +1,42 @@
+<script lang="ts">
+  import {
+    PriorityIcon,
+    StatusIcon,
+    priorityNames,
+    statusNames,
+    type Priority,
+    type Status,
+  } from "../../src";
+  import Section from "./Section.svelte";
+
+  const statuses = Object.keys(statusNames) as Status[];
+  const priorities: Priority[] = [0, 1, 2, 3, 4];
+</script>
+
+<Section title="Status and priority icons">
+  <div class="v3-stack">
+    <div class="v3-row">
+      {#each statuses as status (status)}
+        <span class="item">
+          <StatusIcon {status} label="" />{statusNames[status]}
+        </span>
+      {/each}
+    </div>
+    <div class="v3-row">
+      {#each priorities as priority (priority)}
+        <span class="item">
+          <PriorityIcon {priority} label="" />{priorityNames[priority]}
+        </span>
+      {/each}
+    </div>
+  </div>
+</Section>
+
+<style>
+  .item {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mica-space-2);
+    font: var(--mica-type-small);
+  }
+</style>

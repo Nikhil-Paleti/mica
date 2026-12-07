@@ -1,0 +1,49 @@
+import { render, screen } from "@testing-library/svelte";
+import { describe, expect, it } from "vitest";
+import PriorityIcon from "./PriorityIcon.svelte";
+import StatusIcon from "./StatusIcon.svelte";
+
+describe("StatusIcon", () => {
+  it("is an image named by its status", () => {
+    render(StatusIcon, { props: { status: "in_progress" } });
+    expect(screen.getByRole("img", { name: "In progress" })).toBeTruthy();
+  });
+
+  it("hides itself when its name is written beside it", () => {
+    const { container } = render(StatusIcon, {
+      props: { status: "done", label: "" },
+    });
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(container.querySelector("svg")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
+  });
+
+  it("draws a slice for progress and a full disc at 1", () => {
+    const { container, rerender } = render(StatusIcon, {
+      props: { status: "in_progress", progress: 0.25 },
+    });
+    expect(container.querySelector(".fill")!.getAttribute("d")).toBe(
+      "M7 7V3A4 4 0 0 1 11.000 7.000z",
+    );
+    rerender({ status: "in_progress", progress: 1 });
+    expect(container.querySelector(".fill")!.getAttribute("d")).toMatch(
+      /^M7 3a4/,
+    );
+  });
+});
+
+describe("PriorityIcon", () => {
+  it("fills bars by priority", () => {
+    const { container } = render(PriorityIcon, { props: { priority: 3 } });
+    expect(screen.getByRole("img", { name: "Medium" })).toBeTruthy();
+    expect(container.querySelectorAll(".bar.on")).toHaveLength(2);
+  });
+
+  it("draws urgent as a filled box", () => {
+    const { container } = render(PriorityIcon, { props: { priority: 1 } });
+    expect(screen.getByRole("img", { name: "Urgent" })).toBeTruthy();
+    expect(container.querySelector(".box")).not.toBeNull();
+  });
+});

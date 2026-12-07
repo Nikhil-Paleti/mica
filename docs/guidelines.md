@@ -89,6 +89,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Checkboxes and switches: a `Checkbox` selects or ticks something off (round for to-dos and checklists, square for selection and settings that save with a button); a `Switch` turns a setting on or off at once. Labels say what is on ("Sync on cellular"), never "Enable".
 - Toggle buttons: for a view option that is on or off ("Show completed", a star). Its name stays the same in both states; the pressed look says which.
 - Segmented controls: two to five options that switch a view in place. More options, or ones that change data, use a `Select`.
+- Status and priority: always drawn with `StatusIcon` and `PriorityIcon`, so the same state looks the same in every app. Pass `label=""` when the name is written next to the icon.
 
 ## Layout
 
