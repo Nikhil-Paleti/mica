@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { colorShades } from "./color";
 
   interface Props {
     /** Heading text. Truncates when long; also names the panel for screen readers. */
@@ -21,6 +22,8 @@
     flush?: boolean;
     /** Padding inside the body. Turn off for edge-to-edge lists. */
     padded?: boolean;
+    /** Tints the panel to call it out: a label hue, a state (ok, warn, danger, info) or any CSS color. A soft wash and a line in the color; text stays normal. */
+    color?: string;
     class?: string;
     style?: string;
   }
@@ -37,6 +40,7 @@
     element = "section",
     flush = false,
     padded = true,
+    color,
     class: className = "",
     style,
   }: Props = $props();
@@ -44,12 +48,16 @@
   const uid = $props.id();
   const titleId = `${uid}-title`;
   const hasHead = $derived(!!(title || header || actions || onclose));
+  const shades = $derived(color ? colorShades(color) : undefined);
 </script>
 
 <svelte:element
   this={element}
   class="panel {className}"
   class:flush
+  class:tinted={!!shades}
+  style:--tint={shades?.soft}
+  style:--tint-fill={shades?.fill}
   {style}
   aria-labelledby={title && !header ? titleId : undefined}
   aria-label={title && !header ? undefined : label}
@@ -111,6 +119,10 @@
     border-radius: var(--mica-radius-xl);
     background: var(--mica-surface);
     color: var(--mica-text);
+  }
+  .panel.tinted {
+    border-color: color-mix(in srgb, var(--tint-fill) 35%, transparent);
+    background: linear-gradient(var(--tint), var(--tint)), var(--mica-surface);
   }
   .panel.flush {
     border-width: 0 0 0 1px;

@@ -123,11 +123,11 @@
   }
   .selected,
   .current {
-    background: var(--mica-accent-soft);
+    background: var(--mica-app-accent-soft);
   }
   .selected.interactive:hover,
   .current.interactive:hover {
-    background: var(--mica-accent-soft);
+    background: var(--mica-app-accent-soft);
   }
   .current::before {
     content: "";
