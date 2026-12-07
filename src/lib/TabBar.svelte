@@ -116,7 +116,7 @@
   }
   .tab[aria-current="page"] {
     background: var(--mica-press);
-    color: var(--mica-accent-text);
+    color: var(--mica-app-accent-text);
   }
   .tab:focus-visible {
     outline: var(--mica-focus-outline);

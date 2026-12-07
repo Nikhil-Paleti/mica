@@ -1,5 +1,6 @@
 import type { Component } from "svelte";
 import AccordionDemo from "./AccordionDemo.svelte";
+import AppAccentDemo from "./AppAccentDemo.svelte";
 import BadgeDemo from "./BadgeDemo.svelte";
 import BoardDemo from "./BoardDemo.svelte";
 import ButtonDemo from "./ButtonDemo.svelte";
@@ -65,6 +66,7 @@ export const groups: Group[] = [
     name: "Foundations",
     entries: [
       e("colors", "Colors", ColorsDemo),
+      e("app-accent", "App accent", AppAccentDemo),
       e("type", "Type", TypeDemo),
       e("icons", "Icons and AppMark", IconDemo),
       e("icon-chip", "IconChip", IconChipDemo),

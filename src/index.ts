@@ -58,6 +58,7 @@ export {
   type IconName,
 } from "./lib/icons";
 export {
+  appAccent,
   colorShades,
   colorValue,
   labelHues,
