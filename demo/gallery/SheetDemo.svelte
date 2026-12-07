@@ -4,17 +4,21 @@
 
   let modalOpen = $state(false);
   let sideOpen = $state(false);
+  let wideOpen = $state(false);
   let title = $state("Opaque issue panel");
 </script>
 
 <Section
   title="Sheet"
-  note="A Panel that slides in from the right over the page. Below 640px it takes the whole screen and slides up. Not modal: the page stays usable beside it."
+  note="A Panel that slides in from the right over the page. Below 640px it takes the whole screen and slides up; fullscreenBelow moves that point to where an app's own phone layout starts. Not modal: the page stays usable beside it."
 >
   <div class="v3-row">
     <Button onclick={() => (modalOpen = true)}>Open sheet</Button>
     <Button variant="ghost" onclick={() => (sideOpen = !sideOpen)}>
       {sideOpen ? "Close" : "Open"} beside the page
+    </Button>
+    <Button variant="ghost" onclick={() => (wideOpen = true)}>
+      Full screen below 760px
     </Button>
   </div>
 </Section>
@@ -37,4 +41,12 @@
 
 <Sheet bind:open={sideOpen} title="WRK-42 Glass dropdowns" modal={false}>
   <p>The list behind stays scrollable and clickable.</p>
+</Sheet>
+
+<Sheet
+  bind:open={wideOpen}
+  title="Full screen below 760px"
+  fullscreenBelow={760}
+>
+  <p>Narrow the window under 760px and this sheet fills it.</p>
 </Sheet>

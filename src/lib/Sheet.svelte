@@ -1,6 +1,8 @@
 <script lang="ts">
   import { Dialog } from "bits-ui";
   import type { Snippet } from "svelte";
+  import { MediaQuery } from "svelte/reactivity";
+  import { breakpoints } from "./breakpoints";
   import { themeHere } from "./floating";
   import { MODAL_ATTR } from "./modal";
   import Panel from "./Panel.svelte";
@@ -29,6 +31,12 @@
     padded?: boolean;
     /** Width on wide screens, any CSS length. Default `--mica-sheet-width` (480px). */
     width?: string;
+    /**
+     * Below this screen width, in px, the sheet takes the whole screen and
+     * slides up. Default 640 (`breakpoints.sm`). Set it to the width where the
+     * app's own phone layout starts, so the sheet changes with the rest.
+     */
+    fullscreenBelow?: number;
     /** Called after the sheet closes, however it closed. */
     onclose?: () => void;
     closeLabel?: string;
@@ -46,12 +54,16 @@
     modal = true,
     padded = true,
     width,
+    fullscreenBelow = breakpoints.sm,
     onclose,
     closeLabel = "Close",
     class: className = "",
   }: Props = $props();
 
   let content: HTMLElement | null = $state(null);
+  const phone = $derived(
+    new MediaQuery(`(width < ${fullscreenBelow}px)`, false),
+  );
   /** Theme of the section it opened from, kept while it is open. */
   let theme: string | undefined = $state();
   $effect.pre(() => {
@@ -108,6 +120,7 @@
           {...modal ? { [MODAL_ATTR]: "" } : {}}
           class="mica-sheet {className}"
           class:modal
+          class:full={phone.current}
           aria-modal={modal ? "true" : undefined}
           aria-label={title ?? label}
           aria-labelledby={undefined}
@@ -191,25 +204,23 @@
     box-shadow: var(--mica-shadow-popover);
   }
 
-  /* Phones: the whole screen, sliding up. */
-  @media (max-width: 639px) {
-    .mica-sheet {
-      inset: 0;
-      width: 100vw;
-    }
-    .mica-sheet[data-state="open"] {
-      animation-name: slide-up;
-    }
-    .mica-sheet[data-state="closed"] {
-      animation-name: slide-down;
-    }
-    .mica-sheet :global(.mica-sheet-panel) {
-      border-width: 0;
-      border-radius: 0;
-      box-shadow: none;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
-    }
+  /* Phones (below fullscreenBelow): the whole screen, sliding up. */
+  .mica-sheet.full {
+    inset: 0;
+    width: 100vw;
+  }
+  .mica-sheet.full[data-state="open"] {
+    animation-name: slide-up;
+  }
+  .mica-sheet.full[data-state="closed"] {
+    animation-name: slide-down;
+  }
+  .mica-sheet.full :global(.mica-sheet-panel) {
+    border-width: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
   }
 
   @keyframes slide-in {
