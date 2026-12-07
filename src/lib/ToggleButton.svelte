@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Toggle } from "bits-ui";
   import type { Snippet } from "svelte";
   import type { HTMLButtonAttributes } from "svelte/elements";
 
@@ -26,26 +27,33 @@
     class: className = "",
     ...rest
   }: Props = $props();
-
-  function toggle(event: MouseEvent & { currentTarget: HTMLButtonElement }) {
-    pressed = !pressed;
-    onchange?.(pressed);
-    onclick?.(event);
-  }
 </script>
 
-<button
-  type="button"
-  {...rest}
-  class="toggle {size} {className}"
-  class:icon-only={!children}
-  aria-label={label}
-  aria-pressed={pressed}
-  onclick={toggle}
+<Toggle.Root
+  bind:pressed
+  onPressedChange={(next) => onchange?.(next)}
+  disabled={rest.disabled ?? false}
 >
-  {#if icon}<span class="icon" aria-hidden="true">{@render icon()}</span>{/if}
-  {#if children}<span class="text">{@render children()}</span>{/if}
-</button>
+  {#snippet child({ props })}
+    <button
+      type="button"
+      {...rest}
+      {...props}
+      class="toggle {size} {className}"
+      class:icon-only={!children}
+      aria-label={label}
+      onclick={(event) => {
+        (props.onclick as ((e: MouseEvent) => void) | undefined)?.(event);
+        onclick?.(event);
+      }}
+    >
+      {#if icon}<span class="icon" aria-hidden="true">
+          {@render icon()}
+        </span>{/if}
+      {#if children}<span class="text">{@render children()}</span>{/if}
+    </button>
+  {/snippet}
+</Toggle.Root>
 
 <style>
   .toggle {
@@ -66,7 +74,8 @@
     cursor: pointer;
     transition:
       background-color var(--mica-duration-fast) var(--mica-ease),
-      color var(--mica-duration-fast) var(--mica-ease);
+      color var(--mica-duration-fast) var(--mica-ease),
+      transform var(--mica-duration-fast) var(--mica-ease);
   }
   .sm {
     height: var(--mica-control-sm);
@@ -86,9 +95,12 @@
     background: var(--mica-hover);
     color: var(--mica-text);
   }
-  .toggle[aria-pressed="true"] {
-    background: var(--mica-accent-soft);
-    color: var(--mica-accent-text);
+  .toggle[data-state="on"] {
+    background: var(--mica-muted);
+    color: var(--mica-text);
+  }
+  .toggle:active:not(:disabled) {
+    transform: scale(var(--mica-press-scale));
   }
   .toggle:focus-visible {
     outline: var(--mica-focus-outline);
