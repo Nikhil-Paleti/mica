@@ -128,3 +128,17 @@ body {
 ::selection {
   background: var(--mica-accent-soft);
 }
+
+/*
+ * Touch screens: text typed into a field is at least 16px, or iOS zooms the
+ * whole page when the field gets focus. Covers an app's own fields too.
+ */
+@media (pointer: coarse) {
+  :where(
+    input:not([type="checkbox"], [type="radio"], [type="range"]),
+    textarea,
+    select
+  ) {
+    font-size: max(var(--mica-font-size-touch), 1em);
+  }
+}

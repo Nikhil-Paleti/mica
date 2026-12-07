@@ -191,6 +191,8 @@
   --mica-font-size-2xl: 22px;
   --mica-font-size-3xl: 28px;
   --mica-font-size-4xl: 36px;
+  /* Text typed into fields on touch screens. Below 16px iOS zooms the page on focus. */
+  --mica-font-size-touch: 16px;
 
   /* Weights */
   --mica-weight-regular: 400;

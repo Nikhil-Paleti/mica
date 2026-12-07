@@ -223,4 +223,11 @@
   .note.error {
     color: var(--mica-danger-text);
   }
+  /* iOS zooms the page into fields with text under 16px. */
+  @media (pointer: coarse) {
+    input,
+    textarea {
+      font-size: max(var(--mica-font-size-touch), 1em);
+    }
+  }
 </style>
