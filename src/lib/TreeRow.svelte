@@ -2,7 +2,9 @@
   import type { Snippet } from "svelte";
   import ListRow from "./ListRow.svelte";
 
-  interface Props {
+  type Props = {
+    [key: `data-${string}`]: string | number | boolean | null | undefined;
+  } & {
     /** The row's main text, as in ListRow. */
     children: Snippet;
     /** How deep the row sits: 0 for top level, 1 for its children, and so on. */
@@ -18,6 +20,7 @@
     href?: string;
     onclick?: (event: MouseEvent) => void;
     selected?: boolean;
+    current?: boolean;
     leading?: Snippet;
     end?: Snippet;
     description?: Snippet;
@@ -25,7 +28,7 @@
     size?: "sm" | "md";
     class?: string;
     id?: string;
-  }
+  };
 
   let {
     children,

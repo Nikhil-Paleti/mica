@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     Badge,
+    TextField,
     Checkbox,
     ListGroup,
     ListRow,
@@ -38,7 +39,8 @@
     },
     { id: "WRK-46", title: "Board keyboard moves", status: "todo" },
   ];
-  let selected = $state("WRK-41");
+  let open = $state("WRK-41");
+  let renaming = $state("Pack for the trip");
   let shopping = $state([
     { name: "Milk", done: true },
     { name: "Eggs", done: false },
@@ -48,7 +50,7 @@
 
 <Section
   title="ListRow and ListGroup"
-  note="Click a group's title to collapse it."
+  note="Click a row to make it current (bar on the left). Click a group's title to collapse it. The last row renames in place without clipping its focus ring."
 >
   <div class="list">
     {#each ["in_progress", "todo"] as const as status (status)}
@@ -60,8 +62,9 @@
         {#snippet icon()}<StatusIcon {status} label="" />{/snippet}
         {#each rows as issue (issue.id)}
           <ListRow
-            selected={selected === issue.id}
-            onclick={() => (selected = issue.id)}
+            current={open === issue.id}
+            data-issue={issue.id}
+            onclick={() => (open = issue.id)}
           >
             {#snippet leading()}<StatusIcon status={issue.status} />{/snippet}
             {issue.title}
@@ -90,6 +93,12 @@
           {item.name}
         </ListRow>
       {/each}
+      <ListRow>
+        {#snippet leading()}
+          <Checkbox shape="round" aria-label="Done" />
+        {/snippet}
+        <TextField label="Rename" hideLabel size="sm" bind:value={renaming} />
+      </ListRow>
     </ListGroup>
   </div>
 </Section>

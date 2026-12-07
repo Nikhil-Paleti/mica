@@ -94,7 +94,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Page headers: every page starts with a `PageHeader` holding its one `h1`; groups inside use `Subhead`. Actions order: view controls, then More, then the page's "New X" last.
 - Sidebar: the app's places in `NavSection`s, with one global "New" in its header. Counts show only what waits on the person. Below 760 px use `overlay`, opened from the header.
 - Tab bar: on phones, the four or five most used places. It floats over content in glass, so leave room for it at the bottom of scrolling pages.
-- Lists: rows are `ListRow`s inside a `ListGroup`. The whole row opens the item; controls in the leading and end slots (a checkbox, a menu) work on their own. Selection shows as a soft accent fill with a bar on the left.
+- Lists: rows are `ListRow`s inside a `ListGroup`. The whole row opens the item; controls in the leading and end slots (a checkbox, a menu) work on their own. The row that is open now (in a side panel, or the page you are on) is `current`: a soft accent fill with a bar on the left. `selected` is the fill alone, for the keyboard row and rows picked for a bulk action. Put app ids on rows as `data-*` attributes, not in classes.
 - Boards: every drag has a keyboard way too (Shift+arrows on the focused card). The app owns the data: `onmove` tells it where the card went.
 - Toasts: confirm what happened out of view, offer "Undo" instead of asking first, and keep failures (`problem`) until dismissed. One `Toaster` per app.
 - Quick-add: creating opens a `headerless` Dialog near the top with one title field, then "More options" for the full dialog. See [interaction patterns](patterns.md#creating-things).
