@@ -1,0 +1,173 @@
+<script lang="ts" module>
+  export interface Tab<T> {
+    value: T;
+    label: string;
+    /** A dot or number on the icon. */
+    badge?: number | boolean;
+  }
+</script>
+
+<script lang="ts" generics="T">
+  import type { Snippet } from "svelte";
+
+  interface Props {
+    tabs: Tab<T>[];
+    /** The current tab. Bindable. */
+    value?: T;
+    /** 20 px icon for a tab. `selected` is true for the current one. */
+    icon: Snippet<[Tab<T>, boolean]>;
+    /** Name of the bar. */
+    label?: string;
+    /** A round action on the right, e.g. New. Name it with `actionLabel`. */
+    action?: Snippet;
+    /** Floats above the page bottom (default). Off: sits in the layout. */
+    floating?: boolean;
+    onchange?: (value: T) => void;
+    class?: string;
+  }
+
+  let {
+    tabs,
+    value = $bindable(),
+    icon,
+    label = "Tabs",
+    action,
+    floating = true,
+    onchange,
+    class: className = "",
+  }: Props = $props();
+
+  function choose(tab: Tab<T>) {
+    if (Object.is(tab.value, value)) return;
+    value = tab.value;
+    onchange?.(tab.value);
+  }
+</script>
+
+<div class="tab-bar {className}" class:floating>
+  <nav class="tabs" aria-label={label}>
+    {#each tabs as tab, index (index)}
+      {@const selected = Object.is(tab.value, value)}
+      <button
+        type="button"
+        class="tab"
+        aria-current={selected ? "page" : undefined}
+        onclick={() => choose(tab)}
+      >
+        <span class="icon" aria-hidden="true">
+          {@render icon(tab, selected)}
+          {#if tab.badge}
+            <span class="badge" class:dot={tab.badge === true}>
+              {tab.badge === true ? "" : tab.badge}
+            </span>
+          {/if}
+        </span>
+        <span class="label">{tab.label}</span>
+      </button>
+    {/each}
+  </nav>
+  {#if action}<div class="action">{@render action()}</div>{/if}
+</div>
+
+<style>
+  .tab-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--mica-space-2);
+  }
+  .floating {
+    position: fixed;
+    right: max(var(--mica-space-3), env(safe-area-inset-right));
+    bottom: max(var(--mica-space-3), env(safe-area-inset-bottom));
+    left: max(var(--mica-space-3), env(safe-area-inset-left));
+    z-index: var(--mica-z-sticky);
+  }
+  .tabs {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    padding: 4px;
+    border: var(--mica-line-width) solid var(--mica-glass-line);
+    border-radius: var(--mica-radius-full);
+    background: var(--mica-glass);
+    -webkit-backdrop-filter: var(--mica-glass-filter);
+    backdrop-filter: var(--mica-glass-filter);
+    box-shadow: var(--mica-shadow);
+  }
+  .tab {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+    height: 52px;
+    padding: 0 var(--mica-space-1);
+    border: 0;
+    border-radius: var(--mica-radius-full);
+    background: transparent;
+    color: var(--mica-text-2);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--mica-duration-fast) var(--mica-ease),
+      color var(--mica-duration-fast) var(--mica-ease);
+  }
+  .tab[aria-current="page"] {
+    background: var(--mica-press);
+    color: var(--mica-accent-text);
+  }
+  .tab:focus-visible {
+    outline: var(--mica-focus-outline);
+    outline-offset: -2px;
+  }
+  .icon {
+    position: relative;
+    display: inline-flex;
+    width: var(--mica-icon-lg);
+    height: var(--mica-icon-lg);
+  }
+  .icon :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+  .label {
+    max-width: 100%;
+    overflow: hidden;
+    font: var(--mica-type-caption);
+    font-weight: var(--mica-weight-medium);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .badge {
+    position: absolute;
+    top: -4px;
+    left: 12px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border: 2px solid var(--mica-raised);
+    border-radius: var(--mica-radius-full);
+    background: var(--mica-danger-solid);
+    color: var(--mica-on-danger);
+    font: var(--mica-weight-semibold) 10px / 12px var(--mica-font-sans);
+    text-align: center;
+  }
+  .badge.dot {
+    top: -2px;
+    left: 14px;
+    min-width: 10px;
+    height: 10px;
+    padding: 0;
+  }
+  .action {
+    flex: none;
+  }
+  .action :global(button) {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    box-shadow: var(--mica-shadow);
+  }
+</style>

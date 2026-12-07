@@ -93,6 +93,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Empty states: say what goes here and offer the same "New X" as the page header. See [interaction patterns](patterns.md#empty-states).
 - Page headers: every page starts with a `PageHeader` holding its one `h1`; groups inside use `Subhead`. Actions order: view controls, then More, then the page's "New X" last.
 - Sidebar: the app's places in `NavSection`s, with one global "New" in its header. Counts show only what waits on the person. Below 760 px use `overlay`, opened from the header.
+- Tab bar: on phones, the four or five most used places. It floats over content in glass, so leave room for it at the bottom of scrolling pages.
 
 ## Layout
 
