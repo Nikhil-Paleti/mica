@@ -41,6 +41,7 @@ import TextFieldDemo from "./TextFieldDemo.svelte";
 import TimerDemo from "./TimerDemo.svelte";
 import ToastDemo from "./ToastDemo.svelte";
 import ToggleDemo from "./ToggleDemo.svelte";
+import ToggleGroupDemo from "./ToggleGroupDemo.svelte";
 import TooltipDemo from "./TooltipDemo.svelte";
 import TreeDemo from "./TreeDemo.svelte";
 import TypeDemo from "./TypeDemo.svelte";
@@ -71,6 +72,7 @@ export const groups: Group[] = [
     entries: [
       e("button", "Button", ButtonDemo),
       e("toggle-button", "ToggleButton", ToggleDemo),
+      e("toggle-group", "ToggleGroup", ToggleGroupDemo),
       e("menu", "Menu", MenuDemo),
       e("menu-checkable", "Menu: checkable items", MenuCheckDemo),
       e("command-palette", "CommandPalette", PaletteDemo),
