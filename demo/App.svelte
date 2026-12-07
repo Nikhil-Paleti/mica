@@ -36,6 +36,7 @@
   import TreeDemo from "./v3/TreeDemo.svelte";
   import DisclosureDemo from "./v3/DisclosureDemo.svelte";
   import FieldDemo from "./v4/FieldDemo.svelte";
+  import MenuDemo from "./v4/MenuDemo.svelte";
 
   type Theme = "system" | "light" | "dark";
   let theme: Theme = $state("system");
@@ -510,6 +511,7 @@ const ids = ["WRK-41", "WRK-42"];</code
   <TreeDemo />
   <DisclosureDemo />
   <FieldDemo />
+  <MenuDemo />
 </main>
 
 <style>

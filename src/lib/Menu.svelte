@@ -3,8 +3,19 @@
 
   export interface MenuAction {
     label: string;
-    /** Shown on the right, e.g. "⌘L". Display only: the app owns the shortcut. */
+    /** Its shortcut, drawn as key caps on the right: ["⌘", "L"]. Display only: the app owns the shortcut. */
+    keys?: string | string[];
+    /** Older form of `keys` as one string ("⌘L"). Still drawn as caps, one per modifier. */
     shortcut?: string;
+    /**
+     * Makes the item checkable: a tick shows when true (`menuitemcheckbox`).
+     * The app flips it in `onselect`.
+     */
+    checked?: boolean;
+    /** With `checked`: one of a set where only one is on (`menuitemradio`), drawn with a dot. */
+    radio?: boolean;
+    /** Keep the menu open after this item runs, e.g. to tick several. */
+    keepOpen?: boolean;
     danger?: boolean;
     disabled?: boolean;
     onselect: () => void;
@@ -27,6 +38,7 @@
     portal,
     type Align,
   } from "./floating";
+  import Kbd from "./Kbd.svelte";
   import { edge, step, typeahead } from "./list";
 
   interface Props {
@@ -76,9 +88,46 @@
   function activate(index: number) {
     const item = items[index];
     if (!isAction(item) || item.disabled) return;
-    hide();
+    if (!item.keepOpen) hide();
     item.onselect();
   }
+
+  /** Any checkable item makes room for the tick on every row, so labels line up. */
+  const checkable = $derived(
+    items.some((item) => isAction(item) && item.checked !== undefined),
+  );
+
+  /** "⌘⇧L" → ["⌘", "⇧", "L"]: each modifier its own cap, the rest one cap. */
+  function caps(item: MenuAction): string[] | undefined {
+    if (item.keys) return Array.isArray(item.keys) ? item.keys : [item.keys];
+    if (!item.shortcut) return undefined;
+    const out: string[] = [];
+    let rest = item.shortcut;
+    while (rest && "⌘⇧⌥⌃".includes(rest[0]!)) {
+      out.push(rest[0]!);
+      rest = rest.slice(1);
+    }
+    if (rest) out.push(rest);
+    return out;
+  }
+
+  const modifiers: Record<string, string> = {
+    "⌘": "Meta",
+    "⇧": "Shift",
+    "⌥": "Alt",
+    "⌃": "Control",
+    Ctrl: "Control",
+  };
+  /** ["⌘", "⇧", "L"] → "Meta+Shift+L", for aria-keyshortcuts. */
+  const keyshortcuts = (keys: string[]) =>
+    keys.map((key) => modifiers[key] ?? key).join("+");
+
+  const roleOf = (item: MenuAction) =>
+    item.checked === undefined
+      ? "menuitem"
+      : item.radio
+        ? "menuitemradio"
+        : "menuitemcheckbox";
 
   const attachAnchor = (node: HTMLElement) => {
     anchor = node;
@@ -190,13 +239,16 @@
         {#if isAction(item)}
           <!-- Keys are handled by the menu through aria-activedescendant. -->
           <!-- svelte-ignore a11y_click_events_have_key_events -->
+          {@const keys = caps(item)}
           <div
             id={itemId(index)}
             class="item"
             class:active={index === active}
             class:danger={item.danger}
-            role="menuitem"
+            role={roleOf(item)}
             tabindex="-1"
+            aria-checked={item.checked === undefined ? undefined : item.checked}
+            aria-keyshortcuts={keys ? keyshortcuts(keys) : undefined}
             aria-disabled={item.disabled || undefined}
             onmousedown={(event) => event.preventDefault()}
             onpointermove={() => {
@@ -204,9 +256,18 @@
             }}
             onclick={() => activate(index)}
           >
+            {#if checkable}
+              <span class="check" aria-hidden="true">
+                {#if item.checked && item.radio}
+                  <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" /></svg>
+                {:else if item.checked}
+                  <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>
+                {/if}
+              </span>
+            {/if}
             <span class="label">{item.label}</span>
-            {#if item.shortcut}<span class="shortcut">
-                {item.shortcut}
+            {#if keys}<span class="shortcut" aria-hidden="true">
+                <Kbd {keys} />
               </span>{/if}
           </div>
         {:else}
@@ -272,9 +333,32 @@
     text-overflow: ellipsis;
   }
   .shortcut {
+    display: inline-flex;
     flex: none;
-    color: var(--mica-text-2);
-    font-size: var(--mica-font-size-xs);
+    margin-left: var(--mica-space-3);
+  }
+  .check {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--mica-icon-sm);
+    height: var(--mica-icon-sm);
+    margin-right: -2px;
+    color: var(--mica-accent);
+  }
+  .check svg {
+    width: 100%;
+    height: 100%;
+  }
+  .check path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .check circle {
+    fill: currentColor;
   }
   .separator {
     height: 1px;
