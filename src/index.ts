@@ -32,6 +32,15 @@ export { default as TextField } from "./lib/TextField.svelte";
 export { default as Field, type FieldControl } from "./lib/Field.svelte";
 export { default as Dialog } from "./lib/Dialog.svelte";
 export { default as Kbd } from "./lib/Kbd.svelte";
+export { default as Icon } from "./lib/Icon.svelte";
+export { default as AppMark } from "./lib/AppMark.svelte";
+export {
+  addIcons,
+  iconNames,
+  iconPath,
+  type BuiltinIcon,
+  type IconName,
+} from "./lib/icons";
 export { colorValue, labelHues, type LabelHue } from "./lib/color";
 export { default as Badge, type BadgeColor } from "./lib/Badge.svelte";
 export { default as ProgressBar } from "./lib/ProgressBar.svelte";
