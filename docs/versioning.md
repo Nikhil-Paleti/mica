@@ -6,7 +6,7 @@ mica uses semver with git tags. There is no registry: apps install a tag straigh
 
 ```json
 "dependencies": {
-  "mica": "github:Nikhil-Paleti/mica#v0.3.0"
+  "mica": "github:Nikhil-Paleti/mica#v0.4.0"
 }
 ```
 
