@@ -11,3 +11,22 @@ if (typeof HTMLDialogElement !== "undefined") {
     this.dispatchEvent(new Event("close"));
   };
 }
+
+// jsdom has no Web Animations; Svelte transitions need animate(). Finish at once.
+if (typeof Element !== "undefined" && !Element.prototype.animate) {
+  Element.prototype.animate = function () {
+    const animation = {
+      onfinish: null as null | (() => void),
+      oncancel: null,
+      currentTime: 0,
+      playState: "finished",
+      finished: Promise.resolve(),
+      cancel() {},
+      play() {},
+      pause() {},
+      finish() {},
+    };
+    setTimeout(() => animation.onfinish?.(), 0);
+    return animation as unknown as Animation;
+  };
+}

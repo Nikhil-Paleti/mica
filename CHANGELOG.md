@@ -16,6 +16,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `PageHeader`: the page's `h1` with a breadcrumb, description, icon, actions and a row below, wrapping instead of overlapping, optionally sticky. `Subhead`: a group heading with a count and small actions.
 - `Sidebar` with `NavSection` and `NavItem`: the app's places, with header and footer slots, counts, shortcut hints and the current page marked, and an `overlay` mode for narrow screens (slides in over a scrim, Escape closes, focus moves in and back).
 - `TabBar`: the phone layout's main places as a floating glass bar (or inline), with icons that know when they're selected, count or dot badges and an optional round action button.
+- `ListRow` and `ListGroup`: rows that open on click with leading and trailing slots that stay clickable, a selected state, muted rows and a second line; groups with a heading, count, icon and actions that collapse (`bind:collapsed`) and can stick to the top.
 
 ## 0.2.0
 
