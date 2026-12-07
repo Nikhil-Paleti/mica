@@ -100,6 +100,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Quick-add: creating opens a `headerless` Dialog near the top with one title field, then "More options" for the full dialog. See [interaction patterns](patterns.md#creating-things).
 - Combobox: when there are too many options to scroll (projects, people, labels) or new ones can be made on the spot. Fewer than about ten fixed options use a `Select`.
 - Command palette: Cmd/Ctrl+K opens it everywhere. Every action in a menu or header is also a command, under the same words.
+- Dates and times: values are plain "YYYY-MM-DD" days and "HH:MM" times, with no time zone. Show dates in words ("Tue, Dec 8"); add the year only when it isn't this year.
 
 ## Layout
 

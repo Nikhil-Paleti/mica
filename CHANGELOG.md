@@ -22,6 +22,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `Dialog`: `headerless` for quick-add and the command palette (the title still names the dialog for screen readers, no close button), `placement` center or top (headerless dialogs sit near the top), and `glass`.
 - `Combobox`: a text field that filters a list as you type, with matched letters highlighted, keywords, hints, and an optional "Create …" row. `match()` and `rank()` do the loose matching (whole words first, then letters in order, preferring word starts); `Highlight` draws the matched letters.
 - `CommandPalette`: a headerless glass dialog listing commands in groups with shortcuts, filtered loosely as you type with the best group first, run with Enter. `bind:query` lets the app add results such as matching items.
+- `DateField`: a date as a button that opens a calendar with Today, Tomorrow, Next week and Clear, full keyboard movement (arrows, Page Up/Down, Home/End), min/max and an overdue tint. `TimeField`: types times loosely ("9", "930", "9:30 pm") and steps with the arrow keys. Date helpers for "YYYY-MM-DD" days exported.
 
 ## 0.2.0
 
