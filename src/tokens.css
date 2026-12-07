@@ -22,61 +22,70 @@
 }
 
 :root {
-  /* Neutral scale, 12 steps. 1-2 backgrounds, 3-5 fills, 6-8 lines, 9-12 text. */
-  --mica-gray-1: light-dark(#ffffff, #111113);
-  --mica-gray-2: light-dark(#f7f7f8, #18181b);
-  --mica-gray-3: light-dark(#f1f1f3, #202024);
-  --mica-gray-4: light-dark(#ececf0, #26262b);
-  --mica-gray-5: light-dark(#e4e4e9, #2e2e34);
-  --mica-gray-6: light-dark(#dcdce2, #36363d);
-  --mica-gray-7: light-dark(#cdced6, #44444c);
-  --mica-gray-8: light-dark(#b4b6bf, #5c5e67);
-  --mica-gray-9: light-dark(#8b8e97, #7d808a);
-  --mica-gray-10: light-dark(#7c7f88, #8d9099);
-  --mica-gray-11: light-dark(#5f626b, #a8aab2);
-  --mica-gray-12: light-dark(#1b1b1f, #ededf0);
+  /* Neutral scale, 12 steps, zinc-tinted neutrals as on bits-ui.com.
+     1-2 backgrounds, 3-5 fills, 6-8 lines, 9-12 text. */
+  --mica-gray-1: light-dark(#ffffff, #0d0d0d);
+  --mica-gray-2: light-dark(#fafafa, #141414);
+  --mica-gray-3: light-dark(#f4f4f5, #1c1c1e);
+  --mica-gray-4: light-dark(#ededee, #232325);
+  --mica-gray-5: light-dark(#e8e8e9, #27272a);
+  --mica-gray-6: light-dark(#d8d8d9, #333336);
+  --mica-gray-7: light-dark(#c4c4c6, #3f3f42);
+  --mica-gray-8: light-dark(#a3a3a5, #5c5c5f);
+  --mica-gray-9: light-dark(#8f8f91, #737375);
+  --mica-gray-10: light-dark(#7a7a7c, #8a8a8c);
+  --mica-gray-11: light-dark(#525252, #b3b3b3);
+  --mica-gray-12: light-dark(#171717, #f2f2f2);
 
-  /* Surfaces */
+  /* Surfaces. raised: menus, selects, popovers and dialogs, solid with a
+     line and a shadow. hover: a highlighted item; press: pressed or on. */
   --mica-bg: var(--mica-gray-1);
   --mica-bg-subtle: var(--mica-gray-2);
-  --mica-surface: light-dark(#ffffff, #18181b);
-  --mica-raised: light-dark(#ffffff, #202024);
-  --mica-hover: light-dark(rgb(0 0 0 / 4%), rgb(255 255 255 / 5%));
-  --mica-press: light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 9%));
-  --mica-scrim: light-dark(rgb(0 0 0 / 20%), rgb(0 0 0 / 45%));
+  --mica-surface: light-dark(#ffffff, #141414);
+  --mica-raised: light-dark(#ffffff, #141414);
+  --mica-muted: light-dark(#f4f4f5, #27272a);
+  --mica-hover: light-dark(rgb(24 24 27 / 4.5%), rgb(255 255 255 / 9%));
+  --mica-press: light-dark(rgb(24 24 27 / 10%), rgb(245 245 245 / 13%));
+  --mica-scrim: light-dark(rgb(0 0 0 / 60%), rgb(0 0 0 / 80%));
 
   /* Lines */
-  --mica-line: var(--mica-gray-4);
-  --mica-line-strong: var(--mica-gray-6);
+  /* Lines are see-through, so they read the same on any surface. line:
+     cards, dividers and floating layers. strong: field and control borders.
+     hover: a field or control border under the pointer. */
+  --mica-line: light-dark(rgb(24 24 27 / 10%), rgb(245 245 245 / 10%));
+  --mica-line-strong: light-dark(rgb(24 24 27 / 17%), rgb(245 245 245 / 17%));
+  --mica-line-hover: light-dark(rgb(24 24 27 / 40%), rgb(245 245 245 / 40%));
 
   /* Text */
   --mica-text: var(--mica-gray-12);
   --mica-text-2: var(--mica-gray-11);
-  --mica-text-3: var(--mica-gray-9);
+  --mica-text-3: light-dark(rgb(23 23 23 / 45%), rgb(255 255 255 / 42%));
   --mica-text-disabled: var(--mica-gray-8);
 
   /* Disabled: a whole control fades; an item inside a list only greys its text */
-  --mica-disabled-opacity: 0.45;
+  --mica-disabled-opacity: 0.5;
 
-  /* Accent: the one color. White text on it passes 4.5:1. */
-  --mica-accent: #1d6ee6;
-  --mica-accent-hover: light-dark(#1a63cf, #3b87f7);
-  --mica-on-accent: #ffffff;
-  --mica-accent-text: light-dark(#1a63cf, #7cb1ff);
-  --mica-accent-soft: light-dark(rgb(29 110 230 / 10%), rgb(59 135 247 / 18%));
+  /* Accent: monochrome, as on bits-ui.com. Primary buttons, checked
+     controls, the focus ring and the current item are near-black in light
+     and near-white in dark; on-accent is the page color on top of it. */
+  --mica-accent: light-dark(#18181b, #f5f5f5);
+  --mica-accent-hover: light-dark(rgb(24 24 27 / 92%), rgb(245 245 245 / 92%));
+  --mica-on-accent: light-dark(#ffffff, #0d0d0d);
+  --mica-accent-text: var(--mica-gray-12);
+  --mica-accent-soft: light-dark(rgb(24 24 27 / 7%), rgb(255 255 255 / 12%));
 
   /* State colors, only for state */
-  --mica-danger: #cd2b31;
-  --mica-danger-solid: #e5484d;
+  --mica-danger: light-dark(#e11d48, #f43f5e);
+  --mica-danger-solid: light-dark(#e11d48, #f43f5e);
   --mica-on-danger: #ffffff;
-  --mica-danger-text: light-dark(#c4272d, #ff8589);
-  --mica-danger-soft: light-dark(rgb(229 72 77 / 10%), rgb(229 72 77 / 16%));
+  --mica-danger-text: light-dark(#e11d48, #fb7185);
+  --mica-danger-soft: light-dark(rgb(225 29 72 / 9%), rgb(244 63 94 / 16%));
   --mica-ok: light-dark(#218358, #3dd68c);
   --mica-ok-solid: #30a46c;
   --mica-ok-text: light-dark(#1e7a52, #4ee09c);
   --mica-ok-soft: light-dark(rgb(48 164 108 / 11%), rgb(48 164 108 / 18%));
   --mica-warn: light-dark(#c26b00, #ffa057);
-  --mica-warn-solid: #ffb224;
+  --mica-warn-solid: #f59e0b;
   --mica-on-warn: #2b1a00;
   --mica-warn-text: light-dark(#a35b00, #ffc062);
   --mica-warn-soft: light-dark(rgb(255 178 36 / 16%), rgb(255 178 36 / 14%));
@@ -129,36 +138,56 @@
     color-mix(in srgb, var(--mica-label-pink) 20%, transparent)
   );
 
-  /* Glass: floating layers only (menus, selects, popovers, palette, toasts) */
-  --mica-glass: light-dark(rgb(255 255 255 / 74%), rgb(32 32 36 / 74%));
-  --mica-glass-line: light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 9%));
-  --mica-glass-filter: blur(24px) saturate(1.6);
+  /* Floating layers (menus, selects, popovers, palette, toasts) are solid,
+     as on bits-ui.com. The glass names stay so apps that use them keep
+     working; set them to a see-through color and a blur to bring glass back. */
+  --mica-glass: var(--mica-raised);
+  --mica-glass-line: var(--mica-line);
+  --mica-glass-filter: none;
 
-  /* Elevation. sm: a control or card lifted off the page. Default: floating
-     layers (menus, selects, popovers, toasts). lg: dialogs and the palette. */
-  --mica-shadow-sm: 0 1px 2px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 35%));
-  --mica-shadow:
-    0 1px 2px light-dark(rgb(0 0 0 / 5%), rgb(0 0 0 / 40%)),
-    0 12px 32px light-dark(rgb(0 0 0 / 9%), rgb(0 0 0 / 55%));
-  --mica-shadow-lg:
-    0 2px 4px light-dark(rgb(0 0 0 / 6%), rgb(0 0 0 / 45%)),
-    0 24px 64px light-dark(rgb(0 0 0 / 16%), rgb(0 0 0 / 65%));
+  /* Elevation, bits-ui.com's flat, offset shadows.
+     mini: buttons and controls. mini-inset: wells (switch track, tab list).
+     card: cards lifted off the page. kbd: key caps. popover: menus, selects,
+     popovers, dialogs. sm, the default and lg are the older names. */
+  --mica-shadow-mini: 0 1px 0 1px light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 30%));
+  --mica-shadow-mini-inset: inset 0 1px 0 0
+    light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 50%));
+  --mica-shadow-card: 0 2px 0 1px light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 40%));
+  --mica-shadow-kbd: 0 2px 0 0
+    light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 7%));
+  --mica-shadow-popover: 0 7px 12px 3px
+    light-dark(rgb(24 24 27 / 10%), rgb(0 0 0 / 30%));
+  --mica-shadow-sm: var(--mica-shadow-mini);
+  --mica-shadow: var(--mica-shadow-popover);
+  --mica-shadow-lg: var(--mica-shadow-popover);
+
+  /* Selected text, bits-ui.com's pale yellow with black text. */
+  --mica-selection: #fdffa4;
+  --mica-on-selection: #000000;
 
   /* Line widths: hairlines everywhere, strong for selected or dragged things */
   --mica-line-width: 1px;
   --mica-line-width-strong: 2px;
 
-  /* Focus */
-  --mica-focus-outline: 2px solid var(--mica-accent);
+  /* Focus: a 2px ring in the text color, 2px off the control. Fields show
+     focus with a stronger border and a soft 3px halo instead. */
+  --mica-focus-outline: 2px solid var(--mica-text);
   --mica-focus-offset: 2px;
+  --mica-focus-ring: 0 0 0 2px var(--mica-bg), 0 0 0 4px var(--mica-text);
+  --mica-focus-field: 0 0 0 3px
+    light-dark(rgb(24 24 27 / 17%), rgb(244 244 245 / 10%));
 
   /* Radius */
-  --mica-radius-xs: 4px;
+  /* Radius. xs: items in menus and lists. sm: checkboxes, small controls.
+     md: buttons and fields. lg: large fields, toggle groups. xl: menus,
+     selects, popovers. 2xl: cards. 3xl: dialogs. */
+  --mica-radius-xs: 5px;
   --mica-radius-sm: 6px;
-  --mica-radius-md: 7px;
+  --mica-radius-md: 9px;
   --mica-radius-lg: 10px;
   --mica-radius-xl: 12px;
-  --mica-radius-2xl: 14px;
+  --mica-radius-2xl: 16px;
+  --mica-radius-3xl: 20px;
   --mica-radius-full: 999px;
 
   /* Spacing, 4px steps */
@@ -183,12 +212,12 @@
     monospace;
 
   /* Size scale */
-  --mica-font-size-xs: 11px;
-  --mica-font-size-sm: 12px;
-  --mica-font-size-md: 13px;
+  --mica-font-size-xs: 12px;
+  --mica-font-size-sm: 13px;
+  --mica-font-size-md: 14px;
   --mica-font-size-lg: 15px;
-  --mica-font-size-xl: 18px;
-  --mica-font-size-2xl: 22px;
+  --mica-font-size-xl: 17px;
+  --mica-font-size-2xl: 20px;
   --mica-font-size-3xl: 28px;
   --mica-font-size-4xl: 36px;
   /* Text typed into fields on touch screens. Below 16px iOS zooms the page on focus. */
@@ -209,7 +238,7 @@
 
   /* Letter spacing: tighten big text, open up small caps labels */
   --mica-tracking-tighter: -0.025em;
-  --mica-tracking-tight: -0.015em;
+  --mica-tracking-tight: -0.01em;
   --mica-tracking-normal: 0;
   --mica-tracking-wide: 0.04em;
 
@@ -239,10 +268,12 @@
     var(--mica-font-mono);
 
   /* Sizes */
-  --mica-control-sm: 26px;
-  --mica-control-md: 32px;
-  --mica-control-lg: 40px;
-  --mica-row: 30px;
+  /* Sizes. Controls: sm for dense toolbars, md the default, lg fields and
+     touch. row: menu, select and list items. */
+  --mica-control-sm: 32px;
+  --mica-control-md: 40px;
+  --mica-control-lg: 48px;
+  --mica-row: 40px;
 
   /* Icons: sm inline with small text, md the default, lg in empty states
      and touch targets. Stroke icons use --mica-icon-stroke. */
@@ -257,19 +288,22 @@
   --mica-content-width: 720px;
   --mica-page-width: 1200px;
   --mica-dialog-sm: 400px;
-  --mica-dialog-md: 520px;
+  --mica-dialog-md: 490px;
   --mica-dialog-lg: 720px;
   /* Side sheet (Sheet) width on wide screens; phones get the full screen. */
   --mica-sheet-width: 480px;
 
   /* Motion. ease for hover, press and small moves; ease-out for things
      arriving (layers opening), ease-in for things leaving. */
-  --mica-ease: cubic-bezier(0.2, 0, 0, 1);
-  --mica-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --mica-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --mica-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --mica-ease-out: cubic-bezier(0, 0, 0.58, 1);
+  --mica-ease-in: cubic-bezier(0.42, 0, 1, 1);
   --mica-duration-fast: 100ms;
-  --mica-duration-base: 160ms;
-  --mica-duration-slow: 240ms;
+  --mica-duration-base: 150ms;
+  --mica-duration-slow: 200ms;
+  /* Layers open from 95% scale and fade; pressed buttons shrink to 98%. */
+  --mica-enter-scale: 0.95;
+  --mica-press-scale: 0.98;
 
   /* Layers, lowest to highest */
   --mica-z-panel: 10;
