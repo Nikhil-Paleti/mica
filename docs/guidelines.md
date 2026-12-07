@@ -90,6 +90,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Toggle buttons: for a view option that is on or off ("Show completed", a star). Its name stays the same in both states; the pressed look says which.
 - Segmented controls: two to five options that switch a view in place. More options, or ones that change data, use a `Select`.
 - Status and priority: always drawn with `StatusIcon` and `PriorityIcon`, so the same state looks the same in every app. Pass `label=""` when the name is written next to the icon.
+- Empty states: say what goes here and offer the same "New X" as the page header. See [interaction patterns](patterns.md#empty-states).
 
 ## Layout
 

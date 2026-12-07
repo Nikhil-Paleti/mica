@@ -12,6 +12,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `ToggleButton`: a button that stays pressed (`aria-pressed`), with text or icon only, sm/md, `bind:pressed`.
 - `SegmentedControl`: pick one of a few options (list or board, day/week/month) as a radio group with arrow keys, icons or icon-only segments, sm/md and full width.
 - `StatusIcon` (backlog, todo, in progress with a pie for how far, in review, done, canceled) and `PriorityIcon` (none, urgent, high, medium, low as bars), with `statusNames` and `priorityNames`.
+- `EmptyState`: what goes in an empty list and how to add the first one, as a block with icon, title, line and action, or one `inline` line inside a group.
 
 ## 0.2.0
 
