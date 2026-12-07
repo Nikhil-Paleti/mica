@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Badge, Button, Sheet, TextField } from "../../src";
-  import Section from "../v3/Section.svelte";
+  import Section from "./Section.svelte";
 
   let modalOpen = $state(false);
   let sideOpen = $state(false);

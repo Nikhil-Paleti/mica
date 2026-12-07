@@ -6,7 +6,7 @@
     Select,
     ToggleButton,
   } from "../../src";
-  import Section from "../v3/Section.svelte";
+  import Section from "./Section.svelte";
 
   let status = $state("todo");
   let due: string | undefined = $state();

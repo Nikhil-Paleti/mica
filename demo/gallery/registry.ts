@@ -1,0 +1,129 @@
+import type { Component } from "svelte";
+import BadgeDemo from "./BadgeDemo.svelte";
+import BoardDemo from "./BoardDemo.svelte";
+import ButtonDemo from "./ButtonDemo.svelte";
+import CheckboxDemo from "./CheckboxDemo.svelte";
+import ColorsDemo from "./ColorsDemo.svelte";
+import ComboboxDemo from "./ComboboxDemo.svelte";
+import DateDemo from "./DateDemo.svelte";
+import DialogDemo from "./DialogDemo.svelte";
+import DisclosureDemo from "./DisclosureDemo.svelte";
+import DotDemo from "./DotDemo.svelte";
+import EmptyDemo from "./EmptyDemo.svelte";
+import FieldDemo from "./FieldDemo.svelte";
+import HeaderDemo from "./HeaderDemo.svelte";
+import HighlightDemo from "./HighlightDemo.svelte";
+import IconDemo from "./IconDemo.svelte";
+import KbdDemo from "./KbdDemo.svelte";
+import ListDemo from "./ListDemo.svelte";
+import MenuCheckDemo from "./MenuCheckDemo.svelte";
+import MenuDemo from "./MenuDemo.svelte";
+import PaletteDemo from "./PaletteDemo.svelte";
+import PanelDemo from "./PanelDemo.svelte";
+import ParentLineDemo from "./ParentLineDemo.svelte";
+import ProgressCountDemo from "./ProgressCountDemo.svelte";
+import ProgressDemo from "./ProgressDemo.svelte";
+import ProseDemo from "./ProseDemo.svelte";
+import QuickAddDemo from "./QuickAddDemo.svelte";
+import SegmentedDemo from "./SegmentedDemo.svelte";
+import SelectDemo from "./SelectDemo.svelte";
+import SheetDemo from "./SheetDemo.svelte";
+import SidebarDemo from "./SidebarDemo.svelte";
+import StatusDemo from "./StatusDemo.svelte";
+import SwitchDemo from "./SwitchDemo.svelte";
+import TabBarDemo from "./TabBarDemo.svelte";
+import TextFieldDemo from "./TextFieldDemo.svelte";
+import TimerDemo from "./TimerDemo.svelte";
+import ToastDemo from "./ToastDemo.svelte";
+import ToggleDemo from "./ToggleDemo.svelte";
+import TreeDemo from "./TreeDemo.svelte";
+import TypeDemo from "./TypeDemo.svelte";
+import YearDemo from "./YearDemo.svelte";
+
+export type Entry = { id: string; name: string; demo: Component };
+export type Group = { name: string; entries: Entry[] };
+
+const e = (id: string, name: string, demo: Component): Entry => ({
+  id,
+  name,
+  demo,
+});
+
+/** Every component, grouped as in the sidebar. `id` is the ?c= value. */
+export const groups: Group[] = [
+  {
+    name: "Foundations",
+    entries: [
+      e("colors", "Colors", ColorsDemo),
+      e("type", "Type", TypeDemo),
+      e("icons", "Icons and AppMark", IconDemo),
+      e("prose", "Prose", ProseDemo),
+    ],
+  },
+  {
+    name: "Actions",
+    entries: [
+      e("button", "Button", ButtonDemo),
+      e("toggle-button", "ToggleButton", ToggleDemo),
+      e("menu", "Menu", MenuDemo),
+      e("menu-checkable", "Menu: checkable items", MenuCheckDemo),
+      e("command-palette", "CommandPalette", PaletteDemo),
+      e("kbd", "Kbd", KbdDemo),
+    ],
+  },
+  {
+    name: "Inputs",
+    entries: [
+      e("text-field", "TextField", TextFieldDemo),
+      e("highlight", "TextField highlights", HighlightDemo),
+      e("field", "Field", FieldDemo),
+      e("select", "Select", SelectDemo),
+      e("combobox", "Combobox", ComboboxDemo),
+      e("checkbox", "Checkbox", CheckboxDemo),
+      e("switch", "Switch", SwitchDemo),
+      e("segmented-control", "SegmentedControl", SegmentedDemo),
+      e("date-field", "DateField and TimeField", DateDemo),
+    ],
+  },
+  {
+    name: "Overlays",
+    entries: [
+      e("dialog", "Dialog", DialogDemo),
+      e("quick-add", "Dialog: headerless", QuickAddDemo),
+      e("sheet", "Sheet", SheetDemo),
+      e("panel", "Panel", PanelDemo),
+      e("toast", "Toast", ToastDemo),
+    ],
+  },
+  {
+    name: "Lists and boards",
+    entries: [
+      e("list-row", "ListRow and ListGroup", ListDemo),
+      e("tree-row", "TreeRow", TreeDemo),
+      e("board", "Board", BoardDemo),
+      e("card-disclosure", "CardDisclosure", DisclosureDemo),
+      e("parent-line", "ParentLine", ParentLineDemo),
+    ],
+  },
+  {
+    name: "Navigation",
+    entries: [
+      e("page-header", "PageHeader and Subhead", HeaderDemo),
+      e("sidebar", "Sidebar", SidebarDemo),
+      e("tab-bar", "TabBar", TabBarDemo),
+    ],
+  },
+  {
+    name: "Status and data",
+    entries: [
+      e("badge", "Badge", BadgeDemo),
+      e("status-icon", "StatusIcon and PriorityIcon", StatusDemo),
+      e("status-dot", "StatusDot and Stat", DotDemo),
+      e("progress", "ProgressBar and ProgressRing", ProgressDemo),
+      e("progress-count", "ProgressCount", ProgressCountDemo),
+      e("timer-bar", "TimerBar", TimerDemo),
+      e("year-grid", "YearGrid", YearDemo),
+      e("empty-state", "EmptyState", EmptyDemo),
+    ],
+  },
+];

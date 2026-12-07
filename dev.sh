@@ -4,6 +4,7 @@
 #   ./dev.sh             build the image and serve the gallery on localhost
 #   ./dev.sh verify      lint, typecheck, test and build
 #   ./dev.sh lint|check|test|build|format
+#   ./dev.sh shots [id...] screenshot gallery entries into shots/
 #   ./dev.sh npm ...     any npm command, e.g. ./dev.sh npm install bits-ui
 #   ./dev.sh shell       a shell inside the image
 set -eu
@@ -42,6 +43,9 @@ case "$cmd" in
     ;;
   verify | lint | check | test | build | format)
     run "$image" npm run "$cmd" -- "$@"
+    ;;
+  shots)
+    run "$image" node scripts/shots.mjs "$@"
     ;;
   npm)
     run "$image" npm "$@"
