@@ -14,6 +14,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `Dialog` matches bits-ui.com: 20px radius, 20px padding, an 18px title and a flat footer without its band.
 - `Dialog` and `Menu` take the `data-theme` of the section they open from, so a dark panel inside a light page opens dark layers.
 - `Select` is built on Bits UI: its `Select` normally, and a `Popover` with a `Command` list when `searchable`. Props are unchanged, and hint keys, ArrowUp opening on the last option, and key containment all still work. The list lines up with the trigger's left edge, flips when there is no room, animates, and takes the theme of the section it opens from. **Breaking:** the trigger of a plain `Select` has role `combobox` (it was a `button` with a listbox popup), and focus stays on it while the list is open, as on other comboboxes. Either kind is modal while open: the page behind it ignores the pointer.
+- `Combobox` is built on Bits UI's `Combobox`. Props are unchanged, and so is the loose matching with highlighted letters, keywords and the "Create" row. The list lines up with the field and flips when there is no room. A check marks the chosen option. Focusing the field selects its text, so typing replaces the chosen label. The list now animates and takes the theme of the section it opens from. **Breaking:** while open the list is modal: the page behind it ignores the pointer.
 
 ## 0.4.0 (unreleased)
 

@@ -11,10 +11,10 @@
 </script>
 
 <script lang="ts" generics="T">
+  import { Combobox } from "bits-ui";
   import type { Snippet } from "svelte";
-  import { containKeys, follow, onPressOutside, portal } from "./floating";
+  import { layerRoot, themeHere } from "./floating";
   import Highlight from "./Highlight.svelte";
-  import { edge, step } from "./list";
   import { rank } from "./match";
 
   interface Props {
@@ -53,21 +53,25 @@
     class: className = "",
   }: Props = $props();
 
-  const uid = $props.id();
-  const listId = `${uid}-list`;
-  const optionId = (index: number) => `${uid}-option-${index}`;
+  /** Value of the "Create" row; options use their index. */
+  const CREATE = "create";
 
   let open = $state(false);
   let query = $state("");
+  /** True once something was typed since it opened: then the list filters. */
   let typing = $state(false);
-  let active = $state(-1);
-  let input: HTMLInputElement | undefined = $state();
-  let layer: HTMLDivElement | undefined = $state();
+  /** Theme of the section it opened from, kept while it is open. */
+  let theme: string | undefined = $state();
+  /** The field's box: the list lines up with it, not with the bare input. */
+  let field: HTMLElement | null = $state(null);
 
-  const selected = $derived(options.find((o) => Object.is(o.value, value)));
+  const current = $derived(options.findIndex((o) => Object.is(o.value, value)));
+  const selected = $derived(options[current]);
   const shown = $derived(
-    rank(options, typing ? query : "", (o) =>
-      o.keywords ? `${o.label} ${o.keywords}` : o.label,
+    rank(
+      options.map((item, index) => ({ ...item, index })),
+      typing ? query : "",
+      (o) => (o.keywords ? `${o.label} ${o.keywords}` : o.label),
     ),
   );
   const canCreate = $derived(
@@ -78,200 +82,194 @@
         (o) => o.label.toLowerCase() === query.trim().toLowerCase(),
       ),
   );
-  /** Rows: the matches, then the create row. */
-  const count = $derived(shown.length + (canCreate ? 1 : 0));
-  const isDisabled = (index: number) => !!shown[index]?.item.disabled;
+  /** What the field shows: the text typed, or else the chosen option. */
+  const display = $derived(typing ? query : (selected?.label ?? ""));
 
-  function show() {
-    if (disabled || open) return;
-    open = true;
-    typing = false;
-    query = "";
-    const current = options.findIndex((o) => Object.is(o.value, value));
-    active = current >= 0 ? current : edge(options.length, "first", isDisabled);
-  }
+  $effect.pre(() => {
+    if (open) theme = themeHere();
+    else {
+      typing = false;
+      query = "";
+    }
+  });
 
-  function hide() {
-    open = false;
-    typing = false;
-    query = "";
-  }
-
-  function pick(index: number) {
-    if (index === shown.length && canCreate) {
-      oncreate?.(query.trim());
-      hide();
+  function choose(next: string) {
+    // "" is Bits UI deselecting the current option: keep it.
+    if (next === "") {
+      open = false;
       return;
     }
-    const option = shown[index]?.item;
-    if (!option || option.disabled) return;
-    value = option.value;
-    onchange?.(option.value);
-    hide();
+    if (next === CREATE) {
+      oncreate?.(query.trim());
+    } else {
+      const option = options[Number(next)];
+      if (!option || option.disabled) return;
+      value = option.value;
+      onchange?.(option.value);
+    }
+    open = false;
   }
 
-  function onInput() {
-    typing = true;
+  function show(event: Event) {
+    if (disabled) return;
+    // Typing replaces the chosen label rather than adding to it.
+    if (!open && !typing) (event.currentTarget as HTMLInputElement).select();
     open = true;
-    active = shown.length
-      ? edge(shown.length, "first", isDisabled)
-      : canCreate
-        ? 0
-        : -1;
   }
 
-  function onKey(event: KeyboardEvent) {
-    switch (event.key) {
-      case "ArrowDown":
-      case "ArrowUp": {
-        event.preventDefault();
-        if (!open) {
-          show();
-          return;
+  type Handler<E extends Event> = ((event: E) => void) | undefined;
+
+  /** Bits UI's input props, plus mica's text, opening and key handling. */
+  function inputProps(props: Record<string, unknown>) {
+    const onkeydown = props.onkeydown as Handler<KeyboardEvent>;
+    const oninput = props.oninput as Handler<Event>;
+    return {
+      ...props,
+      value: display,
+      oninput(event: Event) {
+        query = (event.currentTarget as HTMLInputElement).value;
+        typing = true;
+        oninput?.(event);
+      },
+      onkeydown(event: KeyboardEvent) {
+        // Escape is handled here: Bits UI listens for it on document,
+        // which the key containment below keeps it from reaching.
+        if (event.key === "Escape" && open) {
+          event.preventDefault();
+          open = false;
+        } else onkeydown?.(event);
+        // A text field's keys are its own, not the app's shortcuts.
+        if (!event.metaKey && !event.ctrlKey && !event.altKey) {
+          event.stopPropagation();
         }
-        const dir = event.key === "ArrowDown" ? 1 : -1;
-        active = step(count, active, dir, isDisabled);
-        return;
-      }
-      case "Enter":
-        if (!open) return;
-        event.preventDefault();
-        pick(active);
-        return;
-      case "Escape":
-        if (!open) return;
-        event.preventDefault();
-        hide();
-        return;
-      case "Tab":
-        hide();
-        return;
-    }
-  }
-
-  $effect(() => {
-    if (!open || !input || !layer) return;
-    const stopFollow = follow(input, layer, { matchWidth: true });
-    const stopOutside = onPressOutside(() => [input, layer], hide);
-    return () => {
-      stopFollow();
-      stopOutside();
+      },
+      onfocus: show,
+      onclick: show,
     };
-  });
-
-  $effect(() => {
-    if (open && active >= 0) {
-      document
-        .getElementById(optionId(active))
-        ?.scrollIntoView?.({ block: "nearest" });
-    }
-  });
+  }
 </script>
 
-<div class="combobox {size} {className}" class:disabled>
-  {#if selected && icon && !typing}
-    <span class="lead">{@render icon(selected)}</span>
-  {/if}
-  <input
-    bind:this={input}
-    bind:value={
-      () => (typing ? query : (selected?.label ?? "")), (text) => (query = text)
-    }
-    {id}
-    type="text"
-    role="combobox"
-    aria-label={label}
-    aria-expanded={open}
-    aria-controls={open ? listId : undefined}
-    aria-autocomplete="list"
-    aria-activedescendant={open && active >= 0 ? optionId(active) : undefined}
-    {placeholder}
-    {disabled}
-    autocomplete="off"
-    spellcheck="false"
-    onfocus={show}
-    onclick={show}
-    oninput={onInput}
-    {@attach containKeys(onKey)}
-  />
-  <svg
-    class="chevron"
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
-  >
-    <path d="m6 9 6 6 6-6" />
-  </svg>
-</div>
-
-{#if open}
-  <div class="layer" bind:this={layer} {@attach portal}>
-    <div id={listId} class="list" role="listbox" aria-label={label}>
-      {#each shown as { item: option, match }, index (index)}
-        <!-- Keys are handled by the input through aria-activedescendant. -->
-        <!-- svelte-ignore a11y_click_events_have_key_events -->
-        <div
-          id={optionId(index)}
-          class="option"
-          class:active={index === active}
-          role="option"
-          tabindex="-1"
-          aria-selected={Object.is(option.value, value)}
-          aria-disabled={option.disabled || undefined}
-          onmousedown={(event) => event.preventDefault()}
-          onpointermove={() => {
-            if (!option.disabled) active = index;
-          }}
-          onclick={() => pick(index)}
-        >
-          {#if icon}{@render icon(option)}{/if}
-          <span class="label">
-            <Highlight
-              text={option.label}
-              ranges={match.ranges.filter(([s]) => s < option.label.length)}
-            />
-          </span>
-          {#if option.hint}<span class="hint">{option.hint}</span>{/if}
-        </div>
-      {/each}
-      {#if canCreate}
-        <!-- svelte-ignore a11y_click_events_have_key_events -->
-        <div
-          id={optionId(shown.length)}
-          class="option create"
-          class:active={active === shown.length}
-          role="option"
-          tabindex="-1"
-          aria-selected="false"
-          onmousedown={(event) => event.preventDefault()}
-          onpointermove={() => (active = shown.length)}
-          onclick={() => pick(shown.length)}
-        >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <path d="M12 5v14M5 12h14" />
-          </svg>
-          <span class="label">{createLabel(query.trim())}</span>
-        </div>
-      {/if}
-      {#if count === 0}<div class="empty">{emptyText}</div>{/if}
-    </div>
+<Combobox.Root
+  type="single"
+  loop
+  allowDeselect={false}
+  bind:open
+  {disabled}
+  value={current >= 0 ? String(current) : ""}
+  onValueChange={choose}
+>
+  <div bind:this={field} class="combobox {size} {className}" class:disabled>
+    {#if selected && icon && !typing}
+      <span class="lead">{@render icon(selected)}</span>
+    {/if}
+    <Combobox.Input aria-label={label} {id}>
+      {#snippet child({ props })}
+        <input
+          {...inputProps(props)}
+          type="text"
+          {placeholder}
+          autocomplete="off"
+          spellcheck="false"
+        />
+      {/snippet}
+    </Combobox.Input>
+    <svg
+      class="chevron"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
   </div>
-{/if}
+  <Combobox.Portal to={open ? layerRoot() : undefined}>
+    <Combobox.Content
+      customAnchor={field}
+      align="start"
+      sideOffset={6}
+      collisionPadding={8}
+    >
+      {#snippet child({ wrapperProps, props })}
+        <div {...wrapperProps} class="layer">
+          <div {...props} class="list" data-theme={theme} aria-label={label}>
+            <Combobox.Viewport>
+              {#snippet child({ props })}
+                <div {...props} class="viewport">
+                  {#each shown as { item: option, match } (option.index)}
+                    <Combobox.Item
+                      value={String(option.index)}
+                      label={option.label}
+                      disabled={option.disabled}
+                    >
+                      {#snippet child({ props, selected: isSelected })}
+                        <div {...props} class="option">
+                          {#if icon}{@render icon(option)}{/if}
+                          <span class="label">
+                            <Highlight
+                              text={option.label}
+                              ranges={match.ranges.filter(
+                                ([start]) => start < option.label.length,
+                              )}
+                            />
+                          </span>
+                          {#if option.hint}
+                            <span class="hint">{option.hint}</span>
+                          {/if}
+                          {#if isSelected}
+                            <svg
+                              class="check"
+                              viewBox="0 0 16 16"
+                              aria-hidden="true"
+                            >
+                              <path d="M3.5 8.5l3 3 6-7" />
+                            </svg>
+                          {/if}
+                        </div>
+                      {/snippet}
+                    </Combobox.Item>
+                  {/each}
+                  {#if canCreate}
+                    <Combobox.Item
+                      value={CREATE}
+                      label={createLabel(query.trim())}
+                    >
+                      {#snippet child({ props })}
+                        <div {...props} class="option create">
+                          <svg
+                            width="14"
+                            height="14"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M12 5v14M5 12h14" />
+                          </svg>
+                          <span class="label">{createLabel(query.trim())}</span>
+                        </div>
+                      {/snippet}
+                    </Combobox.Item>
+                  {/if}
+                  {#if shown.length === 0 && !canCreate}
+                    <div class="empty">{emptyText}</div>
+                  {/if}
+                </div>
+              {/snippet}
+            </Combobox.Viewport>
+          </div>
+        </div>
+      {/snippet}
+    </Combobox.Content>
+  </Combobox.Portal>
+</Combobox.Root>
 
 <style>
   .combobox {
@@ -281,7 +279,7 @@
     gap: var(--mica-space-2);
     min-width: 0;
     height: var(--mica-control-md);
-    padding: 0 10px;
+    padding: 0 11px;
     border: var(--mica-line-width) solid var(--mica-line-strong);
     border-radius: var(--mica-radius-md);
     background: var(--mica-surface);
@@ -304,11 +302,11 @@
     font-size: var(--mica-font-size-lg);
   }
   .combobox:hover:not(.disabled) {
-    border-color: var(--mica-gray-7);
+    border-color: var(--mica-line-hover);
   }
   .combobox:focus-within {
-    border-color: var(--mica-accent);
-    box-shadow: 0 0 0 3px var(--mica-accent-soft);
+    border-color: var(--mica-line-hover);
+    box-shadow: var(--mica-focus-field);
   }
   .disabled {
     opacity: var(--mica-disabled-opacity);
@@ -342,27 +340,31 @@
   }
 
   .layer {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: var(--mica-z-popover);
-    min-width: 180px;
+    z-index: var(--mica-z-popover) !important;
+  }
+  .list {
+    min-width: max(180px, var(--bits-combobox-anchor-width));
     max-width: min(360px, calc(100vw - 16px));
-    padding: 5px;
+    padding: var(--mica-space-1);
     border: var(--mica-line-width) solid var(--mica-glass-line);
-    border-radius: var(--mica-radius-lg);
+    border-radius: var(--mica-radius-xl);
     background: var(--mica-glass);
-    -webkit-backdrop-filter: var(--mica-glass-filter);
-    backdrop-filter: var(--mica-glass-filter);
-    box-shadow: var(--mica-shadow);
+    box-shadow: var(--mica-shadow-popover);
     color: var(--mica-text);
     font-family: var(--mica-font-sans);
     font-size: var(--mica-font-size-md);
     line-height: var(--mica-leading);
-    animation: pop var(--mica-duration-base) var(--mica-ease);
+    transform-origin: var(--bits-combobox-content-transform-origin);
+    outline: none;
   }
-  .list {
-    max-height: 280px;
+  .list[data-state="open"] {
+    animation: enter var(--mica-duration-base) var(--mica-ease);
+  }
+  .list[data-state="closed"] {
+    animation: leave var(--mica-duration-fast) var(--mica-ease-in);
+  }
+  .viewport {
+    max-height: min(280px, var(--bits-combobox-content-available-height));
     overflow-y: auto;
   }
   .option {
@@ -370,18 +372,16 @@
     align-items: center;
     gap: 9px;
     height: var(--mica-row);
-    padding: 0 var(--mica-space-2);
-    border-radius: var(--mica-radius-sm);
+    padding: 0 6px 0 var(--mica-space-3);
+    border-radius: var(--mica-radius-xs);
     white-space: nowrap;
     cursor: default;
+    outline: none;
   }
-  .option.active {
-    background: var(--mica-accent-soft);
+  .option[data-highlighted] {
+    background: var(--mica-muted);
   }
-  .option[aria-selected="true"] .label {
-    font-weight: var(--mica-weight-medium);
-  }
-  .option[aria-disabled="true"] {
+  .option[data-disabled] {
     color: var(--mica-text-disabled);
   }
   .create {
@@ -395,17 +395,33 @@
   }
   .hint {
     flex: none;
-    color: var(--mica-text-2);
+    color: var(--mica-text-3);
     font-size: var(--mica-font-size-xs);
   }
+  .check {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
   .empty {
-    padding: 6px var(--mica-space-2);
+    padding: 10px var(--mica-space-3);
     color: var(--mica-text-3);
   }
-  @keyframes pop {
+  @keyframes enter {
     from {
       opacity: 0;
-      transform: scale(0.98);
+      transform: scale(var(--mica-enter-scale));
+    }
+  }
+  @keyframes leave {
+    to {
+      opacity: 0;
+      transform: scale(var(--mica-enter-scale));
     }
   }
   /* iOS zooms the page into fields with text under 16px. */
