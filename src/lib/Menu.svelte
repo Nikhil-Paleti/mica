@@ -1,6 +1,4 @@
 <script lang="ts" module>
-  import type { Attachment } from "svelte/attachments";
-
   export interface MenuAction {
     label: string;
     /** Its shortcut, drawn as key caps on the right: ["⌘", "L"]. Display only: the app owns the shortcut. */
@@ -26,39 +24,23 @@
   export type MenuItem = MenuAction | MenuSeparator;
   /**
    * Props to spread onto the trigger: a native button or mica's `Button`.
-   * Only what the menu sets, so it fits any button component.
+   * They come from Bits UI's menu trigger (ids, ARIA, handlers).
    */
-  export type MenuTriggerProps = {
-    type: "button";
-    "aria-haspopup": "menu";
-    "aria-expanded": boolean;
-    "aria-controls": string | undefined;
-    onclick: (event: MouseEvent) => void;
-    onkeydown: (event: KeyboardEvent) => void;
-    /** Attaches the menu to the trigger, so it opens next to it. */
-    [key: symbol]: Attachment<HTMLElement>;
-  };
+  export type MenuTriggerProps = Record<string, unknown>;
 </script>
 
 <script lang="ts">
+  import { DropdownMenu } from "bits-ui";
   import type { Snippet } from "svelte";
-  import { createAttachmentKey } from "svelte/attachments";
-  import {
-    containKeys,
-    follow,
-    onPressOutside,
-    portal,
-    type Align,
-  } from "./floating";
+  import { layerRoot } from "./floating";
   import Kbd from "./Kbd.svelte";
-  import { edge, step, typeahead } from "./list";
 
   interface Props {
     items: MenuItem[];
     /** Name of the menu, for screen readers ("Issue actions"). */
     label: string;
     /** Line the menu up with the trigger's left (start) or right (end) edge. */
-    align?: Align;
+    align?: "start" | "end";
     /**
      * The button that opens the menu. Spread the props onto it:
      * `{#snippet trigger(props)}<button {...props}>…</button>{/snippet}`
@@ -68,46 +50,80 @@
 
   let { items, label, align = "start", trigger }: Props = $props();
 
-  const uid = $props.id();
-  const menuId = `${uid}-menu`;
-  const itemId = (index: number) => `${uid}-item-${index}`;
-
   let open = $state(false);
-  let active = $state(-1);
-  let anchor: HTMLElement | undefined = $state();
-  let layer: HTMLDivElement | undefined = $state();
-  let menu: HTMLDivElement | undefined = $state();
-  let typed = "";
-  let typedAt = 0;
+  let content: HTMLElement | null = $state(null);
+  /** Opened with ArrowUp: start on the last item, as menus on macOS do. */
+  let fromEnd = false;
 
-  const isAction = (item: MenuItem | undefined): item is MenuAction =>
-    !!item && !("separator" in item);
-  const isDisabled = (index: number) => {
-    const item = items[index];
-    return !isAction(item) || !!item.disabled;
-  };
-
-  function show(at: "first" | "last" = "first") {
-    open = true;
-    active = edge(items.length, at, isDisabled);
+  function triggerProps(props: MenuTriggerProps): MenuTriggerProps {
+    const onkeydown = props.onkeydown as
+      ((e: KeyboardEvent) => void) | undefined;
+    return {
+      ...props,
+      onkeydown(event: KeyboardEvent) {
+        // Keys that open the menu are the menu's, not the app's shortcuts.
+        if (["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key))
+          event.stopPropagation();
+        if (event.key === "ArrowUp" && !open) {
+          event.preventDefault();
+          fromEnd = true;
+          open = true;
+          return;
+        }
+        onkeydown?.(event);
+      },
+    };
   }
 
-  function hide(refocus = true) {
-    open = false;
-    if (refocus) anchor?.focus();
+  /**
+   * Keys pressed in an open menu stay in it, so an app's single-key
+   * shortcuts on document or window don't fire while someone types to jump.
+   * Escape too, so the menu closes itself rather than leave it to Bits UI's
+   * listener on document.
+   */
+  function onMenuKey(event: KeyboardEvent) {
+    event.stopPropagation();
+    if (event.key === "Escape") {
+      event.preventDefault();
+      open = false;
+    }
   }
 
-  function activate(index: number) {
-    const item = items[index];
-    if (!isAction(item) || item.disabled) return;
-    if (!item.keepOpen) hide();
-    item.onselect();
+  function onOpenAutoFocus(event: Event) {
+    if (!fromEnd) return;
+    fromEnd = false;
+    event.preventDefault();
+    const enabled = content?.querySelectorAll<HTMLElement>(
+      "[role^='menuitem']:not([data-disabled])",
+    );
+    enabled?.[enabled.length - 1]?.focus();
   }
+
+  const isAction = (item: MenuItem): item is MenuAction =>
+    !("separator" in item);
 
   /** Any checkable item makes room for the tick on every row, so labels line up. */
   const checkable = $derived(
     items.some((item) => isAction(item) && item.checked !== undefined),
   );
+
+  /** Items in render order; neighbouring radio items share one radio group. */
+  type Block =
+    | { kind: "separator" }
+    | { kind: "item"; item: MenuAction }
+    | { kind: "radio"; items: MenuAction[] };
+  const blocks = $derived.by(() => {
+    const out: Block[] = [];
+    for (const item of items) {
+      if (!isAction(item)) out.push({ kind: "separator" });
+      else if (item.radio && item.checked !== undefined) {
+        const last = out.at(-1);
+        if (last?.kind === "radio") last.items.push(item);
+        else out.push({ kind: "radio", items: [item] });
+      } else out.push({ kind: "item", item });
+    }
+    return out;
+  });
 
   /** "⌘⇧L" → ["⌘", "⇧", "L"]: each modifier its own cap, the rest one cap. */
   function caps(item: MenuAction): string[] | undefined {
@@ -131,211 +147,180 @@
     Ctrl: "Control",
   };
   /** ["⌘", "⇧", "L"] → "Meta+Shift+L", for aria-keyshortcuts. */
-  const keyshortcuts = (keys: string[]) =>
-    keys.map((key) => modifiers[key] ?? key).join("+");
+  const keyshortcuts = (keys: string[] | undefined) =>
+    keys?.map((key) => modifiers[key] ?? key).join("+");
 
-  const roleOf = (item: MenuAction) =>
-    item.checked === undefined
-      ? "menuitem"
-      : item.radio
-        ? "menuitemradio"
-        : "menuitemcheckbox";
-
-  const attachAnchor = (node: HTMLElement) => {
-    anchor = node;
-    return () => {
-      if (anchor === node) anchor = undefined;
-    };
-  };
-  const anchorKey = createAttachmentKey();
-
-  const triggerProps: MenuTriggerProps = $derived({
-    type: "button" as const,
-    "aria-haspopup": "menu",
-    "aria-expanded": open,
-    "aria-controls": open ? menuId : undefined,
-    onclick: () => (open ? hide() : show()),
-    onkeydown: (event: KeyboardEvent) => {
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        event.preventDefault();
-        event.stopPropagation();
-        show(event.key === "ArrowUp" ? "last" : "first");
-      }
-    },
-    [anchorKey]: attachAnchor,
-  });
-
-  function onMenuKey(event: KeyboardEvent) {
-    switch (event.key) {
-      case "ArrowDown":
-      case "ArrowUp":
-        event.preventDefault();
-        active = step(
-          items.length,
-          active,
-          event.key === "ArrowDown" ? 1 : -1,
-          isDisabled,
-        );
-        return;
-      case "Home":
-      case "End":
-        event.preventDefault();
-        active = edge(
-          items.length,
-          event.key === "Home" ? "first" : "last",
-          isDisabled,
-        );
-        return;
-      case "Enter":
-      case " ":
-        event.preventDefault();
-        activate(active);
-        return;
-      case "Escape":
-        event.preventDefault();
-        event.stopPropagation();
-        hide();
-        return;
-      case "Tab":
-        event.preventDefault();
-        hide();
-        return;
-    }
-    if (event.key.length !== 1 || event.metaKey || event.ctrlKey) return;
-    const now = Date.now();
-    typed = now - typedAt > 600 ? event.key : typed + event.key;
-    typedAt = now;
-    const found = typeahead(
-      items.map((item) => (isAction(item) ? item.label : "")),
-      typed,
-      typed.length > 1 ? active - 1 : active,
-      isDisabled,
-    );
-    if (found >= 0) active = found;
-  }
-
-  $effect(() => {
-    if (!open || !anchor || !layer) return;
-    const stopFollow = follow(anchor, layer, { align });
-    const stopOutside = onPressOutside(
-      () => [anchor, layer],
-      () => hide(false),
-    );
-    menu?.focus();
-    return () => {
-      stopFollow();
-      stopOutside();
-    };
-  });
+  const radioValue = (group: MenuAction[]) =>
+    String(group.findIndex((item) => item.checked));
 </script>
 
-{@render trigger(triggerProps)}
+{#snippet body(item: MenuAction, checked: boolean, radio: boolean)}
+  {@const keys = caps(item)}
+  {#if checkable}
+    <span class="check" aria-hidden="true">
+      {#if checked && radio}
+        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" /></svg>
+      {:else if checked}
+        <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>
+      {/if}
+    </span>
+  {/if}
+  <span class="label">{item.label}</span>
+  {#if keys}<span class="shortcut" aria-hidden="true"><Kbd {keys} /></span>{/if}
+{/snippet}
 
-{#if open}
-  <div
-    class="layer"
-    bind:this={layer}
-    {@attach portal}
-    {@attach containKeys(onMenuKey)}
-  >
-    <div
-      bind:this={menu}
-      id={menuId}
-      class="menu"
-      role="menu"
+<DropdownMenu.Root bind:open>
+  <DropdownMenu.Trigger>
+    {#snippet child({ props })}{@render trigger(triggerProps(props))}{/snippet}
+  </DropdownMenu.Trigger>
+  <DropdownMenu.Portal to={open ? layerRoot() : undefined}>
+    <DropdownMenu.Content
+      bind:ref={content}
+      {onOpenAutoFocus}
+      {align}
+      sideOffset={6}
+      collisionPadding={8}
       aria-label={label}
-      tabindex="-1"
-      aria-activedescendant={active >= 0 ? itemId(active) : undefined}
     >
-      {#each items as item, index (index)}
-        {#if isAction(item)}
-          <!-- Keys are handled by the menu through aria-activedescendant. -->
-          <!-- svelte-ignore a11y_click_events_have_key_events -->
-          {@const keys = caps(item)}
+      {#snippet child({ wrapperProps, props })}
+        <div {...wrapperProps} class="layer">
           <div
-            id={itemId(index)}
-            class="item"
-            class:active={index === active}
-            class:danger={item.danger}
-            role={roleOf(item)}
-            tabindex="-1"
-            aria-checked={item.checked === undefined ? undefined : item.checked}
-            aria-keyshortcuts={keys ? keyshortcuts(keys) : undefined}
-            aria-disabled={item.disabled || undefined}
-            onmousedown={(event) => event.preventDefault()}
-            onpointermove={() => {
-              if (!item.disabled) active = index;
+            {...props}
+            class="menu"
+            onkeydown={(event) => {
+              (props.onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(
+                event,
+              );
+              onMenuKey(event);
             }}
-            onclick={() => activate(index)}
           >
-            {#if checkable}
-              <span class="check" aria-hidden="true">
-                {#if item.checked && item.radio}
-                  <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" /></svg>
-                {:else if item.checked}
-                  <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>
-                {/if}
-              </span>
-            {/if}
-            <span class="label">{item.label}</span>
-            {#if keys}<span class="shortcut" aria-hidden="true">
-                <Kbd {keys} />
-              </span>{/if}
+            {#each blocks as block, index (index)}
+              {#if block.kind === "separator"}
+                <DropdownMenu.Separator>
+                  {#snippet child({ props })}
+                    <div {...props} class="separator"></div>
+                  {/snippet}
+                </DropdownMenu.Separator>
+              {:else if block.kind === "radio"}
+                <DropdownMenu.RadioGroup
+                  value={radioValue(block.items)}
+                  onValueChange={(value) => block.items[+value]?.onselect()}
+                >
+                  {#each block.items as item, i (i)}
+                    <DropdownMenu.RadioItem
+                      value={String(i)}
+                      disabled={item.disabled}
+                      closeOnSelect={!item.keepOpen}
+                    >
+                      {#snippet child({ props })}
+                        <div
+                          {...props}
+                          class="item"
+                          class:danger={item.danger}
+                          aria-keyshortcuts={keyshortcuts(caps(item))}
+                        >
+                          {@render body(item, !!item.checked, true)}
+                        </div>
+                      {/snippet}
+                    </DropdownMenu.RadioItem>
+                  {/each}
+                </DropdownMenu.RadioGroup>
+              {:else if block.item.checked !== undefined}
+                {@const item = block.item}
+                <DropdownMenu.CheckboxItem
+                  checked={item.checked}
+                  onCheckedChange={() => item.onselect()}
+                  disabled={item.disabled}
+                  closeOnSelect={!item.keepOpen}
+                >
+                  {#snippet child({ props })}
+                    <div
+                      {...props}
+                      class="item"
+                      class:danger={item.danger}
+                      aria-keyshortcuts={keyshortcuts(caps(item))}
+                    >
+                      {@render body(item, !!item.checked, false)}
+                    </div>
+                  {/snippet}
+                </DropdownMenu.CheckboxItem>
+              {:else}
+                {@const item = block.item}
+                <DropdownMenu.Item
+                  disabled={item.disabled}
+                  closeOnSelect={!item.keepOpen}
+                  onSelect={() => item.onselect()}
+                >
+                  {#snippet child({ props })}
+                    <div
+                      {...props}
+                      class="item"
+                      class:danger={item.danger}
+                      aria-keyshortcuts={keyshortcuts(caps(item))}
+                    >
+                      {@render body(item, false, false)}
+                    </div>
+                  {/snippet}
+                </DropdownMenu.Item>
+              {/if}
+            {/each}
           </div>
-        {:else}
-          <div class="separator" role="separator"></div>
-        {/if}
-      {/each}
-    </div>
-  </div>
-{/if}
+        </div>
+      {/snippet}
+    </DropdownMenu.Content>
+  </DropdownMenu.Portal>
+</DropdownMenu.Root>
 
 <style>
   .layer {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: var(--mica-z-popover);
-    min-width: 200px;
-    max-width: min(320px, calc(100vw - 16px));
-    padding: 5px;
-    border: var(--mica-line-width) solid var(--mica-glass-line);
-    border-radius: var(--mica-radius-lg);
-    background: var(--mica-glass);
-    -webkit-backdrop-filter: var(--mica-glass-filter);
-    backdrop-filter: var(--mica-glass-filter);
-    box-shadow: var(--mica-shadow);
-    color: var(--mica-text);
-    font-family: var(--mica-font-sans);
-    font-size: var(--mica-font-size-md);
-    line-height: var(--mica-leading);
-    animation: pop var(--mica-duration-base) var(--mica-ease);
+    z-index: var(--mica-z-popover) !important;
   }
   .menu {
     display: flex;
     flex-direction: column;
-    max-height: min(420px, calc(100vh - 16px));
+    min-width: 220px;
+    max-width: min(320px, calc(100vw - 16px));
+    max-height: min(420px, var(--bits-dropdown-menu-content-available-height));
     overflow-y: auto;
+    padding: 6px var(--mica-space-1);
+    border: var(--mica-line-width) solid var(--mica-glass-line);
+    border-radius: var(--mica-radius-xl);
+    background: var(--mica-glass);
+    -webkit-backdrop-filter: var(--mica-glass-filter);
+    backdrop-filter: var(--mica-glass-filter);
+    box-shadow: var(--mica-shadow-popover);
+    color: var(--mica-text);
+    font: var(--mica-type-body);
+    transform-origin: var(--bits-dropdown-menu-content-transform-origin);
     outline: none;
+  }
+  .menu[data-state="open"] {
+    animation: enter var(--mica-duration-base) var(--mica-ease);
+  }
+  .menu[data-state="closed"] {
+    animation: leave var(--mica-duration-fast) var(--mica-ease-in);
   }
   .item {
     display: flex;
+    flex: none;
     align-items: center;
-    gap: 9px;
+    gap: var(--mica-space-2);
     height: var(--mica-row);
-    padding: 0 var(--mica-space-2);
-    border-radius: var(--mica-radius-sm);
+    padding: 0 6px 0 var(--mica-space-3);
+    border-radius: var(--mica-radius-xs);
+    font-weight: var(--mica-weight-medium);
     white-space: nowrap;
     cursor: default;
     outline: none;
+    user-select: none;
   }
-  .item.active {
-    background: var(--mica-accent-soft);
+  .item[data-highlighted] {
+    background: var(--mica-muted);
   }
   .item.danger {
     color: var(--mica-danger-text);
   }
-  .item[aria-disabled="true"] {
+  .item[data-disabled] {
     color: var(--mica-text-disabled);
   }
   .label {
@@ -353,10 +338,9 @@
     display: inline-grid;
     flex: none;
     place-items: center;
-    width: var(--mica-icon-sm);
-    height: var(--mica-icon-sm);
-    margin-right: -2px;
-    color: var(--mica-accent);
+    width: var(--mica-icon-md);
+    height: var(--mica-icon-md);
+    color: var(--mica-text);
   }
   .check svg {
     width: 100%;
@@ -373,15 +357,22 @@
     fill: currentColor;
   }
   .separator {
+    flex: none;
     height: 1px;
-    margin: var(--mica-space-1) 6px;
+    margin: var(--mica-space-1) calc(-1 * var(--mica-space-1));
     background: var(--mica-line);
   }
 
-  @keyframes pop {
+  @keyframes enter {
     from {
       opacity: 0;
-      transform: scale(0.98);
+      transform: scale(var(--mica-enter-scale));
+    }
+  }
+  @keyframes leave {
+    to {
+      opacity: 0;
+      transform: scale(var(--mica-enter-scale));
     }
   }
 </style>

@@ -112,6 +112,16 @@ export function follow(
  * or into the open modal dialog, which sits above everything else on the
  * page and makes the rest of the page inert.
  */
+/**
+ * Where a floating layer goes: inside the topmost open modal dialog, which
+ * sits in the browser's top layer, so the layer shows above it; otherwise
+ * the body. For Bits UI's `Portal to`. Undefined outside a browser.
+ */
+export function layerRoot(): HTMLElement | undefined {
+  if (typeof document === "undefined") return undefined;
+  return topModal() ?? document.body;
+}
+
 export function portal(node: HTMLElement): () => void {
   (topModal() ?? document.body).appendChild(node);
   return () => node.remove();

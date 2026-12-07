@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/svelte";
+import { render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Select from "./Select.svelte";
@@ -81,6 +81,10 @@ describe("open layers keep their keys", () => {
       },
     });
     await user.click(screen.getByRole("button"));
+    const menu = await screen.findByRole("menu");
+    await waitFor(() =>
+      expect(menu).toContainElement(document.activeElement as HTMLElement),
+    );
     const { onDocument, onWindow } = listen();
     await user.keyboard("d{ArrowDown}{ArrowUp}{Escape}");
     expect(onDocument).not.toHaveBeenCalled();
@@ -95,7 +99,7 @@ describe("open layers keep their keys", () => {
     screen.getByRole("button").focus();
     const { onDocument } = listen();
     await user.keyboard("{ArrowDown}");
-    expect(screen.getByRole("menu")).toBeInTheDocument();
+    expect(await screen.findByRole("menu")).toBeInTheDocument();
     expect(onDocument).not.toHaveBeenCalled();
   });
 });

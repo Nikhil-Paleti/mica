@@ -33,3 +33,61 @@ if (typeof Element !== "undefined" && !Element.prototype.animate) {
     return animation as unknown as Animation;
   };
 }
+
+// jsdom lays nothing out, so every box is 0×0 at the origin. Floating layers
+// (Bits UI, Floating UI) then think their trigger is clipped and hide. Give
+// elements a small box so menus, selects and popovers show as in a browser.
+if (typeof Element !== "undefined") {
+  const zero = Element.prototype.getBoundingClientRect;
+  Element.prototype.getBoundingClientRect = function () {
+    const rect = zero.call(this);
+    if (rect.width || rect.height) return rect;
+    return DOMRect.fromRect({ x: 0, y: 0, width: 100, height: 20 });
+  };
+  // Bits UI treats an element with no client rects as hidden.
+  const rects = Element.prototype.getClientRects;
+  Element.prototype.getClientRects = function () {
+    const list = rects.call(this);
+    if (list.length || !this.isConnected) return list;
+    const box = this.getBoundingClientRect();
+    return Object.assign([box], {
+      item: (i: number) => (i ? null : box),
+    }) as unknown as DOMRectList;
+  };
+}
+
+// Neither are ResizeObserver or scrollIntoView, which Bits UI uses.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+if (typeof Element !== "undefined")
+  Element.prototype.scrollIntoView ??= () => {};
+
+// clientWidth and clientHeight are 0 too, so any ancestor with overflow
+// hidden (the body, while a menu locks scrolling) clips the trigger away.
+// Match them to the box above, and the page to the window.
+if (typeof HTMLElement !== "undefined") {
+  for (const [name, side] of [
+    ["clientWidth", "width"],
+    ["clientHeight", "height"],
+  ] as const) {
+    Object.defineProperty(HTMLElement.prototype, name, {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.getBoundingClientRect()[side];
+      },
+    });
+  }
+}
+if (typeof document !== "undefined") {
+  Object.defineProperty(document.documentElement, "clientWidth", {
+    configurable: true,
+    get: () => window.innerWidth,
+  });
+  Object.defineProperty(document.documentElement, "clientHeight", {
+    configurable: true,
+    get: () => window.innerHeight,
+  });
+}

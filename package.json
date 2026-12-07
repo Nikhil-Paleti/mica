@@ -60,5 +60,9 @@
   },
   "engines": {
     "node": ">=22"
+  },
+  "dependencies": {
+    "@internationalized/date": "^3.12.4",
+    "bits-ui": "^2.24.0"
   }
 }
