@@ -17,6 +17,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `TextField` takes `highlight`: marks, or a function from the value to marks, coloured as the person types (single-line and multiline). `findMarks()` turns an app's own patterns (regular expressions with a colour and a kind) into marks; `splitMarks()` and `tidyMarks()` are there for custom drawing. mica knows no syntax of its own.
 - `StatusDot`: a coloured dot and a word for a state that changes on its own, like sync or a connection (ok, busy, warn, error, off); `live` announces changes to screen readers.
 - `Stat`: one number with its label, an optional unit, change (with trend and good or bad colour), a line under it and an aside such as a ring.
+- `Menu`: the trigger props can be spread onto mica's `Button` as well as a native button (`<Button {...props}>`). `MenuTriggerProps` now lists only what the menu sets (type, aria attributes, click and key handlers, and the attachment that anchors the menu) instead of every button attribute.
 
 ## 0.3.0
 
