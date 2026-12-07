@@ -1,0 +1,288 @@
+<script module lang="ts">
+  /** One thing due on a day, drawn as a segment of the day's ring. */
+  export interface DayMark {
+    /** A label hue name or any CSS color, filled in when done. */
+    color?: string;
+    done: boolean;
+  }
+</script>
+
+<script lang="ts">
+  import Button from "./Button.svelte";
+  import { colorValue } from "./color";
+  import { addDays, fromISODate, toISODate } from "./dates";
+  import Icon from "./Icon.svelte";
+
+  interface Props {
+    /** Name of the strip, for screen readers ("Day"). */
+    label: string;
+    /** The chosen day, "YYYY-MM-DD". Bindable. Default: today. */
+    value?: string;
+    /** Today, "YYYY-MM-DD". Default: the real today. */
+    today?: string;
+    /** Days after this can't be chosen, "YYYY-MM-DD". Default: today. Pass "" for no limit. */
+    max?: string;
+    /** 0 starts weeks on Sunday, 1 on Monday. */
+    weekStart?: 0 | 1;
+    /** What is due each day, drawn as a ring of segments, each filled in its color when done. */
+    marks?: (date: string) => DayMark[];
+    /** Each day's name for screen readers. Default: "Mon, Dec 7, 2 of 3 done". */
+    describe?: (date: string, marks: DayMark[]) => string;
+    onchange?: (date: string) => void;
+    locale?: string;
+    class?: string;
+  }
+
+  let {
+    label,
+    today = toISODate(new Date()),
+    value = $bindable(),
+    max,
+    weekStart = 1,
+    marks,
+    describe,
+    onchange,
+    locale,
+    class: className = "",
+  }: Props = $props();
+
+  const chosen = $derived(value ?? today);
+  const limit = $derived(max === undefined ? today : max || undefined);
+
+  const startOf = (date: string) =>
+    addDays(date, -((fromISODate(date)!.getDay() - weekStart + 7) % 7));
+
+  /** First day of the week shown; follows the chosen day until the arrows move it. */
+  let shown = $state<string | undefined>();
+  const first = $derived(shown ?? startOf(chosen));
+  const days = $derived(Array.from({ length: 7 }, (_, i) => addDays(first, i)));
+  const canNext = $derived(!limit || addDays(first, 7) <= limit);
+
+  const title = $derived.by(() => {
+    const a = fromISODate(first)!;
+    const b = fromISODate(addDays(first, 6))!;
+    const month = (d: Date) => d.toLocaleDateString(locale, { month: "long" });
+    const year = b.getFullYear();
+    return a.getMonth() === b.getMonth()
+      ? `${month(b)} ${year}`
+      : `${a.toLocaleDateString(locale, { month: "short" })} – ${b.toLocaleDateString(locale, { month: "short" })} ${year}`;
+  });
+
+  const allowed = (date: string) => !limit || date <= limit;
+
+  function pick(date: string) {
+    if (!allowed(date)) return;
+    value = date;
+    shown = undefined;
+    onchange?.(date);
+  }
+
+  function name(date: string, list: DayMark[]) {
+    if (describe) return describe(date, list);
+    const when = fromISODate(date)!.toLocaleDateString(locale, {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    });
+    const done = list.filter((m) => m.done).length;
+    const parts = [date === today ? `Today, ${when}` : when];
+    if (list.length) parts.push(`${done} of ${list.length} done`);
+    return parts.join(", ");
+  }
+
+  let strip = $state<HTMLElement>();
+  /** The day that takes Tab: the chosen one if shown, else the week's first allowed day. */
+  const focusable = $derived(
+    days.includes(chosen) ? chosen : days.find(allowed),
+  );
+
+  function onkeydown(event: KeyboardEvent, date: string) {
+    const step: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1 };
+    let next: string | undefined;
+    if (event.key in step) next = addDays(date, step[event.key]!);
+    else if (event.key === "Home") next = first;
+    else if (event.key === "End") next = addDays(first, 6);
+    else return;
+    event.preventDefault();
+    if (!allowed(next)) return;
+    pick(next);
+    queueMicrotask(() =>
+      strip?.querySelector<HTMLElement>(`[data-date="${next}"]`)?.focus(),
+    );
+  }
+
+  /** Ring segments as arcs on a 44px circle, with a small gap between them. */
+  const R = 20;
+  const C = 2 * Math.PI * R;
+  function segments(list: DayMark[]) {
+    const n = list.length;
+    const gap = n > 1 ? 6 : 0;
+    const len = C / n - gap;
+    return list.map((mark, i) => ({
+      mark,
+      dash: `${Math.max(len, 0.5)} ${C}`,
+      offset: -(i * (C / n) + gap / 2),
+    }));
+  }
+</script>
+
+<div class="mica-day-strip {className}">
+  <div class="head">
+    <span class="title">{title}</span>
+    <Button
+      variant="ghost"
+      size="sm"
+      label="Previous week"
+      onclick={() => (shown = addDays(first, -7))}
+    >
+      {#snippet icon()}<Icon name="chevron-left" />{/snippet}
+    </Button>
+    <Button
+      variant="ghost"
+      size="sm"
+      label="Next week"
+      disabled={!canNext}
+      onclick={() => (shown = addDays(first, 7))}
+    >
+      {#snippet icon()}<Icon name="chevron-right" />{/snippet}
+    </Button>
+  </div>
+  <div class="days" role="radiogroup" aria-label={label} bind:this={strip}>
+    {#each days as date (date)}
+      {@const list = marks?.(date) ?? []}
+      {@const d = fromISODate(date)!}
+      <button
+        type="button"
+        role="radio"
+        class="day"
+        class:today={date === today}
+        aria-checked={date === chosen}
+        aria-label={name(date, list)}
+        disabled={!allowed(date)}
+        tabindex={date === focusable ? 0 : -1}
+        data-date={date}
+        onclick={() => pick(date)}
+        onkeydown={(event) => onkeydown(event, date)}
+      >
+        <span class="weekday" aria-hidden="true">
+          {date === today
+            ? "Today"
+            : d.toLocaleDateString(locale, { weekday: "narrow" })}
+        </span>
+        <span class="disc" aria-hidden="true">
+          {#if list.length}
+            <svg viewBox="0 0 44 44">
+              {#each segments(list) as s, i (i)}
+                <circle
+                  cx="22"
+                  cy="22"
+                  r={R}
+                  class:done={s.mark.done}
+                  style:--mark={colorValue(s.mark.color)}
+                  stroke-dasharray={s.dash}
+                  stroke-dashoffset={s.offset}
+                  transform="rotate(-90 22 22)"
+                />
+              {/each}
+            </svg>
+          {/if}
+          <span class="number">{d.getDate()}</span>
+        </span>
+      </button>
+    {/each}
+  </div>
+</div>
+
+<style>
+  .mica-day-strip {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mica-space-2);
+    min-width: 0;
+  }
+  .head {
+    display: flex;
+    align-items: center;
+    gap: var(--mica-space-1);
+  }
+  .title {
+    flex: 1;
+    min-width: 0;
+    font: var(--mica-type-label);
+  }
+  .days {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+  }
+  .day {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--mica-space-1);
+    min-width: 0;
+    min-height: 44px;
+    padding: var(--mica-space-1) 0;
+    border: 0;
+    border-radius: var(--mica-radius-lg);
+    background: none;
+    color: var(--mica-text);
+    cursor: pointer;
+    font: inherit;
+  }
+  .day:hover:not(:disabled) .disc {
+    background: var(--mica-hover);
+  }
+  .day:focus-visible {
+    outline: var(--mica-focus-outline);
+    outline-offset: calc(-1 * var(--mica-focus-offset));
+  }
+  .day:disabled {
+    cursor: default;
+    opacity: var(--mica-disabled-opacity);
+  }
+  .weekday {
+    color: var(--mica-text-3);
+    font: var(--mica-weight-medium) var(--mica-font-size-xs) / 1
+      var(--mica-font-sans);
+  }
+  .today .weekday {
+    color: var(--mica-text);
+  }
+  .disc {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: min(44px, 100%);
+    aspect-ratio: 1;
+    border-radius: 50%;
+  }
+  .disc svg {
+    position: absolute;
+    inset: 0;
+  }
+  circle {
+    fill: none;
+    stroke: var(--mica-gray-5);
+    stroke-width: 3;
+    stroke-linecap: round;
+    transition: stroke var(--mica-duration-base) var(--mica-ease);
+  }
+  circle.done {
+    stroke: var(--mark, var(--mica-accent));
+  }
+  .number {
+    display: grid;
+    place-items: center;
+    width: 73%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    font: var(--mica-weight-medium) var(--mica-font-size-md) / 1
+      var(--mica-font-sans);
+    font-variant-numeric: tabular-nums;
+  }
+  .day[aria-checked="true"] .number {
+    background: var(--mica-accent);
+    color: var(--mica-on-accent);
+  }
+</style>

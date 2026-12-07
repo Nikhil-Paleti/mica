@@ -7,6 +7,7 @@ import CheckboxDemo from "./CheckboxDemo.svelte";
 import ColorsDemo from "./ColorsDemo.svelte";
 import ComboboxDemo from "./ComboboxDemo.svelte";
 import DateDemo from "./DateDemo.svelte";
+import DayStripDemo from "./DayStripDemo.svelte";
 import DialogDemo from "./DialogDemo.svelte";
 import DisclosureDemo from "./DisclosureDemo.svelte";
 import DotDemo from "./DotDemo.svelte";
@@ -139,6 +140,7 @@ export const groups: Group[] = [
       e("progress-count", "ProgressCount", ProgressCountDemo),
       e("timer-bar", "TimerBar", TimerDemo),
       e("year-grid", "YearGrid", YearDemo),
+      e("day-strip", "DayStrip", DayStripDemo),
       e("empty-state", "EmptyState", EmptyDemo),
     ],
   },
