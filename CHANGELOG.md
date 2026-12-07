@@ -26,6 +26,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `ListGroup` folds through Bits UI's `Collapsible`. Props, `collapsed` binding and the slide are unchanged. It now has tests.
 - `ProgressBar` is built on Bits UI's `Progress`, with unchanged props and ARIA. The track is tinted and inset, after bits-ui.com.
 - New `Tooltip`, on Bits UI's `Tooltip`: a short phrase or snippet shown on hover or keyboard focus, linked to its trigger by `aria-describedby`. It takes `content`, a `trigger(props)` snippet (as `Menu` does), `side`, `align`, `delay` (default 400ms), a bindable `open` and `disabled`. It portals to the body and keeps the theme of the section its trigger sits in. `themeHere()` in `floating.ts` takes an optional element to read the theme from.
+- New `Popover`, on Bits UI's `Popover`: a small panel, such as a form or filters, next to its trigger. It takes a `trigger(props)` snippet, children that receive `{ close }`, `label`, `side`, `align`, `width` (`sm` 240px, `md` 320px, or `auto`) and a bindable `open`. Escape and outside presses close it, and focus returns to the trigger. Keys typed inside don't reach app shortcuts, while ⌘, Ctrl and Alt chords still pass.
 
 ## 0.4.0 (unreleased)
 

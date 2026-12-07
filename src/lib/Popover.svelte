@@ -1,0 +1,139 @@
+<script lang="ts" module>
+  /** Props to spread onto the trigger: ids, ARIA and handlers from Bits UI. */
+  export type PopoverTriggerProps = Record<string, unknown>;
+</script>
+
+<script lang="ts">
+  import { Popover } from "bits-ui";
+  import type { Snippet } from "svelte";
+  import { themeHere } from "./floating";
+
+  interface Props {
+    /**
+     * The button that opens it. Spread the props onto it:
+     * `{#snippet trigger(props)}<button {...props}>…</button>{/snippet}`
+     */
+    trigger: Snippet<[PopoverTriggerProps]>;
+    /** What it holds: a short form, filters, details. Gets `close` to dismiss it. */
+    children: Snippet<[{ close: () => void }]>;
+    /** Name for screen readers when the content has no heading of its own. */
+    label?: string;
+    side?: "top" | "bottom" | "left" | "right";
+    align?: "start" | "center" | "end";
+    /** Open state. Bindable. */
+    open?: boolean;
+    /** Content width: "sm" 240px, "md" 320px, or "auto" to fit. */
+    width?: "sm" | "md" | "auto";
+    class?: string;
+  }
+
+  let {
+    trigger,
+    children,
+    label,
+    side = "bottom",
+    align = "start",
+    open = $bindable(false),
+    width = "md",
+    class: className = "",
+  }: Props = $props();
+
+  let theme: string | undefined = $state();
+  $effect.pre(() => {
+    if (open) theme = themeHere();
+  });
+
+  const close = () => (open = false);
+
+  /**
+   * Keys typed inside stay inside, so an app's single-key shortcuts don't
+   * fire while someone fills in a field. Escape closes here rather than in
+   * Bits UI's listener on document. Cmd, Ctrl and Alt chords pass.
+   */
+  function onKey(event: KeyboardEvent) {
+    if (event.metaKey || event.ctrlKey || event.altKey) return;
+    event.stopPropagation();
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    }
+  }
+</script>
+
+<Popover.Root bind:open>
+  <Popover.Trigger>
+    {#snippet child({ props })}{@render trigger(props)}{/snippet}
+  </Popover.Trigger>
+  <Popover.Portal>
+    <Popover.Content
+      {side}
+      {align}
+      sideOffset={6}
+      collisionPadding={8}
+      escapeKeydownBehavior="ignore"
+    >
+      {#snippet child({ wrapperProps, props })}
+        <div {...wrapperProps} class="layer">
+          <div
+            {...props}
+            class="popover {width} {className}"
+            aria-label={label}
+            data-theme={theme}
+            onkeydown={(event) => {
+              (props.onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(
+                event,
+              );
+              onKey(event);
+            }}
+          >
+            {@render children({ close })}
+          </div>
+        </div>
+      {/snippet}
+    </Popover.Content>
+  </Popover.Portal>
+</Popover.Root>
+
+<style>
+  .layer {
+    z-index: var(--mica-z-popover) !important;
+  }
+  .popover {
+    max-width: calc(100vw - 16px);
+    max-height: var(--bits-popover-content-available-height);
+    overflow-y: auto;
+    padding: var(--mica-space-4);
+    border: var(--mica-line-width) solid var(--mica-line);
+    border-radius: var(--mica-radius-2xl);
+    background: var(--mica-raised);
+    box-shadow: var(--mica-shadow-popover);
+    color: var(--mica-text);
+    font: var(--mica-type-body);
+    transform-origin: var(--bits-popover-content-transform-origin);
+    outline: none;
+  }
+  .sm {
+    width: 240px;
+  }
+  .md {
+    width: 320px;
+  }
+  .popover[data-state="open"] {
+    animation: enter var(--mica-duration-base) var(--mica-ease);
+  }
+  .popover[data-state="closed"] {
+    animation: leave var(--mica-duration-fast) var(--mica-ease-in);
+  }
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: scale(var(--mica-enter-scale));
+    }
+  }
+  @keyframes leave {
+    to {
+      opacity: 0;
+      transform: scale(var(--mica-enter-scale));
+    }
+  }
+</style>
