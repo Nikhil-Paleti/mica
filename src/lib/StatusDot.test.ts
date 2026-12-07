@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/svelte";
-import { createRawSnippet } from "svelte";
+import { createRawSnippet, tick } from "svelte";
 import { describe, expect, it } from "vitest";
 import Stat from "./Stat.svelte";
 import StatusDot, { dotStates } from "./StatusDot.svelte";
@@ -21,10 +21,38 @@ describe("StatusDot", () => {
     });
     const status = screen.getByRole("status");
     expect(status).toHaveTextContent("Syncing");
-    expect(status.getAttribute("title")).toBe("Syncing");
     await rerender({ state: "error", label: "Offline" });
     expect(screen.getByRole("status")).toHaveTextContent("Offline");
     expect(screen.getByRole("status").dataset.state).toBe("error");
+  });
+
+  it("isn't a tab stop and marks a label cut short by its space", async () => {
+    let resized: () => void = () => {};
+    const real = globalThis.ResizeObserver;
+    globalThis.ResizeObserver = class {
+      constructor(callback: () => void) {
+        resized = callback;
+      }
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    } as unknown as typeof ResizeObserver;
+    try {
+      const { container } = render(StatusDot, {
+        props: { state: "warn", label: "Sync delayed by the server" },
+      });
+      const dot = container.querySelector("[data-state]") as HTMLElement;
+      expect(dot).not.toHaveAttribute("tabindex");
+      expect(dot).not.toHaveAttribute("data-cut");
+      const text = dot.querySelector(".text") as HTMLElement;
+      Object.defineProperty(text, "scrollWidth", { value: 200 });
+      Object.defineProperty(text, "clientWidth", { value: 80 });
+      resized();
+      await tick();
+      expect(dot).toHaveAttribute("data-cut");
+    } finally {
+      globalThis.ResizeObserver = real;
+    }
   });
 
   it("has five states", () => {
