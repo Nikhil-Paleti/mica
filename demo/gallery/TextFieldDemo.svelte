@@ -1,18 +1,36 @@
 <script lang="ts">
-  import { TextField } from "../../src";
+  import { Button, TextField } from "../../src";
   import Section from "./Section.svelte";
 
   let title = $state("");
   let query = $state("");
   let notes = $state("");
+  let titleField: HTMLInputElement | HTMLTextAreaElement | null = $state(null);
 </script>
 
 <Section
   title="TextField"
-  note="Empty, filled, with icon and end slot, description, error, sizes, disabled and multiline."
+  note="Empty, filled, with icon and end slot, description, error, sizes, disabled and multiline. bind:ref gives the input, here to focus and select it."
 >
   <div class="fields">
-    <TextField label="Title" placeholder="Issue title" bind:value={title} />
+    <TextField
+      label="Title"
+      placeholder="Issue title"
+      bind:value={title}
+      bind:ref={titleField}
+    />
+    <div>
+      <Button
+        size="sm"
+        variant="secondary"
+        onclick={() => {
+          titleField?.focus();
+          titleField?.select();
+        }}
+      >
+        Focus the title
+      </Button>
+    </div>
     <TextField label="Filled" value="Opaque issue panel" />
     <TextField
       label="Search"
