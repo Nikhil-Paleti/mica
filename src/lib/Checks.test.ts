@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import ChecksHarness from "./fixtures/ChecksHarness.svelte";
 
 describe("Checkbox", () => {
-  it("is a labelled native checkbox that binds checked", async () => {
+  it("is a labelled checkbox that binds checked", async () => {
     render(ChecksHarness);
     const box = screen.getByRole("checkbox", { name: "Buy milk" });
     expect(box).not.toBeChecked();
@@ -15,12 +15,10 @@ describe("Checkbox", () => {
 
   it("shows indeterminate until clicked", async () => {
     render(ChecksHarness);
-    const all = screen.getByRole("checkbox", {
-      name: "Select all",
-    }) as HTMLInputElement;
-    expect(all.indeterminate).toBe(true);
+    const all = screen.getByRole("checkbox", { name: "Select all" });
+    expect(all).toHaveAttribute("aria-checked", "mixed");
     await userEvent.setup().click(all);
-    expect(all.indeterminate).toBe(false);
+    expect(all).toHaveAttribute("aria-checked", "true");
     expect(screen.getByText(/some false/)).toBeTruthy();
   });
 });
