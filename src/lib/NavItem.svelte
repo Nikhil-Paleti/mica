@@ -94,6 +94,9 @@
     background: var(--mica-press);
     font-weight: var(--mica-weight-medium);
   }
+  .item.active .icon {
+    color: var(--mica-app-accent-text);
+  }
   .item:focus-visible {
     outline: var(--mica-focus-outline);
     outline-offset: -2px;

@@ -136,7 +136,7 @@
     bottom: 0;
     left: 0;
     width: var(--mica-line-width-strong);
-    background: var(--mica-accent);
+    background: var(--mica-app-accent);
   }
   .muted .text {
     color: var(--mica-text-3);

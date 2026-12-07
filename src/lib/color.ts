@@ -80,3 +80,18 @@ export function colorShades(color: string): ColorShades {
     on: "#ffffff",
   };
 }
+
+/**
+ * The four app-accent properties for a color, as a style string: put it on
+ * the root element (or any wrapper) to give an app its own accent.
+ * `appAccent("teal")`, or any CSS color (mixed, not contrast-checked).
+ */
+export function appAccent(color: string): string {
+  const s = colorShades(color);
+  return [
+    `--mica-app-accent: ${s.fill}`,
+    `--mica-app-accent-soft: ${s.soft}`,
+    `--mica-app-accent-text: ${s.text}`,
+    `--mica-on-app-accent: ${s.on}`,
+  ].join("; ");
+}

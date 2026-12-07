@@ -74,6 +74,16 @@
   --mica-accent-text: var(--mica-gray-12);
   --mica-accent-soft: light-dark(rgb(24 24 27 / 7%), rgb(255 255 255 / 12%));
 
+  /* App accent: the app's own color, for its mark and for "you are here"
+     marks (the current nav item's icon, the current row's bar, the current
+     tab, selected rows and cards). Buttons, checked controls and focus keep
+     the monochrome accent. It follows the accent until an app sets all four,
+     on :root or any wrapper; appAccent("blue") gives them for a hue. */
+  --mica-app-accent: var(--mica-accent);
+  --mica-app-accent-soft: var(--mica-accent-soft);
+  --mica-app-accent-text: var(--mica-accent-text);
+  --mica-on-app-accent: var(--mica-on-accent);
+
   /* State colors, only for state */
   --mica-danger: light-dark(#e11d48, #f43f5e);
   --mica-danger-solid: light-dark(#e11d48, #f43f5e);

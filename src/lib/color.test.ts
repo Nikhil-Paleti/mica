@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { colorShades, colorValue } from "./color";
+import { appAccent, colorShades, colorValue } from "./color";
 
 describe("colorShades", () => {
   it("gives a hue name its token shades", () => {
@@ -32,5 +32,16 @@ describe("colorShades", () => {
     expect(colorValue("red")).toBe("var(--mica-label-red)");
     expect(colorValue("tomato")).toBe("tomato");
     expect(colorValue(undefined)).toBeUndefined();
+  });
+});
+
+describe("appAccent", () => {
+  it("sets all four app-accent properties from a hue", () => {
+    expect(appAccent("teal")).toBe(
+      "--mica-app-accent: var(--mica-label-teal); " +
+        "--mica-app-accent-soft: var(--mica-label-teal-soft); " +
+        "--mica-app-accent-text: var(--mica-label-teal-text); " +
+        "--mica-on-app-accent: var(--mica-on-label-teal)",
+    );
   });
 });

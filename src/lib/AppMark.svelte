@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Avatar } from "bits-ui";
   import type { Snippet } from "svelte";
-  import { colorValue } from "./color";
+  import { colorShades, colorValue } from "./color";
   import Icon from "./Icon.svelte";
   import type { IconName } from "./icons";
   import type { LabelHue } from "./color";
@@ -17,7 +17,7 @@
     icon?: IconName;
     /** An image file for the mark. */
     src?: string;
-    /** Tile color: a label hue or any CSS color. Default the accent. */
+    /** Tile color: a label hue or any CSS color. Default the app accent. */
     color?: LabelHue | (string & {});
     /** Draw the mark without a tile, in the current text color. */
     bare?: boolean;
@@ -48,6 +48,7 @@
   class:bare
   style:--size="{px}px"
   style:--tile={colorValue(color)}
+  style:--tile-on={color ? colorShades(color).on : undefined}
   role={decorative ? undefined : "img"}
   aria-label={decorative ? undefined : name}
   aria-hidden={decorative ? "true" : undefined}
@@ -80,7 +81,7 @@
 
 <style>
   .mica-app-mark {
-    --tile: var(--mica-accent);
+    --tile: var(--mica-app-accent);
     display: inline-grid;
     place-items: center;
     flex: none;
@@ -88,7 +89,7 @@
     height: var(--size);
     border-radius: calc(var(--size) * 0.28);
     background: var(--tile);
-    color: var(--mica-on-accent);
+    color: var(--tile-on, var(--mica-on-app-accent));
     overflow: hidden;
     user-select: none;
   }
