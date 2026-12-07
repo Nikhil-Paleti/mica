@@ -60,3 +60,9 @@ export { default as NavItem } from "./lib/NavItem.svelte";
 export { default as TabBar, type Tab } from "./lib/TabBar.svelte";
 export { default as ListRow } from "./lib/ListRow.svelte";
 export { default as ListGroup } from "./lib/ListGroup.svelte";
+export {
+  default as Board,
+  type BoardColumn,
+  type CardState,
+} from "./lib/Board.svelte";
+export { default as DragHandle } from "./lib/DragHandle.svelte";
