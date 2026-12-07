@@ -30,6 +30,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `ParentLine`: "↳ PER-3 Visit DMV…" under a sub-task shown away from its parent, cut short when long, as a link, a button or plain text.
 - `TreeRow`: a `ListRow` that nests, with indent by depth, a guide line back to its parent, a fold chevron and Left/Right arrow keys to fold, unfold and step up to the parent. `ListRow` gains `onkeydown` and `style`.
 - `CardDisclosure`: a progress bar on a board card that opens the card's sub-list inline, where items can be ticked without leaving the board.
+- Guidelines: [sub-tasks](docs/patterns.md#sub-tasks): nested or separate, progress on the parent, when to show the parent line, and how search treats sub-tasks.
 
 ## 0.2.0
 
