@@ -1,0 +1,36 @@
+<script lang="ts">
+  import Board, { type BoardColumn } from "../Board.svelte";
+
+  interface Item {
+    id: string;
+    title: string;
+  }
+
+  let {
+    onmove,
+    onopen,
+  }: {
+    onmove?: (item: Item, to: string, index: number) => void;
+    onopen?: (item: Item) => void;
+  } = $props();
+
+  const columns: BoardColumn<Item>[] = [
+    {
+      key: "high",
+      title: "High",
+      items: [
+        { id: "a", title: "Alpha" },
+        { id: "b", title: "Bravo" },
+      ],
+    },
+    { key: "medium", title: "Medium", items: [] },
+    { key: "low", title: "Low", items: [{ id: "c", title: "Charlie" }] },
+  ];
+</script>
+
+<Board {columns} id={(item) => item.id} {onmove} {onopen} selected="b">
+  {#snippet card(item, state)}
+    <span data-selected={state.selected}>{item.title}</span>
+  {/snippet}
+  {#snippet empty()}No tasks{/snippet}
+</Board>

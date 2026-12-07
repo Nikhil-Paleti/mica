@@ -22,6 +22,7 @@
   import SidebarDemo from "./v3/SidebarDemo.svelte";
   import TabBarDemo from "./v3/TabBarDemo.svelte";
   import ListDemo from "./v3/ListDemo.svelte";
+  import BoardDemo from "./v3/BoardDemo.svelte";
 
   type Theme = "system" | "light" | "dark";
   let theme: Theme = $state("system");
@@ -482,6 +483,7 @@ const ids = ["WRK-41", "WRK-42"];</code
   <SidebarDemo />
   <TabBarDemo />
   <ListDemo />
+  <BoardDemo />
 </main>
 
 <style>
