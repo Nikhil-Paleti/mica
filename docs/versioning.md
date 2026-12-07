@@ -34,7 +34,7 @@ Before removing or renaming something, keep the old name working as a deprecated
 
 1. Add the changes under a new version heading in `CHANGELOG.md`.
 2. Set the same version in `package.json`.
-3. Merge to main with CI green.
+3. Run `npm run verify` (lint, typecheck, tests, build) on the release branch, then merge to main.
 4. Tag main and push the tag:
 
 ```sh

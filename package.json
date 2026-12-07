@@ -35,7 +35,8 @@
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "lint": "prettier --check .",
     "format": "prettier --write .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "verify": "npm run lint && npm run check && npm test && npm run build"
   },
   "peerDependencies": {
     "svelte": "^5.46.4"
