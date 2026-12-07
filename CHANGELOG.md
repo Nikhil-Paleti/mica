@@ -14,6 +14,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `Menu` takes `opensOn="context"`: the trigger can be any element (a row, a card), and the menu opens where it is right-clicked, held on a touch screen, or given the context-menu key or Shift+F10. Built on Bits UI's context menu; the element keeps its own tab order.
 - `StatusDot` shows its label in a mica `Tooltip` when the label is cut short by its space, and when `hideLabel` is set (in place of the browser's `title`). The dot isn't a tab stop; screen readers read the label as before.
 - New icons: `in-progress` (a circle half drawn in), and activity icons `book`, `dumbbell`, `drop`, `pen` and `music`, for habits, goals and categories.
+- New `IconChip`: an icon (or an emoji or letter) on a rounded tile in a label hue's soft wash, the icon in the hue's text shade. Sizes sm 28, md 36, lg 52. For habits, projects, categories, anything shown by an icon and a color in front of its name.
 
 ## 0.5.0
 
