@@ -37,12 +37,14 @@ import markUrl from "mica/logo/mark-accent.svg";
 
 ## Develop
 
+Everything runs in Docker through one script; nothing is installed on your machine except Docker.
+
 ```sh
-npm install
-npm run dev     # playground with every component, light and dark
-npm run check   # svelte-check, warnings fail
-npm run lint    # prettier
-npm test        # vitest
+./dev.sh          # gallery of every component at http://localhost:5173
+./dev.sh verify   # lint, typecheck, test and build
+./dev.sh help     # the other commands (lint, check, test, build, format, npm, shell)
 ```
+
+`MICA_PORT=5180 ./dev.sh` serves on another port.
 
 mica ships source, not a build. Components use only the TypeScript that Svelte 5 strips on its own, so any Svelte 5 + Vite app can compile them without extra setup.

@@ -1,0 +1,4 @@
+# The image only needs the package files; the source is mounted at run time.
+*
+!package.json
+!package-lock.json
