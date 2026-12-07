@@ -38,11 +38,11 @@
 </script>
 
 <script lang="ts">
+  import { Command as Cmd } from "bits-ui";
   import type { Snippet } from "svelte";
   import Dialog from "./Dialog.svelte";
   import Highlight from "./Highlight.svelte";
   import Kbd from "./Kbd.svelte";
-  import { step } from "./list";
   import { rank, type Match } from "./match";
 
   interface Props {
@@ -92,10 +92,6 @@
     shift: "⇧",
   };
 
-  const uid = $props.id();
-  const optionId = (index: number) => `${uid}-option-${index}`;
-  let active = $state(0);
-
   interface Row {
     command: Command;
     match: Match;
@@ -126,30 +122,25 @@
   });
   const rows = $derived(sections.flatMap((s) => s.rows));
 
-  $effect(() => {
-    highlighted = open ? rows[active]?.command : undefined;
+  /** Id of the highlighted command; Bits UI moves it with keys and pointer. */
+  let current = $state("");
+
+  // Each new query starts on the best match.
+  $effect.pre(() => {
+    current = rows[0]?.command.id ?? "";
   });
 
   $effect(() => {
-    void query;
-    active = 0;
+    highlighted = open
+      ? rows.find((row) => row.command.id === current)?.command
+      : undefined;
   });
 
   $effect(() => {
     if (!open) query = "";
   });
 
-  $effect(() => {
-    if (open && active >= 0) {
-      document
-        .getElementById(optionId(active))
-        ?.scrollIntoView?.({ block: "nearest" });
-    }
-  });
-
-  function run(index: number, modifier?: CommandAction["modifier"]) {
-    const command = rows[index]?.command;
-    if (!command) return;
+  function run(command: Command, modifier?: CommandAction["modifier"]) {
     const action = modifier
       ? command.actions?.find((a) => a.modifier === modifier)
       : undefined;
@@ -169,126 +160,159 @@
     return undefined;
   }
 
+  /** Enter runs here, so a held modifier picks the command's other action. */
   function onKey(event: KeyboardEvent) {
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      active = step(rows.length, active, event.key === "ArrowDown" ? 1 : -1);
-    } else if (event.key === "Enter" && !event.isComposing) {
-      event.preventDefault();
-      run(active, modifierOf(event));
-    } else if (event.key === "Home" && event.ctrlKey) {
-      active = 0;
-    }
+    if (event.key !== "Enter" || event.isComposing) return;
+    event.preventDefault();
+    event.stopPropagation();
+    const command = rows.find((row) => row.command.id === current)?.command;
+    if (command) run(command, modifierOf(event));
   }
 
-  const indexOf = (row: Row) => rows.indexOf(row);
+  /** Last pointer press on a row, for its modifiers: Bits UI's onSelect has none. */
+  let pressed: MouseEvent | undefined;
+
+  function runPressed(command: Command) {
+    const modifier = pressed ? modifierOf(pressed) : undefined;
+    pressed = undefined;
+    run(command, modifier);
+  }
 </script>
 
 <Dialog bind:open title={label} headerless glass class="mica-palette">
-  <div class="palette">
-    <div class="search">
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        aria-hidden="true"
-      >
-        <circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" />
-      </svg>
-      <!-- svelte-ignore a11y_autofocus -->
-      <input
-        bind:value={query}
-        type="text"
-        role="combobox"
-        aria-label={label}
-        aria-expanded="true"
-        aria-controls="{uid}-list"
-        aria-autocomplete="list"
-        aria-activedescendant={rows.length ? optionId(active) : undefined}
-        {placeholder}
-        autocomplete="off"
-        spellcheck="false"
-        autofocus
-        onkeydown={onKey}
-      />
-    </div>
-    <div id="{uid}-list" class="list" role="listbox" aria-label={label}>
-      {#each sections as section (section.group)}
-        <div
-          class="group"
-          role="group"
-          aria-labelledby={section.group
-            ? `${uid}-g-${section.group}`
-            : undefined}
-        >
-          {#if section.group}
-            <div
-              id="{uid}-g-{section.group}"
-              class="caption"
-              role="presentation"
-            >
-              {section.group}
-            </div>
-          {/if}
-          {#each section.rows as row (row.command.id)}
-            {@const index = indexOf(row)}
-            <!-- Keys are handled by the input through aria-activedescendant. -->
-            <!-- svelte-ignore a11y_click_events_have_key_events -->
-            <div
-              id={optionId(index)}
-              class="option"
-              class:active={index === active}
-              role="option"
-              tabindex="-1"
-              aria-selected={index === active}
-              onmousedown={(event) => event.preventDefault()}
-              onpointermove={() => (active = index)}
-              onclick={(event) => run(index, modifierOf(event))}
-            >
-              {#if icon}<span class="icon">
-                  {@render icon(row.command)}
-                </span>{/if}
-              <span class="label">
-                <Highlight
-                  text={row.command.label}
-                  ranges={row.match.ranges.filter(
-                    ([s]) => s < row.command.label.length,
-                  )}
-                />
-                {#if row.command.detail}
-                  <span class="detail">{row.command.detail}</span>
-                {/if}
-              </span>
-              {#if row.command.keys}<Kbd keys={row.command.keys} />{/if}
-            </div>
-          {/each}
+  <Cmd.Root shouldFilter={false} loop bind:value={current} {label}>
+    {#snippet child({ props })}
+      <div {...props} class="palette">
+        <div class="search">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" />
+          </svg>
+          <Cmd.Input aria-label={label} value={query}>
+            {#snippet child({ props })}
+              <!-- svelte-ignore a11y_autofocus -->
+              <input
+                {...props}
+                {placeholder}
+                autocomplete="off"
+                spellcheck="false"
+                autofocus
+                value={query}
+                oninput={(event) => {
+                  query = event.currentTarget.value;
+                  (props.oninput as ((e: Event) => void) | undefined)?.(event);
+                }}
+                onkeydown={(event) => {
+                  onKey(event);
+                  if (!event.defaultPrevented)
+                    (
+                      props.onkeydown as
+                        ((e: KeyboardEvent) => void) | undefined
+                    )?.(event);
+                }}
+              />
+            {/snippet}
+          </Cmd.Input>
         </div>
-      {:else}
-        <div class="empty">{emptyText}</div>
-      {/each}
-    </div>
-    {#if footer}
-      <div class="footer">{@render footer(highlighted)}</div>
-    {:else if hints}
-      <div class="footer hints" aria-hidden="true">
-        {#if highlighted}
-          <span class="hint">
-            <Kbd keys="↵" />{highlighted.enterLabel ?? "Run"}
-          </span>
-          {#each highlighted.actions ?? [] as action (action.modifier)}
-            <span class="hint">
-              <Kbd keys={[symbols[action.modifier], "↵"]} />{action.label}
-            </span>
-          {/each}
+        <Cmd.List aria-label={label}>
+          {#snippet child({ props })}
+            <div {...props} class="list">
+              <Cmd.Viewport>
+                {#snippet child({ props })}
+                  <div {...props} class="viewport">
+                    {#each sections as section (section.group)}
+                      <Cmd.Group value={section.group || "-"}>
+                        {#snippet child({ props })}
+                          <div {...props} class="group">
+                            {#if section.group}
+                              <Cmd.GroupHeading>
+                                {#snippet child({ props })}
+                                  <div {...props} class="caption">
+                                    {section.group}
+                                  </div>
+                                {/snippet}
+                              </Cmd.GroupHeading>
+                            {/if}
+                            <Cmd.GroupItems>
+                              {#each section.rows as row (row.command.id)}
+                                <Cmd.Item
+                                  value={row.command.id}
+                                  onSelect={() => runPressed(row.command)}
+                                >
+                                  {#snippet child({ props })}
+                                    <div
+                                      {...props}
+                                      class="option"
+                                      onpointerdown={(event) =>
+                                        (pressed = event)}
+                                    >
+                                      {#if icon}<span class="icon">
+                                          {@render icon(row.command)}
+                                        </span>{/if}
+                                      <span class="label">
+                                        <span class="title">
+                                          <Highlight
+                                            text={row.command.label}
+                                            ranges={row.match.ranges.filter(
+                                              ([s]) =>
+                                                s < row.command.label.length,
+                                            )}
+                                          />
+                                        </span>
+                                        {#if row.command.detail}
+                                          <span class="detail">
+                                            {row.command.detail}
+                                          </span>
+                                        {/if}
+                                      </span>
+                                      {#if row.command.keys}
+                                        <Kbd keys={row.command.keys} />
+                                      {/if}
+                                    </div>
+                                  {/snippet}
+                                </Cmd.Item>
+                              {/each}
+                            </Cmd.GroupItems>
+                          </div>
+                        {/snippet}
+                      </Cmd.Group>
+                    {:else}
+                      <div class="empty">{emptyText}</div>
+                    {/each}
+                  </div>
+                {/snippet}
+              </Cmd.Viewport>
+            </div>
+          {/snippet}
+        </Cmd.List>
+        {#if footer}
+          <div class="footer">{@render footer(highlighted)}</div>
+        {:else if hints}
+          <div class="footer hints" aria-hidden="true">
+            {#if highlighted}
+              <span class="hint">
+                <Kbd keys="↵" />{highlighted.enterLabel ?? "Run"}
+              </span>
+              {#each highlighted.actions ?? [] as action (action.modifier)}
+                <span class="hint">
+                  <Kbd keys={[symbols[action.modifier], "↵"]} />{action.label}
+                </span>
+              {/each}
+            {/if}
+            <span class="hint end"><Kbd keys="esc" />Close</span>
+          </div>
         {/if}
-        <span class="hint end"><Kbd keys="esc" />Close</span>
       </div>
-    {/if}
-  </div>
+    {/snippet}
+  </Cmd.Root>
 </Dialog>
 
 <style>
@@ -308,7 +332,7 @@
     flex: none;
     align-items: center;
     gap: 10px;
-    height: 52px;
+    height: var(--mica-control-lg);
     padding: 0 var(--mica-space-4);
     border-bottom: var(--mica-line-width) solid var(--mica-glass-line);
     color: var(--mica-text-3);
@@ -321,35 +345,45 @@
     border: 0;
     background: none;
     color: var(--mica-text);
-    font: var(--mica-type-body-lg);
+    font: var(--mica-type-body);
     outline: none;
   }
   input::placeholder {
     color: var(--mica-text-3);
   }
   .list {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .viewport {
     flex: 1;
     min-height: 0;
-    padding: 6px;
+    padding: var(--mica-space-1);
     overflow-y: auto;
   }
   .caption {
-    padding: 8px 10px 4px;
+    padding: var(--mica-space-3) var(--mica-space-3) var(--mica-space-2);
     color: var(--mica-text-3);
     font: var(--mica-type-caption);
-    font-weight: var(--mica-weight-semibold);
+    font-weight: var(--mica-weight-medium);
+  }
+  .group:first-child .caption {
+    padding-top: var(--mica-space-2);
   }
   .option {
     display: flex;
     align-items: center;
     gap: 10px;
-    height: 36px;
-    padding: 0 10px;
-    border-radius: var(--mica-radius-md);
+    height: var(--mica-row);
+    padding: 0 var(--mica-space-3);
+    border-radius: var(--mica-radius-xs);
     cursor: default;
+    outline: none;
   }
-  .option.active {
-    background: var(--mica-accent-soft);
+  .option[data-selected] {
+    background: var(--mica-muted);
   }
   .icon {
     display: inline-flex;
@@ -369,6 +403,10 @@
     min-width: 0;
     overflow: hidden;
     white-space: nowrap;
+  }
+  .title {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .detail {
     overflow: hidden;
