@@ -12,7 +12,8 @@ cd "$(dirname "$0")"
 image=mica-dev
 port=${MICA_PORT:-5173}
 
-docker build --quiet --tag "$image" . >/dev/null
+docker build --quiet --tag "$image" \
+  --build-arg UID="$(id -u)" --build-arg GID="$(id -g)" . >/dev/null
 
 tty=""
 if [ -t 0 ] && [ -t 1 ]; then tty="-it"; fi
