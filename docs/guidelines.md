@@ -98,6 +98,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Boards: every drag has a keyboard way too (Shift+arrows on the focused card). The app owns the data: `onmove` tells it where the card went.
 - Toasts: confirm what happened out of view, offer "Undo" instead of asking first, and keep failures (`problem`) until dismissed. One `Toaster` per app.
 - Quick-add: creating opens a `headerless` Dialog near the top with one title field, then "More options" for the full dialog. See [interaction patterns](patterns.md#creating-things).
+- Combobox: when there are too many options to scroll (projects, people, labels) or new ones can be made on the spot. Fewer than about ten fixed options use a `Select`.
 
 ## Layout
 

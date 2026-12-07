@@ -25,6 +25,7 @@
   import BoardDemo from "./v3/BoardDemo.svelte";
   import ToastDemo from "./v3/ToastDemo.svelte";
   import QuickAddDemo from "./v3/QuickAddDemo.svelte";
+  import ComboboxDemo from "./v3/ComboboxDemo.svelte";
 
   type Theme = "system" | "light" | "dark";
   let theme: Theme = $state("system");
@@ -488,6 +489,7 @@ const ids = ["WRK-41", "WRK-42"];</code
   <BoardDemo />
   <ToastDemo />
   <QuickAddDemo />
+  <ComboboxDemo />
 </main>
 
 <style>
