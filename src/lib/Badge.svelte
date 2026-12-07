@@ -98,14 +98,15 @@
     background: transparent;
     color: var(--mica-text-2);
   }
-  .dot {
+  /* i: the badge itself also has the class dot, as its variant. */
+  i.dot {
     flex: none;
     width: 8px;
     height: 8px;
     border-radius: 50%;
     background: var(--hue);
   }
-  .sm .dot {
+  .sm i.dot {
     width: 6px;
     height: 6px;
   }
