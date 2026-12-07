@@ -30,6 +30,7 @@ import markUrl from "mica/logo/mark-accent.svg";
 ## Docs
 
 - [Guidelines](docs/guidelines.md): principles, tokens, themes, layers, components, motion, accessibility, writing.
+- [Interaction patterns](docs/patterns.md): creating things, navigation, page headers, empty states, confirmations and undo, keyboard shortcuts.
 - [Versioning](docs/versioning.md): how apps pin a version and how releases are cut.
 - [Changelog](CHANGELOG.md)
 

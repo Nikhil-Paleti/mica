@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.3.0 (unreleased)
+
+- Guidelines: [interaction patterns](docs/patterns.md) for creating things (one global New menu, C, "New X" in headers and empty states, quick-add first), navigation, page headers, empty states, confirmations and undo, and shared keyboard shortcuts.
+
 ## 0.2.0
 
 - Fix: while a `Select` or `Menu` is open, its keys (typeahead, search typing, arrows, Enter, Escape, Tab) stop at the layer, so an app's single-key shortcuts on `document` or `window` no longer fire. Chords with Cmd, Ctrl or Alt still pass. Arrow keys that open them from the trigger stop there too.
