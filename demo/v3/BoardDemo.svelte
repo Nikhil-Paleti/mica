@@ -1,6 +1,7 @@
 <script lang="ts">
   import {
     Board,
+    DragHandle,
     PriorityIcon,
     StatusIcon,
     type BoardColumn,
@@ -58,7 +59,7 @@
 
 <Section
   title="Board"
-  note="Drag cards with the mouse, or focus one and press Shift with the arrow keys."
+  note="Drag cards with the mouse or by the grip (touch too), tap or click to open, or focus one and press Shift with the arrow keys."
 >
   <div class="frame">
     <Board
@@ -74,7 +75,10 @@
           label=""
         />{/snippet}
       {#snippet card(card)}
-        <span class="id">{card.id}</span>
+        <span class="top">
+          <span class="id">{card.id}</span>
+          <DragHandle label="Drag {card.id}" />
+        </span>
         <span class="title">{card.title}</span>
         <PriorityIcon priority={card.priority} />
       {/snippet}
@@ -87,6 +91,11 @@
   .frame {
     height: 320px;
     overflow: auto;
+  }
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
   .id {
     display: block;
