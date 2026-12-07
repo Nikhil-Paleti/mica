@@ -19,6 +19,18 @@ describe("Panel", () => {
     expect(screen.getByRole("button", { name: "Done" })).toBeInTheDocument();
   });
 
+  it("tints itself with a color's soft wash", () => {
+    const { unmount } = render(PanelHarness);
+    expect(screen.getByRole("region")).not.toHaveClass("tinted");
+    unmount();
+    render(PanelHarness, { props: { color: "warn" } });
+    const region = screen.getByRole("region");
+    expect(region).toHaveClass("tinted");
+    expect(region.style.getPropertyValue("--tint")).toBe(
+      "var(--mica-warn-soft)",
+    );
+  });
+
   it("shows a close button only when onclose is given", async () => {
     const { unmount } = render(PanelHarness);
     expect(screen.queryByRole("button", { name: "Close" })).toBeNull();

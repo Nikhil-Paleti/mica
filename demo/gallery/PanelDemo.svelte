@@ -11,8 +11,19 @@
 
 <Section
   title="Panel"
-  note="Solid, with title, actions and close. The list behind never shows through; a long title wraps."
+  note="Solid, with title, actions and close. The list behind never shows through; a long title wraps. With color, a panel is tinted to call it out."
 >
+  <div class="tints">
+    <Panel title="Streak at risk" color="warn">
+      Two habits left today, and the reading streak ends at midnight.
+    </Panel>
+    <Panel title="All done" color="ok">
+      Every habit for today is checked off.
+    </Panel>
+    <Panel title="Reading" color="purple">
+      18 days in a row, 214 pages this month.
+    </Panel>
+  </div>
   <div class="stage">
     {#each Array.from({ length: 8 }, (_, i) => i) as i (i)}
       <div class="row"><code>WRK-{40 + i}</code> A row behind the panel</div>
@@ -46,6 +57,14 @@
 </Section>
 
 <style>
+  .tints {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--mica-space-3);
+    margin-bottom: var(--mica-space-4);
+    color: var(--mica-text-2);
+    font: var(--mica-type-small);
+  }
   .stage {
     position: relative;
     height: 360px;

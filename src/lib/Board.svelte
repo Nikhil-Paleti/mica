@@ -393,8 +393,11 @@
     outline-offset: 1px;
   }
   .card.selected {
-    border-color: var(--mica-accent);
-    box-shadow: 0 0 0 1px var(--mica-accent);
+    border-color: var(--mica-app-accent);
+    background:
+      linear-gradient(var(--mica-app-accent-soft), var(--mica-app-accent-soft)),
+      var(--mica-surface);
+    box-shadow: 0 0 0 1px var(--mica-app-accent);
   }
   /* The card's place while it is dragged: a gap that names the column. */
   .slot:global(.ghost) {
