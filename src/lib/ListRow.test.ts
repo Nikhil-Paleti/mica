@@ -25,13 +25,50 @@ describe("ListRow", () => {
   });
 });
 
+describe("ListRow states and attributes", () => {
+  it("passes data- attributes to the row element", () => {
+    render(ListHarness);
+    const row = screen
+      .getByRole("link", { name: "Glass dropdowns" })
+      .closest("li")!;
+    expect(row.dataset.id).toBe("42");
+    expect(row.dataset.kind).toBe("issue");
+  });
+
+  it("marks the current row with aria-current and a selected one without", () => {
+    render(ListHarness);
+    const current = screen.getByRole("link", { name: "Glass dropdowns" });
+    expect(current).toHaveAttribute("aria-current", "true");
+    expect(current.closest("li")).toHaveClass("current");
+    const picked = screen.getByRole("button", { name: "Picked row" });
+    expect(picked).not.toHaveAttribute("aria-current");
+    expect(picked.closest("li")).toHaveClass("selected");
+    expect(picked.closest("li")).not.toHaveClass("current");
+  });
+
+  it("still treats selected alone as current, as before 0.4", () => {
+    render(ListHarness);
+    const row = screen
+      .getByRole("button", { name: "Opaque panel" })
+      .closest("li")!;
+    expect(row).toHaveClass("selected");
+    expect(row).toHaveClass("current");
+  });
+
+  it("puts a field in the row's text without a link or button around it", () => {
+    render(ListHarness);
+    const field = screen.getByRole("textbox", { name: "Rename" });
+    expect(field.closest(".text")?.tagName).toBe("SPAN");
+  });
+});
+
 describe("ListGroup", () => {
   it("is a named section whose header folds it", async () => {
     render(ListHarness);
     const region = screen.getByRole("region", { name: "In progress" });
     const toggle = screen.getByRole("button", { name: /In progress/ });
     expect(toggle).toHaveAttribute("aria-expanded", "true");
-    expect(region.querySelectorAll("li")).toHaveLength(2);
+    expect(region.querySelectorAll("li")).toHaveLength(3);
     await userEvent.setup().click(toggle);
     expect(toggle).toHaveAttribute("aria-expanded", "false");
   });

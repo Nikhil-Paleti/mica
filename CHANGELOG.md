@@ -6,6 +6,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 
 - Checks run locally: `npm run verify` runs lint, typecheck, tests and the playground build. The GitHub Actions workflow runs only when started by hand, since Actions minutes are used up.
 - Touch screens: text typed into `TextField`, `Combobox`, `Select` search, `TimeField` and the `CommandPalette` is at least 16px, so iOS no longer zooms the page when a field gets focus. `base.css` does the same for an app's own inputs, textareas and selects. New token `--mica-font-size-touch` (16px).
+- `ListRow` and `TreeRow`: `current` marks the row that is open now (bar on the left, `aria-current`), while `selected` is only the soft fill for the keyboard row or picked rows. `selected` alone still marks the row current as before; that is deprecated, so pass `current` for the open row. `data-*` attributes pass through to the row element. A field inside a row (renaming in place) keeps its whole focus ring instead of being clipped.
 
 ## 0.3.0
 
