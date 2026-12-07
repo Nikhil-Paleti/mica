@@ -85,3 +85,16 @@ export {
   default as CommandPalette,
   type Command,
 } from "./lib/CommandPalette.svelte";
+export {
+  addDays,
+  addMinutes,
+  addMonths,
+  formatDate,
+  formatTime,
+  fromISODate,
+  monthGrid,
+  parseTime,
+  toISODate,
+} from "./lib/dates";
+export { default as DateField } from "./lib/DateField.svelte";
+export { default as TimeField } from "./lib/TimeField.svelte";

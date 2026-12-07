@@ -1,0 +1,81 @@
+import { render, screen } from "@testing-library/svelte";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import DateHarness from "./fixtures/DateHarness.svelte";
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 11, 7, 10));
+});
+afterEach(() => vi.useRealTimers());
+
+describe("DateField", () => {
+  it("shows the date in words and opens a calendar on today's month", async () => {
+    render(DateHarness, { props: { date: "2026-12-08" } });
+    const trigger = screen.getByRole("button", {
+      name: "Due date: Tue, Dec 8",
+    });
+    await userEvent.setup().click(trigger);
+    expect(screen.getByRole("dialog", { name: "Due date" })).toBeTruthy();
+    expect(screen.getByRole("grid", { name: "December 2026" })).toBeTruthy();
+    expect(
+      screen.getByRole("button", { name: "Tuesday, December 8, 2026" }),
+    ).toHaveFocus();
+  });
+
+  it("moves by day and week with arrows and picks with Enter", async () => {
+    render(DateHarness);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Due date" }));
+    await user.keyboard("{ArrowRight}{ArrowDown}{Enter}");
+    expect(screen.getByText(/date 2026-12-15/)).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("button", { name: /Due date/ })).toHaveFocus();
+  });
+
+  it("offers shortcuts and Clear", async () => {
+    render(DateHarness, { props: { date: "2026-12-20" } });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: /Due date/ }));
+    await user.click(screen.getByRole("button", { name: "Tomorrow" }));
+    expect(screen.getByText(/date 2026-12-08/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /Due date/ }));
+    await user.click(screen.getByRole("button", { name: "Clear" }));
+    expect(screen.getByText(/date none/)).toBeTruthy();
+  });
+
+  it("pages months", async () => {
+    render(DateHarness);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Due date" }));
+    await user.keyboard("{PageDown}");
+    expect(screen.getByRole("grid", { name: "January 2027" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Previous month" }));
+    expect(screen.getByRole("grid", { name: "December 2026" })).toBeTruthy();
+  });
+});
+
+describe("TimeField", () => {
+  it("reads typed times and shows them in 12-hour form", async () => {
+    render(DateHarness);
+    const user = userEvent.setup();
+    const field = screen.getByRole("textbox", { name: "Start" });
+    await user.click(field);
+    await user.keyboard("930p{Enter}");
+    expect(screen.getByText(/time 21:30/)).toBeTruthy();
+    expect(field).toHaveValue("9:30 PM");
+  });
+
+  it("steps with arrows and flags what it can't read", async () => {
+    render(DateHarness, { props: { time: "09:00" } });
+    const user = userEvent.setup();
+    const field = screen.getByRole("textbox", { name: "Start" });
+    await user.click(field);
+    await user.keyboard("{ArrowUp}");
+    expect(screen.getByText(/time 09:15/)).toBeTruthy();
+    await user.clear(field);
+    await user.keyboard("later{Enter}");
+    expect(field).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByText(/time 09:15/)).toBeTruthy();
+  });
+});
