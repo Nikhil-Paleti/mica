@@ -1,0 +1,115 @@
+<script lang="ts">
+  interface Props {
+    /** The parent's short id ("PER-3"). */
+    tag: string;
+    /** The parent's title. Cut with an ellipsis when long; the full text shows on hover. */
+    title: string;
+    /** Opens the parent as a link. */
+    href?: string;
+    /** Opens the parent. With neither href nor onclick the line is plain text. */
+    onclick?: (event: MouseEvent) => void;
+    /** Longest it may grow, in px. */
+    maxWidth?: number;
+    class?: string;
+  }
+
+  let {
+    tag,
+    title,
+    href,
+    onclick,
+    maxWidth = 240,
+    class: className = "",
+  }: Props = $props();
+
+  const name = $derived(`Sub-task of ${tag}, ${title}`);
+</script>
+
+{#snippet line()}
+  <svg viewBox="0 0 16 16" aria-hidden="true">
+    <path d="M4 3v5.5A1.5 1.5 0 0 0 5.5 10H12M9.5 7.5 12 10l-2.5 2.5" />
+  </svg>
+  <span class="tag">{tag}</span>
+  <span class="title">{title}</span>
+{/snippet}
+
+{#if href !== undefined}
+  <a
+    class="parent-line open {className}"
+    {href}
+    {onclick}
+    aria-label={name}
+    title={name}
+    style:max-width="{maxWidth}px"
+  >
+    {@render line()}
+  </a>
+{:else if onclick}
+  <button
+    type="button"
+    class="parent-line open {className}"
+    {onclick}
+    aria-label={name}
+    title={name}
+    style:max-width="{maxWidth}px"
+  >
+    {@render line()}
+  </button>
+{:else}
+  <span
+    class="parent-line {className}"
+    role="note"
+    aria-label={name}
+    title={name}
+    style:max-width="{maxWidth}px"
+  >
+    {@render line()}
+  </span>
+{/if}
+
+<style>
+  .parent-line {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mica-space-1);
+    min-width: 0;
+    margin: 0 calc(-1 * var(--mica-space-1));
+    padding: 0 var(--mica-space-1);
+    border: 0;
+    border-radius: var(--mica-radius-xs);
+    background: none;
+    color: var(--mica-text-3);
+    font: var(--mica-type-small);
+    text-align: left;
+    text-decoration: none;
+  }
+  .open {
+    cursor: pointer;
+  }
+  .open:hover {
+    background: var(--mica-hover);
+    color: var(--mica-text);
+  }
+  svg {
+    flex: none;
+    width: var(--mica-icon-sm);
+    height: var(--mica-icon-sm);
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: var(--mica-icon-stroke);
+  }
+  .tag {
+    flex: none;
+    font: var(--mica-weight-medium) var(--mica-font-size-xs) / 1
+      var(--mica-font-mono);
+  }
+  .title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+</style>
