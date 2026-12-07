@@ -7,7 +7,7 @@
   import Tooltip, { type TooltipTriggerProps } from "./Tooltip.svelte";
 
   interface Props {
-    /** ok green, busy pulsing accent, warn amber, error red, off gray. */
+    /** ok green, busy pulsing blue, warn amber, error red, off gray. */
     state: DotState;
     /** What the state means here ("Synced", "Offline"). Read by screen readers; shown unless `hideLabel`. */
     label: string;
@@ -102,7 +102,7 @@
     --dot: var(--mica-ok-solid);
   }
   .busy {
-    --dot: var(--mica-accent);
+    --dot: var(--mica-info-solid);
   }
   .warn {
     --dot: var(--mica-warn-solid);

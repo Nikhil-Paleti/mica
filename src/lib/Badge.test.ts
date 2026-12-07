@@ -11,6 +11,17 @@ describe("Badge", () => {
     expect(badge.querySelector(".dot")).not.toBeNull();
   });
 
+  it("takes a state name and its text shade", () => {
+    const { container } = render(BadgeHarness, { props: { color: "info" } });
+    const badge = container.querySelector(".badge") as HTMLElement;
+    expect(badge.style.getPropertyValue("--hue")).toBe(
+      "var(--mica-info-solid)",
+    );
+    expect(badge.style.getPropertyValue("--hue-text")).toBe(
+      "var(--mica-info-text)",
+    );
+  });
+
   it("takes any CSS color", () => {
     const { container } = render(BadgeHarness, { props: { color: "#ff0" } });
     const badge = container.querySelector(".badge") as HTMLElement;

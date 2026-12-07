@@ -84,11 +84,18 @@
   --mica-ok-solid: #30a46c;
   --mica-ok-text: light-dark(#1e7a52, #4ee09c);
   --mica-ok-soft: light-dark(rgb(48 164 108 / 11%), rgb(48 164 108 / 18%));
+  --mica-on-ok: #ffffff;
   --mica-warn: light-dark(#c26b00, #ffa057);
   --mica-warn-solid: #f59e0b;
   --mica-on-warn: #2b1a00;
   --mica-warn-text: light-dark(#a35b00, #ffc062);
   --mica-warn-soft: light-dark(rgb(255 178 36 / 16%), rgb(255 178 36 / 14%));
+  /* Info: moving or waiting on someone (in progress, in review, busy). */
+  --mica-info: light-dark(#0090ff, #70b8ff);
+  --mica-info-solid: #0090ff;
+  --mica-on-info: #ffffff;
+  --mica-info-text: light-dark(#0c6abc, #70b8ff);
+  --mica-info-soft: light-dark(rgb(0 144 255 / 11%), rgb(0 144 255 / 20%));
 
   /* Label colors: tags, projects, avatars. Not for state. A label is a dot
      in --mica-label-<hue> on --mica-label-<hue>-soft with normal text. */

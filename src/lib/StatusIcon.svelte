@@ -80,10 +80,11 @@
     --tone: var(--mica-warn);
   }
   .in_review {
-    --tone: var(--mica-ok);
+    --tone: var(--mica-info);
   }
   .done {
-    --tone: var(--mica-accent);
+    --tone: var(--mica-ok-solid);
+    --tone-on: var(--mica-on-ok);
   }
   .canceled {
     --tone: var(--mica-gray-8);
@@ -110,7 +111,7 @@
   }
   .mark {
     fill: none;
-    stroke: var(--mica-on-accent);
+    stroke: var(--tone-on, var(--mica-on-accent));
     stroke-width: 1.6;
     stroke-linecap: round;
     stroke-linejoin: round;

@@ -1,15 +1,15 @@
 <script lang="ts" module>
-  import type { LabelHue } from "./color";
+  import type { LabelHue, StateTone } from "./color";
 
-  export type BadgeColor = LabelHue;
+  export type BadgeColor = LabelHue | StateTone;
 </script>
 
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { colorValue } from "./color";
+  import { colorShades } from "./color";
 
   interface Props {
-    /** A label hue, or any CSS color (a project's own color). Default gray. */
+    /** A label hue, a state (ok, warn, danger, info), or any CSS color (a project's own color). Default gray. */
     color?: BadgeColor | (string & {});
     /** dot (default): a colored dot on a soft fill with normal text. soft: tinted text, no dot. outline: a hairline, for counts and states. */
     variant?: "dot" | "soft" | "outline";
@@ -34,10 +34,15 @@
     class: className = "",
   }: Props = $props();
 
-  const hue = $derived(colorValue(color));
+  const shades = $derived(colorShades(color));
 </script>
 
-<span class="badge {variant} {size} {className}" style:--hue={hue}>
+<span
+  class="badge {variant} {size} {className}"
+  style:--hue={shades.fill}
+  style:--hue-soft={shades.soft}
+  style:--hue-text={shades.text}
+>
   {#if icon}
     <span class="icon" aria-hidden="true">{@render icon()}</span>
   {:else if variant === "dot"}
@@ -77,7 +82,7 @@
     height: 22px;
     padding: 0 8px;
     border-radius: var(--mica-radius-full);
-    background: color-mix(in srgb, var(--hue) 13%, transparent);
+    background: var(--hue-soft);
     color: var(--mica-text);
     font: var(--mica-type-small);
     font-weight: var(--mica-weight-medium);
@@ -91,7 +96,7 @@
     font-size: var(--mica-font-size-xs);
   }
   .soft {
-    color: color-mix(in srgb, var(--hue) 70%, var(--mica-text));
+    color: var(--hue-text);
   }
   .outline {
     border: var(--mica-line-width) solid var(--mica-line-strong);
