@@ -24,6 +24,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `ToggleButton` is built on Bits UI's `Toggle`, with unchanged props and `aria-pressed`. When on, it has a muted fill and full-strength text (it was accent-tinted), and it presses in slightly, after bits-ui.com. **Breaking (visual):** style a pressed toggle with `[data-state="on"]`; `aria-pressed="true"` still works.
 - `CardDisclosure` opens and closes through Bits UI's `Collapsible`. Props, `aria-expanded` and the label are unchanged.
 - `ListGroup` folds through Bits UI's `Collapsible`. Props, `collapsed` binding and the slide are unchanged. It now has tests.
+- `ProgressBar` is built on Bits UI's `Progress`, with unchanged props and ARIA. The track is tinted and inset, after bits-ui.com.
 
 ## 0.4.0 (unreleased)
 
