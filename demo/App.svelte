@@ -23,6 +23,7 @@
   import TabBarDemo from "./v3/TabBarDemo.svelte";
   import ListDemo from "./v3/ListDemo.svelte";
   import BoardDemo from "./v3/BoardDemo.svelte";
+  import ToastDemo from "./v3/ToastDemo.svelte";
 
   type Theme = "system" | "light" | "dark";
   let theme: Theme = $state("system");
@@ -484,6 +485,7 @@ const ids = ["WRK-41", "WRK-42"];</code
   <TabBarDemo />
   <ListDemo />
   <BoardDemo />
+  <ToastDemo />
 </main>
 
 <style>
