@@ -1,7 +1,9 @@
 <script lang="ts">
+  import { Dialog } from "bits-ui";
   import type { Snippet } from "svelte";
   import Button from "./Button.svelte";
-  import "./modal";
+  import { themeHere } from "./floating";
+  import { MODAL_ATTR } from "./modal";
 
   interface Props {
     /** Open or closed. Bind it: the dialog sets it to false when it closes itself. */
@@ -13,7 +15,7 @@
     children?: Snippet;
     /** Buttons at the bottom, right aligned. Put the main action last. */
     footer?: Snippet;
-    /** Width: sm 400, md 520 (default), lg 720 px. */
+    /** Width: sm 400, md 490 (default), lg 720 px. */
     size?: "sm" | "md" | "lg";
     /**
      * A confirmation that needs an answer: role alertdialog, no close button,
@@ -54,42 +56,20 @@
 
   const where = $derived(placement ?? (headerless ? "top" : "center"));
 
-  const uid = $props.id();
-  const titleId = `${uid}-title`;
-  const descriptionId = `${uid}-description`;
-
-  let dialog: HTMLDialogElement | undefined = $state();
-  let returnTo: HTMLElement | null = null;
-  let pressedOutside = false;
-
-  $effect(() => {
-    if (!dialog) return;
-    if (open && !dialog.open) {
-      returnTo =
-        document.activeElement instanceof HTMLElement
-          ? document.activeElement
-          : null;
-      dialog.showModal();
-      const first = dialog.querySelector<HTMLElement>("[autofocus]");
-      (first ?? dialog).focus();
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
+  let content: HTMLElement | null = $state(null);
+  /** Theme of the section it opened from, kept while it is open. */
+  let theme: string | undefined = $state();
+  $effect.pre(() => {
+    if (open) theme = themeHere();
   });
 
   function hide() {
     open = false;
   }
 
-  function onClosed() {
-    open = false;
-    if (returnTo?.isConnected) returnTo.focus();
-    returnTo = null;
-    onclose?.();
-  }
-
-  // Handled on keydown so the browser never sends its own cancel, which
-  // some browsers stop letting a page prevent after a second Escape.
+  // mica's modal guard (modal.ts) keeps keys pressed in the dialog from the
+  // app's shortcuts on document, and so from Bits UI's Escape listener there
+  // too; the dialog closes itself on Escape instead.
   function onKey(event: KeyboardEvent) {
     if (event.key === "Escape") {
       event.preventDefault();
@@ -97,87 +77,128 @@
     }
   }
 
-  // The backdrop belongs to the dialog element; the content fills it, so a
-  // press that starts and ends on the dialog itself is a press outside.
-  function onPointerDown(event: PointerEvent) {
-    pressedOutside = event.target === dialog;
-  }
-  function onClick(event: MouseEvent) {
-    if (!alert && pressedOutside && event.target === dialog) hide();
-    pressedOutside = false;
+  /** Focus starts on the field marked autofocus, otherwise the dialog. */
+  function onOpenAutoFocus(event: Event) {
+    event.preventDefault();
+    const first = content?.querySelector<HTMLElement>("[autofocus]");
+    (first ?? content)?.focus();
   }
 </script>
 
-<dialog
-  bind:this={dialog}
-  class="mica-dialog {size} {where} {className}"
-  class:headerless
-  class:glass
-  role={alert ? "alertdialog" : undefined}
-  aria-labelledby={titleId}
-  aria-describedby={description ? descriptionId : undefined}
-  tabindex="-1"
-  data-mica-modal
-  onkeydown={onKey}
-  oncancel={(event) => {
-    event.preventDefault();
-    hide();
+<Dialog.Root
+  bind:open
+  onOpenChangeComplete={(isOpen) => {
+    if (!isOpen) onclose?.();
   }}
-  onclose={onClosed}
-  onpointerdown={onPointerDown}
-  onclick={onClick}
 >
-  {#if open}
-    <div class="content">
-      <header class="head" class:sr={headerless}>
-        <div class="heading">
-          <h2 id={titleId} class="title">{title}</h2>
-          {#if description}
-            <p id={descriptionId} class="description">{description}</p>
-          {/if}
+  <Dialog.Portal>
+    <Dialog.Overlay>
+      {#snippet child({ props })}
+        <div {...props} class="scrim" data-theme={theme}></div>
+      {/snippet}
+    </Dialog.Overlay>
+    <Dialog.Content
+      bind:ref={content}
+      escapeKeydownBehavior="ignore"
+      interactOutsideBehavior={alert ? "ignore" : "close"}
+      {onOpenAutoFocus}
+    >
+      {#snippet child({ props })}
+        <div
+          {...props}
+          {...{ [MODAL_ATTR]: "" }}
+          class="mica-dialog {size} {where} {className}"
+          data-theme={theme}
+          class:headerless
+          class:glass
+          role={alert ? "alertdialog" : "dialog"}
+          tabindex="-1"
+          onkeydown={(event) => {
+            (props.onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(
+              event,
+            );
+            onKey(event);
+          }}
+        >
+          <div class="content">
+            <header class="head" class:sr={headerless}>
+              <div class="heading">
+                <Dialog.Title>
+                  {#snippet child({ props })}
+                    <h2 {...props} class="title">{title}</h2>
+                  {/snippet}
+                </Dialog.Title>
+                {#if description}
+                  <Dialog.Description>
+                    {#snippet child({ props })}
+                      <p {...props} class="description">{description}</p>
+                    {/snippet}
+                  </Dialog.Description>
+                {/if}
+              </div>
+              {#if !alert && !headerless}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  label={closeLabel}
+                  onclick={hide}
+                >
+                  {#snippet icon()}
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                    >
+                      <path d="M6 6l12 12M18 6 6 18" />
+                    </svg>
+                  {/snippet}
+                </Button>
+              {/if}
+            </header>
+            {#if children}
+              <div class="body">{@render children()}</div>
+            {/if}
+            {#if footer}
+              <footer class="foot">{@render footer()}</footer>
+            {/if}
+          </div>
         </div>
-        {#if !alert && !headerless}
-          <Button variant="ghost" size="sm" label={closeLabel} onclick={hide}>
-            {#snippet icon()}
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-              >
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
-            {/snippet}
-          </Button>
-        {/if}
-      </header>
-      {#if children}
-        <div class="body">{@render children()}</div>
-      {/if}
-      {#if footer}
-        <footer class="foot">{@render footer()}</footer>
-      {/if}
-    </div>
-  {/if}
-</dialog>
+      {/snippet}
+    </Dialog.Content>
+  </Dialog.Portal>
+</Dialog.Root>
 
 <style>
-  :global(html:has(dialog.mica-dialog[open])) {
-    overflow: hidden;
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--mica-z-dialog);
+    background: var(--mica-scrim);
+  }
+  .scrim[data-state="open"] {
+    animation: fade var(--mica-duration-slow) var(--mica-ease-out);
+  }
+  .scrim[data-state="closed"] {
+    animation: fade var(--mica-duration-base) var(--mica-ease-in) reverse;
   }
 
   .mica-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: var(--mica-z-dialog);
     width: calc(100vw - 2 * var(--mica-space-4));
+    height: fit-content;
     max-width: var(--mica-dialog-md);
     max-height: calc(100dvh - 2 * var(--mica-space-8));
     margin: auto;
     padding: 0;
     overflow: hidden;
     border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-2xl);
+    border-radius: var(--mica-radius-3xl);
     background: var(--mica-raised);
-    box-shadow: var(--mica-shadow-lg);
+    box-shadow: var(--mica-shadow-popover);
     color: var(--mica-text);
     font: var(--mica-type-body);
   }
@@ -190,13 +211,14 @@
   .mica-dialog:focus {
     outline: none;
   }
-  .mica-dialog[open] {
+  .mica-dialog {
     display: flex;
+  }
+  .mica-dialog[data-state="open"] {
     animation: arrive var(--mica-duration-slow) var(--mica-ease-out);
   }
-  .mica-dialog::backdrop {
-    background: var(--mica-scrim);
-    animation: fade var(--mica-duration-slow) var(--mica-ease-out);
+  .mica-dialog[data-state="closed"] {
+    animation: leave var(--mica-duration-base) var(--mica-ease-in);
   }
 
   .mica-dialog.top {
@@ -233,7 +255,7 @@
     display: flex;
     align-items: flex-start;
     gap: var(--mica-space-3);
-    padding: var(--mica-space-4) var(--mica-space-4) var(--mica-space-2)
+    padding: var(--mica-space-5) var(--mica-space-4) var(--mica-space-2)
       var(--mica-space-5);
   }
   .heading {
@@ -243,7 +265,7 @@
   }
   .title {
     margin: 0;
-    font: var(--mica-type-h4);
+    font: var(--mica-type-h3);
     letter-spacing: var(--mica-tracking-tight);
     overflow-wrap: anywhere;
   }
@@ -256,22 +278,26 @@
     flex: 1;
     min-height: 0;
     overflow: auto;
-    padding: var(--mica-space-2) var(--mica-space-5) var(--mica-space-4);
+    padding: var(--mica-space-3) var(--mica-space-5) var(--mica-space-5);
   }
   .foot {
     display: flex;
     flex-wrap: wrap;
     justify-content: flex-end;
     gap: var(--mica-space-2);
-    padding: var(--mica-space-3) var(--mica-space-4);
-    border-top: var(--mica-line-width) solid var(--mica-line);
-    background: var(--mica-bg-subtle);
+    padding: var(--mica-space-2) var(--mica-space-5) var(--mica-space-5);
   }
 
   @keyframes arrive {
     from {
       opacity: 0;
-      transform: translateY(4px) scale(0.98);
+      transform: scale(var(--mica-enter-scale));
+    }
+  }
+  @keyframes leave {
+    to {
+      opacity: 0;
+      transform: scale(var(--mica-enter-scale));
     }
   }
   @keyframes fade {

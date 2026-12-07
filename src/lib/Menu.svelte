@@ -32,7 +32,7 @@
 <script lang="ts">
   import { DropdownMenu } from "bits-ui";
   import type { Snippet } from "svelte";
-  import { layerRoot } from "./floating";
+  import { layerRoot, themeHere } from "./floating";
   import Kbd from "./Kbd.svelte";
 
   interface Props {
@@ -54,6 +54,11 @@
   let content: HTMLElement | null = $state(null);
   /** Opened with ArrowUp: start on the last item, as menus on macOS do. */
   let fromEnd = false;
+  /** Theme of the section it opened from, kept while it is open. */
+  let theme: string | undefined = $state();
+  $effect.pre(() => {
+    if (open) theme = themeHere();
+  });
 
   function triggerProps(props: MenuTriggerProps): MenuTriggerProps {
     const onkeydown = props.onkeydown as
@@ -187,6 +192,7 @@
           <div
             {...props}
             class="menu"
+            data-theme={theme}
             onkeydown={(event) => {
               (props.onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(
                 event,

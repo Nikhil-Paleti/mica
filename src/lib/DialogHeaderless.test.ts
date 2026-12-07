@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/svelte";
+import { render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
-import { createRawSnippet, flushSync } from "svelte";
+import { createRawSnippet } from "svelte";
 import { describe, expect, it } from "vitest";
 import Dialog from "./Dialog.svelte";
 
@@ -9,7 +9,7 @@ const body = createRawSnippet(() => ({
 }));
 
 describe("Dialog headerless", () => {
-  it("is still named by its title but shows no header or close button", () => {
+  it("is still named by its title but shows no header or close button", async () => {
     render(Dialog, {
       props: {
         open: true,
@@ -22,7 +22,8 @@ describe("Dialog headerless", () => {
     expect(dialog).toHaveClass("headerless", "top");
     expect(dialog.querySelector("header")).toHaveClass("sr");
     expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
-    expect(screen.getByRole("textbox", { name: "Task title" })).toHaveFocus();
+    const field = screen.getByRole("textbox", { name: "Task title" });
+    await waitFor(() => expect(field).toHaveFocus());
   });
 
   it("closes on Escape like any dialog", async () => {
@@ -34,9 +35,10 @@ describe("Dialog headerless", () => {
         children: body,
       },
     });
+    const field = screen.getByRole("textbox", { name: "Task title" });
+    await waitFor(() => expect(field).toHaveFocus());
     await userEvent.setup().keyboard("{Escape}");
-    flushSync();
-    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
   it("can sit centered with a glass surface", () => {
@@ -53,5 +55,20 @@ describe("Dialog headerless", () => {
       "center",
       "glass",
     );
+  });
+
+  it("takes the theme of the section it opens from", async () => {
+    const section = document.createElement("div");
+    section.dataset.theme = "dark";
+    const opener = document.createElement("button");
+    section.append(opener);
+    document.body.append(section);
+    opener.focus();
+    render(Dialog, { props: { open: true, title: "Jump", headerless: true } });
+    expect(screen.getByRole("dialog", { name: "Jump" })).toHaveAttribute(
+      "data-theme",
+      "dark",
+    );
+    section.remove();
   });
 });

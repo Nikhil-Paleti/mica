@@ -122,6 +122,18 @@ export function layerRoot(): HTMLElement | undefined {
   return topModal() ?? document.body;
 }
 
+/**
+ * The `data-theme` of the part of the page that has focus, so a layer
+ * portalled to the body keeps the theme of a section that overrides it.
+ */
+export function themeHere(): string | undefined {
+  if (typeof document === "undefined") return undefined;
+  const at = document.activeElement?.closest("[data-theme]");
+  return at && at !== document.documentElement
+    ? (at.getAttribute("data-theme") ?? undefined)
+    : undefined;
+}
+
 export function portal(node: HTMLElement): () => void {
   (topModal() ?? document.body).appendChild(node);
   return () => node.remove();

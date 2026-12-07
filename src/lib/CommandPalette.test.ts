@@ -81,7 +81,7 @@ describe("CommandPalette", () => {
     await user.keyboard("{ArrowDown}");
     expect(options[1]).toHaveAttribute("aria-selected", "true");
     await user.keyboard("{ArrowUp}{Enter}");
-    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     await waitFor(() => expect(ran).toHaveBeenCalledWith("new"));
   });
 
