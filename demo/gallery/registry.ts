@@ -27,6 +27,7 @@ import ProgressCountDemo from "./ProgressCountDemo.svelte";
 import ProgressDemo from "./ProgressDemo.svelte";
 import ProseDemo from "./ProseDemo.svelte";
 import QuickAddDemo from "./QuickAddDemo.svelte";
+import RadioDemo from "./RadioDemo.svelte";
 import SegmentedDemo from "./SegmentedDemo.svelte";
 import SelectDemo from "./SelectDemo.svelte";
 import SheetDemo from "./SheetDemo.svelte";
@@ -86,6 +87,7 @@ export const groups: Group[] = [
       e("combobox", "Combobox", ComboboxDemo),
       e("checkbox", "Checkbox", CheckboxDemo),
       e("switch", "Switch", SwitchDemo),
+      e("radio-group", "RadioGroup", RadioDemo),
       e("segmented-control", "SegmentedControl", SegmentedDemo),
       e("slider", "Slider", SliderDemo),
       e("date-field", "DateField and TimeField", DateDemo),
