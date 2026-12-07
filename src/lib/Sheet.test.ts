@@ -73,4 +73,15 @@ describe("Sheet", () => {
     await pressOutside(user);
     expect(screen.getByTestId("state")).toHaveTextContent("open");
   });
+
+  // jsdom's window is 1024px wide.
+  it("is a side panel at or above fullscreenBelow", async () => {
+    await openIt({ fullscreenBelow: 760 });
+    expect(screen.getByRole("dialog")).not.toHaveClass("full");
+  });
+
+  it("takes the whole screen below fullscreenBelow", async () => {
+    await openIt({ fullscreenBelow: 1100 });
+    expect(screen.getByRole("dialog")).toHaveClass("full");
+  });
 });

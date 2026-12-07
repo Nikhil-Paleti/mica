@@ -98,3 +98,34 @@ if (typeof Element !== "undefined") {
   Element.prototype.setPointerCapture ??= () => {};
   Element.prototype.releasePointerCapture ??= () => {};
 }
+
+// jsdom has no matchMedia. Answer width queries from window.innerWidth
+// (1024 by default) so components that follow the screen size can be tested;
+// anything else doesn't match.
+if (typeof window !== "undefined" && !window.matchMedia) {
+  window.matchMedia = (query: string) => {
+    const width = window.innerWidth;
+    const tests: boolean[] = [];
+    for (const [, name, op, px] of query.matchAll(
+      /\((min-width|max-width|width)\s*(:|<=|>=|<|>)\s*([\d.]+)px\)/g,
+    )) {
+      const n = Number(px);
+      if (name === "min-width") tests.push(width >= n);
+      else if (name === "max-width") tests.push(width <= n);
+      else if (op === "<") tests.push(width < n);
+      else if (op === "<=") tests.push(width <= n);
+      else if (op === ">") tests.push(width > n);
+      else if (op === ">=") tests.push(width >= n);
+    }
+    return {
+      matches: tests.length > 0 && tests.every(Boolean),
+      media: query,
+      onchange: null,
+      addEventListener() {},
+      removeEventListener() {},
+      addListener() {},
+      removeListener() {},
+      dispatchEvent: () => false,
+    } as unknown as MediaQueryList;
+  };
+}

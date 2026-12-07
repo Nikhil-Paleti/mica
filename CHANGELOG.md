@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- `Sheet` takes `fullscreenBelow`, the screen width in px below which it fills the screen and slides up. Default 640 (`breakpoints.sm`), as before; an app whose phone layout starts at another width (slate: 760) passes that, so the sheet changes with the rest of the layout.
+
 ## 0.5.0
 
 mica's components are now built on [Bits UI](https://bits-ui.com), and the look follows bits-ui.com. This release also carries everything planned for 0.4.0, which was never tagged. Breaking changes are marked **Breaking** below; read those before upgrading from 0.3.0.
