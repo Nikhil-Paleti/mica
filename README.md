@@ -16,6 +16,7 @@ Shared design tokens, guidelines and Svelte 5 components for my apps (slate, tes
 ```ts
 import "mica/tokens.css";
 import "mica/base.css"; // fonts, body, headings, code
+import "mica/prose.css"; // Markdown text inside class="mica-prose"
 import { Button, Dialog, Menu, Panel, Select, TextField } from "mica";
 ```
 
