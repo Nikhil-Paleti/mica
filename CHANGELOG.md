@@ -23,6 +23,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `Switch` is built on Bits UI's `Switch`: a `button` with `role="switch"` and `aria-checked`, plus a hidden input for forms. `checked`, `description`, `size`, `disabled`, `name`, `value` and `required` work as before. It is 40 by 24px (32 by 20px small), with a tinted, inset track when off and a solid accent track when on, after bits-ui.com. **Breaking:** other attributes go on the button rather than a native `<input>`, and `onchange` receives the new state (`(checked: boolean) => void`) instead of a DOM event.
 - `ToggleButton` is built on Bits UI's `Toggle`, with unchanged props and `aria-pressed`. When on, it has a muted fill and full-strength text (it was accent-tinted), and it presses in slightly, after bits-ui.com. **Breaking (visual):** style a pressed toggle with `[data-state="on"]`; `aria-pressed="true"` still works.
 - `CardDisclosure` opens and closes through Bits UI's `Collapsible`. Props, `aria-expanded` and the label are unchanged.
+- `ListGroup` folds through Bits UI's `Collapsible`. Props, `collapsed` binding and the slide are unchanged. It now has tests.
 
 ## 0.4.0 (unreleased)
 
