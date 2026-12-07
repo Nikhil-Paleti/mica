@@ -21,6 +21,7 @@ import KbdDemo from "./KbdDemo.svelte";
 import ListDemo from "./ListDemo.svelte";
 import MenuCheckDemo from "./MenuCheckDemo.svelte";
 import MenuDemo from "./MenuDemo.svelte";
+import MonthGridDemo from "./MonthGridDemo.svelte";
 import PaletteDemo from "./PaletteDemo.svelte";
 import PanelDemo from "./PanelDemo.svelte";
 import PopoverDemo from "./PopoverDemo.svelte";
@@ -141,6 +142,7 @@ export const groups: Group[] = [
       e("timer-bar", "TimerBar", TimerDemo),
       e("year-grid", "YearGrid", YearDemo),
       e("day-strip", "DayStrip", DayStripDemo),
+      e("month-grid", "MonthGrid", MonthGridDemo),
       e("empty-state", "EmptyState", EmptyDemo),
     ],
   },

@@ -16,6 +16,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - New icons: `in-progress` (a circle half drawn in), and activity icons `book`, `dumbbell`, `drop`, `pen` and `music`, for habits, goals and categories.
 - New `IconChip`: an icon (or an emoji or letter) on a rounded tile in a label hue's soft wash, the icon in the hue's text shade. Sizes sm 28, md 36, lg 52. For habits, projects, categories, anything shown by an icon and a color in front of its name.
 - New `DayStrip`: a week of days to pick one from (a radio group with arrow keys), with arrows to step back through weeks and days after today (or `max`) turned off. `marks(date)` draws each day's ring as a segment per thing due, filled in its color when done. Today reads "Today"; `weekStart` and `locale` as in `YearGrid`.
+- New `MonthGrid`: a month calendar showing how each day went, `done` filled in the color with its on-color number, `some` washed, `skipped` hatched, `empty` gray, `off` (nothing due) blank. Today has a ring, days after today (or `max`) are faded, arrows step through months, and with `onselect` the days are buttons moved between with the arrow keys. Days are named for screen readers ("Mon, Dec 7: done").
 
 ## 0.5.0
 
