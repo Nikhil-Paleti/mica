@@ -14,6 +14,7 @@ import EmptyDemo from "./EmptyDemo.svelte";
 import FieldDemo from "./FieldDemo.svelte";
 import HeaderDemo from "./HeaderDemo.svelte";
 import HighlightDemo from "./HighlightDemo.svelte";
+import IconChipDemo from "./IconChipDemo.svelte";
 import IconDemo from "./IconDemo.svelte";
 import KbdDemo from "./KbdDemo.svelte";
 import ListDemo from "./ListDemo.svelte";
@@ -64,6 +65,7 @@ export const groups: Group[] = [
       e("colors", "Colors", ColorsDemo),
       e("type", "Type", TypeDemo),
       e("icons", "Icons and AppMark", IconDemo),
+      e("icon-chip", "IconChip", IconChipDemo),
       e("prose", "Prose", ProseDemo),
     ],
   },

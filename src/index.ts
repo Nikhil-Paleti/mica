@@ -49,6 +49,7 @@ export {
 } from "./lib/Tooltip.svelte";
 export { default as Icon } from "./lib/Icon.svelte";
 export { default as AppMark } from "./lib/AppMark.svelte";
+export { default as IconChip } from "./lib/IconChip.svelte";
 export {
   addIcons,
   iconNames,
