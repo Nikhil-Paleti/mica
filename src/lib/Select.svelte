@@ -10,6 +10,7 @@
 
 <script lang="ts" generics="T">
   import type { Snippet } from "svelte";
+  import Field from "./Field.svelte";
   import { containKeys, follow, onPressOutside, portal } from "./floating";
   import { edge, step, typeahead } from "./list";
 
@@ -17,8 +18,10 @@
     options: SelectOption<T>[];
     /** The chosen value. Bindable. */
     value?: T;
-    /** What the select picks, for screen readers ("Status"). */
+    /** What the select picks ("Status"). Read by screen readers; shown above with `showLabel`. */
     label: string;
+    /** Show the label above the select, styled like a TextField's. */
+    showLabel?: boolean;
     placeholder?: string;
     /** Adds a filter field at the top of the list. */
     searchable?: boolean;
@@ -36,6 +39,7 @@
     options,
     value = $bindable(),
     label,
+    showLabel = false,
     placeholder = "Select…",
     searchable = false,
     searchPlaceholder = "Search…",
@@ -48,6 +52,7 @@
   }: Props = $props();
 
   const uid = $props.id();
+  const triggerId = $derived(id ?? `${uid}-trigger`);
   const listId = `${uid}-list`;
   const optionId = (index: number) => `${uid}-option-${index}`;
 
@@ -190,38 +195,48 @@
   });
 </script>
 
-<button
-  bind:this={trigger}
-  {id}
-  type="button"
-  class="trigger {size} {className}"
-  {disabled}
-  aria-haspopup="listbox"
-  aria-expanded={open}
-  aria-controls={open ? listId : undefined}
-  aria-label={selected ? `${label}: ${selected.label}` : label}
-  onclick={() => (open ? hide() : show())}
-  onkeydown={onTriggerKey}
->
-  {#if selected && icon}{@render icon(selected)}{/if}
-  <span class="value" class:placeholder={!selected}>
-    {selected?.label ?? placeholder}
-  </span>
-  <svg
-    class="chevron"
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
+{#snippet button()}
+  <button
+    bind:this={trigger}
+    id={triggerId}
+    type="button"
+    class="trigger {size} {className}"
+    {disabled}
+    aria-haspopup="listbox"
+    aria-expanded={open}
+    aria-controls={open ? listId : undefined}
+    aria-label={selected ? `${label}: ${selected.label}` : label}
+    onclick={() => (open ? hide() : show())}
+    onkeydown={onTriggerKey}
   >
-    <path d="m6 9 6 6 6-6" />
-  </svg>
-</button>
+    {#if selected && icon}{@render icon(selected)}{/if}
+    <span class="value" class:placeholder={!selected}>
+      {selected?.label ?? placeholder}
+    </span>
+    <svg
+      class="chevron"
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  </button>
+{/snippet}
+
+{#if showLabel}
+  <Field {label} id={triggerId} class="mica-select-field">
+    {#snippet children()}{@render button()}{/snippet}
+  </Field>
+{:else}
+  {@render button()}
+{/if}
 
 {#if open}
   <div

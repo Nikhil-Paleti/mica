@@ -1,0 +1,87 @@
+<script lang="ts">
+  import {
+    DateField,
+    Field,
+    SegmentedControl,
+    Select,
+    ToggleButton,
+  } from "../../src";
+  import Section from "../v3/Section.svelte";
+
+  let status = $state("todo");
+  let due: string | undefined = $state();
+  let view = $state("list");
+  const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  let on = $state([true, false, true, false, true, false, false]);
+</script>
+
+<Section
+  title="Field and visible labels"
+  note="Select, DateField and SegmentedControl take showLabel. Field labels anything else, alone, as a group, or inline."
+>
+  <div class="v3-stack">
+    <div class="v3-row">
+      <Select
+        label="Status"
+        showLabel
+        bind:value={status}
+        options={[
+          { value: "todo", label: "Todo" },
+          { value: "progress", label: "In progress" },
+          { value: "done", label: "Done" },
+        ]}
+      />
+      <DateField label="Due date" showLabel bind:value={due} />
+      <SegmentedControl
+        label="View"
+        showLabel
+        bind:value={view}
+        options={[
+          { value: "list", label: "List" },
+          { value: "board", label: "Board" },
+        ]}
+      />
+    </div>
+    <Field
+      label="Repeat on"
+      mode="group"
+      description="The habit is due on these days."
+    >
+      {#snippet children()}
+        {#each days as day, index (day)}
+          <ToggleButton size="sm" bind:pressed={on[index]}>{day}</ToggleButton>
+        {/each}
+      {/snippet}
+    </Field>
+    <div class="inline">
+      <Field label="Status" inline>
+        {#snippet children({ id })}
+          <Select
+            {id}
+            label="Status"
+            size="sm"
+            bind:value={status}
+            options={[
+              { value: "todo", label: "Todo" },
+              { value: "progress", label: "In progress" },
+              { value: "done", label: "Done" },
+            ]}
+          />
+        {/snippet}
+      </Field>
+      <Field label="Due" inline>
+        {#snippet children({ id })}
+          <DateField {id} label="Due" size="sm" bind:value={due} />
+        {/snippet}
+      </Field>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .inline {
+    display: grid;
+    gap: var(--mica-space-2);
+    max-width: 320px;
+  }
+</style>

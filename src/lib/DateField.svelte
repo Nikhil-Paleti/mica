@@ -1,4 +1,5 @@
 <script lang="ts">
+  import Field from "./Field.svelte";
   import { containKeys, follow, onPressOutside, portal } from "./floating";
   import {
     addDays,
@@ -12,8 +13,10 @@
   interface Props {
     /** "YYYY-MM-DD", or undefined for no date. Bindable. */
     value?: string;
-    /** What the date is ("Due date"). Names the field. */
+    /** What the date is ("Due date"). Names the field; shown above with `showLabel`. */
     label: string;
+    /** Show the label above the field, styled like a TextField's. */
+    showLabel?: boolean;
     placeholder?: string;
     /** First day of the week: 0 Sunday (default), 1 Monday. */
     weekStart?: number;
@@ -35,6 +38,7 @@
   let {
     value = $bindable(),
     label,
+    showLabel = false,
     placeholder = "No date",
     weekStart = 0,
     shortcuts = true,
@@ -50,6 +54,7 @@
   }: Props = $props();
 
   const uid = $props.id();
+  const triggerId = $derived(id ?? `${uid}-trigger`);
   let open = $state(false);
   let focused = $state(toISODate(new Date()));
   let trigger: HTMLButtonElement | undefined = $state();
@@ -152,35 +157,45 @@
   });
 </script>
 
-<button
-  bind:this={trigger}
-  {id}
-  type="button"
-  class="trigger {size} {className}"
-  class:empty={!value}
-  class:past
-  {disabled}
-  aria-haspopup="dialog"
-  aria-expanded={open}
-  aria-label={value ? `${label}: ${formatDate(value, locale)}` : label}
-  onclick={() => (open ? hide() : show())}
->
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
+{#snippet button()}
+  <button
+    bind:this={trigger}
+    id={triggerId}
+    type="button"
+    class="trigger {size} {className}"
+    class:empty={!value}
+    class:past
+    {disabled}
+    aria-haspopup="dialog"
+    aria-expanded={open}
+    aria-label={value ? `${label}: ${formatDate(value, locale)}` : label}
+    onclick={() => (open ? hide() : show())}
   >
-    <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
-    <path d="M3.5 10h17M8 3v4M16 3v4" />
-  </svg>
-  <span class="value">{value ? formatDate(value, locale) : placeholder}</span>
-</button>
+    <svg
+      width="14"
+      height="14"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </svg>
+    <span class="value">{value ? formatDate(value, locale) : placeholder}</span>
+  </button>
+{/snippet}
+
+{#if showLabel}
+  <Field {label} id={triggerId} class="mica-date-field">
+    {#snippet children()}{@render button()}{/snippet}
+  </Field>
+{:else}
+  {@render button()}
+{/if}
 
 {#if open}
   <div

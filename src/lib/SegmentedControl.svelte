@@ -10,14 +10,17 @@
 
 <script lang="ts" generics="T">
   import type { Snippet } from "svelte";
+  import Field from "./Field.svelte";
   import { step } from "./list";
 
   interface Props {
     options: Segment<T>[];
     /** The chosen value. Bindable. */
     value?: T;
-    /** What it chooses, for screen readers ("Space"). */
+    /** What it chooses ("Space"). Read by screen readers; shown above with `showLabel`. */
     label: string;
+    /** Show the label above the control, styled like a TextField's. */
+    showLabel?: boolean;
     size?: "sm" | "md";
     /** Segments share the width equally (sidebars), instead of fitting their text. */
     fill?: boolean;
@@ -33,6 +36,7 @@
     options,
     value = $bindable(),
     label,
+    showLabel = false,
     size = "md",
     fill = false,
     icon,
@@ -83,36 +87,47 @@
   }
 </script>
 
-<div
-  class="segmented {size} {className}"
-  class:fill
-  role="radiogroup"
-  aria-label={label}
->
-  {#each options as option, index (index)}
-    <button
-      bind:this={buttons[index]}
-      type="button"
-      class="segment"
-      role="radio"
-      aria-checked={index === current}
-      aria-label={iconOnly ? option.label : undefined}
-      title={iconOnly ? option.label : undefined}
-      tabindex={index === focusable ? 0 : -1}
-      disabled={option.disabled}
-      onclick={() => choose(index)}
-      onkeydown={(event) => onKey(event, index)}
-    >
-      {#if icon}<span class="icon" aria-hidden="true">
-          {@render icon(option)}
-        </span>{/if}
-      {#if !iconOnly}<span class="text">{option.label}</span>{/if}
-      {#if option.hint && !iconOnly}<span class="hint" aria-hidden="true">
-          {option.hint}
-        </span>{/if}
-    </button>
-  {/each}
-</div>
+{#snippet control(labelledBy?: string)}
+  <div
+    class="segmented {size} {className}"
+    class:fill
+    role="radiogroup"
+    aria-label={labelledBy ? undefined : label}
+    aria-labelledby={labelledBy}
+  >
+    {#each options as option, index (index)}
+      <button
+        bind:this={buttons[index]}
+        type="button"
+        class="segment"
+        role="radio"
+        aria-checked={index === current}
+        aria-label={iconOnly ? option.label : undefined}
+        title={iconOnly ? option.label : undefined}
+        tabindex={index === focusable ? 0 : -1}
+        disabled={option.disabled}
+        onclick={() => choose(index)}
+        onkeydown={(event) => onKey(event, index)}
+      >
+        {#if icon}<span class="icon" aria-hidden="true">
+            {@render icon(option)}
+          </span>{/if}
+        {#if !iconOnly}<span class="text">{option.label}</span>{/if}
+        {#if option.hint && !iconOnly}<span class="hint" aria-hidden="true">
+            {option.hint}
+          </span>{/if}
+      </button>
+    {/each}
+  </div>
+{/snippet}
+
+{#if showLabel}
+  <Field {label} mode="text" class="mica-segmented-field">
+    {#snippet children({ labelId })}{@render control(labelId)}{/snippet}
+  </Field>
+{:else}
+  {@render control()}
+{/if}
 
 <style>
   .segmented {

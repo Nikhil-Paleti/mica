@@ -28,6 +28,7 @@ export {
   type ButtonVariant,
 } from "./lib/Button.svelte";
 export { default as TextField } from "./lib/TextField.svelte";
+export { default as Field, type FieldControl } from "./lib/Field.svelte";
 export { default as Dialog } from "./lib/Dialog.svelte";
 export { default as Kbd } from "./lib/Kbd.svelte";
 export { colorValue, labelHues, type LabelHue } from "./lib/color";
