@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Collapsible } from "bits-ui";
   import type { Snippet } from "svelte";
   import { slide } from "svelte/transition";
 
@@ -37,53 +38,64 @@
   const uid = $props.id();
 </script>
 
-<section class="list-group {className}" aria-labelledby="{uid}-title">
-  <header class="head" class:sticky>
-    {#if collapsible}
-      <button
-        type="button"
-        class="toggle"
-        aria-expanded={!collapsed}
-        aria-controls="{uid}-rows"
-        onclick={() => (collapsed = !collapsed)}
-      >
-        <svg
-          class="chevron"
-          width="12"
-          height="12"
-          viewBox="0 0 12 12"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="m3 4.5 3 3 3-3" />
-        </svg>
-        {#if icon}<span class="icon" aria-hidden="true">
-            {@render icon()}
-          </span>{/if}
-        <span id="{uid}-title" class="title">{title}</span>
-        {#if count !== undefined}<span class="count">{count}</span>{/if}
-      </button>
-    {:else}
-      <span class="toggle static">
-        {#if icon}<span class="icon" aria-hidden="true">
-            {@render icon()}
-          </span>{/if}
-        <span id="{uid}-title" class="title">{title}</span>
-        {#if count !== undefined}<span class="count">{count}</span>{/if}
-      </span>
-    {/if}
-    {#if actions}<span class="actions">{@render actions()}</span>{/if}
-  </header>
-  {#if !collapsed}
-    <ul id="{uid}-rows" class="rows" transition:slide={{ duration: 160 }}>
-      {@render children()}
-    </ul>
-  {/if}
-</section>
+{#snippet heading()}
+  {#if icon}<span class="icon" aria-hidden="true">
+      {@render icon()}
+    </span>{/if}
+  <span id="{uid}-title" class="title">{title}</span>
+  {#if count !== undefined}<span class="count">{count}</span>{/if}
+{/snippet}
+
+<Collapsible.Root
+  bind:open={() => !collapsed, (open) => (collapsed = !open)}
+  disabled={!collapsible}
+>
+  {#snippet child({ props })}
+    <section
+      {...props}
+      class="list-group {className}"
+      aria-labelledby="{uid}-title"
+    >
+      <header class="head" class:sticky>
+        {#if collapsible}
+          <Collapsible.Trigger>
+            {#snippet child({ props })}
+              <button {...props} class="toggle">
+                <svg
+                  class="chevron"
+                  width="12"
+                  height="12"
+                  viewBox="0 0 12 12"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.5"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m3 4.5 3 3 3-3" />
+                </svg>
+                {@render heading()}
+              </button>
+            {/snippet}
+          </Collapsible.Trigger>
+        {:else}
+          <span class="toggle static">{@render heading()}</span>
+        {/if}
+        {#if actions}<span class="actions">{@render actions()}</span>{/if}
+      </header>
+      <Collapsible.Content forceMount>
+        {#snippet child({ props, open })}
+          {#if open}
+            <ul {...props} class="rows" transition:slide={{ duration: 160 }}>
+              {@render children()}
+            </ul>
+          {/if}
+        {/snippet}
+      </Collapsible.Content>
+    </section>
+  {/snippet}
+</Collapsible.Root>
 
 <style>
   .head {
