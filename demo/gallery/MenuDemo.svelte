@@ -15,6 +15,11 @@
       shortcut: "⌘D",
       onselect: () => (last = "Duplicate"),
     },
+    {
+      label: "New sub-issue",
+      keys: [["N"], ["S"]],
+      onselect: () => (last = "New sub-issue"),
+    },
     { label: "Archive", disabled: true, onselect: () => {} },
     { separator: true },
     {
@@ -50,7 +55,7 @@
 
 <Section
   title="Menu"
-  note="Shortcuts, a disabled item, separators and a danger item; aligned to start or end. Headings name the groups under them."
+  note="Shortcuts, a disabled item, separators and a danger item; aligned to start or end. Headings name the groups under them; N then S is a key sequence."
 >
   <div class="v3-row">
     <Menu label="Issue actions" {items}>

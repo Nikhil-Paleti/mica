@@ -17,4 +17,14 @@ describe("Kbd", () => {
     expect(container.querySelector("kbd")).toHaveClass("outline", "md");
     expect(container.querySelector(".cap")).toHaveTextContent("C");
   });
+
+  it("draws a sequence with 'then' between its steps", () => {
+    const { container } = render(Kbd, {
+      props: { keys: [["G"], ["⇧", "I"]] },
+    });
+    const kbd = container.querySelector("kbd")!;
+    expect(kbd.querySelectorAll(".cap")).toHaveLength(3);
+    expect(kbd.querySelectorAll(".then")).toHaveLength(1);
+    expect(kbd).toHaveAttribute("aria-label", "G then Shift I");
+  });
 });

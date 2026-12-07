@@ -1,8 +1,12 @@
 <script lang="ts" module>
   export interface MenuAction {
     label: string;
-    /** Its shortcut, drawn as key caps on the right: ["⌘", "L"]. Display only: the app owns the shortcut. */
-    keys?: string | string[];
+    /**
+     * Its shortcut, drawn as key caps on the right: ["⌘", "L"]. A list of
+     * lists is a sequence, drawn "N then P": [["N"], ["P"]]. Display only:
+     * the app owns the shortcut.
+     */
+    keys?: string | string[] | string[][];
     /** Older form of `keys` as one string ("⌘L"). Still drawn as caps, one per modifier. */
     shortcut?: string;
     /**
@@ -153,7 +157,7 @@
   });
 
   /** "⌘⇧L" → ["⌘", "⇧", "L"]: each modifier its own cap, the rest one cap. */
-  function caps(item: MenuAction): string[] | undefined {
+  function caps(item: MenuAction): string[] | string[][] | undefined {
     if (item.keys) return Array.isArray(item.keys) ? item.keys : [item.keys];
     if (!item.shortcut) return undefined;
     const out: string[] = [];
@@ -173,9 +177,25 @@
     "⌃": "Control",
     Ctrl: "Control",
   };
-  /** ["⌘", "⇧", "L"] → "Meta+Shift+L", for aria-keyshortcuts. */
-  const keyshortcuts = (keys: string[] | undefined) =>
-    keys?.map((key) => modifiers[key] ?? key).join("+");
+  /**
+   * ["⌘", "⇧", "L"] → "Meta+Shift+L", for aria-keyshortcuts. A sequence has
+   * no form there, so it is left to the caps' spoken name ("N then P").
+   */
+  const keyshortcuts = (keys: string[] | string[][] | undefined) =>
+    keys?.some(Array.isArray)
+      ? undefined
+      : (keys as string[] | undefined)
+          ?.map((key) => modifiers[key] ?? key)
+          .join("+");
+  /** A sequence is said as "Shortcut: N then P", since keyshortcuts can't hold it. */
+  const sequence = (
+    keys: string[] | string[][] | undefined,
+  ): Record<string, string> =>
+    keys?.some(Array.isArray)
+      ? {
+          "aria-description": `Shortcut: ${(keys as string[][]).map((step) => step.join("+")).join(" then ")}`,
+        }
+      : {};
 
   const radioValue = (group: MenuAction[]) =>
     String(group.findIndex((item) => item.checked));
@@ -214,6 +234,7 @@
               class="item"
               class:danger={item.danger}
               aria-keyshortcuts={keyshortcuts(caps(item))}
+              {...sequence(caps(item))}
             >
               {@render body(item, !!item.checked, true)}
             </div>
@@ -235,6 +256,7 @@
           class="item"
           class:danger={item.danger}
           aria-keyshortcuts={keyshortcuts(caps(item))}
+          {...sequence(caps(item))}
         >
           {@render body(item, !!item.checked, false)}
         </div>
@@ -253,6 +275,7 @@
           class="item"
           class:danger={item.danger}
           aria-keyshortcuts={keyshortcuts(caps(item))}
+          {...sequence(caps(item))}
         >
           {@render body(item, false, false)}
         </div>
