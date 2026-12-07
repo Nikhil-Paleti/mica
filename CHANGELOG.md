@@ -15,6 +15,8 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - Icons: `Icon` draws one shared stroke set (about 50 icons, incl. plus, clock, projects, checklist, inbox, today, settings); apps add their own glyphs with `addIcons()`, which refuses to replace mica's. `AppMark` is the slot for an app's own mark (its SVG, an icon, an image, or the first letter on an accent tile).
 - `ProgressRing` can be pressed: `onpress` (click, tap, Enter, Space) and `onlongpress` (hold for `holdMs`, right-click, Shift+Enter or the context-menu key; a long press never also presses), with `longPressLabel` read to screen readers and anything you pass drawn in the middle. Without actions it is the same progressbar as before.
 - `TextField` takes `highlight`: marks, or a function from the value to marks, coloured as the person types (single-line and multiline). `findMarks()` turns an app's own patterns (regular expressions with a colour and a kind) into marks; `splitMarks()` and `tidyMarks()` are there for custom drawing. mica knows no syntax of its own.
+- `StatusDot`: a coloured dot and a word for a state that changes on its own, like sync or a connection (ok, busy, warn, error, off); `live` announces changes to screen readers.
+- `Stat`: one number with its label, an optional unit, change (with trend and good or bad colour), a line under it and an aside such as a ring.
 
 ## 0.3.0
 

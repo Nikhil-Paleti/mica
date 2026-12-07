@@ -92,6 +92,8 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Toggle buttons: for a view option that is on or off ("Show completed", a star). Its name stays the same in both states; the pressed look says which.
 - Segmented controls: two to five options that switch a view in place. More options, or ones that change data, use a `Select`.
 - Status and priority: always drawn with `StatusIcon` and `PriorityIcon`, so the same state looks the same in every app. Pass `label=""` when the name is written next to the icon.
+- Live state: sync, connection or a background job is a `StatusDot` with a word, never a colour alone ("Synced", "Offline"). Pass `live` so screen readers hear changes, and keep it small in a corner (the sidebar footer, a page header); show a toast only when the person has to act.
+- Numbers: a summary number is a `Stat`. Say what is counted in the label, put the context in `unit` or `detail` ("of 31", "Since Monday"), and colour a change only when it is plainly good or bad news (`good`); otherwise it stays gray.
 - Empty states: say what goes here and offer the same "New X" as the page header. See [interaction patterns](patterns.md#empty-states).
 - Page headers: every page starts with a `PageHeader` holding its one `h1`; groups inside use `Subhead`. Actions order: view controls, then More, then the page's "New X" last.
 - Sidebar: the app's places in `NavSection`s, with one global "New" in its header. Counts show only what waits on the person. Below 760 px use `overlay`, opened from the header.
