@@ -29,6 +29,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `ProgressCount`: a small bar with the count beside it, short ("1/3") or long ("1 of 3 done"), that turns green when everything is done.
 - `ParentLine`: "↳ PER-3 Visit DMV…" under a sub-task shown away from its parent, cut short when long, as a link, a button or plain text.
 - `TreeRow`: a `ListRow` that nests, with indent by depth, a guide line back to its parent, a fold chevron and Left/Right arrow keys to fold, unfold and step up to the parent. `ListRow` gains `onkeydown` and `style`.
+- `CardDisclosure`: a progress bar on a board card that opens the card's sub-list inline, where items can be ticked without leaving the board.
 
 ## 0.2.0
 
