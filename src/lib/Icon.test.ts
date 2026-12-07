@@ -31,6 +31,12 @@ describe("Icon", () => {
       "today",
       "settings",
       "search",
+      "in-progress",
+      "book",
+      "dumbbell",
+      "drop",
+      "pen",
+      "music",
     ]) {
       expect(iconNames).toContain(name);
     }

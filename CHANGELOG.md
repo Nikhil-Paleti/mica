@@ -13,6 +13,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `Kbd` and `Menu` items draw key sequences: `keys={[["N"], ["P"]]}` shows N then P, read as "N then P". A menu item with a sequence describes it to screen readers, since `aria-keyshortcuts` can't hold one.
 - `Menu` takes `opensOn="context"`: the trigger can be any element (a row, a card), and the menu opens where it is right-clicked, held on a touch screen, or given the context-menu key or Shift+F10. Built on Bits UI's context menu; the element keeps its own tab order.
 - `StatusDot` shows its label in a mica `Tooltip` when the label is cut short by its space, and when `hideLabel` is set (in place of the browser's `title`). The dot isn't a tab stop; screen readers read the label as before.
+- New icons: `in-progress` (a circle half drawn in), and activity icons `book`, `dumbbell`, `drop`, `pen` and `music`, for habits, goals and categories.
 
 ## 0.5.0
 
