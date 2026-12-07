@@ -1,6 +1,7 @@
-import { render, screen, waitFor } from "@testing-library/svelte";
+import { fireEvent, render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import ContextMenuHarness from "./fixtures/ContextMenuHarness.svelte";
 import MenuButtonHarness from "./fixtures/MenuButtonHarness.svelte";
 import MenuHarness from "./fixtures/MenuHarness.svelte";
 
@@ -243,5 +244,49 @@ describe("Menu key sequences", () => {
     expect(item.querySelector(".then")?.textContent).toBe("then");
     expect(item).not.toHaveAttribute("aria-keyshortcuts");
     expect(item).toHaveAttribute("aria-description", "Shortcut: N then P");
+  });
+});
+
+describe("Menu opened from the context", () => {
+  const items = () => [
+    { label: "Rename", onselect: vi.fn() },
+    { label: "Delete", danger: true, onselect: vi.fn() },
+  ];
+
+  it("opens on a right-click of any element and runs an item", async () => {
+    const list = items();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    const { container } = render(ContextMenuHarness, {
+      props: { items: list },
+    });
+    const row = container.querySelector("[data-row]") as HTMLElement;
+    expect(row).not.toHaveAttribute("tabindex");
+    expect(row).not.toHaveAttribute("aria-haspopup");
+    await fireEvent.contextMenu(row, { clientX: 40, clientY: 20 });
+    expect(
+      await screen.findByRole("menu", { name: "Row actions" }),
+    ).toBeInTheDocument();
+    await user.click(screen.getByRole("menuitem", { name: "Rename" }));
+    expect(list[0]!.onselect).toHaveBeenCalledOnce();
+  });
+
+  it("opens on a held touch, not a short one", async () => {
+    vi.useFakeTimers();
+    try {
+      const { container } = render(ContextMenuHarness, {
+        props: { items: items() },
+      });
+      const row = container.querySelector("[data-row]") as HTMLElement;
+      await fireEvent.pointerDown(row, { pointerType: "touch" });
+      await fireEvent.pointerUp(row, { pointerType: "touch" });
+      vi.advanceTimersByTime(800);
+      expect(screen.queryByRole("menu")).toBeNull();
+      await fireEvent.pointerDown(row, { pointerType: "touch" });
+      vi.advanceTimersByTime(750);
+      await vi.runOnlyPendingTimersAsync();
+      expect(screen.getByRole("menu", { name: "Row actions" })).toBeTruthy();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

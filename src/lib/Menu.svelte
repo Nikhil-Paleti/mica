@@ -41,7 +41,7 @@
 </script>
 
 <script lang="ts">
-  import { DropdownMenu } from "bits-ui";
+  import { ContextMenu, DropdownMenu } from "bits-ui";
   import type { Snippet } from "svelte";
   import { themeHere } from "./floating";
   import Kbd from "./Kbd.svelte";
@@ -53,13 +53,31 @@
     /** Line the menu up with the trigger's left (start) or right (end) edge. */
     align?: "start" | "end";
     /**
-     * The button that opens the menu. Spread the props onto it:
+     * "click" (default): the trigger is a button that opens the menu below it.
+     * "context": the trigger is any element (a row, a card) and the menu
+     * opens where it is right-clicked, held on a touch screen (700ms), or
+     * given the context-menu key or Shift+F10 while focused. Keep the same
+     * actions reachable another way, since a held press is invisible.
+     */
+    opensOn?: "click" | "context";
+    /**
+     * What opens the menu. Spread the props onto it:
      * `{#snippet trigger(props)}<button {...props}>…</button>{/snippet}`
      */
     trigger: Snippet<[MenuTriggerProps]>;
   }
 
-  let { items, label, align = "start", trigger }: Props = $props();
+  let {
+    items,
+    label,
+    align = "start",
+    opensOn = "click",
+    trigger,
+  }: Props = $props();
+
+  const context = $derived(opensOn === "context");
+  /** The two kinds share every part but the root, trigger and content. */
+  const Kind = $derived(context ? ContextMenu : DropdownMenu);
 
   let open = $state(false);
   let content: HTMLElement | null = $state(null);
@@ -72,6 +90,15 @@
   });
 
   function triggerProps(props: MenuTriggerProps): MenuTriggerProps {
+    if (context) {
+      // The element keeps its own place in the tab order, and a held press
+      // on iOS opens the menu, not the system's callout.
+      const { tabindex: _tabindex, style, ...rest } = props;
+      return {
+        ...rest,
+        style: `${typeof style === "string" ? style : ""};-webkit-touch-callout:none`,
+      };
+    }
     const onkeydown = props.onkeydown as
       ((e: KeyboardEvent) => void) | undefined;
     return {
@@ -284,16 +311,16 @@
   {/if}
 {/snippet}
 
-<DropdownMenu.Root bind:open>
-  <DropdownMenu.Trigger>
+<Kind.Root bind:open>
+  <Kind.Trigger>
     {#snippet child({ props })}{@render trigger(triggerProps(props))}{/snippet}
-  </DropdownMenu.Trigger>
-  <DropdownMenu.Portal>
-    <DropdownMenu.Content
+  </Kind.Trigger>
+  <Kind.Portal>
+    <Kind.Content
       bind:ref={content}
       {onOpenAutoFocus}
-      {align}
-      sideOffset={6}
+      align={context ? "start" : align}
+      sideOffset={context ? 2 : 6}
       collisionPadding={8}
       aria-label={label}
     >
@@ -337,9 +364,9 @@
           </div>
         </div>
       {/snippet}
-    </DropdownMenu.Content>
-  </DropdownMenu.Portal>
-</DropdownMenu.Root>
+    </Kind.Content>
+  </Kind.Portal>
+</Kind.Root>
 
 <style>
   .layer {
@@ -350,7 +377,13 @@
     flex-direction: column;
     min-width: 220px;
     max-width: min(320px, calc(100vw - 16px));
-    max-height: min(420px, var(--bits-dropdown-menu-content-available-height));
+    max-height: min(
+      420px,
+      var(
+        --bits-dropdown-menu-content-available-height,
+        var(--bits-context-menu-content-available-height, 420px)
+      )
+    );
     overflow-y: auto;
     padding: 6px var(--mica-space-1);
     border: var(--mica-line-width) solid var(--mica-glass-line);
@@ -361,7 +394,10 @@
     box-shadow: var(--mica-shadow-popover);
     color: var(--mica-text);
     font: var(--mica-type-body);
-    transform-origin: var(--bits-dropdown-menu-content-transform-origin);
+    transform-origin: var(
+      --bits-dropdown-menu-content-transform-origin,
+      var(--bits-context-menu-content-transform-origin)
+    );
     outline: none;
   }
   .menu[data-state="open"] {

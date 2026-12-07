@@ -11,6 +11,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `ProgressRing` takes `doneStyle="tick"`: a full ring fills with its color and shows a check in the color's on-shade, and reaching full plays a short pop, ripple and burst (skipped with reduced motion, never on first paint). `toggle` makes a pressable ring a toggle button with `aria-pressed`, for a ring that a press marks done or not done.
 - `Menu` items can be `{ heading: "Move to" }`: a small title over the items after it, up to the next heading or separator, which become one group named by it for screen readers.
 - `Kbd` and `Menu` items draw key sequences: `keys={[["N"], ["P"]]}` shows N then P, read as "N then P". A menu item with a sequence describes it to screen readers, since `aria-keyshortcuts` can't hold one.
+- `Menu` takes `opensOn="context"`: the trigger can be any element (a row, a card), and the menu opens where it is right-clicked, held on a touch screen, or given the context-menu key or Shift+F10. Built on Bits UI's context menu; the element keeps its own tab order.
 
 ## 0.5.0
 
