@@ -144,6 +144,7 @@ export {
 export { default as DateField } from "./lib/DateField.svelte";
 export { default as TimeField } from "./lib/TimeField.svelte";
 export { default as YearGrid, type YearDay } from "./lib/YearGrid.svelte";
+export { default as DayStrip, type DayMark } from "./lib/DayStrip.svelte";
 export { default as TimerBar, formatClock } from "./lib/TimerBar.svelte";
 export { default as ProgressCount } from "./lib/ProgressCount.svelte";
 export { default as ParentLine } from "./lib/ParentLine.svelte";

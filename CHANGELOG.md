@@ -15,6 +15,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `StatusDot` shows its label in a mica `Tooltip` when the label is cut short by its space, and when `hideLabel` is set (in place of the browser's `title`). The dot isn't a tab stop; screen readers read the label as before.
 - New icons: `in-progress` (a circle half drawn in), and activity icons `book`, `dumbbell`, `drop`, `pen` and `music`, for habits, goals and categories.
 - New `IconChip`: an icon (or an emoji or letter) on a rounded tile in a label hue's soft wash, the icon in the hue's text shade. Sizes sm 28, md 36, lg 52. For habits, projects, categories, anything shown by an icon and a color in front of its name.
+- New `DayStrip`: a week of days to pick one from (a radio group with arrow keys), with arrows to step back through weeks and days after today (or `max`) turned off. `marks(date)` draws each day's ring as a segment per thing due, filled in its color when done. Today reads "Today"; `weekStart` and `locale` as in `YearGrid`.
 
 ## 0.5.0
 
