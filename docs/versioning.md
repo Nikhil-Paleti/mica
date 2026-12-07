@@ -6,7 +6,7 @@ mica uses semver with git tags. There is no registry: apps install a tag straigh
 
 ```json
 "dependencies": {
-  "mica": "github:Nikhil-Paleti/mica#v0.3.0"
+  "mica": "github:Nikhil-Paleti/mica#v0.5.0"
 }
 ```
 
@@ -34,11 +34,11 @@ Before removing or renaming something, keep the old name working as a deprecated
 
 1. Add the changes under a new version heading in `CHANGELOG.md`.
 2. Set the same version in `package.json`.
-3. Run `npm run verify` (lint, typecheck, tests, build) on the release branch, then merge to main.
+3. Run `./dev.sh verify` (lint, typecheck, tests, build) on the release branch, then merge to main.
 4. Tag main and push the tag:
 
 ```sh
-git tag v0.2.0 && git push origin v0.2.0
+git tag v0.5.0 && git push origin v0.5.0
 ```
 
 Tags are never moved or deleted once an app may pin them.
