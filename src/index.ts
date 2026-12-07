@@ -40,6 +40,10 @@ export { default as Field, type FieldControl } from "./lib/Field.svelte";
 export { default as Dialog } from "./lib/Dialog.svelte";
 export { default as Kbd } from "./lib/Kbd.svelte";
 export {
+  default as Popover,
+  type PopoverTriggerProps,
+} from "./lib/Popover.svelte";
+export {
   default as Tooltip,
   type TooltipTriggerProps,
 } from "./lib/Tooltip.svelte";

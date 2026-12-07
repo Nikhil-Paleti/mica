@@ -20,6 +20,7 @@ import MenuCheckDemo from "./MenuCheckDemo.svelte";
 import MenuDemo from "./MenuDemo.svelte";
 import PaletteDemo from "./PaletteDemo.svelte";
 import PanelDemo from "./PanelDemo.svelte";
+import PopoverDemo from "./PopoverDemo.svelte";
 import ParentLineDemo from "./ParentLineDemo.svelte";
 import ProgressCountDemo from "./ProgressCountDemo.svelte";
 import ProgressDemo from "./ProgressDemo.svelte";
@@ -91,6 +92,7 @@ export const groups: Group[] = [
     entries: [
       e("dialog", "Dialog", DialogDemo),
       e("quick-add", "Dialog: headerless", QuickAddDemo),
+      e("popover", "Popover", PopoverDemo),
       e("sheet", "Sheet", SheetDemo),
       e("panel", "Panel", PanelDemo),
       e("toast", "Toast", ToastDemo),
