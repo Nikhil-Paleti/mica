@@ -15,6 +15,7 @@
     "./tokens.css": "./src/tokens.css",
     "./base.css": "./src/base.css",
     "./fonts.css": "./src/fonts.css",
+    "./prose.css": "./src/prose.css",
     "./logo/*": "./src/logo/*"
   },
   "svelte": "./src/index.ts",

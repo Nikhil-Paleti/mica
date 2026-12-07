@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const read = (file: string) =>
   readFileSync(new URL(file, import.meta.url), "utf8");
@@ -25,6 +27,19 @@ describe("tokens", () => {
   it("only references tokens that exist", () => {
     for (const name of [...used(tokens), ...used(base)]) {
       expect([...defined], name).toContain(name);
+    }
+  });
+
+  it("only gives components and prose.css tokens that exist", () => {
+    const files = readdirSync(
+      join(dirname(fileURLToPath(import.meta.url)), "lib"),
+    )
+      .filter((file) => file.endsWith(".svelte"))
+      .map((file) => `./lib/${file}`);
+    for (const file of [...files, "./prose.css"]) {
+      for (const name of used(read(file))) {
+        expect([...defined], `${file}: ${name}`).toContain(name);
+      }
     }
   });
 

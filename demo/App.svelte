@@ -28,6 +28,7 @@
   import ComboboxDemo from "./v3/ComboboxDemo.svelte";
   import PaletteDemo from "./v3/PaletteDemo.svelte";
   import DateDemo from "./v3/DateDemo.svelte";
+  import ProseDemo from "./v3/ProseDemo.svelte";
 
   type Theme = "system" | "light" | "dark";
   let theme: Theme = $state("system");
@@ -494,6 +495,7 @@ const ids = ["WRK-41", "WRK-42"];</code
   <ComboboxDemo />
   <PaletteDemo />
   <DateDemo />
+  <ProseDemo />
 </main>
 
 <style>

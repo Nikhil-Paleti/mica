@@ -1,0 +1,127 @@
+/*
+ * Prose: styles for text you don't control, such as rendered Markdown in a
+ * note or an issue description. Put class="mica-prose" on the element that
+ * holds it. Rules use :where() so an app's own styles still win.
+ */
+
+.mica-prose {
+  font: var(--mica-type-body);
+  line-height: var(--mica-leading-relaxed);
+  overflow-wrap: anywhere;
+  color: var(--mica-text);
+}
+
+.mica-prose > :where(:first-child) {
+  margin-top: 0;
+}
+.mica-prose > :where(:last-child) {
+  margin-bottom: 0;
+}
+
+.mica-prose :where(p, ul, ol, blockquote, pre, table, figure) {
+  margin: 0 0 var(--mica-space-3);
+}
+
+.mica-prose :where(h1, h2, h3, h4, h5, h6) {
+  margin: var(--mica-space-5) 0 var(--mica-space-2);
+}
+.mica-prose :where(h1) {
+  font: var(--mica-type-h3);
+}
+.mica-prose :where(h2) {
+  font: var(--mica-type-h4);
+}
+.mica-prose :where(h3, h4, h5, h6) {
+  font: var(--mica-weight-semibold) var(--mica-font-size-md) /
+    var(--mica-leading-snug) var(--mica-font-sans);
+}
+
+.mica-prose :where(ul, ol) {
+  padding-left: var(--mica-space-5);
+}
+.mica-prose :where(li + li, li > ul, li > ol) {
+  margin-top: var(--mica-space-1);
+}
+.mica-prose :where(li)::marker {
+  color: var(--mica-text-3);
+}
+
+/* Task lists: GitHub's "task-list-item" class or a plain "task" class. */
+.mica-prose :where(li.task, li.task-list-item) {
+  list-style: none;
+  margin-left: calc(-1 * var(--mica-space-5));
+}
+.mica-prose
+  :where(li.task, li.task-list-item)
+  > :where(input[type="checkbox"]) {
+  width: 14px;
+  height: 14px;
+  margin: 0 var(--mica-space-2) 0 0;
+  vertical-align: -2px;
+  accent-color: var(--mica-accent);
+}
+.mica-prose :where(li.task, li.task-list-item) > :where(input:disabled) {
+  opacity: 1;
+  cursor: default;
+}
+
+.mica-prose :where(a) {
+  color: var(--mica-accent-text);
+}
+
+.mica-prose :where(blockquote) {
+  padding-left: var(--mica-space-3);
+  border-left: var(--mica-line-width-strong) solid var(--mica-line-strong);
+  color: var(--mica-text-2);
+}
+
+.mica-prose :where(:not(pre) > code) {
+  padding: 1px 4px;
+  border-radius: var(--mica-radius-xs);
+  background: var(--mica-hover);
+  font-size: 0.9em;
+}
+.mica-prose :where(pre) {
+  padding: var(--mica-space-3) var(--mica-space-4);
+  overflow-x: auto;
+  border: var(--mica-line-width) solid var(--mica-line);
+  border-radius: var(--mica-radius-lg);
+  background: var(--mica-bg-subtle);
+}
+.mica-prose :where(pre code) {
+  padding: 0;
+  background: none;
+}
+
+.mica-prose :where(hr) {
+  height: var(--mica-line-width);
+  margin: var(--mica-space-5) 0;
+  border: 0;
+  background: var(--mica-line);
+}
+
+.mica-prose :where(table) {
+  border-collapse: collapse;
+  font-size: var(--mica-font-size-sm);
+}
+.mica-prose :where(th, td) {
+  padding: var(--mica-space-1) var(--mica-space-3);
+  border-bottom: var(--mica-line-width) solid var(--mica-line);
+  text-align: left;
+}
+.mica-prose :where(th) {
+  color: var(--mica-text-2);
+  font-weight: var(--mica-weight-medium);
+}
+
+.mica-prose :where(img) {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--mica-radius-md);
+}
+
+/* Smaller text, for a description in a side panel. */
+.mica-prose.small {
+  font: var(--mica-type-small);
+  line-height: var(--mica-leading-relaxed);
+}
