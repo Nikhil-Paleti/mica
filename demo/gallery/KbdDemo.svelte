@@ -9,6 +9,8 @@
     <Kbd keys="C" />
     <Kbd keys={["⇧", "↑"]} />
     <Kbd keys={["Ctrl", "Enter"]} variant="outline" size="md" />
+    <Kbd keys={[["G"], ["I"]]} />
+    <Kbd keys={[["N"], ["P"]]} variant="outline" size="md" />
     <span class="v3-muted">Press <Kbd keys="?" /> for all shortcuts</span>
   </div>
 </Section>

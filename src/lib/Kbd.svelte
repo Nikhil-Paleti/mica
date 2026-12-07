@@ -1,7 +1,11 @@
 <script lang="ts">
   interface Props {
-    /** Keys in order. Each one is drawn as its own cap: ["⌘", "K"]. */
-    keys: string | string[];
+    /**
+     * Keys in order. Each one is drawn as its own cap: ["⌘", "K"].
+     * A list of lists is a sequence pressed one after another, drawn with
+     * "then" between: [["G"], ["I"]] is G then I.
+     */
+    keys: string | string[] | string[][];
     /** solid (default) for hints in menus and buttons, outline on plain pages. */
     variant?: "solid" | "outline";
     size?: "sm" | "md";
@@ -15,7 +19,12 @@
     class: className = "",
   }: Props = $props();
 
-  const caps = $derived(Array.isArray(keys) ? keys : [keys]);
+  const steps = $derived.by((): string[][] => {
+    if (!Array.isArray(keys)) return [[keys]];
+    if (keys.some(Array.isArray))
+      return keys.map((step) => (Array.isArray(step) ? step : [step]));
+    return [keys as string[]];
+  });
   const spoken: Record<string, string> = {
     "⌘": "Command",
     "⇧": "Shift",
@@ -33,10 +42,15 @@
 
 <kbd
   class="kbd {variant} {size} {className}"
-  aria-label={caps.map((key) => spoken[key] ?? key).join(" ")}
+  aria-label={steps
+    .map((step) => step.map((key) => spoken[key] ?? key).join(" "))
+    .join(" then ")}
 >
-  {#each caps as key, index (index)}
-    <span class="cap" aria-hidden="true">{key}</span>
+  {#each steps as step, s (s)}
+    {#if s > 0}<span class="then" aria-hidden="true">then</span>{/if}
+    {#each step as key, index (index)}
+      <span class="cap" aria-hidden="true">{key}</span>
+    {/each}
   {/each}
 </kbd>
 
@@ -62,6 +76,16 @@
     font: var(--mica-weight-medium) var(--mica-font-size-xs) / 1
       var(--mica-font-sans);
     font-variant-numeric: tabular-nums;
+  }
+  .then {
+    align-self: center;
+    padding: 0 2px;
+    color: var(--mica-text-3);
+    font: var(--mica-weight-regular) var(--mica-font-size-xs) / 1
+      var(--mica-font-sans);
+  }
+  .md .then {
+    font-size: var(--mica-font-size-sm);
   }
   .md .cap {
     min-width: 22px;

@@ -223,3 +223,25 @@ describe("Menu headings", () => {
     expect(move).toHaveBeenCalledOnce();
   });
 });
+
+describe("Menu key sequences", () => {
+  it("draws a sequence as caps with 'then' between and describes it", async () => {
+    render(MenuHarness, {
+      props: {
+        items: [
+          { label: "New project", keys: [["N"], ["P"]], onselect: () => {} },
+        ],
+      },
+    });
+    await userEvent
+      .setup({ pointerEventsCheck: 0 })
+      .click(screen.getByRole("button", { name: "Actions" }));
+    const item = await screen.findByRole("menuitem", { name: "New project" });
+    expect(
+      [...item.querySelectorAll(".cap")].map((c) => c.textContent),
+    ).toEqual(["N", "P"]);
+    expect(item.querySelector(".then")?.textContent).toBe("then");
+    expect(item).not.toHaveAttribute("aria-keyshortcuts");
+    expect(item).toHaveAttribute("aria-description", "Shortcut: N then P");
+  });
+});
