@@ -52,3 +52,5 @@ export {
   type Priority,
 } from "./lib/PriorityIcon.svelte";
 export { default as EmptyState } from "./lib/EmptyState.svelte";
+export { default as PageHeader, type Crumb } from "./lib/PageHeader.svelte";
+export { default as Subhead } from "./lib/Subhead.svelte";
