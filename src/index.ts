@@ -39,6 +39,10 @@ export {
 export { default as Field, type FieldControl } from "./lib/Field.svelte";
 export { default as Dialog } from "./lib/Dialog.svelte";
 export { default as Kbd } from "./lib/Kbd.svelte";
+export {
+  default as Tooltip,
+  type TooltipTriggerProps,
+} from "./lib/Tooltip.svelte";
 export { default as Icon } from "./lib/Icon.svelte";
 export { default as AppMark } from "./lib/AppMark.svelte";
 export {
