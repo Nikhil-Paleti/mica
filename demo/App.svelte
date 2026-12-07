@@ -24,6 +24,7 @@
   import ListDemo from "./v3/ListDemo.svelte";
   import BoardDemo from "./v3/BoardDemo.svelte";
   import ToastDemo from "./v3/ToastDemo.svelte";
+  import QuickAddDemo from "./v3/QuickAddDemo.svelte";
 
   type Theme = "system" | "light" | "dark";
   let theme: Theme = $state("system");
@@ -486,6 +487,7 @@ const ids = ["WRK-41", "WRK-42"];</code
   <ListDemo />
   <BoardDemo />
   <ToastDemo />
+  <QuickAddDemo />
 </main>
 
 <style>
