@@ -30,11 +30,27 @@
       onselect: () => (last = "Delete"),
     },
   ];
+
+  let priority = $state("Medium");
+  const grouped: MenuItem[] = $derived([
+    { heading: "Move to" },
+    { label: "Today", onselect: () => (last = "Today") },
+    { label: "This week", onselect: () => (last = "This week") },
+    { label: "Someday", onselect: () => (last = "Someday") },
+    { separator: true },
+    { heading: "Priority" },
+    ...["High", "Medium", "Low"].map((p) => ({
+      label: p,
+      radio: true,
+      checked: priority === p,
+      onselect: () => (priority = p),
+    })),
+  ]);
 </script>
 
 <Section
   title="Menu"
-  note="Shortcuts, a disabled item, separators and a danger item; aligned to start or end."
+  note="Shortcuts, a disabled item, separators and a danger item; aligned to start or end. Headings name the groups under them."
 >
   <div class="v3-row">
     <Menu label="Issue actions" {items}>
@@ -55,6 +71,11 @@
             </svg>
           {/snippet}
         </Button>
+      {/snippet}
+    </Menu>
+    <Menu label="Plan" items={grouped}>
+      {#snippet trigger(props)}
+        <Button {...props}>With headings</Button>
       {/snippet}
     </Menu>
     <span class="v3-muted">Last action: {last}</span>
