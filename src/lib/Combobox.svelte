@@ -408,4 +408,10 @@
       transform: scale(0.98);
     }
   }
+  /* iOS zooms the page into fields with text under 16px. */
+  @media (pointer: coarse) {
+    input {
+      font-size: max(var(--mica-font-size-touch), 1em);
+    }
+  }
 </style>
