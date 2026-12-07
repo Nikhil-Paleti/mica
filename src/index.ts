@@ -1,16 +1,5 @@
 // Public entry point.
-export {
-  containKeys,
-  follow,
-  onPressOutside,
-  place,
-  portal,
-  type Align,
-  type FollowOptions,
-  type PlaceOptions,
-  type Placement,
-  type Side,
-} from "./lib/floating";
+export { containKeys, portal, themeHere } from "./lib/floating";
 export { breakpoints, media, type Breakpoint } from "./lib/breakpoints";
 export { edge, step, typeahead } from "./lib/list";
 export { default as Select, type SelectOption } from "./lib/Select.svelte";

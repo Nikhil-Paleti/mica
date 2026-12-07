@@ -1,45 +1,56 @@
 import { describe, expect, it } from "vitest";
-import { place, type Box } from "./floating";
+import { containKeys, portal, themeHere } from "./floating";
 
-const box = (top: number, left: number, width = 100, height = 32): Box => ({
-  top,
-  left,
-  width,
-  height,
-  right: left + width,
-  bottom: top + height,
+describe("themeHere", () => {
+  it("reads the nearest data-theme of focus or of an element, not the root's", () => {
+    document.documentElement.setAttribute("data-theme", "light");
+    const section = document.createElement("section");
+    section.setAttribute("data-theme", "dark");
+    const button = document.createElement("button");
+    section.append(button);
+    document.body.append(section);
+    expect(themeHere()).toBeUndefined();
+    button.focus();
+    expect(themeHere()).toBe("dark");
+    expect(themeHere(document.body)).toBeUndefined();
+    section.remove();
+    document.documentElement.removeAttribute("data-theme");
+  });
 });
-const viewport = { width: 800, height: 600 };
 
-describe("place", () => {
-  it("opens below and aligned to the start by default", () => {
-    expect(place(box(100, 50), { width: 200, height: 150 }, viewport)).toEqual({
-      top: 136,
-      left: 50,
-      side: "bottom",
-    });
+describe("portal", () => {
+  it("moves the element to the end of body until cleanup", () => {
+    const host = document.createElement("div");
+    const layer = document.createElement("div");
+    host.append(layer);
+    document.body.append(host);
+    const cleanup = portal(layer);
+    expect(layer.parentElement).toBe(document.body);
+    cleanup();
+    expect(layer.isConnected).toBe(false);
+    host.remove();
   });
+});
 
-  it("flips above when there is more room there", () => {
-    const spot = place(box(500, 50), { width: 200, height: 200 }, viewport);
-    expect(spot.side).toBe("top");
-    expect(spot.top).toBe(500 - 4 - 200);
-  });
-
-  it("aligns the right edges with align end", () => {
-    const spot = place(box(100, 300), { width: 200, height: 100 }, viewport, {
-      align: "end",
-    });
-    expect(spot.left).toBe(400 - 200);
-  });
-
-  it("stays inside the viewport margin", () => {
-    const spot = place(box(100, 750), { width: 200, height: 100 }, viewport);
-    expect(spot.left).toBe(800 - 8 - 200);
-  });
-
-  it("pins to the top margin when taller than the viewport", () => {
-    const spot = place(box(10, 10), { width: 100, height: 900 }, viewport);
-    expect(spot.top).toBe(8);
+describe("containKeys", () => {
+  it("keeps plain keys inside and lets chords through", () => {
+    const layer = document.createElement("div");
+    document.body.append(layer);
+    const seen: string[] = [];
+    const outside = (event: KeyboardEvent) => seen.push(`doc ${event.key}`);
+    document.addEventListener("keydown", outside);
+    const cleanup = containKeys((event) => seen.push(`layer ${event.key}`))(
+      layer,
+    );
+    layer.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "j", bubbles: true }),
+    );
+    layer.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }),
+    );
+    expect(seen).toEqual(["layer j", "layer k", "doc k"]);
+    cleanup();
+    document.removeEventListener("keydown", outside);
+    layer.remove();
   });
 });

@@ -13,7 +13,7 @@
 <script lang="ts" generics="T">
   import { Combobox } from "bits-ui";
   import type { Snippet } from "svelte";
-  import { layerRoot, themeHere } from "./floating";
+  import { themeHere } from "./floating";
   import Highlight from "./Highlight.svelte";
   import { rank } from "./match";
 
@@ -188,7 +188,7 @@
       <path d="m6 9 6 6 6-6" />
     </svg>
   </div>
-  <Combobox.Portal to={open ? layerRoot() : undefined}>
+  <Combobox.Portal>
     <Combobox.Content
       customAnchor={field}
       align="start"

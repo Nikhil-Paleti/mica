@@ -12,7 +12,7 @@
   import { Command, Popover, Select } from "bits-ui";
   import type { Snippet } from "svelte";
   import Field from "./Field.svelte";
-  import { layerRoot, themeHere } from "./floating";
+  import { themeHere } from "./floating";
 
   interface Props {
     options: SelectOption<T>[];
@@ -277,7 +277,7 @@
         </button>
       {/snippet}
     </Select.Trigger>
-    <Select.Portal to={open ? layerRoot() : undefined}>
+    <Select.Portal>
       <Select.Content align="start" sideOffset={6} collisionPadding={8}>
         {#snippet child({ wrapperProps, props })}
           <div {...wrapperProps} class="layer">
@@ -318,7 +318,7 @@
         </button>
       {/snippet}
     </Popover.Trigger>
-    <Popover.Portal to={open ? layerRoot() : undefined}>
+    <Popover.Portal>
       <Popover.Content
         {onOpenAutoFocus}
         align="start"
