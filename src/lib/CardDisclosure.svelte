@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Collapsible } from "bits-ui";
   import type { Snippet } from "svelte";
   import ProgressCount from "./ProgressCount.svelte";
 
@@ -26,33 +27,40 @@
     ontoggle,
     class: className = "",
   }: Props = $props();
-
-  const uid = $props.id();
 </script>
 
 <div class="disclosure {className}" data-no-drag>
   {#if children}
-    <button
-      type="button"
-      class="bar"
-      aria-expanded={open}
-      aria-controls="{uid}-items"
-      aria-label="{label}: {done} of {total} done"
-      onclick={() => {
-        open = !open;
-        ontoggle?.(open);
-      }}
-    >
-      <ProgressCount {done} {total} {label} format="long" width="fill" />
-      <svg class="chevron" class:open viewBox="0 0 16 16" aria-hidden="true">
-        <path d="M6 4l4 4-4 4" />
-      </svg>
-    </button>
-    {#if open}
-      <ul id="{uid}-items" class="items" aria-label={label}>
-        {@render children()}
-      </ul>
-    {/if}
+    <Collapsible.Root bind:open onOpenChange={(next) => ontoggle?.(next)}>
+      <Collapsible.Trigger>
+        {#snippet child({ props })}
+          <button
+            {...props}
+            class="bar"
+            aria-label="{label}: {done} of {total} done"
+          >
+            <ProgressCount {done} {total} {label} format="long" width="fill" />
+            <svg
+              class="chevron"
+              class:open
+              viewBox="0 0 16 16"
+              aria-hidden="true"
+            >
+              <path d="M6 4l4 4-4 4" />
+            </svg>
+          </button>
+        {/snippet}
+      </Collapsible.Trigger>
+      <Collapsible.Content>
+        {#snippet child({ props, open: shown })}
+          {#if shown}
+            <ul {...props} class="items" aria-label={label}>
+              {@render children()}
+            </ul>
+          {/if}
+        {/snippet}
+      </Collapsible.Content>
+    </Collapsible.Root>
   {:else}
     <div class="bar">
       <ProgressCount {done} {total} {label} format="long" width="fill" />
