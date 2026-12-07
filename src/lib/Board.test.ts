@@ -1,10 +1,19 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import BoardHarness from "./fixtures/BoardHarness.svelte";
 
 const cardEl = (name: string) =>
   screen.getByText(name).closest<HTMLElement>("[data-card]")!;
+
+// The drag test hit-tests columns by their boxes. Give it jsdom's own empty
+// boxes instead of the small default box test-setup.ts gives floating layers.
+beforeEach(() => {
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(
+    () => new DOMRect(),
+  );
+});
+afterEach(() => vi.restoreAllMocks());
 
 describe("Board", () => {
   it("draws columns with titles, counts and empty states", () => {
