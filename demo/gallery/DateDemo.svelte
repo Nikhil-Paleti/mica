@@ -8,7 +8,7 @@
 
 <Section
   title="DateField and TimeField"
-  note="Times read “9”, “930” or “9:30 pm”; arrows step 15 minutes."
+  note="Type each part of a time: hour, minutes, then A or P. Arrows on the minutes step 15."
 >
   <div class="v3-row" style="align-items: end">
     <div style="width: 200px">

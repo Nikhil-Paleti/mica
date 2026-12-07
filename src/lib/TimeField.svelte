@@ -1,19 +1,24 @@
 <script lang="ts">
-  import { addMinutes, formatTime, parseTime } from "./dates";
+  import { Time } from "@internationalized/date";
+  import { TimeField } from "bits-ui";
+  import { addMinutes } from "./dates";
 
   interface Props {
     /** "HH:MM", 24-hour, or undefined. Bindable. */
     value?: string;
     /** What the time is ("Start"). Names the field. */
     label: string;
-    /** Show 9:30 PM (default) or 21:30. Typing accepts both. */
+    /** Show 9:30 PM (default) or 21:30. */
     hour12?: boolean;
-    /** Minutes the arrow keys move by. */
+    /** Minutes the arrow keys move the minutes by. */
     step?: number;
-    placeholder?: string;
     disabled?: boolean;
+    required?: boolean;
+    /** Submitted with a form under `name`, as "HH:MM:SS". */
+    name?: string;
     size?: "sm" | "md" | "lg";
     onchange?: (value: string | undefined) => void;
+    /** Goes on the field's group, e.g. for a `Field` label. */
     id?: string;
     class?: string;
   }
@@ -23,97 +28,106 @@
     label,
     hour12 = true,
     step = 15,
-    placeholder,
     disabled = false,
+    required,
+    name,
     size = "md",
     onchange,
     id,
     class: className = "",
   }: Props = $props();
 
-  let text = $state("");
-  let editing = $state(false);
-  let invalid = $state(false);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  const toTime = (hhmm: string | undefined) => {
+    if (!hhmm) return undefined;
+    const [h, m] = hhmm.split(":").map(Number) as [number, number];
+    return new Time(h, m);
+  };
+  const time = $derived(toTime(value));
 
-  const shown = $derived(
-    editing ? text : value ? formatTime(value, hour12) : "",
-  );
-
-  function commit() {
-    editing = false;
-    const raw = text.trim();
-    if (!raw) {
-      invalid = false;
-      if (value !== undefined) {
-        value = undefined;
-        onchange?.(undefined);
-      }
-      return;
-    }
-    const parsed = parseTime(raw);
-    invalid = !parsed;
-    if (parsed && parsed !== value) {
-      value = parsed;
-      onchange?.(parsed);
-    }
+  function set(next: string | undefined) {
+    if (next === value) return;
+    value = next;
+    onchange?.(next);
   }
 
-  function onKey(event: KeyboardEvent) {
-    if (event.key === "ArrowUp" || event.key === "ArrowDown") {
+  /** Arrows on the minutes move by `step`; other keys are Bits UI's. */
+  function onSegmentKey(
+    event: KeyboardEvent,
+    part: string,
+    handler: ((e: KeyboardEvent) => void) | undefined,
+  ) {
+    // Keys typed into the field belong to it, not to app shortcuts.
+    if (
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.altKey &&
+      event.key !== "Tab"
+    )
+      event.stopPropagation();
+    if (
+      part === "minute" &&
+      step > 1 &&
+      (event.key === "ArrowUp" || event.key === "ArrowDown")
+    ) {
       event.preventDefault();
-      const from = (editing && parseTime(text)) || value || "09:00";
-      const next = addMinutes(from, event.key === "ArrowUp" ? step : -step);
-      editing = false;
-      invalid = false;
-      value = next;
-      onchange?.(next);
-    } else if (event.key === "Enter") {
-      commit();
-    } else if (event.key === "Escape" && editing) {
-      event.preventDefault();
-      editing = false;
-      invalid = false;
+      set(addMinutes(value ?? "09:00", event.key === "ArrowUp" ? step : -step));
+      return;
     }
+    handler?.(event);
   }
 </script>
 
-<span class="time {size} {className}" class:invalid>
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
-  >
-    <circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" />
-  </svg>
-  <input
-    {id}
-    type="text"
-    inputmode="text"
-    aria-label={label}
-    aria-invalid={invalid || undefined}
-    placeholder={placeholder ?? (hour12 ? "9:00 AM" : "09:00")}
-    autocomplete="off"
-    spellcheck="false"
-    {disabled}
-    value={shown}
-    oninput={(event) => {
-      editing = true;
-      text = event.currentTarget.value;
-    }}
-    onfocus={(event) => {
-      text = event.currentTarget.value;
-      event.currentTarget.select();
-    }}
-    onblur={commit}
-    onkeydown={onKey}
-  />
-</span>
+<TimeField.Root
+  value={time}
+  onValueChange={(next) =>
+    set(next ? `${pad(next.hour)}:${pad(next.minute)}` : undefined)}
+  hourCycle={hour12 ? 12 : 24}
+  granularity="minute"
+  {disabled}
+  {required}
+>
+  <TimeField.Input {name}>
+    {#snippet child({ props, segments })}
+      <div {...props} {id} aria-label={label} class="time {size} {className}">
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" />
+        </svg>
+        <span class="segments">
+          {#each segments as { part, value: text }, index (index)}
+            <TimeField.Segment {part}>
+              {#snippet child({ props })}
+                <span
+                  {...props}
+                  class="segment {part}"
+                  onkeydown={(event) =>
+                    onSegmentKey(
+                      event,
+                      part,
+                      props.onkeydown as
+                        ((e: KeyboardEvent) => void) | undefined,
+                    )}
+                >
+                  {text}
+                </span>
+              {/snippet}
+            </TimeField.Segment>
+          {/each}
+        </span>
+      </div>
+    {/snippet}
+  </TimeField.Input>
+</TimeField.Root>
 
 <style>
   .time {
@@ -152,32 +166,45 @@
     border-color: var(--mica-accent);
     box-shadow: 0 0 0 3px var(--mica-accent-soft);
   }
-  .invalid,
-  .invalid:focus-within {
+  .time[data-invalid] {
     border-color: var(--mica-danger-solid);
-    box-shadow: 0 0 0 3px var(--mica-danger-soft);
   }
-  .time:has(input:disabled) {
+  .time[data-disabled] {
     opacity: var(--mica-disabled-opacity);
+    cursor: not-allowed;
   }
-  input {
+  .segments {
+    display: flex;
     flex: 1;
+    align-items: center;
     min-width: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
     font-family: var(--mica-font-sans);
     font-variant-numeric: tabular-nums;
-    outline: none;
   }
-  input::placeholder {
+  .segment {
+    padding: 1px 2px;
+    border-radius: var(--mica-radius-xs);
+    outline: none;
+    caret-color: transparent;
+  }
+  .segment[data-segment="literal"] {
+    padding: 0;
     color: var(--mica-text-3);
+  }
+  .segment[data-segment="dayPeriod"] {
+    margin-left: 2px;
+  }
+  .segment[aria-valuetext="Empty"],
+  .segment[data-placeholder] {
+    color: var(--mica-text-3);
+  }
+  .segment:focus {
+    background: var(--mica-accent-soft);
+    color: var(--mica-accent-text);
   }
   /* iOS zooms the page into fields with text under 16px. */
   @media (pointer: coarse) {
-    input {
+    .segments {
       font-size: max(var(--mica-font-size-touch), 1em);
     }
   }
