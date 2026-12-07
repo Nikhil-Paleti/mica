@@ -1,0 +1,45 @@
+import { render, screen } from "@testing-library/svelte";
+import userEvent from "@testing-library/user-event";
+import { createRawSnippet } from "svelte";
+import { describe, expect, it, vi } from "vitest";
+import PageHeader from "./PageHeader.svelte";
+import Subhead from "./Subhead.svelte";
+
+describe("PageHeader", () => {
+  it("shows the title as an h1 with no breadcrumb", () => {
+    render(PageHeader, { props: { title: "All tasks" } });
+    expect(screen.getByRole("heading", { level: 1, name: "All tasks" }));
+    expect(screen.queryByRole("navigation")).toBeNull();
+  });
+
+  it("puts a breadcrumb before the title, marked as the current page", async () => {
+    const onclick = vi.fn();
+    render(PageHeader, {
+      props: {
+        title: "slate v1",
+        breadcrumb: [{ label: "Projects", onclick }, { label: "Work" }],
+        actions: createRawSnippet(() => ({
+          render: () => `<button>New task</button>`,
+        })),
+      },
+    });
+    const nav = screen.getByRole("navigation", { name: "Breadcrumb" });
+    const items = nav.querySelectorAll("li");
+    expect(items).toHaveLength(3);
+    expect(items[2]).toHaveAttribute("aria-current", "page");
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Projects" }));
+    expect(onclick).toHaveBeenCalledOnce();
+    expect(screen.getByRole("button", { name: "New task" })).toBeTruthy();
+  });
+});
+
+describe("Subhead", () => {
+  it("is a heading with a count", () => {
+    render(Subhead, { props: { title: "Due this week", count: 4, level: 3 } });
+    expect(
+      screen.getByRole("heading", { level: 3, name: /Due this week\s*4/ }),
+    ).toBeTruthy();
+  });
+});

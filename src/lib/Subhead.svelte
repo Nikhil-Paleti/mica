@@ -1,0 +1,60 @@
+<script lang="ts">
+  import type { Snippet } from "svelte";
+
+  interface Props {
+    /** The section's name, sentence case: "Due this week". */
+    title: string;
+    /** A count after the title. */
+    count?: number;
+    /** Small actions on the right (a ghost button, a menu). */
+    actions?: Snippet;
+    /** Heading level for the outline. Default 2. */
+    level?: 2 | 3 | 4;
+    class?: string;
+  }
+
+  let {
+    title,
+    count,
+    actions,
+    level = 2,
+    class: className = "",
+  }: Props = $props();
+</script>
+
+<div class="subhead {className}">
+  <svelte:element this={`h${level}`} class="title">
+    {title}{#if count !== undefined}<span class="count">{count}</span>{/if}
+  </svelte:element>
+  {#if actions}<div class="actions">{@render actions()}</div>{/if}
+</div>
+
+<style>
+  .subhead {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--mica-space-3);
+    min-height: var(--mica-control-sm);
+  }
+  .title {
+    display: flex;
+    align-items: baseline;
+    gap: var(--mica-space-2);
+    min-width: 0;
+    margin: 0;
+    color: var(--mica-text-2);
+    font: var(--mica-type-label);
+    font-size: var(--mica-font-size-sm);
+    letter-spacing: var(--mica-tracking-normal);
+  }
+  .count {
+    color: var(--mica-text-3);
+    font-weight: var(--mica-weight-regular);
+    font-variant-numeric: tabular-nums;
+  }
+  .actions {
+    display: flex;
+    gap: var(--mica-space-1);
+  }
+</style>

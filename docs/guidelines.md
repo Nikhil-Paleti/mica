@@ -91,6 +91,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Segmented controls: two to five options that switch a view in place. More options, or ones that change data, use a `Select`.
 - Status and priority: always drawn with `StatusIcon` and `PriorityIcon`, so the same state looks the same in every app. Pass `label=""` when the name is written next to the icon.
 - Empty states: say what goes here and offer the same "New X" as the page header. See [interaction patterns](patterns.md#empty-states).
+- Page headers: every page starts with a `PageHeader` holding its one `h1`; groups inside use `Subhead`. Actions order: view controls, then More, then the page's "New X" last.
 
 ## Layout
 
