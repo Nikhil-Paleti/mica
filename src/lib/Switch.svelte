@@ -1,10 +1,11 @@
 <script lang="ts">
+  import { Switch } from "bits-ui";
   import type { Snippet } from "svelte";
-  import type { HTMLInputAttributes } from "svelte/elements";
+  import type { HTMLButtonAttributes } from "svelte/elements";
 
   type Props = Omit<
-    HTMLInputAttributes,
-    "type" | "checked" | "role" | "size" | "children" | "class"
+    HTMLButtonAttributes,
+    "type" | "role" | "value" | "children" | "class" | "onchange"
   > & {
     /** On or off. Bindable. */
     checked?: boolean;
@@ -13,6 +14,12 @@
     /** One line under the label. */
     description?: string;
     size?: "sm" | "md";
+    /** Submitted with a form under `name` when on. */
+    name?: string;
+    value?: string;
+    required?: boolean;
+    /** Called with the new state after a click or Space. */
+    onchange?: (checked: boolean) => void;
     class?: string;
   };
 
@@ -21,6 +28,11 @@
     children,
     description,
     size = "md",
+    name,
+    value,
+    required,
+    disabled,
+    onchange,
     class: className = "",
     ...rest
   }: Props = $props();
@@ -37,15 +49,30 @@
       {/if}
     </span>
   {/if}
-  <input
-    type="checkbox"
-    role="switch"
-    aria-labelledby={children ? `${uid}-label` : undefined}
-    aria-describedby={description ? `${uid}-description` : undefined}
-    {...rest}
+  <Switch.Root
     bind:checked
-  />
-  <span class="track" aria-hidden="true"><span class="thumb"></span></span>
+    onCheckedChange={(next) => onchange?.(next)}
+    {name}
+    {value}
+    {required}
+    disabled={disabled ?? false}
+  >
+    {#snippet child({ props })}
+      <button
+        aria-labelledby={children ? `${uid}-label` : undefined}
+        aria-describedby={description ? `${uid}-description` : undefined}
+        {...rest}
+        {...props}
+        class="track"
+      >
+        <Switch.Thumb>
+          {#snippet child({ props })}
+            <span {...props} class="thumb"></span>
+          {/snippet}
+        </Switch.Thumb>
+      </button>
+    {/snippet}
+  </Switch.Root>
 </label>
 
 <style>
@@ -67,64 +94,60 @@
     color: var(--mica-text-2);
     font: var(--mica-type-small);
   }
-  input {
-    position: absolute;
-    right: 0;
-    width: 32px;
-    height: 20px;
-    margin: 0;
-    opacity: 0;
-    cursor: inherit;
-  }
   .track {
     display: flex;
     flex: none;
     align-items: center;
-    width: 32px;
-    height: 20px;
-    padding: 2px;
+    width: 40px;
+    height: 24px;
+    margin: 0;
+    padding: 0 2px;
+    border: 0;
     border-radius: var(--mica-radius-full);
-    background: var(--mica-gray-6);
+    background: color-mix(in srgb, var(--mica-text) 12%, transparent);
+    box-shadow: var(--mica-shadow-mini-inset);
+    cursor: inherit;
     transition: background-color var(--mica-duration-base) var(--mica-ease);
   }
   .thumb {
-    width: 16px;
-    height: 16px;
+    display: block;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
-    background: #ffffff;
-    box-shadow: var(--mica-shadow-sm);
+    background: light-dark(#ffffff, var(--mica-gray-12));
+    box-shadow: var(--mica-shadow-mini);
     transition: transform var(--mica-duration-base) var(--mica-ease);
   }
-  .sm input,
   .sm .track {
-    width: 26px;
-    height: 16px;
+    width: 32px;
+    height: 20px;
   }
   .sm .thumb {
-    width: 12px;
-    height: 12px;
+    width: 16px;
+    height: 16px;
   }
   .sm {
     font: var(--mica-type-small);
   }
-  .switch:hover input:not(:disabled, :checked) + .track {
-    background: var(--mica-gray-7);
+  .switch:hover .track:not(:disabled, [data-state="checked"]) {
+    background: color-mix(in srgb, var(--mica-text) 18%, transparent);
   }
-  input:checked + .track {
+  .track[data-state="checked"] {
     background: var(--mica-accent);
+    box-shadow: none;
   }
-  input:checked + .track .thumb {
+  .thumb[data-state="checked"] {
     background: var(--mica-on-accent);
+    transform: translateX(16px);
+  }
+  .sm .thumb[data-state="checked"] {
     transform: translateX(12px);
   }
-  .sm input:checked + .track .thumb {
-    transform: translateX(10px);
-  }
-  input:focus-visible + .track {
+  .track:focus-visible {
     outline: var(--mica-focus-outline);
     outline-offset: var(--mica-focus-offset);
   }
-  .switch:has(input:disabled) {
+  .switch:has(.track:disabled) {
     opacity: var(--mica-disabled-opacity);
     cursor: not-allowed;
   }

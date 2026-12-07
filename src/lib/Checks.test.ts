@@ -30,7 +30,7 @@ describe("Switch", () => {
     expect(sw).toHaveAccessibleDescription("Keeps a copy on this device");
     sw.focus();
     await userEvent.setup().keyboard(" ");
-    expect(sw).toBeChecked();
+    expect(sw).toHaveAttribute("aria-checked", "true");
     expect(screen.getByText(/sync true/)).toBeTruthy();
   });
 
