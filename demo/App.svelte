@@ -10,6 +10,7 @@
     type SelectOption,
   } from "../src";
   import StatusRing from "./StatusRing.svelte";
+  import KbdDemo from "./v3/KbdDemo.svelte";
 
   type Theme = "system" | "light" | "dark";
   let theme: Theme = $state("system");
@@ -458,6 +459,7 @@ const ids = ["WRK-41", "WRK-42"];</code
       </Panel>
     </div>
   </section>
+  <KbdDemo />
 </main>
 
 <style>

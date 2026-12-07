@@ -1,0 +1,20 @@
+import { render } from "@testing-library/svelte";
+import { describe, expect, it } from "vitest";
+import Kbd from "./Kbd.svelte";
+
+describe("Kbd", () => {
+  it("draws one cap per key and reads them as words", () => {
+    const { container } = render(Kbd, { props: { keys: ["⌘", "⇧", "K"] } });
+    const kbd = container.querySelector("kbd")!;
+    expect(kbd.querySelectorAll(".cap")).toHaveLength(3);
+    expect(kbd).toHaveAttribute("aria-label", "Command Shift K");
+  });
+
+  it("takes a single key and a variant", () => {
+    const { container } = render(Kbd, {
+      props: { keys: "C", variant: "outline", size: "md" },
+    });
+    expect(container.querySelector("kbd")).toHaveClass("outline", "md");
+    expect(container.querySelector(".cap")).toHaveTextContent("C");
+  });
+});
