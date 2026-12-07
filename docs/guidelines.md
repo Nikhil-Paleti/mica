@@ -104,6 +104,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Markdown and other text you don't control: put it in `class="mica-prose"` from `mica/prose.css` rather than styling elements by hand.
 - Year grid: a year at a glance for habits and streaks. Every day has a name for screen readers ("Mon, Dec 7, 2026: done").
 - Running timer: one `TimerBar` where the person will see it (top of the sidebar, above the tab bar on phones), never more than one.
+- Counts with a bar: `ProgressCount` for how many of a few things are done (sub-tasks, checklist items). Short form on list rows, long form on cards and in panels.
 
 ## Layout
 

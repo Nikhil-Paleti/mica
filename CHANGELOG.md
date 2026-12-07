@@ -26,6 +26,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `prose.css`: styles for rendered Markdown inside `class="mica-prose"` (headings, lists, task lists, code, quotes, tables), at zero specificity, with a `small` size. Import it as `mica/prose.css`. Tests now check that every component uses only tokens that exist.
 - `YearGrid`: a year of days as small squares (not done, partly, done, skipped), with month labels, today outlined, weeks starting Monday or Sunday, and clickable days you can move between with the arrow keys.
 - `TimerBar`: the running timer, with a live dot, what's being timed, a clock that ticks every second and a stop button. `formatClock()` formats elapsed time.
+- `ProgressCount`: a small bar with the count beside it, short ("1/3") or long ("1 of 3 done"), that turns green when everything is done.
 
 ## 0.2.0
 
