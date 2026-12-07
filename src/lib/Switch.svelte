@@ -114,6 +114,7 @@
     background: var(--mica-accent);
   }
   input:checked + .track .thumb {
+    background: var(--mica-on-accent);
     transform: translateX(12px);
   }
   .sm input:checked + .track .thumb {

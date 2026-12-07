@@ -105,12 +105,17 @@ body {
   tab-size: 2;
 }
 :where(kbd) {
-  padding: 2px 5px;
+  display: inline-block;
+  min-width: 20px;
+  padding: 3px 5px;
+  border: var(--mica-line-width) solid var(--mica-line);
   border-radius: var(--mica-radius-xs);
-  background: var(--mica-press);
-  color: var(--mica-text-2);
+  background: var(--mica-surface);
+  box-shadow: var(--mica-shadow-kbd);
+  color: var(--mica-text-3);
   font: var(--mica-weight-medium) var(--mica-font-size-xs) /
     var(--mica-leading-none) var(--mica-font-sans);
+  text-align: center;
 }
 
 :where(hr) {
@@ -126,7 +131,8 @@ body {
 }
 
 ::selection {
-  background: var(--mica-accent-soft);
+  background: var(--mica-selection);
+  color: var(--mica-on-selection);
 }
 
 /*

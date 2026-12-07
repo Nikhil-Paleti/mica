@@ -27,19 +27,19 @@ mica sets all type. Apps import `mica/base.css` and use the roles; they never lo
 | ---------- | --------------------- | ------ | ------ | ----------- | --------------------------- |
 | Display    | `--mica-type-display` | 36     | 700    | 1.15        | Landing and sign-in screens |
 | Heading 1  | `--mica-type-h1`      | 28     | 600    | 1.15        | Page title, one per page    |
-| Heading 2  | `--mica-type-h2`      | 22     | 600    | 1.15        | Sections                    |
-| Heading 3  | `--mica-type-h3`      | 18     | 600    | 1.3         | Subsections, dialog titles  |
+| Heading 2  | `--mica-type-h2`      | 20     | 600    | 1.15        | Sections                    |
+| Heading 3  | `--mica-type-h3`      | 17     | 600    | 1.3         | Subsections, dialog titles  |
 | Heading 4  | `--mica-type-h4`      | 15     | 600    | 1.3         | Panel and card titles       |
 | Body large | `--mica-type-body-lg` | 15     | 400    | 1.6         | Reading: docs, long notes   |
-| Body       | `--mica-type-body`    | 13     | 400    | 1.45        | App text, the default       |
-| Label      | `--mica-type-label`   | 13     | 500    | 1.3         | Buttons, fields, menu items |
-| Small      | `--mica-type-small`   | 12     | 400    | 1.45        | Meta: dates, counts, IDs    |
-| Caption    | `--mica-type-caption` | 11     | 400    | 1.3         | Hints, kbd, tiny labels     |
+| Body       | `--mica-type-body`    | 14     | 400    | 1.45        | App text, the default       |
+| Label      | `--mica-type-label`   | 14     | 500    | 1.3         | Buttons, fields, menu items |
+| Small      | `--mica-type-small`   | 13     | 400    | 1.45        | Meta: dates, counts, IDs    |
+| Caption    | `--mica-type-caption` | 12     | 400    | 1.3         | Hints, kbd, tiny labels     |
 | Code       | `--mica-type-code`    | 0.92em | 400    | 1.45        | Code, IDs, keys             |
 
 - Letter spacing: `--mica-tracking-tighter` on display and h1, `--mica-tracking-tight` on h2 and h3, normal everywhere else. `--mica-tracking-wide` only for uppercase labels, which should be rare.
 - Weights: 400 text, 500 labels and buttons, 600 headings, 700 only for display. Nothing else.
-- The raw scale (`--mica-font-size-xs` to `-4xl`: 11, 12, 13, 15, 18, 22, 28, 36) is there for components; app code uses roles.
+- The raw scale (`--mica-font-size-xs` to `-4xl`: 12, 13, 14, 15, 17, 20, 28, 36) is there for components; app code uses roles.
 - `base.css` styles headings, paragraphs, links, `small`, `strong`, `code`, `pre`, `kbd` and `hr` with zero specificity, and removes their margins so layouts own spacing.
 - Numbers in tables and counts use `font-variant-numeric: tabular-nums`.
 - Headings use `text-wrap: balance`, paragraphs `pretty`. Keep reading text under about 70 characters a line.
@@ -53,12 +53,15 @@ mica sets all type. Apps import `mica/base.css` and use the roles; they never lo
 
 ## Color
 
-- Grays do almost everything. Steps 1-2 backgrounds, 3-5 fills, 6-8 lines, 9-12 text.
-- Blue (`--mica-accent`) marks the primary action, selection and focus. One primary button per view.
+- Grays do almost everything. Steps 1-2 backgrounds, 3-5 fills, 6-8 lines, 9-12 text. The look follows bits-ui.com: neutral zinc grays, near-black on white and near-white on near-black.
+- The accent is monochrome: `--mica-accent` is near-black in light and near-white in dark, with `--mica-on-accent` (the page color) on top. It marks the primary action, checked controls, the current item and focus. One primary button per view. Color comes only from state and labels.
+- Lines (`--mica-line`, `-strong`, `-hover`) are see-through, so they read the same on any surface: `line` for cards, dividers and floating layers, `strong` for field and control borders, `hover` for a field under the pointer.
+- Highlighted items in menus, selects and lists fill with `--mica-hover`; pressed or on items with `--mica-press`.
 - Red, green and amber mean state only (danger, done, warning), never decoration.
 - Each state has four shades: the plain token for icons, `-solid` for filled badges and buttons, `-text` for words on the page, `-soft` for a tinted background behind them. Amber is light, so text on `--mica-warn-solid` uses `--mica-on-warn`.
 - Labels (tags, projects, avatars) pick from nine hues: `--mica-label-gray`, `red`, `orange`, `amber`, `green`, `teal`, `blue`, `purple`, `pink`. Show a label as a dot in the hue on its `-soft` background, with normal text color, so it stays readable in both themes. Label hues never mean state.
 - Prefer a thin line (`--mica-line`) to a shadow to separate things.
+- Selected text is `--mica-selection`, a pale yellow with black text.
 
 ## Layers
 
@@ -67,9 +70,9 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - A docked sidebar sits in the page and needs no layer; `--mica-z-sidebar` is for a sidebar that slides over content on narrow screens.
 - Tooltips are the top layer so they can explain anything, including a toast or an open menu.
 
-- Page and panels are solid. Content never sits on glass, so nothing bleeds through.
-- Glass (`--mica-glass` + `--mica-glass-filter`) is only for floating layers: menus, selects, popovers, the command palette, toasts.
-- Shadows come in three steps: `--mica-shadow-sm` for a control or card lifted off the page (rare; prefer a line), `--mica-shadow` for floating layers, `--mica-shadow-lg` for dialogs and the command palette.
+- Page, panels and floating layers are solid, so nothing bleeds through.
+- Floating layers (menus, selects, popovers, the command palette, toasts) are solid `--mica-raised` with a `--mica-line` border and `--mica-shadow-popover`. The `--mica-glass*` tokens point at the same solid values; an app can set them back to a see-through color and a blur.
+- Shadows are short and flat, offset downwards: `--mica-shadow-mini` under buttons and controls, `--mica-shadow-mini-inset` in wells (a switch track, a tab list), `--mica-shadow-card` under cards, `--mica-shadow-kbd` under key caps, `--mica-shadow-popover` under floating layers and dialogs. `--mica-shadow-sm`, `--mica-shadow` and `--mica-shadow-lg` are the older names for mini, popover and popover.
 - Lines are `--mica-line-width` (1px). `--mica-line-width-strong` (2px) marks a selected or dragged item, never decoration.
 - Dialogs sit on `--mica-scrim` with a solid `--mica-raised` surface.
 - Floating layers render at the top level (fixed position) so a parent's overflow can't clip them.
@@ -82,7 +85,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Buttons: one `primary` per view, for the main action. `secondary` for the rest, `ghost` in toolbars and headers, `danger` only for an action that destroys something. Labels are verbs ("Save", "Delete issue"), not "OK". While an action runs, use `loading` rather than disabling, so the label and width stay. Icon-only buttons are `ghost` with a `label`.
 - Text fields: always have a label, shown above the field; hide it only where the field's job is obvious (a search box with an icon). Placeholders show an example, never the label. Other controls get the same visible label: `showLabel` on `Select`, `DateField` and `SegmentedControl`, or a `Field` around anything else (`mode="group"` for a row of toggle buttons or checkboxes, `inline` for properties panels and settings rows). Help text sits under the field; an error replaces it, says what to do ("Add a title"), and appears after the person leaves the field or submits, not while they type the first letter. On touch screens typed text is 16px (`--mica-font-size-touch`), whatever the field's size, because iOS zooms the page into anything smaller; mica components and `base.css` do this already.
 - Highlighted text: when an app has its own short syntax in a field (labels, mentions, priorities, dates), pass `highlight` to `TextField` so each part shows in its colour as it is typed. The app owns the syntax and passes patterns to `findMarks()`; use a label hue per kind, the same hue the thing has elsewhere in the app. Marks are colour only, so say the syntax somewhere too (a hint under the field or in the empty state).
-- Dialogs: only for a short task or a decision that has to happen before going on. Anything people read alongside their work goes in a Panel, docked beside the content when there is room (from `lg`), otherwise in a `Sheet` that slides over it. On phones a Sheet is the whole screen. Use `modal={false}` when the list behind should stay usable. Widths 400 / 520 / 720 px (`--mica-dialog-sm`, `-md`, `-lg`). The title says the task ("Edit WRK-41", "Delete WRK-41?"); footer buttons sit right, main action last, and a destructive confirmation names the thing and uses `danger`. A confirmation is an `alert` dialog: no close button, no closing by a click outside. Focus starts on the field marked `autofocus`, otherwise the dialog itself, and returns to what opened it.
+- Dialogs: only for a short task or a decision that has to happen before going on. Anything people read alongside their work goes in a Panel, docked beside the content when there is room (from `lg`), otherwise in a `Sheet` that slides over it. On phones a Sheet is the whole screen. Use `modal={false}` when the list behind should stay usable. Widths 400 / 490 / 720 px (`--mica-dialog-sm`, `-md`, `-lg`). The title says the task ("Edit WRK-41", "Delete WRK-41?"); footer buttons sit right, main action last, and a destructive confirmation names the thing and uses `danger`. A confirmation is an `alert` dialog: no close button, no closing by a click outside. Focus starts on the field marked `autofocus`, otherwise the dialog itself, and returns to what opened it.
 - Icons: 14 px next to small text, 16 px by default, 20 px in empty states and on touch (`--mica-icon-sm`, `-md`, `-lg`). Stroke icons use a 1.5 px stroke (`--mica-icon-stroke`) and `currentColor`. Draw them with `Icon` from mica's set; an icon only one app needs is added with `addIcons()` in the same style (24 px grid, strokes, no fills), never a second icon library. An app shows its own logo with `AppMark` (sidebar header, sign-in page, tab icon art), so every app's mark sits on the same tile shape.
 - Keyboard hints: draw keys with `Kbd`, one cap per key, using the platform's symbols (⌘ ⇧ ⌥ on Apple devices, Ctrl elsewhere). `solid` inside menus and buttons, `outline` in running text.
 - Menus: actions first, destructive ones last after a separator. View options that are on or off are checkable items (`checked`), with `keepOpen` so several can change at once; one-of-a-set choices (sort order) are `radio` items. Shortcuts go in `keys`, never typed into the label.
@@ -97,7 +100,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Empty states: say what goes here and offer the same "New X" as the page header. See [interaction patterns](patterns.md#empty-states).
 - Page headers: every page starts with a `PageHeader` holding its one `h1`; groups inside use `Subhead`. Actions order: view controls, then More, then the page's "New X" last.
 - Sidebar: the app's places in `NavSection`s, with one global "New" in its header. Counts show only what waits on the person. Below 760 px use `overlay`, opened from the header.
-- Tab bar: on phones, the four or five most used places. It floats over content in glass, so leave room for it at the bottom of scrolling pages.
+- Tab bar: on phones, the four or five most used places. It floats over content, so leave room for it at the bottom of scrolling pages.
 - Lists: rows are `ListRow`s inside a `ListGroup`. The whole row opens the item; controls in the leading and end slots (a checkbox, a menu) work on their own. The row that is open now (in a side panel, or the page you are on) is `current`: a soft accent fill with a bar on the left. `selected` is the fill alone, for the keyboard row and rows picked for a bulk action. Put app ids on rows as `data-*` attributes, not in classes.
 - Boards: every drag has a keyboard way too (Shift+arrows on the focused card). The app owns the data: `onmove` tells it where the card went. On touch screens the board scrolls and a tap opens a card, so give cards a `DragHandle` when people should move them by touch. Controls inside a card keep their own clicks and keys.
 - Toasts: confirm what happened out of view, offer "Undo" instead of asking first, and keep failures (`problem`) until dismissed. One `Toaster` per app.
@@ -119,21 +122,23 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Reading text stays within `--mica-content-width` (720 px); whole pages within `--mica-page-width` (1200 px).
 - Breakpoints, as min-widths: `sm` 640px, `md` 900px, `lg` 1200px. CSS variables can't be used in `@media`, so write these numbers in stylesheets, and use `breakpoints` or `media("md")` from mica in code.
 - Below `sm`: one column, and the sidebar slides over the page. From `md`: the sidebar docks. From `lg`: a side panel can sit next to the content.
-- Radius: 6-7 for controls, 10 for menus and selects, 12 for panels, 14 for dialogs and the palette.
+- Radius: 5 for items inside menus and lists (`--mica-radius-xs`), 6 for checkboxes and small controls (`-sm`), 9 for buttons and fields (`-md`), 10 for large fields and toggle groups (`-lg`), 12 for menus, selects and popovers (`-xl`), 16 for cards and panels (`-2xl`), 20 for dialogs (`-3xl`).
+- Sizes: controls 32 / 40 / 48 px (`--mica-control-sm`, `-md`, `-lg`), menu, select and list items 40 px (`--mica-row`).
 - Show the shortcut next to the action, right aligned, in `--mica-text-2`.
 - Disabled: a whole control fades to `--mica-disabled-opacity` and shows a not-allowed cursor; an item inside a menu or list keeps full opacity and uses `--mica-text-disabled`. Prefer hiding an action that can never apply to showing it disabled.
 - Headers wrap before they overlap. A long title truncates; actions never cover each other.
 
 ## Motion
 
-- Short and quiet: 100 ms (`--mica-duration-fast`) for hover and press, 160 ms (`-base`) for menus and popovers, 240 ms (`-slow`) for dialogs, sheets and sidebars sliding in.
+- Short and quiet: 100 ms (`--mica-duration-fast`) for hover and press, 150 ms (`-base`) for menus and popovers, 200 ms (`-slow`) for dialogs, sheets, accordions and sidebars sliding in.
+- Floating layers and dialogs fade in from `--mica-enter-scale` (95%); pressed buttons shrink to `--mica-press-scale` (98%).
 - Easing: `--mica-ease` for hover, press and small moves; `--mica-ease-out` for things arriving; `--mica-ease-in` for things leaving, which should also be a little faster than they arrived.
 - Animate opacity and transform only.
 - Respect reduced motion; the tokens set durations to 0 for it.
 
 ## Accessibility
 
-- Every interactive element is reachable by keyboard and shows `:focus-visible`.
+- Every interactive element is reachable by keyboard and shows `:focus-visible`: a 2px ring in the text color, 2px off the control (`--mica-focus-outline`, or `--mica-focus-ring` as a box-shadow). Fields show focus with a `--mica-line-hover` border and the soft `--mica-focus-field` halo instead.
 - Menus and selects follow the WAI-ARIA patterns: arrows move, Enter picks, Escape closes and returns focus.
 - An open layer owns the keyboard: the keys it handles, typeahead and search typing included, never reach the app's single-key shortcuts. Chords with Cmd, Ctrl or Alt still reach the app. Custom layers get this from `containKeys`. An open Dialog keeps all its keys from the app's shortcuts on `document` and `window`, while key handlers on elements inside it still work.
 - Icon-only buttons get an `aria-label`.
