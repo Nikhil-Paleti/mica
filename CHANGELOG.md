@@ -5,6 +5,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 ## 0.3.0 (unreleased)
 
 - Guidelines: [interaction patterns](docs/patterns.md) for creating things (one global New menu, C, "New X" in headers and empty states, quick-add first), navigation, page headers, empty states, confirmations and undo, and shared keyboard shortcuts.
+- `Kbd`: keyboard keys drawn as caps (`["⌘", "K"]`), solid or outline, sm/md, read aloud as words ("Command K").
 
 ## 0.2.0
 

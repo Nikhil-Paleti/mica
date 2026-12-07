@@ -83,6 +83,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Text fields: always have a label, shown above the field; hide it only where the field's job is obvious (a search box with an icon). Placeholders show an example, never the label. Help text sits under the field; an error replaces it, says what to do ("Add a title"), and appears after the person leaves the field or submits, not while they type the first letter.
 - Dialogs: only for a short task or a decision that has to happen before going on. Anything people read alongside their work goes in a Panel. Widths 400 / 520 / 720 px (`--mica-dialog-sm`, `-md`, `-lg`). The title says the task ("Edit WRK-41", "Delete WRK-41?"); footer buttons sit right, main action last, and a destructive confirmation names the thing and uses `danger`. A confirmation is an `alert` dialog: no close button, no closing by a click outside. Focus starts on the field marked `autofocus`, otherwise the dialog itself, and returns to what opened it.
 - Icons: 14 px next to small text, 16 px by default, 20 px in empty states and on touch (`--mica-icon-sm`, `-md`, `-lg`). Stroke icons use a 1.5 px stroke (`--mica-icon-stroke`) and `currentColor`.
+- Keyboard hints: draw keys with `Kbd`, one cap per key, using the platform's symbols (⌘ ⇧ ⌥ on Apple devices, Ctrl elsewhere). `solid` inside menus and buttons, `outline` in running text.
 
 ## Layout
 
