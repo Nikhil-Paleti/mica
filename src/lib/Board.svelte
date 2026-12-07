@@ -14,6 +14,7 @@
 
 <script lang="ts" generics="T">
   import type { Snippet } from "svelte";
+  import Sortable from "sortablejs";
 
   interface Props {
     columns: BoardColumn<T>[];
@@ -57,22 +58,12 @@
 
   const uid = $props.id();
 
-  interface Drag {
-    id: string;
-    x: number;
-    y: number;
-    dx: number;
-    dy: number;
-    active: boolean;
-    over: string | null;
-    index: number;
-  }
-
-  let drag: Drag | null = $state(null);
+  /** The card being dragged, by id, and the column it is over. */
+  let dragging: string | null = $state(null);
+  let over: string | null = $state(null);
   /** True between the end of a real drag and the click that follows it. */
   let dragged = false;
   let said = $state("");
-  const columnEls: Record<string, HTMLElement> = {};
   let board: HTMLElement | undefined = $state();
 
   function find(itemId: string): { col: number; row: number } | null {
@@ -94,35 +85,6 @@
   const controls =
     "button, a[href], input, select, textarea, label, summary, [contenteditable], [data-no-drag]";
 
-  function down(event: PointerEvent, itemId: string) {
-    if (event.button !== 0) return;
-    const target = event.target as Element;
-    // A DragHandle drags with any pointer, touch included. Elsewhere touch
-    // scrolls the board and a tap opens the card; other controls in the card
-    // keep their own presses.
-    const handle = target.closest("[data-drag-handle]");
-    if (!handle) {
-      if (event.pointerType === "touch") return;
-      if (target.closest(controls)) return;
-    } else {
-      event.preventDefault();
-    }
-    drag = {
-      id: itemId,
-      x: event.clientX,
-      y: event.clientY,
-      dx: 0,
-      dy: 0,
-      active: false,
-      over: null,
-      index: 0,
-    };
-    window.addEventListener("pointermove", move);
-    window.addEventListener("pointerup", up, { once: true });
-    window.addEventListener("pointercancel", abort, { once: true });
-    window.addEventListener("keydown", cancel, true);
-  }
-
   /** A press on the card that didn't drag opens it: mouse, pen, touch or a click from assistive tech. */
   function click(event: MouseEvent, itemId: string) {
     if (dragged) return;
@@ -135,66 +97,97 @@
     if (at) onopen?.(columns[at.col]!.items[at.row]!);
   }
 
-  function move(event: PointerEvent) {
-    if (!drag) return;
-    drag.dx = event.clientX - drag.x;
-    drag.dy = event.clientY - drag.y;
-    if (!drag.active && Math.hypot(drag.dx, drag.dy) > 5) drag.active = true;
-    if (!drag.active) return;
-    const target = targetAt(event.clientX, event.clientY);
-    drag.over = target?.key ?? null;
-    drag.index = target?.index ?? 0;
-  }
+  /**
+   * Attachment: Sortable drags the cards of one column, and between columns.
+   * It moves the card's element while dragging; on drop the element goes
+   * back and the app moves the item through `onmove`, so Svelte stays the
+   * owner of the list.
+   */
+  function sortable(key: string) {
+    return (list: HTMLElement) => {
+      let home: { parent: Node; next: Node | null } | null = null;
+      let cancelled = false;
 
-  /** The column under the pointer and the place in it, counting the other cards. */
-  function targetAt(x: number, y: number) {
-    for (const [key, el] of Object.entries(columnEls)) {
-      const box = el.getBoundingClientRect();
-      if (x < box.left || x > box.right) continue;
-      const cards = [...el.querySelectorAll<HTMLElement>("[data-card]")].filter(
-        (c) => c.dataset.card !== drag?.id,
-      );
-      const index = cards.findIndex((c) => {
-        const b = c.getBoundingClientRect();
-        return y < b.top + b.height / 2;
+      function escape(event: KeyboardEvent) {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        event.stopPropagation();
+        cancelled = true;
+        // Sortable has no cancel: end the drag as a release would.
+        for (const type of ["pointerup", "mouseup", "touchend"])
+          list.ownerDocument.dispatchEvent(new Event(type, { bubbles: true }));
+      }
+
+      const instance = Sortable.create(list, {
+        group: uid,
+        draggable: "li.slot",
+        // Controls inside a card keep their presses; a DragHandle drags.
+        filter: (event) => {
+          const target = event.target as Element;
+          return (
+            !target.closest("[data-drag-handle]") && !!target.closest(controls)
+          );
+        },
+        preventOnFilter: false,
+        // On touch, a hold starts a drag, so a swipe still scrolls the
+        // board and a tap still opens the card.
+        delay: 180,
+        delayOnTouchOnly: true,
+        touchStartThreshold: 6,
+        forceFallback: true,
+        fallbackOnBody: true,
+        fallbackTolerance: 4,
+        animation: 160,
+        easing: "cubic-bezier(0.2, 0, 0, 1)",
+        ghostClass: "ghost",
+        chosenClass: "chosen",
+        fallbackClass: "flying",
+        onStart(event) {
+          home = {
+            parent: event.item.parentNode!,
+            next: event.item.nextSibling,
+          };
+          cancelled = false;
+          dragging = event.item.dataset.id ?? null;
+          over = key;
+          event.item.dataset.drop = dropTexts[key] ?? "";
+          window.addEventListener("keydown", escape, true);
+        },
+        onChange(event) {
+          const to = (event.to as HTMLElement).dataset.column ?? null;
+          over = to;
+          if (to) event.item.dataset.drop = dropTexts[to] ?? "";
+        },
+        onEnd(event) {
+          window.removeEventListener("keydown", escape, true);
+          const itemId = event.item.dataset.id;
+          const to = (event.to as HTMLElement).dataset.column;
+          const index = event.newDraggableIndex ?? 0;
+          const moved =
+            event.to !== event.from || index !== event.oldDraggableIndex;
+          // Put the element back where Svelte left it.
+          if (home) home.parent.insertBefore(event.item, home.next);
+          home = null;
+          dragging = null;
+          over = null;
+          // Swallow the click the browser sends after the drop.
+          dragged = true;
+          setTimeout(() => (dragged = false));
+          if (cancelled || !moved || !itemId || !to) return;
+          const at = find(itemId);
+          if (at) commit(columns[at.col]!.items[at.row]!, to, index);
+        },
       });
-      return { key, index: index === -1 ? cards.length : index };
-    }
-    return null;
+      return () => {
+        window.removeEventListener("keydown", escape, true);
+        instance.destroy();
+      };
+    };
   }
 
-  function up() {
-    stop();
-    const done = drag;
-    drag = null;
-    if (!done?.active) return;
-    // Swallow the click the browser sends after the drop.
-    dragged = true;
-    setTimeout(() => (dragged = false));
-    const at = find(done.id);
-    if (!at || !done.over) return;
-    commit(columns[at.col]!.items[at.row]!, done.over, done.index);
-  }
-
-  function abort() {
-    stop();
-    drag = null;
-  }
-
-  function cancel(event: KeyboardEvent) {
-    if (event.key !== "Escape") return;
-    event.stopPropagation();
-    event.preventDefault();
-    stop();
-    drag = null;
-  }
-
-  function stop() {
-    window.removeEventListener("pointermove", move);
-    window.removeEventListener("pointerup", up);
-    window.removeEventListener("pointercancel", abort);
-    window.removeEventListener("keydown", cancel, true);
-  }
+  const dropTexts = $derived(
+    Object.fromEntries(columns.map((column) => [column.key, dropText(column)])),
+  );
 
   function commit(item: T, to: string, index: number) {
     const column = columns.find((c) => c.key === to);
@@ -251,32 +244,19 @@
     const next = columns[col]?.items[row];
     if (next !== undefined) focusCard(id(next));
   }
-
-  /** Where the drop gap goes in a column, counting the dragged card if it's there. */
-  function gapAt(column: BoardColumn<T>): number {
-    if (!drag?.active || drag.over !== column.key) return -1;
-    let seen = 0;
-    for (let k = 0; k < column.items.length; k++) {
-      if (id(column.items[k]!) === drag.id) continue;
-      if (seen === drag.index) return k;
-      seen++;
-    }
-    return column.items.length;
-  }
 </script>
 
 <div
   bind:this={board}
   class="board {className}"
-  class:dragging={drag?.active}
+  class:dragging={dragging !== null}
   role="group"
   aria-label={label}
 >
   {#each columns as column (column.key)}
-    {@const gap = gapAt(column)}
     <section
       class="column"
-      class:over={drag?.active && drag.over === column.key}
+      class:over={dragging !== null && over === column.key}
       aria-labelledby="{uid}-{column.key}"
     >
       <header class="head">
@@ -287,26 +267,18 @@
             {@render columnAction(column)}
           </span>{/if}
       </header>
-      <ul class="cards" bind:this={columnEls[column.key]}>
+      <ul class="cards" data-column={column.key} {@attach sortable(column.key)}>
         {#each column.items as item, index (id(item))}
           {@const itemId = id(item)}
-          {@const isDragged = drag?.active && drag.id === itemId}
-          {#if index === gap}<li class="gap">{dropText(column)}</li>{/if}
-          <li
-            class="slot"
-            style:transform={isDragged
-              ? `translate(${drag?.dx}px, ${drag?.dy}px) rotate(1.5deg)`
-              : undefined}
-          >
+          {@const isDragged = dragging === itemId}
+          <li class="slot" data-id={itemId}>
             <div
               class="card"
               class:selected={selected === itemId}
-              class:lifted={isDragged}
               data-card={itemId}
               role="button"
               tabindex="0"
               aria-describedby="{uid}-how"
-              onpointerdown={(event) => down(event, itemId)}
               onclick={(event) => click(event, itemId)}
               onkeydown={(event) => onKey(event, itemId)}
             >
@@ -317,10 +289,7 @@
             </div>
           </li>
         {/each}
-        {#if gap === column.items.length}<li class="gap">
-            {dropText(column)}
-          </li>{/if}
-        {#if column.items.length === 0 && gap < 0 && empty}
+        {#if column.items.length === 0 && over !== column.key && empty}
           <li class="empty">{@render empty(column)}</li>
         {/if}
       </ul>
@@ -427,22 +396,35 @@
     border-color: var(--mica-accent);
     box-shadow: 0 0 0 1px var(--mica-accent);
   }
-  .card.lifted {
-    position: relative;
-    z-index: var(--mica-z-popover);
-    box-shadow: var(--mica-shadow);
-    cursor: grabbing;
-    opacity: 0.94;
-  }
-  .gap {
+  /* The card's place while it is dragged: a gap that names the column. */
+  .slot:global(.ghost) {
     display: grid;
     place-items: center;
     height: 44px;
+    overflow: hidden;
     border: var(--mica-line-width) dashed var(--mica-accent);
     border-radius: var(--mica-radius-lg);
     background: var(--mica-accent-soft);
+  }
+  .slot:global(.ghost) > .card {
+    display: none;
+  }
+  .slot:global(.ghost)::after {
+    content: attr(data-drop);
     color: var(--mica-accent-text);
     font: var(--mica-type-small);
+  }
+  /* The copy that follows the pointer. */
+  .slot:global(.flying) {
+    z-index: var(--mica-z-popover) !important;
+    list-style: none;
+    opacity: 1 !important;
+    pointer-events: none;
+  }
+  .slot:global(.flying) > .card {
+    box-shadow: var(--mica-shadow-popover);
+    cursor: grabbing;
+    transform: rotate(1.5deg);
   }
   .empty {
     display: flex;
