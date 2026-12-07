@@ -59,17 +59,17 @@
     border-radius: var(--mica-radius-xl);
     background: var(--mica-bg-subtle);
   }
-  .card :global(.v3-row) {
+  :global(.v3-row) {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--mica-space-4);
   }
-  .card :global(.v3-stack) {
+  :global(.v3-stack) {
     display: grid;
     gap: var(--mica-space-4);
   }
-  .card :global(.v3-muted) {
+  :global(.v3-muted) {
     color: var(--mica-text-3);
     font: var(--mica-type-small);
   }
