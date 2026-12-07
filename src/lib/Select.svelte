@@ -9,10 +9,10 @@
 </script>
 
 <script lang="ts" generics="T">
+  import { Command, Popover, Select } from "bits-ui";
   import type { Snippet } from "svelte";
   import Field from "./Field.svelte";
-  import { containKeys, follow, onPressOutside, portal } from "./floating";
-  import { edge, step, typeahead } from "./list";
+  import { layerRoot, themeHere } from "./floating";
 
   interface Props {
     options: SelectOption<T>[];
@@ -53,270 +53,350 @@
 
   const uid = $props.id();
   const triggerId = $derived(id ?? `${uid}-trigger`);
-  const listId = `${uid}-list`;
-  const optionId = (index: number) => `${uid}-option-${index}`;
 
   let open = $state(false);
   let query = $state("");
-  let active = $state(-1);
-  let trigger: HTMLButtonElement | undefined = $state();
-  let layer: HTMLDivElement | undefined = $state();
-  let list: HTMLDivElement | undefined = $state();
-  let search: HTMLInputElement | undefined = $state();
-  let typed = "";
-  let typedAt = 0;
+  /** Highlighted option in the searchable list, as Bits UI's Command value. */
+  let highlighted = $state("");
+  /** Opened with ArrowUp: start on the last option. */
+  let fromEnd = false;
+  /** Theme of the section it opened from, kept while it is open. */
+  let theme: string | undefined = $state();
+  $effect.pre(() => {
+    if (open) theme = themeHere();
+  });
 
-  const selected = $derived(options.find((o) => Object.is(o.value, value)));
-  const shown = $derived(
-    searchable && query
-      ? options.filter((o) =>
-          o.label.toLowerCase().includes(query.toLowerCase()),
-        )
-      : options,
+  // Bits UI works with string values; an option's index stands in for it.
+  const current = $derived(
+    options.findIndex((option) => Object.is(option.value, value)),
   );
-  const isDisabled = (index: number) => !!shown[index]?.disabled;
-
-  function show(at: "selected" | "last" = "selected") {
-    if (disabled) return;
-    query = "";
-    open = true;
-    const current = options.findIndex((o) => Object.is(o.value, value));
-    active =
-      at === "last"
-        ? edge(options.length, "last", isDisabled)
-        : current >= 0 && !options[current]?.disabled
-          ? current
-          : edge(options.length, "first", isDisabled);
-  }
-
-  function hide(refocus = true) {
-    open = false;
-    if (refocus) trigger?.focus();
-  }
+  const selected = $derived(current >= 0 ? options[current] : undefined);
+  const items = $derived(
+    options.map((option, index) => ({
+      value: String(index),
+      label: option.label,
+      disabled: option.disabled,
+    })),
+  );
+  const shown = $derived(
+    options
+      .map((option, index) => ({ option, index }))
+      .filter(
+        ({ option }) =>
+          !searchable ||
+          !query ||
+          option.label.toLowerCase().includes(query.toLowerCase()),
+      ),
+  );
 
   function pick(index: number) {
-    const option = shown[index];
+    const option = options[index];
     if (!option || option.disabled) return;
     value = option.value;
     onchange?.(option.value);
-    hide();
-  }
-
-  function onTriggerKey(event: KeyboardEvent) {
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      event.stopPropagation();
-      show(event.key === "ArrowUp" ? "last" : "selected");
-    }
-  }
-
-  function onListKey(event: KeyboardEvent) {
-    const inSearch = event.target === search;
-    switch (event.key) {
-      case "ArrowDown":
-      case "ArrowUp":
-        event.preventDefault();
-        active = step(
-          shown.length,
-          active,
-          event.key === "ArrowDown" ? 1 : -1,
-          isDisabled,
-        );
-        return;
-      case "Home":
-      case "End":
-        if (inSearch) return;
-        event.preventDefault();
-        active = edge(
-          shown.length,
-          event.key === "Home" ? "first" : "last",
-          isDisabled,
-        );
-        return;
-      case "Enter":
-        event.preventDefault();
-        pick(active);
-        return;
-      case "Escape":
-        event.preventDefault();
-        event.stopPropagation();
-        hide();
-        return;
-      case "Tab":
-        event.preventDefault();
-        hide();
-        return;
-    }
-    if (inSearch || event.key.length !== 1 || event.metaKey || event.ctrlKey) {
-      return;
-    }
-    const byHint = shown.findIndex((o) => !o.disabled && o.hint === event.key);
-    if (byHint >= 0) {
-      event.preventDefault();
-      pick(byHint);
-      return;
-    }
-    const now = Date.now();
-    typed = now - typedAt > 600 ? event.key : typed + event.key;
-    typedAt = now;
-    const found = typeahead(
-      shown.map((o) => o.label),
-      typed,
-      typed.length > 1 ? active - 1 : active,
-      isDisabled,
-    );
-    if (found >= 0) active = found;
-  }
-
-  function onSearch() {
-    active = edge(shown.length, "first", isDisabled);
+    open = false;
   }
 
   $effect(() => {
-    if (!open || !trigger || !layer) return;
-    const stopFollow = follow(trigger, layer, { matchWidth: true });
-    const stopOutside = onPressOutside(
-      () => [trigger, layer],
-      () => hide(false),
-    );
-    (search ?? list)?.focus();
-    return () => {
-      stopFollow();
-      stopOutside();
+    if (!open) return;
+    query = "";
+    highlighted = current >= 0 && !selected?.disabled ? String(current) : "";
+  });
+
+  type Handler = ((event: KeyboardEvent) => void) | undefined;
+
+  /**
+   * Keys pressed while the list is open stay with the select, so an app's
+   * single-key shortcuts don't fire while someone picks. Chords with ⌘ or
+   * Ctrl go on. A key that is an option's hint picks that option. Returns
+   * true when the key was used up here.
+   */
+  function onListKey(event: KeyboardEvent): boolean {
+    if (event.metaKey || event.ctrlKey) return false;
+    event.stopPropagation();
+    if (event.key === "Escape") {
+      event.preventDefault();
+      open = false;
+      return true;
+    }
+    const inSearch = event.target instanceof HTMLInputElement;
+    if (!inSearch && event.key.length === 1) {
+      const byHint = options.findIndex(
+        (option) => !option.disabled && option.hint === event.key,
+      );
+      if (byHint >= 0) {
+        event.preventDefault();
+        pick(byHint);
+        return true;
+      }
+    }
+    return false;
+  }
+
+  /** Set by a pointer press on the trigger, which Bits UI opens on. */
+  let pressed = false;
+
+  function triggerProps(props: Record<string, unknown>) {
+    const onkeydown = props.onkeydown as Handler;
+    const onpointerdown = props.onpointerdown as
+      ((event: PointerEvent) => void) | undefined;
+    const onclick = props.onclick as ((event: MouseEvent) => void) | undefined;
+    return {
+      ...props,
+      onpointerdown(event: PointerEvent) {
+        pressed = true;
+        onpointerdown?.(event);
+      },
+      // A click with no press before it comes from the field's <label>:
+      // open, like a native select does.
+      onclick(event: MouseEvent) {
+        onclick?.(event);
+        if (!pressed && !open && !disabled && !searchable) open = true;
+        pressed = false;
+      },
+      id: triggerId,
+      "aria-label": selected ? `${label}: ${selected.label}` : label,
+      onkeydown(event: KeyboardEvent) {
+        // Bits UI's Select keeps focus on the trigger while the list is open.
+        if (open && !searchable) {
+          if (!onListKey(event)) onkeydown?.(event);
+          return;
+        }
+        // Keys that open the list are the select's, not the app's shortcuts.
+        if (["ArrowDown", "ArrowUp", "Enter", " "].includes(event.key))
+          event.stopPropagation();
+        const arrow = event.key === "ArrowDown" || event.key === "ArrowUp";
+        if (arrow && !open && !disabled) {
+          fromEnd = event.key === "ArrowUp";
+          // The searchable list is a Popover, which opens only on Enter and
+          // Space; Bits UI's Select opens on the arrows itself.
+          if (searchable) {
+            event.preventDefault();
+            open = true;
+            return;
+          }
+          if (fromEnd) {
+            // Bits UI highlights the chosen or first option on opening; End
+            // then moves to the last, as ArrowUp promises.
+            const trigger = event.currentTarget as HTMLElement;
+            fromEnd = false;
+            onkeydown?.(event);
+            setTimeout(() =>
+              trigger.dispatchEvent(
+                new KeyboardEvent("keydown", { key: "End", bubbles: true }),
+              ),
+            );
+            return;
+          }
+        }
+        onkeydown?.(event);
+      },
     };
-  });
+  }
 
-  $effect(() => {
-    if (open && active >= 0) {
-      document
-        .getElementById(optionId(active))
-        ?.scrollIntoView?.({ block: "nearest" });
-    }
-  });
+  /** Keys in the searchable list (its field has focus). */
+  function listKeys(props: Record<string, unknown>) {
+    const onkeydown = props.onkeydown as Handler;
+    return {
+      ...props,
+      onkeydown(event: KeyboardEvent) {
+        if (!onListKey(event)) onkeydown?.(event);
+      },
+    };
+  }
+
+  function lastEnabled() {
+    for (let index = options.length - 1; index >= 0; index--)
+      if (!options[index]!.disabled) return String(index);
+    return "";
+  }
+
+  function onOpenAutoFocus() {
+    if (!fromEnd) return;
+    fromEnd = false;
+    highlighted = lastEnabled();
+  }
 </script>
 
-{#snippet button()}
-  <button
-    bind:this={trigger}
-    id={triggerId}
-    type="button"
-    class="trigger {size} {className}"
-    {disabled}
-    aria-haspopup="listbox"
-    aria-expanded={open}
-    aria-controls={open ? listId : undefined}
-    aria-label={selected ? `${label}: ${selected.label}` : label}
-    onclick={() => (open ? hide() : show())}
-    onkeydown={onTriggerKey}
+{#snippet face()}
+  {#if selected && icon}{@render icon(selected)}{/if}
+  <span class="value" class:placeholder={!selected}>
+    {selected?.label ?? placeholder}
+  </span>
+  <svg
+    class="chevron"
+    width="14"
+    height="14"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
   >
-    {#if selected && icon}{@render icon(selected)}{/if}
-    <span class="value" class:placeholder={!selected}>
-      {selected?.label ?? placeholder}
-    </span>
-    <svg
-      class="chevron"
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
-  </button>
+    <path d="m6 9 6 6 6-6" />
+  </svg>
+{/snippet}
+
+{#snippet row(option: SelectOption<T>, isSelected: boolean)}
+  {#if icon}{@render icon(option)}{/if}
+  <span class="label">{option.label}</span>
+  {#if option.hint}<span class="hint">{option.hint}</span>{/if}
+  <span class="check" aria-hidden="true">
+    {#if isSelected}
+      <svg
+        width="16"
+        height="16"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="m5 12 5 5 9-10" />
+      </svg>
+    {/if}
+  </span>
+{/snippet}
+
+{#snippet plain()}
+  <Select.Root
+    type="single"
+    bind:open
+    {items}
+    {disabled}
+    value={current >= 0 ? String(current) : ""}
+    onValueChange={(next) => pick(Number(next))}
+  >
+    <Select.Trigger>
+      {#snippet child({ props })}
+        <button {...triggerProps(props)} class="trigger {size} {className}">
+          {@render face()}
+        </button>
+      {/snippet}
+    </Select.Trigger>
+    <Select.Portal to={open ? layerRoot() : undefined}>
+      <Select.Content align="start" sideOffset={6} collisionPadding={8}>
+        {#snippet child({ wrapperProps, props })}
+          <div {...wrapperProps} class="layer">
+            <div {...props} class="list" data-theme={theme} aria-label={label}>
+              <Select.Viewport>
+                {#snippet child({ props })}
+                  <div {...props} class="viewport">
+                    {#each options as option, index (index)}
+                      <Select.Item
+                        value={String(index)}
+                        label={option.label}
+                        disabled={option.disabled}
+                      >
+                        {#snippet child({ props, selected })}
+                          <div {...props} class="option">
+                            {@render row(option, selected)}
+                          </div>
+                        {/snippet}
+                      </Select.Item>
+                    {/each}
+                  </div>
+                {/snippet}
+              </Select.Viewport>
+            </div>
+          </div>
+        {/snippet}
+      </Select.Content>
+    </Select.Portal>
+  </Select.Root>
+{/snippet}
+
+{#snippet search()}
+  <Popover.Root bind:open>
+    <Popover.Trigger {disabled}>
+      {#snippet child({ props })}
+        <button {...triggerProps(props)} class="trigger {size} {className}">
+          {@render face()}
+        </button>
+      {/snippet}
+    </Popover.Trigger>
+    <Popover.Portal to={open ? layerRoot() : undefined}>
+      <Popover.Content
+        {onOpenAutoFocus}
+        align="start"
+        sideOffset={6}
+        collisionPadding={8}
+      >
+        {#snippet child({ wrapperProps, props })}
+          <div {...wrapperProps} class="layer">
+            <div {...listKeys(props)} class="list" data-theme={theme}>
+              <Command.Root
+                shouldFilter={false}
+                bind:value={highlighted}
+                {label}
+              >
+                {#snippet child({ props })}
+                  <div {...props} class="command">
+                    <Command.Input
+                      bind:value={query}
+                      placeholder={searchPlaceholder}
+                    >
+                      {#snippet child({ props })}
+                        <input
+                          {...props}
+                          oninput={(event) => {
+                            (
+                              props.oninput as ((e: Event) => void) | undefined
+                            )?.(event);
+                            query = event.currentTarget.value;
+                          }}
+                          class="search"
+                          aria-label={label}
+                          autocomplete="off"
+                          spellcheck="false"
+                        />
+                      {/snippet}
+                    </Command.Input>
+                    <Command.List>
+                      {#snippet child({ props })}
+                        <div {...props} class="viewport" aria-label={label}>
+                          {#each shown as { option, index } (index)}
+                            <Command.Item
+                              value={String(index)}
+                              disabled={option.disabled}
+                              onSelect={() => pick(index)}
+                            >
+                              {#snippet child({ props })}
+                                <div {...props} class="option">
+                                  {@render row(option, index === current)}
+                                </div>
+                              {/snippet}
+                            </Command.Item>
+                          {:else}
+                            <div class="empty">No matches</div>
+                          {/each}
+                        </div>
+                      {/snippet}
+                    </Command.List>
+                  </div>
+                {/snippet}
+              </Command.Root>
+            </div>
+          </div>
+        {/snippet}
+      </Popover.Content>
+    </Popover.Portal>
+  </Popover.Root>
+{/snippet}
+
+{#snippet control()}
+  {#if searchable}{@render search()}{:else}{@render plain()}{/if}
 {/snippet}
 
 {#if showLabel}
   <Field {label} id={triggerId} class="mica-select-field">
-    {#snippet children()}{@render button()}{/snippet}
+    {#snippet children()}{@render control()}{/snippet}
   </Field>
 {:else}
-  {@render button()}
-{/if}
-
-{#if open}
-  <div
-    class="layer"
-    bind:this={layer}
-    {@attach portal}
-    {@attach containKeys(onListKey)}
-  >
-    {#if searchable}
-      <input
-        bind:this={search}
-        bind:value={query}
-        class="search"
-        type="text"
-        role="combobox"
-        aria-label={label}
-        aria-expanded="true"
-        aria-controls={listId}
-        aria-autocomplete="list"
-        aria-activedescendant={active >= 0 ? optionId(active) : undefined}
-        placeholder={searchPlaceholder}
-        autocomplete="off"
-        spellcheck="false"
-        oninput={onSearch}
-      />
-    {/if}
-    <div
-      bind:this={list}
-      id={listId}
-      class="list"
-      role="listbox"
-      aria-label={label}
-      tabindex={searchable ? undefined : -1}
-      aria-activedescendant={!searchable && active >= 0
-        ? optionId(active)
-        : undefined}
-    >
-      {#each shown as option, index (index)}
-        {@const isSelected = Object.is(option.value, value)}
-        <!-- Keys are handled by the listbox through aria-activedescendant. -->
-        <!-- svelte-ignore a11y_click_events_have_key_events -->
-        <div
-          id={optionId(index)}
-          class="option"
-          class:active={index === active}
-          role="option"
-          tabindex="-1"
-          aria-selected={isSelected}
-          aria-disabled={option.disabled || undefined}
-          onmousedown={(event) => event.preventDefault()}
-          onpointermove={() => {
-            if (!option.disabled) active = index;
-          }}
-          onclick={() => pick(index)}
-        >
-          {#if icon}{@render icon(option)}{/if}
-          <span class="label">{option.label}</span>
-          {#if isSelected}
-            <svg
-              class="check"
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2.4"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m5 12 5 5 9-10" />
-            </svg>
-          {/if}
-          {#if option.hint}<span class="hint">{option.hint}</span>{/if}
-        </div>
-      {:else}
-        <div class="empty">No matches</div>
-      {/each}
-    </div>
-  </div>
+  {@render control()}
 {/if}
 
 <style>
@@ -326,7 +406,7 @@
     gap: var(--mica-space-2);
     min-width: 0;
     height: var(--mica-control-md);
-    padding: 0 10px;
+    padding: 0 11px;
     border: var(--mica-line-width) solid var(--mica-line-strong);
     border-radius: var(--mica-radius-md);
     background: var(--mica-surface);
@@ -334,6 +414,7 @@
     font: inherit;
     font-size: var(--mica-font-size-md);
     cursor: pointer;
+    user-select: none;
     transition:
       border-color var(--mica-duration-fast) var(--mica-ease),
       box-shadow var(--mica-duration-fast) var(--mica-ease);
@@ -351,11 +432,11 @@
     font-size: var(--mica-font-size-lg);
   }
   .trigger:hover:not(:disabled) {
-    border-color: var(--mica-gray-7);
+    border-color: var(--mica-line-hover);
   }
-  .trigger[aria-expanded="true"] {
-    border-color: var(--mica-accent);
-    box-shadow: 0 0 0 3px var(--mica-accent-soft);
+  .trigger[data-state="open"] {
+    border-color: var(--mica-line-hover);
+    box-shadow: var(--mica-focus-field);
   }
   .trigger:focus-visible {
     outline: var(--mica-focus-outline);
@@ -382,33 +463,44 @@
   }
 
   .layer {
-    position: fixed;
-    top: 0;
-    left: 0;
-    z-index: var(--mica-z-popover);
+    z-index: var(--mica-z-popover) !important;
+  }
+  .list {
     display: flex;
     flex-direction: column;
-    min-width: 180px;
+    min-width: max(180px, var(--bits-floating-anchor-width));
     max-width: min(360px, calc(100vw - 16px));
-    padding: 5px;
+    padding: var(--mica-space-1);
     border: var(--mica-line-width) solid var(--mica-glass-line);
-    border-radius: var(--mica-radius-lg);
+    border-radius: var(--mica-radius-xl);
     background: var(--mica-glass);
     -webkit-backdrop-filter: var(--mica-glass-filter);
     backdrop-filter: var(--mica-glass-filter);
-    box-shadow: var(--mica-shadow);
+    box-shadow: var(--mica-shadow-popover);
     color: var(--mica-text);
-    font-family: var(--mica-font-sans);
-    font-size: var(--mica-font-size-md);
-    line-height: var(--mica-leading);
-    animation: pop var(--mica-duration-base) var(--mica-ease);
+    font: var(--mica-type-body);
+    transform-origin: var(--bits-floating-transform-origin);
+    outline: none;
+  }
+  .list[data-state="open"] {
+    animation: enter var(--mica-duration-base) var(--mica-ease);
+  }
+  .list[data-state="closed"] {
+    animation: leave var(--mica-duration-fast) var(--mica-ease-in);
+  }
+  .command {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
   }
   .search {
-    height: 30px;
-    margin-bottom: var(--mica-space-1);
-    padding: 0 var(--mica-space-2);
+    height: var(--mica-control-md);
+    margin: calc(-1 * var(--mica-space-1)) calc(-1 * var(--mica-space-1))
+      var(--mica-space-1);
+    padding: 0 var(--mica-space-3);
     border: 0;
     border-bottom: var(--mica-line-width) solid var(--mica-line);
+    border-radius: var(--mica-radius-xl) var(--mica-radius-xl) 0 0;
     background: transparent;
     color: var(--mica-text);
     font: inherit;
@@ -417,26 +509,30 @@
   .search::placeholder {
     color: var(--mica-text-3);
   }
-  .list {
-    max-height: 280px;
+  .viewport {
+    max-height: min(
+      280px,
+      calc(var(--bits-floating-available-height, 280px) - 16px)
+    );
     overflow-y: auto;
-    outline: none;
   }
   .option {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: var(--mica-space-2);
     height: var(--mica-row);
-    padding: 0 var(--mica-space-2);
-    border-radius: var(--mica-radius-sm);
+    padding: 0 6px 0 var(--mica-space-3);
+    border-radius: var(--mica-radius-xs);
     white-space: nowrap;
     cursor: default;
     outline: none;
+    user-select: none;
   }
-  .option.active {
-    background: var(--mica-accent-soft);
+  .option[data-highlighted],
+  .option[data-selected]:is([data-command-item]) {
+    background: var(--mica-muted);
   }
-  .option[aria-disabled="true"] {
+  .option[data-disabled] {
     color: var(--mica-text-disabled);
   }
   .label {
@@ -446,25 +542,35 @@
     text-overflow: ellipsis;
   }
   .check {
+    display: inline-grid;
     flex: none;
-    color: var(--mica-accent-text);
+    place-items: center;
+    width: 16px;
+    color: var(--mica-text);
   }
   .hint {
     flex: none;
     min-width: 1ch;
-    color: var(--mica-text-2);
+    color: var(--mica-text-3);
     font-size: var(--mica-font-size-xs);
     text-align: right;
   }
   .empty {
-    padding: 6px var(--mica-space-2);
+    padding: var(--mica-space-6) var(--mica-space-2) var(--mica-space-5);
     color: var(--mica-text-3);
+    text-align: center;
   }
 
-  @keyframes pop {
+  @keyframes enter {
     from {
       opacity: 0;
-      transform: scale(0.98);
+      transform: scale(var(--mica-enter-scale));
+    }
+  }
+  @keyframes leave {
+    to {
+      opacity: 0;
+      transform: scale(var(--mica-enter-scale));
     }
   }
   /* iOS zooms the page into fields with text under 16px. */

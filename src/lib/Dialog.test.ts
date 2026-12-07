@@ -96,4 +96,13 @@ describe("Dialog", () => {
     await user.keyboard("{Meta>}k{/Meta}");
     expect(onDocument).toHaveBeenCalled();
   });
+
+  it("opens a Select inside it, and Escape closes only the Select", async () => {
+    const { user } = await openIt();
+    await user.click(screen.getByRole("combobox", { name: /Status/ }));
+    await screen.findByRole("listbox");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("listbox")).toBeNull());
+    expect(screen.getByTestId("state")).toHaveTextContent("open");
+  });
 });
