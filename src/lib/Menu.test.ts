@@ -89,4 +89,71 @@ describe("Menu", () => {
     await user.click(document.body);
     expect(screen.queryByRole("menu")).toBeNull();
   });
+
+  it("draws shortcuts as key caps, from keys or the older shortcut string", async () => {
+    render(MenuHarness, {
+      props: {
+        items: [
+          { label: "Archive", keys: ["⌘", "⇧", "A"], onselect: () => {} },
+          { label: "Copy link", shortcut: "⌘L", onselect: () => {} },
+        ],
+      },
+    });
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Actions" }));
+    const archive = screen.getByRole("menuitem", { name: "Archive" });
+    expect(archive).toHaveAttribute("aria-keyshortcuts", "Meta+Shift+A");
+    expect(archive.querySelectorAll(".cap")).toHaveLength(3);
+    const copy = screen.getByRole("menuitem", { name: "Copy link" });
+    expect(
+      [...copy.querySelectorAll(".cap")].map((c) => c.textContent),
+    ).toEqual(["⌘", "L"]);
+  });
+
+  it("has checkable and radio items that report their state", async () => {
+    const toggle = vi.fn();
+    render(MenuHarness, {
+      props: {
+        items: [
+          { label: "Show done", checked: true, onselect: toggle },
+          {
+            label: "Show canceled",
+            checked: false,
+            keepOpen: true,
+            onselect: toggle,
+          },
+          { separator: true },
+          {
+            label: "By due date",
+            checked: true,
+            radio: true,
+            onselect: () => {},
+          },
+          { label: "Plain", onselect: () => {} },
+        ],
+      },
+    });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Actions" }));
+    expect(
+      screen.getByRole("menuitemcheckbox", { name: "Show done" }),
+    ).toHaveAttribute("aria-checked", "true");
+    expect(
+      screen.getByRole("menuitemradio", { name: "By due date" }),
+    ).toHaveAttribute("aria-checked", "true");
+    expect(
+      screen.getByRole("menuitem", { name: "Plain" }).querySelector(".check"),
+    ).toBeTruthy();
+    await user.click(
+      screen.getByRole("menuitemcheckbox", { name: "Show canceled" }),
+    );
+    expect(toggle).toHaveBeenCalledOnce();
+    expect(screen.getByRole("menu")).toBeTruthy();
+    await user.click(
+      screen.getByRole("menuitemcheckbox", { name: "Show done" }),
+    );
+    expect(toggle).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
 });
