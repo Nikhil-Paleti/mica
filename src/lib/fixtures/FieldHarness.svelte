@@ -34,7 +34,7 @@
     <ToggleButton>Tue</ToggleButton>
   {/snippet}
 </Field>
-<Field label="Estimate" inline required>
+<Field label="Estimate" inline required labelWidth="96px">
   {#snippet children({ id, describedBy })}
     <input {id} aria-describedby={describedBy} />
   {/snippet}

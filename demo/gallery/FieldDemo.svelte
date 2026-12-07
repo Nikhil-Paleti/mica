@@ -17,7 +17,7 @@
 
 <Section
   title="Field and visible labels"
-  note="Select, DateField and SegmentedControl take showLabel. Field labels anything else, alone, as a group, or inline."
+  note="Select, DateField and SegmentedControl take showLabel. Field labels anything else, alone, as a group, or inline; labelWidth fixes the inline label column so rows line up."
 >
   <div class="v3-stack">
     <div class="v3-row">
@@ -54,7 +54,7 @@
       {/snippet}
     </Field>
     <div class="inline">
-      <Field label="Status" inline>
+      <Field label="Status" inline labelWidth="72px">
         {#snippet children({ id })}
           <Select
             {id}
@@ -69,7 +69,7 @@
           />
         {/snippet}
       </Field>
-      <Field label="Due" inline>
+      <Field label="Due" inline labelWidth="72px">
         {#snippet children({ id })}
           <DateField {id} label="Due" size="sm" bind:value={due} />
         {/snippet}

@@ -6,6 +6,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 
 - `Sheet` takes `fullscreenBelow`, the screen width in px below which it fills the screen and slides up. Default 640 (`breakpoints.sm`), as before; an app whose phone layout starts at another width (slate: 760) passes that, so the sheet changes with the rest of the layout.
 - `Sheet` and `TextField` take `bind:ref`: the sheet's element while it is open, and the field's input or textarea, for focusing, selecting, scrolling or measuring them, as with Bits UI's components.
+- `Field` takes `labelWidth` with `inline`: the label column's width, any CSS length, so the rows of a properties panel line up whatever their labels. Without it the label keeps a third of the row, at least 6rem.
 
 ## 0.5.0
 
