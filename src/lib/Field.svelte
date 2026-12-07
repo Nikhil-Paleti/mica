@@ -33,6 +33,12 @@
     mode?: "label" | "group" | "text";
     /** Label on the left and the control on the right, as in a settings row or a properties panel. */
     inline?: boolean;
+    /**
+     * With `inline`: the label column's width, any CSS length ("96px",
+     * "8rem"). Give every row of a panel the same value so their controls line
+     * up. Default: a third of the row, at least 6rem.
+     */
+    labelWidth?: string;
     /** Id for the control. Generated when left out. */
     id?: string;
     /** The control. It gets the ids it needs. */
@@ -48,6 +54,7 @@
     required = false,
     mode = "label",
     inline = false,
+    labelWidth,
     id: givenId,
     children,
     class: className = "",
@@ -77,6 +84,7 @@
   role={group ? "group" : undefined}
   aria-labelledby={group ? labelId : undefined}
   aria-describedby={group && note ? noteId : undefined}
+  style:--label-width={inline ? labelWidth : undefined}
 >
   {#if mode !== "label"}
     <span id={labelId} class="label" class:hidden={hideLabel}>
@@ -103,6 +111,9 @@
   .inline {
     display: grid;
     grid-template-columns: minmax(6rem, 1fr) minmax(0, 2fr);
+  }
+  .inline[style*="--label-width"] {
+    grid-template-columns: var(--label-width) minmax(0, 1fr);
     align-items: center;
     gap: var(--mica-space-1) var(--mica-space-3);
   }

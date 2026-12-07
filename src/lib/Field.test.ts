@@ -60,4 +60,12 @@ describe("visible labels", () => {
     expect(field).toHaveClass("inline");
     expect(field.querySelector(".required")).toBeTruthy();
   });
+
+  it("sets the inline label column's width", () => {
+    render(FieldHarness);
+    const field = screen
+      .getByRole("textbox", { name: "Estimate" })
+      .closest<HTMLElement>(".mica-field")!;
+    expect(field.style.getPropertyValue("--label-width")).toBe("96px");
+  });
 });
