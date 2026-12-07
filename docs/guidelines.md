@@ -97,6 +97,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Lists: rows are `ListRow`s inside a `ListGroup`. The whole row opens the item; controls in the leading and end slots (a checkbox, a menu) work on their own. Selection shows as a soft accent fill with a bar on the left.
 - Boards: every drag has a keyboard way too (Shift+arrows on the focused card). The app owns the data: `onmove` tells it where the card went.
 - Toasts: confirm what happened out of view, offer "Undo" instead of asking first, and keep failures (`problem`) until dismissed. One `Toaster` per app.
+- Quick-add: creating opens a `headerless` Dialog near the top with one title field, then "More options" for the full dialog. See [interaction patterns](patterns.md#creating-things).
 
 ## Layout
 

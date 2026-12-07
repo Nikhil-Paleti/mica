@@ -23,6 +23,16 @@
     /** Called after the dialog closes, however it closed. */
     onclose?: () => void;
     closeLabel?: string;
+    /**
+     * No visible header or close button, for quick-add and the command
+     * palette. The title still names the dialog for screen readers, and
+     * Escape and a click outside still close it.
+     */
+    headerless?: boolean;
+    /** center (default), or top for quick entry (defaults to top when headerless). */
+    placement?: "center" | "top";
+    /** Glass surface, for floating tools like the command palette. */
+    glass?: boolean;
     class?: string;
   }
 
@@ -36,8 +46,13 @@
     alert = false,
     onclose,
     closeLabel = "Close",
+    headerless = false,
+    placement,
+    glass = false,
     class: className = "",
   }: Props = $props();
+
+  const where = $derived(placement ?? (headerless ? "top" : "center"));
 
   const uid = $props.id();
   const titleId = `${uid}-title`;
@@ -95,7 +110,9 @@
 
 <dialog
   bind:this={dialog}
-  class="mica-dialog {size} {className}"
+  class="mica-dialog {size} {where} {className}"
+  class:headerless
+  class:glass
   role={alert ? "alertdialog" : undefined}
   aria-labelledby={titleId}
   aria-describedby={description ? descriptionId : undefined}
@@ -112,14 +129,14 @@
 >
   {#if open}
     <div class="content">
-      <header class="head">
+      <header class="head" class:sr={headerless}>
         <div class="heading">
           <h2 id={titleId} class="title">{title}</h2>
           {#if description}
             <p id={descriptionId} class="description">{description}</p>
           {/if}
         </div>
-        {#if !alert}
+        {#if !alert && !headerless}
           <Button variant="ghost" size="sm" label={closeLabel} onclick={hide}>
             {#snippet icon()}
               <svg
@@ -180,6 +197,29 @@
   .mica-dialog::backdrop {
     background: var(--mica-scrim);
     animation: fade var(--mica-duration-slow) var(--mica-ease-out);
+  }
+
+  .mica-dialog.top {
+    margin-top: min(14vh, 120px);
+  }
+  .mica-dialog.glass {
+    border-color: var(--mica-glass-line);
+    background: var(--mica-glass);
+    -webkit-backdrop-filter: var(--mica-glass-filter);
+    backdrop-filter: var(--mica-glass-filter);
+  }
+  .headerless .body {
+    padding: var(--mica-space-4) var(--mica-space-5);
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
   .content {

@@ -19,6 +19,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - `ListRow` and `ListGroup`: rows that open on click with leading and trailing slots that stay clickable, a selected state, muted rows and a second line; groups with a heading, count, icon and actions that collapse (`bind:collapsed`) and can stick to the top.
 - `Board`: columns of cards you move by dragging with the mouse or with Shift and the arrow keys, Enter to open, moves announced to screen readers, Escape to cancel a drag. `DragHandle`: a grip for reorderable rows, optionally shown only on hover.
 - Toasts: `toast(text, { action, tone, duration, id })` from anywhere, shown by one `<Toaster />`. An action ("Undo") keeps it 8 seconds, a `problem` toast stays until dismissed, at most three show, hover or focus pauses the timer.
+- `Dialog`: `headerless` for quick-add and the command palette (the title still names the dialog for screen readers, no close button), `placement` center or top (headerless dialogs sit near the top), and `glass`.
 
 ## 0.2.0
 
