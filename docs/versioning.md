@@ -6,14 +6,14 @@ mica uses semver with git tags. There is no registry: apps install a tag straigh
 
 ```json
 "dependencies": {
-  "mica": "github:Nikhil-Paleti/mica#v0.1.0"
+  "mica": "github:Nikhil-Paleti/mica#v0.2.0"
 }
 ```
 
 ```ts
 import "mica/tokens.css";
 import "mica/base.css"; // fonts, body, headings, code
-import { Select, Menu, Panel } from "mica";
+import { Button, Dialog, Menu, Panel, Select, TextField } from "mica";
 ```
 
 To upgrade, change the tag, read the CHANGELOG entries in between, then `npm install`.
