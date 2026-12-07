@@ -51,3 +51,4 @@ export {
   priorityNames,
   type Priority,
 } from "./lib/PriorityIcon.svelte";
+export { default as EmptyState } from "./lib/EmptyState.svelte";
