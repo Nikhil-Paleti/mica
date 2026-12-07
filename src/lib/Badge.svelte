@@ -1,0 +1,147 @@
+<script lang="ts" module>
+  import type { LabelHue } from "./color";
+
+  export type BadgeColor = LabelHue;
+</script>
+
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import { colorValue } from "./color";
+
+  interface Props {
+    /** A label hue, or any CSS color (a project's own color). Default gray. */
+    color?: BadgeColor | (string & {});
+    /** dot (default): a colored dot on a soft fill with normal text. soft: tinted text, no dot. outline: a hairline, for counts and states. */
+    variant?: "dot" | "soft" | "outline";
+    size?: "sm" | "md";
+    /** Replaces the dot, e.g. a status icon. */
+    icon?: Snippet;
+    /** Shows an x that calls this. Name it with `removeLabel`. */
+    onremove?: () => void;
+    removeLabel?: string;
+    children: Snippet;
+    class?: string;
+  }
+
+  let {
+    color = "gray",
+    variant = "dot",
+    size = "md",
+    icon,
+    onremove,
+    removeLabel = "Remove",
+    children,
+    class: className = "",
+  }: Props = $props();
+
+  const hue = $derived(colorValue(color));
+</script>
+
+<span class="badge {variant} {size} {className}" style:--hue={hue}>
+  {#if icon}
+    <span class="icon" aria-hidden="true">{@render icon()}</span>
+  {:else if variant === "dot"}
+    <i class="dot" aria-hidden="true"></i>
+  {/if}
+  <span class="text">{@render children()}</span>
+  {#if onremove}
+    <button
+      type="button"
+      class="remove"
+      aria-label={removeLabel}
+      onclick={onremove}
+    >
+      <svg
+        width="10"
+        height="10"
+        viewBox="0 0 10 10"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="m2 2 6 6M8 2 2 8" />
+      </svg>
+    </button>
+  {/if}
+</span>
+
+<style>
+  .badge {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 6px;
+    max-width: 100%;
+    height: 22px;
+    padding: 0 8px;
+    border-radius: var(--mica-radius-full);
+    background: color-mix(in srgb, var(--hue) 13%, transparent);
+    color: var(--mica-text);
+    font: var(--mica-type-small);
+    font-weight: var(--mica-weight-medium);
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .sm {
+    gap: 5px;
+    height: 18px;
+    padding: 0 6px;
+    font-size: var(--mica-font-size-xs);
+  }
+  .soft {
+    color: color-mix(in srgb, var(--hue) 70%, var(--mica-text));
+  }
+  .outline {
+    border: var(--mica-line-width) solid var(--mica-line-strong);
+    background: transparent;
+    color: var(--mica-text-2);
+  }
+  .dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--hue);
+  }
+  .sm .dot {
+    width: 6px;
+    height: 6px;
+  }
+  .icon {
+    display: inline-flex;
+    width: var(--mica-icon-sm);
+    height: var(--mica-icon-sm);
+  }
+  .icon :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+  .text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .remove {
+    display: grid;
+    place-items: center;
+    width: 16px;
+    height: 16px;
+    margin-right: -4px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--mica-text-2);
+    cursor: pointer;
+  }
+  .remove:hover {
+    background: var(--mica-press);
+    color: var(--mica-text);
+  }
+  .remove:focus-visible {
+    outline: var(--mica-focus-outline);
+    outline-offset: 0;
+  }
+</style>
