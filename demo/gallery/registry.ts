@@ -33,6 +33,7 @@ import SidebarDemo from "./SidebarDemo.svelte";
 import StatusDemo from "./StatusDemo.svelte";
 import SwitchDemo from "./SwitchDemo.svelte";
 import TabBarDemo from "./TabBarDemo.svelte";
+import TabsDemo from "./TabsDemo.svelte";
 import TextFieldDemo from "./TextFieldDemo.svelte";
 import TimerDemo from "./TimerDemo.svelte";
 import ToastDemo from "./ToastDemo.svelte";
@@ -114,6 +115,7 @@ export const groups: Group[] = [
     entries: [
       e("page-header", "PageHeader and Subhead", HeaderDemo),
       e("sidebar", "Sidebar", SidebarDemo),
+      e("tabs", "Tabs", TabsDemo),
       e("tab-bar", "TabBar", TabBarDemo),
     ],
   },

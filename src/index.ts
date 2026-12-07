@@ -43,6 +43,7 @@ export {
   default as Popover,
   type PopoverTriggerProps,
 } from "./lib/Popover.svelte";
+export { default as Tabs, type TabItem } from "./lib/Tabs.svelte";
 export {
   default as Tooltip,
   type TooltipTriggerProps,
