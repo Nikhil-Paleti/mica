@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Button, Menu, type MenuItem } from "../../src";
-  import Section from "../v3/Section.svelte";
+  import Section from "./Section.svelte";
 
   let showDone = $state(true);
   let showCanceled = $state(false);

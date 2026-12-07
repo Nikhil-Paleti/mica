@@ -6,7 +6,7 @@
     StatusDot,
     type DotState,
   } from "../../src";
-  import Section from "../v3/Section.svelte";
+  import Section from "./Section.svelte";
 
   const words: Record<DotState, string> = {
     ok: "Synced",

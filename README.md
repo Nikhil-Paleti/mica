@@ -42,8 +42,11 @@ Everything runs in Docker through one script; nothing is installed on your machi
 ```sh
 ./dev.sh          # gallery of every component at http://localhost:5173
 ./dev.sh verify   # lint, typecheck, test and build
+./dev.sh shots    # screenshot every component, light, dark and at phone width, into shots/
 ./dev.sh help     # the other commands (lint, check, test, build, format, npm, shell)
 ```
+
+The gallery shows each component in every state, light and dark side by side. Its bar switches to one theme or to 375px phone panes, and the URL keeps the choice: `?c=select&theme=dark&w=phone` shows only Select, dark, at phone width. New components get a demo in `demo/gallery/` and a line in `demo/gallery/registry.ts`.
 
 `MICA_PORT=5180 ./dev.sh` serves on another port.
 

@@ -1,6 +1,6 @@
 <script lang="ts">
   import { findMarks, TextField, type TextPattern } from "../../src";
-  import Section from "../v3/Section.svelte";
+  import Section from "./Section.svelte";
 
   // The app decides what to mark; this is one app's syntax.
   const patterns: TextPattern[] = [

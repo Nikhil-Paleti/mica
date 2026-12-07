@@ -1,6 +1,9 @@
 <script lang="ts">
   import { Button, CommandPalette, Kbd, type Command } from "../../src";
   import Section from "./Section.svelte";
+  import { getPane } from "./pane";
+
+  const pane = getPane();
 
   let open = $state(false);
   let last = $state("nothing yet");
@@ -73,6 +76,7 @@
   ];
 
   function onkeydown(event: KeyboardEvent) {
+    if (!pane.primary) return;
     if (event.key === "k" && (event.metaKey || event.ctrlKey)) {
       event.preventDefault();
       open = !open;

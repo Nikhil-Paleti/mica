@@ -1,6 +1,6 @@
 <script lang="ts">
   import { addIcons, AppMark, Icon, iconNames } from "../../src";
-  import Section from "../v3/Section.svelte";
+  import Section from "./Section.svelte";
 
   addIcons({ leaf: "M5 19c0-8 5-14 14-14 0 9-6 14-14 14ZM5 19l7-7" });
 </script>
