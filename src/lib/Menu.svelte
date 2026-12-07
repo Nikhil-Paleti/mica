@@ -21,7 +21,14 @@
   export interface MenuSeparator {
     separator: true;
   }
-  export type MenuItem = MenuAction | MenuSeparator;
+  /**
+   * A small title over the items after it, up to the next heading or
+   * separator. Those items become one named group for screen readers.
+   */
+  export interface MenuHeading {
+    heading: string;
+  }
+  export type MenuItem = MenuAction | MenuSeparator | MenuHeading;
   /**
    * Props to spread onto the trigger: a native button or mica's `Button`.
    * They come from Bits UI's menu trigger (ids, ARIA, handlers).
@@ -105,7 +112,7 @@
   }
 
   const isAction = (item: MenuItem): item is MenuAction =>
-    !("separator" in item);
+    !("separator" in item) && !("heading" in item);
 
   /** Any checkable item makes room for the tick on every row, so labels line up. */
   const checkable = $derived(
@@ -114,18 +121,33 @@
 
   /** Items in render order; neighbouring radio items share one radio group. */
   type Block =
+    { kind: "item"; item: MenuAction } | { kind: "radio"; items: MenuAction[] };
+  /** Runs of blocks between separators; a heading starts a named one. */
+  type Section =
     | { kind: "separator" }
-    | { kind: "item"; item: MenuAction }
-    | { kind: "radio"; items: MenuAction[] };
-  const blocks = $derived.by(() => {
-    const out: Block[] = [];
+    | { kind: "group"; heading?: string; blocks: Block[] };
+  const sections = $derived.by(() => {
+    const out: Section[] = [];
+    let group: { kind: "group"; heading?: string; blocks: Block[] } | undefined;
     for (const item of items) {
-      if (!isAction(item)) out.push({ kind: "separator" });
-      else if (item.radio && item.checked !== undefined) {
-        const last = out.at(-1);
-        if (last?.kind === "radio") last.items.push(item);
-        else out.push({ kind: "radio", items: [item] });
-      } else out.push({ kind: "item", item });
+      if ("separator" in item) {
+        out.push({ kind: "separator" });
+        group = undefined;
+      } else if ("heading" in item) {
+        group = { kind: "group", heading: item.heading, blocks: [] };
+        out.push(group);
+      } else {
+        if (!group) {
+          group = { kind: "group", blocks: [] };
+          out.push(group);
+        }
+        const blocks = group.blocks;
+        if (item.radio && item.checked !== undefined) {
+          const last = blocks.at(-1);
+          if (last?.kind === "radio") last.items.push(item);
+          else blocks.push({ kind: "radio", items: [item] });
+        } else blocks.push({ kind: "item", item });
+      }
     }
     return out;
   });
@@ -174,6 +196,71 @@
   {#if keys}<span class="shortcut" aria-hidden="true"><Kbd {keys} /></span>{/if}
 {/snippet}
 
+{#snippet blockOf(block: Block)}
+  {#if block.kind === "radio"}
+    <DropdownMenu.RadioGroup
+      value={radioValue(block.items)}
+      onValueChange={(value) => block.items[+value]?.onselect()}
+    >
+      {#each block.items as item, i (i)}
+        <DropdownMenu.RadioItem
+          value={String(i)}
+          disabled={item.disabled}
+          closeOnSelect={!item.keepOpen}
+        >
+          {#snippet child({ props })}
+            <div
+              {...props}
+              class="item"
+              class:danger={item.danger}
+              aria-keyshortcuts={keyshortcuts(caps(item))}
+            >
+              {@render body(item, !!item.checked, true)}
+            </div>
+          {/snippet}
+        </DropdownMenu.RadioItem>
+      {/each}
+    </DropdownMenu.RadioGroup>
+  {:else if block.item.checked !== undefined}
+    {@const item = block.item}
+    <DropdownMenu.CheckboxItem
+      checked={item.checked}
+      onCheckedChange={() => item.onselect()}
+      disabled={item.disabled}
+      closeOnSelect={!item.keepOpen}
+    >
+      {#snippet child({ props })}
+        <div
+          {...props}
+          class="item"
+          class:danger={item.danger}
+          aria-keyshortcuts={keyshortcuts(caps(item))}
+        >
+          {@render body(item, !!item.checked, false)}
+        </div>
+      {/snippet}
+    </DropdownMenu.CheckboxItem>
+  {:else}
+    {@const item = block.item}
+    <DropdownMenu.Item
+      disabled={item.disabled}
+      closeOnSelect={!item.keepOpen}
+      onSelect={() => item.onselect()}
+    >
+      {#snippet child({ props })}
+        <div
+          {...props}
+          class="item"
+          class:danger={item.danger}
+          aria-keyshortcuts={keyshortcuts(caps(item))}
+        >
+          {@render body(item, false, false)}
+        </div>
+      {/snippet}
+    </DropdownMenu.Item>
+  {/if}
+{/snippet}
+
 <DropdownMenu.Root bind:open>
   <DropdownMenu.Trigger>
     {#snippet child({ props })}{@render trigger(triggerProps(props))}{/snippet}
@@ -200,74 +287,28 @@
               onMenuKey(event);
             }}
           >
-            {#each blocks as block, index (index)}
-              {#if block.kind === "separator"}
+            {#each sections as section, index (index)}
+              {#if section.kind === "separator"}
                 <DropdownMenu.Separator>
                   {#snippet child({ props })}
                     <div {...props} class="separator"></div>
                   {/snippet}
                 </DropdownMenu.Separator>
-              {:else if block.kind === "radio"}
-                <DropdownMenu.RadioGroup
-                  value={radioValue(block.items)}
-                  onValueChange={(value) => block.items[+value]?.onselect()}
-                >
-                  {#each block.items as item, i (i)}
-                    <DropdownMenu.RadioItem
-                      value={String(i)}
-                      disabled={item.disabled}
-                      closeOnSelect={!item.keepOpen}
-                    >
-                      {#snippet child({ props })}
-                        <div
-                          {...props}
-                          class="item"
-                          class:danger={item.danger}
-                          aria-keyshortcuts={keyshortcuts(caps(item))}
-                        >
-                          {@render body(item, !!item.checked, true)}
-                        </div>
-                      {/snippet}
-                    </DropdownMenu.RadioItem>
+              {:else if section.heading}
+                <DropdownMenu.Group>
+                  <DropdownMenu.GroupHeading>
+                    {#snippet child({ props })}
+                      <div {...props} class="heading">{section.heading}</div>
+                    {/snippet}
+                  </DropdownMenu.GroupHeading>
+                  {#each section.blocks as block, i (i)}
+                    {@render blockOf(block)}
                   {/each}
-                </DropdownMenu.RadioGroup>
-              {:else if block.item.checked !== undefined}
-                {@const item = block.item}
-                <DropdownMenu.CheckboxItem
-                  checked={item.checked}
-                  onCheckedChange={() => item.onselect()}
-                  disabled={item.disabled}
-                  closeOnSelect={!item.keepOpen}
-                >
-                  {#snippet child({ props })}
-                    <div
-                      {...props}
-                      class="item"
-                      class:danger={item.danger}
-                      aria-keyshortcuts={keyshortcuts(caps(item))}
-                    >
-                      {@render body(item, !!item.checked, false)}
-                    </div>
-                  {/snippet}
-                </DropdownMenu.CheckboxItem>
+                </DropdownMenu.Group>
               {:else}
-                {@const item = block.item}
-                <DropdownMenu.Item
-                  disabled={item.disabled}
-                  closeOnSelect={!item.keepOpen}
-                  onSelect={() => item.onselect()}
-                >
-                  {#snippet child({ props })}
-                    <div
-                      {...props}
-                      class="item"
-                      class:danger={item.danger}
-                      aria-keyshortcuts={keyshortcuts(caps(item))}
-                    >
-                      {@render body(item, false, false)}
-                    </div>
-                  {/snippet}
-                </DropdownMenu.Item>
+                {#each section.blocks as block, i (i)}
+                  {@render blockOf(block)}
+                {/each}
               {/if}
             {/each}
           </div>
@@ -361,6 +402,14 @@
   }
   .check circle {
     fill: currentColor;
+  }
+  .heading {
+    flex: none;
+    padding: var(--mica-space-2) var(--mica-space-3) var(--mica-space-1);
+    color: var(--mica-text-3);
+    font: var(--mica-type-small);
+    font-weight: var(--mica-weight-medium);
+    user-select: none;
   }
   .separator {
     flex: none;

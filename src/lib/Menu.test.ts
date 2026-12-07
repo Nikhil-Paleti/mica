@@ -199,3 +199,27 @@ describe("Menu with mica's Button as the trigger", () => {
     expect(onselect).toHaveBeenCalledOnce();
   });
 });
+
+describe("Menu headings", () => {
+  it("names a group of items by its heading, up to the next separator", async () => {
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    const move = vi.fn();
+    render(MenuHarness, {
+      props: {
+        items: [
+          { heading: "Move to" },
+          { label: "Today", onselect: move },
+          { label: "Someday", onselect: move },
+          { separator: true as const },
+          { label: "Delete", onselect: vi.fn() },
+        ],
+      },
+    });
+    await user.click(screen.getByRole("button", { name: "Actions" }));
+    const group = await screen.findByRole("group", { name: "Move to" });
+    expect(group.querySelectorAll("[role='menuitem']")).toHaveLength(2);
+    expect(screen.getAllByRole("menuitem")).toHaveLength(3);
+    await user.click(screen.getByRole("menuitem", { name: "Someday" }));
+    expect(move).toHaveBeenCalledOnce();
+  });
+});

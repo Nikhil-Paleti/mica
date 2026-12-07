@@ -6,6 +6,7 @@ export { default as Select, type SelectOption } from "./lib/Select.svelte";
 export {
   default as Menu,
   type MenuAction,
+  type MenuHeading,
   type MenuItem,
   type MenuSeparator,
   type MenuTriggerProps,
