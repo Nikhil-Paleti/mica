@@ -17,6 +17,7 @@ import EmptyDemo from "./EmptyDemo.svelte";
 import FieldDemo from "./FieldDemo.svelte";
 import HeaderDemo from "./HeaderDemo.svelte";
 import HighlightDemo from "./HighlightDemo.svelte";
+import HistoryDemo from "./HistoryDemo.svelte";
 import IconChipDemo from "./IconChipDemo.svelte";
 import IconDemo from "./IconDemo.svelte";
 import KbdDemo from "./KbdDemo.svelte";
@@ -149,6 +150,7 @@ export const groups: Group[] = [
       e("year-grid", "YearGrid", YearDemo),
       e("day-strip", "DayStrip", DayStripDemo),
       e("month-grid", "MonthGrid", MonthGridDemo),
+      e("history-strip", "HistoryStrip", HistoryDemo),
       e("empty-state", "EmptyState", EmptyDemo),
     ],
   },
