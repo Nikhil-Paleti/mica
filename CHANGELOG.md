@@ -2,6 +2,18 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.7.0
+
+What wide screens asked for, made general: an item's panel that stays open beside a list or board, list rows that line up in columns, and two views of a habit's history. Nothing is removed or renamed, and nothing looks different until an app uses the new pieces.
+
+- New `SplitView` and `SidePanel`. Put the content in a `SplitView` and a `SidePanel` in its `panel` snippet. From 1400px an open SidePanel sits beside the content, and the line between them drags it wider or narrower (arrow keys, Home and End on the line, which is a separator for screen readers); bind `width` to keep it. The content never gets narrower than `minContent`. Below `dockFrom` the SidePanel is a `Sheet` with the same props, so phones and narrow windows work as before. Escape closes it, focus moves in when it opens (`focusOnOpen={false}` keeps it where it is) and returns when it closes.
+- `breakpoints.xl`, 1400px: from here a side panel can stay open beside the content.
+- New `ListColumns` and `ColumnRow`: a row of column names over rows that share one grid. Each column has an id, a label (or a `head` snippet that draws its header cell), a width, an alignment and `hideBelow`, the list width under which it drops out. One column is the row's text, which opens the row as `ListRow`'s does; controls in other cells work on their own, and a press anywhere else in the row opens it. Rows take `current`, `selected`, `muted`, `description` and `data-*` as `ListRow` does, and `depth`, `expanded`, `ontoggle` and `onparent` as `TreeRow` does (a fold button before the main text, children stepped in), and fit in a `ListGroup`.
+- `ListGroup`'s sticky header sits below a sticky `ListColumns` header when it is inside one (was at the top, under it).
+- New `HistoryStrip`: the last weeks of a habit in one row, a week to a group, as many weeks as fit its space or a set number. Days are filled as in `MonthGrid` (`done`, `some`, `skipped`, `empty`, `off`), today has a ring, and with `onselect` the days are buttons moved between with the arrow keys. `show="months"` draws only the month names, for a column header over strips of the same width.
+- New `WeekdayBars`: a bar per weekday from 0 to 1 with its value written over it (a percent unless `format` says otherwise), starting on Monday or Sunday, each named for screen readers ("Monday: 86%").
+- Guidelines: where a side panel docks, when to line a list up in columns, and where `HistoryStrip` and `WeekdayBars` fit beside `DayStrip`, `MonthGrid` and `YearGrid`.
+
 ## 0.6.0
 
 What slate's habits page and its first weeks on 0.5.0 asked for, made general: day and month views, icon chips, a done state for rings, grouped and context menus, and a pass on color. Nothing is removed or renamed. A few things look different (marked **Visual**): status, priority and busy dots now use color, and the current nav item's icon is darker.
