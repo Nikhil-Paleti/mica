@@ -1,0 +1,119 @@
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import { setColumns, type ListColumn } from "./columns.svelte";
+
+  interface Props {
+    /** The columns, left to right. Rows draw them with `ColumnRow`'s `cell` snippet. */
+    columns: ListColumn[];
+    /** `ColumnRow`s, in `ListGroup`s or a plain `<ul>`. */
+    children: Snippet;
+    /** Space between columns, any CSS length. Default `--mica-space-3`. */
+    gap?: string;
+    /** Show the row of column names above the rows. */
+    header?: boolean;
+    /** The header stays at the top while the rows scroll. */
+    sticky?: boolean;
+    class?: string;
+  }
+
+  let {
+    columns,
+    children,
+    gap,
+    header = true,
+    sticky = true,
+    class: className = "",
+  }: Props = $props();
+
+  let width = $state(0);
+  // Nothing is hidden until the list has been measured.
+  const visible = $derived(
+    columns.filter(
+      (column) =>
+        column.main || !column.hideBelow || !width || width >= column.hideBelow,
+    ),
+  );
+  const main = $derived(
+    (
+      columns.find((column) => column.main) ??
+      columns.find((column) => !column.width)
+    )?.id,
+  );
+  const template = $derived(
+    visible
+      .map(
+        (column) =>
+          column.width ?? (column.id === main ? "minmax(0, 1fr)" : "auto"),
+      )
+      .join(" "),
+  );
+
+  setColumns({
+    get visible() {
+      return visible;
+    },
+    get main() {
+      return main;
+    },
+    get template() {
+      return template;
+    },
+  });
+</script>
+
+<div
+  class="mica-list-columns {className}"
+  style:--columns={template}
+  style:--column-gap={gap}
+  style:--list-sticky-top={header && sticky ? "32px" : undefined}
+  bind:clientWidth={width}
+>
+  {#if header}
+    <div class="head" class:sticky aria-hidden="true">
+      {#each visible as column (column.id)}
+        <span class="label {column.align ?? 'start'}">
+          {#if column.head}
+            {@render column.head()}
+          {:else}
+            {column.label ?? ""}
+          {/if}
+        </span>
+      {/each}
+    </div>
+  {/if}
+  {@render children()}
+</div>
+
+<style>
+  .mica-list-columns {
+    min-width: 0;
+  }
+  .head {
+    display: grid;
+    grid-template-columns: var(--columns);
+    column-gap: var(--column-gap, var(--mica-space-3));
+    align-items: center;
+    height: 32px;
+    padding: 0 var(--mica-space-4);
+    border-bottom: var(--mica-line-width) solid var(--mica-line);
+    background: var(--mica-raised);
+    color: var(--mica-text-3);
+    font: var(--mica-type-small);
+  }
+  .head.sticky {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+  .label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .center {
+    text-align: center;
+  }
+  .end {
+    text-align: right;
+  }
+</style>

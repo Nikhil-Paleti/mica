@@ -107,9 +107,10 @@
     border-bottom: var(--mica-line-width) solid var(--mica-line);
     background: var(--mica-bg-subtle);
   }
+  /* Below a ListColumns header when there is one. */
   .sticky {
     position: sticky;
-    top: 0;
+    top: var(--list-sticky-top, 0);
     z-index: 2;
   }
   .toggle {
