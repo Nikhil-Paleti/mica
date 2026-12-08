@@ -10,6 +10,8 @@ export const breakpoints = {
   md: 900,
   /** Wide screens: room for a side panel next to content. */
   lg: 1200,
+  /** Very wide screens: a side panel can stay open beside the content (SplitView). */
+  xl: 1400,
 } as const;
 
 export type Breakpoint = keyof typeof breakpoints;
