@@ -7,14 +7,27 @@
 #   ./dev.sh shots [id...] screenshot gallery entries into shots/
 #   ./dev.sh npm ...     any npm command, e.g. ./dev.sh npm install bits-ui
 #   ./dev.sh shell       a shell inside the image
+#
+# Behind a proxy that re-signs TLS, set NODE_EXTRA_CA_CERTS to its CA file and
+# npm inside the image trusts it too.
 set -eu
 
 cd "$(dirname "$0")"
 image=mica-dev
 port=${MICA_PORT:-5173}
 
-docker build --quiet --tag "$image" \
-  --build-arg UID="$(id -u)" --build-arg GID="$(id -g)" . >/dev/null
+# An extra CA, when one is set, reaches the build as a secret and every run
+# as a read-only file, so it never lands in the image.
+ca=${NODE_EXTRA_CA_CERTS:-}
+if [ -n "$ca" ] && [ ! -s "$ca" ]; then ca=""; fi
+
+if [ -n "$ca" ]; then
+  docker build --quiet --tag "$image" --secret id=extra_ca,src="$ca" \
+    --build-arg UID="$(id -u)" --build-arg GID="$(id -g)" . >/dev/null
+else
+  docker build --quiet --tag "$image" \
+    --build-arg UID="$(id -u)" --build-arg GID="$(id -g)" . >/dev/null
+fi
 
 tty=""
 if [ -t 0 ] && [ -t 1 ]; then tty="-it"; fi
@@ -22,6 +35,10 @@ if [ -t 0 ] && [ -t 1 ]; then tty="-it"; fi
 run() {
   # The repo is mounted over /app; the image's node_modules sits in an
   # anonymous volume so it never lands on the host. --rm removes both.
+  if [ -n "$ca" ]; then
+    set -- --volume "$ca:/tmp/extra-ca.crt:ro" \
+      --env NODE_EXTRA_CA_CERTS=/tmp/extra-ca.crt "$@"
+  fi
   # shellcheck disable=SC2086
   docker run --rm $tty --init \
     --volume "$PWD:/app" \
