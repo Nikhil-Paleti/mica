@@ -52,6 +52,7 @@ import ToggleGroupDemo from "./ToggleGroupDemo.svelte";
 import TooltipDemo from "./TooltipDemo.svelte";
 import TreeDemo from "./TreeDemo.svelte";
 import TypeDemo from "./TypeDemo.svelte";
+import WeekdayDemo from "./WeekdayDemo.svelte";
 import YearDemo from "./YearDemo.svelte";
 
 export type Entry = { id: string; name: string; demo: Component };
@@ -151,6 +152,7 @@ export const groups: Group[] = [
       e("day-strip", "DayStrip", DayStripDemo),
       e("month-grid", "MonthGrid", MonthGridDemo),
       e("history-strip", "HistoryStrip", HistoryDemo),
+      e("weekday-bars", "WeekdayBars", WeekdayDemo),
       e("empty-state", "EmptyState", EmptyDemo),
     ],
   },
