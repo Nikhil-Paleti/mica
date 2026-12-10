@@ -6,6 +6,7 @@ import BoardDemo from "./BoardDemo.svelte";
 import ButtonDemo from "./ButtonDemo.svelte";
 import CheckboxDemo from "./CheckboxDemo.svelte";
 import ColorsDemo from "./ColorsDemo.svelte";
+import ColumnsDemo from "./ColumnsDemo.svelte";
 import ComboboxDemo from "./ComboboxDemo.svelte";
 import DateDemo from "./DateDemo.svelte";
 import DayStripDemo from "./DayStripDemo.svelte";
@@ -119,6 +120,7 @@ export const groups: Group[] = [
     name: "Lists and boards",
     entries: [
       e("list-row", "ListRow and ListGroup", ListDemo),
+      e("list-columns", "ListColumns and ColumnRow", ColumnsDemo),
       e("tree-row", "TreeRow", TreeDemo),
       e("board", "Board", BoardDemo),
       e("card-disclosure", "CardDisclosure", DisclosureDemo),

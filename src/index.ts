@@ -108,6 +108,9 @@ export { default as NavItem } from "./lib/NavItem.svelte";
 export { default as TabBar, type Tab } from "./lib/TabBar.svelte";
 export { default as ListRow } from "./lib/ListRow.svelte";
 export { default as ListGroup } from "./lib/ListGroup.svelte";
+export { default as ListColumns } from "./lib/ListColumns.svelte";
+export { default as ColumnRow } from "./lib/ColumnRow.svelte";
+export type { ListColumn } from "./lib/columns.svelte";
 export {
   default as Board,
   type BoardColumn,
