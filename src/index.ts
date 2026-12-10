@@ -157,6 +157,7 @@ export { default as MonthGrid, type MonthDay } from "./lib/MonthGrid.svelte";
 export { default as HistoryStrip } from "./lib/HistoryStrip.svelte";
 export { default as WeekdayBars } from "./lib/WeekdayBars.svelte";
 export { default as TimerBar, formatClock } from "./lib/TimerBar.svelte";
+export { default as TimerToggle } from "./lib/TimerToggle.svelte";
 export { default as ProgressCount } from "./lib/ProgressCount.svelte";
 export { default as ParentLine } from "./lib/ParentLine.svelte";
 export { default as TreeRow } from "./lib/TreeRow.svelte";
