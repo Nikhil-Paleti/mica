@@ -8,7 +8,12 @@ export interface ListColumn {
   label?: string;
   /** Draws the header cell in place of `label`, for a header that is more than words, like month names over a strip of days. The header is hidden from screen readers, so the rows must say the same. */
   head?: Snippet;
-  /** The column's grid track: "64px", "8rem", "auto". Default `auto`; the main column defaults to the rest of the row. */
+  /**
+   * The column's grid track, a fixed size: "64px", "8rem". Give one to every
+   * column but the main one. Each row is a grid of its own, so a column left
+   * at `auto` sizes to each row's content and stops lining up with the header
+   * and the other rows. The main column takes the rest of the row.
+   */
   width?: string;
   /** Where the cell's content sits. Default start. */
   align?: "start" | "center" | "end";
