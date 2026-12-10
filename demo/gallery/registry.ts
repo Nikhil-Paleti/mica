@@ -37,6 +37,7 @@ import SelectDemo from "./SelectDemo.svelte";
 import SheetDemo from "./SheetDemo.svelte";
 import SidebarDemo from "./SidebarDemo.svelte";
 import SliderDemo from "./SliderDemo.svelte";
+import SplitDemo from "./SplitDemo.svelte";
 import StatusDemo from "./StatusDemo.svelte";
 import SwitchDemo from "./SwitchDemo.svelte";
 import TabBarDemo from "./TabBarDemo.svelte";
@@ -108,6 +109,7 @@ export const groups: Group[] = [
       e("quick-add", "Dialog: headerless", QuickAddDemo),
       e("popover", "Popover", PopoverDemo),
       e("sheet", "Sheet", SheetDemo),
+      e("split-view", "SplitView and SidePanel", SplitDemo),
       e("panel", "Panel", PanelDemo),
       e("toast", "Toast", ToastDemo),
       e("tooltip", "Tooltip", TooltipDemo),

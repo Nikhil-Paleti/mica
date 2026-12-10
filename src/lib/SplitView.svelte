@@ -1,0 +1,184 @@
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import { MediaQuery } from "svelte/reactivity";
+  import { breakpoints } from "./breakpoints";
+  import { SplitState, setSplit } from "./split.svelte";
+
+  interface Props {
+    /** The content: a list, a board, a page. */
+    children: Snippet;
+    /**
+     * Where `SidePanel`s go. On wide screens an open one sits beside the
+     * content; on narrower ones it opens as a `Sheet` over it.
+     */
+    panel?: Snippet;
+    /** The panel's width in px while it sits beside the content. Bind it to keep the width someone dragged to. */
+    width?: number;
+    /** The narrowest the panel can be dragged, in px. */
+    minWidth?: number;
+    /** The widest the panel can be dragged, in px. */
+    maxWidth?: number;
+    /** The content never gets narrower than this, in px: the panel gives way first. */
+    minContent?: number;
+    /** From this screen width, in px, the panel sits beside the content. Default 1400 (`breakpoints.xl`). */
+    dockFrom?: number;
+    /** Name of the handle between content and panel, for screen readers. */
+    resizeLabel?: string;
+    class?: string;
+  }
+
+  let {
+    children,
+    panel,
+    width = $bindable(480),
+    minWidth = 320,
+    maxWidth = 960,
+    minContent = 400,
+    dockFrom = breakpoints.xl,
+    resizeLabel = "Resize panel",
+    class: className = "",
+  }: Props = $props();
+
+  const wide = $derived(new MediaQuery(`(min-width: ${dockFrom}px)`, false));
+  const split = setSplit(new SplitState(() => wide.current));
+  const open = $derived(split.docked && split.shown > 0);
+
+  const uid = $props.id();
+  let total = $state(0);
+  const widest = $derived(
+    Math.max(
+      minWidth,
+      Math.min(maxWidth, total > 0 ? total - minContent : maxWidth),
+    ),
+  );
+  const clamp = (px: number) =>
+    Math.round(Math.min(widest, Math.max(minWidth, px)));
+  const shown = $derived(clamp(width));
+
+  let drag: { x: number; from: number } | undefined;
+
+  function onpointerdown(event: PointerEvent) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    drag = { x: event.clientX, from: shown };
+  }
+
+  function onpointermove(event: PointerEvent) {
+    if (!drag) return;
+    // The panel is on the right: dragging left makes it wider.
+    width = clamp(drag.from + drag.x - event.clientX);
+  }
+
+  function onpointerup(event: PointerEvent) {
+    if (!drag) return;
+    drag = undefined;
+    (event.currentTarget as HTMLElement).releasePointerCapture(event.pointerId);
+  }
+
+  function onkeydown(event: KeyboardEvent) {
+    const step = event.shiftKey ? 64 : 16;
+    if (event.key === "ArrowLeft") width = clamp(shown + step);
+    else if (event.key === "ArrowRight") width = clamp(shown - step);
+    else if (event.key === "Home") width = minWidth;
+    else if (event.key === "End") width = widest;
+    else return;
+    event.preventDefault();
+  }
+</script>
+
+<div
+  class="mica-split {className}"
+  class:docked={split.docked}
+  class:open
+  style:--panel="{shown}px"
+  bind:clientWidth={total}
+>
+  <div class="content">{@render children()}</div>
+  {#if open}
+    <!-- A focusable separator is a control (a splitter), which Svelte doesn't know. -->
+    <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
+    <div
+      class="handle"
+      role="separator"
+      tabindex="0"
+      aria-label={resizeLabel}
+      aria-orientation="vertical"
+      aria-controls="{uid}-side"
+      aria-valuenow={shown}
+      aria-valuemin={minWidth}
+      aria-valuemax={widest}
+      {onpointerdown}
+      {onpointermove}
+      {onpointerup}
+      onpointercancel={onpointerup}
+      {onkeydown}
+    ></div>
+  {/if}
+  <div id="{uid}-side" class="side">{@render panel?.()}</div>
+</div>
+
+<style>
+  .mica-split {
+    position: relative;
+    display: grid;
+    flex: 1;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr);
+    min-width: 0;
+    min-height: 0;
+    height: 100%;
+  }
+  .mica-split.open {
+    grid-template-columns: minmax(0, 1fr) 0 var(--panel);
+  }
+  /* A row, as in most app shells: content with flex 1 fills the width. */
+  .content {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+  }
+  /* Below the docking width the panel is a Sheet, drawn over the page. */
+  .side {
+    display: contents;
+  }
+  .docked .side {
+    display: none;
+  }
+  .docked.open .side {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+  }
+  /* A wider hit area than the line it sits on. */
+  .handle {
+    position: relative;
+    z-index: 2;
+    width: 0;
+    cursor: col-resize;
+    outline: none;
+    touch-action: none;
+  }
+  .handle::before {
+    content: "";
+    position: absolute;
+    inset: 0 -4px;
+  }
+  .handle::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -1px;
+    width: var(--mica-line-width-strong);
+    background: transparent;
+    transition: background var(--mica-duration-base) var(--mica-ease-out);
+  }
+  .handle:hover::after,
+  .handle:active::after {
+    background: var(--mica-line-strong);
+  }
+  .handle:focus-visible::after {
+    background: var(--mica-text);
+  }
+</style>
