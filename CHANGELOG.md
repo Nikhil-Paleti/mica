@@ -2,6 +2,13 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.8.0
+
+What starting a timer in one press asked for. Nothing is removed or renamed, and nothing looks different until an app uses the new piece.
+
+- New `TimerToggle`: a small play button that starts a timer and turns into a green stop button while it runs. It is a toggle button (`aria-pressed`) whose name stays the same, with "Start timer" or "Stop timer" as its tooltip, and `onchange` gets the state a press asks for. A press on it doesn't reach the row or card it sits in. With `reveal` it shows only on hover or focus of the nearest `.mica-reveal-scope` (add that class to the row), always while running, and always on touch screens. Sizes sm (22px, for list rows) and md (32px).
+- Guidelines: a `TimerToggle` on each row or card that can be timed, beside the one `TimerBar`.
+
 ## 0.7.0
 
 What wide screens asked for, made general: an item's panel that stays open beside a list or board, list rows that line up in columns, and two views of a habit's history. Nothing is removed or renamed, and nothing looks different until an app uses the new pieces.
