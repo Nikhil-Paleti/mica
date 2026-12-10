@@ -126,6 +126,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Year grid: a year at a glance for habits and streaks. Every day has a name for screen readers ("Mon, Dec 7, 2026: done").
 - Days: a `DayStrip` to pick a day of this week and see what was done on it, a `MonthGrid` for how each day of a month went, a `YearGrid` for the year, and a `HistoryStrip` for the last weeks in one line, in a list row or a column that has the room. `WeekdayBars` shows which days of the week go well, beside `Stat`s for the streak and best run. Use the thing's own hue for done days, so a habit reads the same in all four.
 - Running timer: one `TimerBar` where the person will see it (top of the sidebar, above the tab bar on phones), never more than one.
+- Starting a timer: a `TimerToggle` on each row or card that can be timed, with `reveal` in dense lists so it shows on hover and while running (add `mica-reveal-scope` to the row). One timer runs at a time: starting one stops the other, and the app says so only through the `TimerBar` changing.
 - Counts with a bar: `ProgressCount` for how many of a few things are done (sub-tasks, checklist items). Short form on list rows, long form on cards and in panels.
 - Parent line: a `ParentLine` under a sub-task that is shown away from its parent. Leave it out when the sub-task sits right under its parent.
 - Nested rows: `TreeRow` for things that sit under other things in a list (sub-tasks). Right unfolds, Left folds, and Left on a child moves to its parent.
