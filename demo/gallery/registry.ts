@@ -3,6 +3,7 @@ import AccordionDemo from "./AccordionDemo.svelte";
 import AppAccentDemo from "./AppAccentDemo.svelte";
 import BadgeDemo from "./BadgeDemo.svelte";
 import BarListDemo from "./BarListDemo.svelte";
+import CapacityDemo from "./CapacityDemo.svelte";
 import BoardDemo from "./BoardDemo.svelte";
 import ButtonDemo from "./ButtonDemo.svelte";
 import CardDemo from "./CardDemo.svelte";
@@ -155,6 +156,7 @@ export const groups: Group[] = [
       e("progress", "ProgressBar and ProgressRing", ProgressDemo),
       e("progress-count", "ProgressCount", ProgressCountDemo),
       e("slot-meter", "SlotMeter", SlotMeterDemo),
+      e("capacity-meter", "CapacityMeter", CapacityDemo),
       e("timer-bar", "TimerBar", TimerDemo),
       e("year-grid", "YearGrid", YearDemo),
       e("day-strip", "DayStrip", DayStripDemo),
