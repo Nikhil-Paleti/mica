@@ -1,0 +1,91 @@
+<!--
+  A small bar of time spent against an estimate, for a row or a card. Past
+  the estimate the overrun takes the danger color, with a tick at the
+  estimate. Draws on the same track as CapacityMeter.
+-->
+<script lang="ts">
+  import { colorValue } from "./color";
+  import MeterTrack from "./MeterTrack.svelte";
+
+  interface Props {
+    /** Amount spent so far. */
+    value: number;
+    /** The estimate. Leave it out when there is none: the bar is an outline and the text gives the amount alone. */
+    estimate?: number;
+    /** What it measures, for screen readers ("Time on WRK-12"). */
+    label: string;
+    /** Color of the amount spent: a label hue, a state or any CSS color. Default the accent. */
+    color?: string;
+    /** Write the amounts beside the bar ("1h 10m / 2h"). Default true. */
+    text?: boolean;
+    /** How an amount is written. Default as is; `formatDuration` for minutes. */
+    format?: (amount: number) => string;
+    class?: string;
+  }
+
+  let {
+    value,
+    estimate,
+    label,
+    color,
+    text = true,
+    format = (amount) => String(amount),
+    class: className = "",
+  }: Props = $props();
+
+  const spent = $derived(Math.max(0, value));
+  const over = $derived(estimate === undefined ? 0 : spent - estimate);
+  const shown = $derived(
+    estimate === undefined
+      ? format(spent)
+      : `${format(spent)} / ${format(estimate)}`,
+  );
+  const spoken = $derived(
+    estimate === undefined
+      ? `${format(spent)} spent, no estimate`
+      : [
+          `${format(spent)} spent of ${format(estimate)} estimated`,
+          over > 0 ? `${format(over)} over` : "",
+        ]
+          .filter(Boolean)
+          .join(", "),
+  );
+</script>
+
+<span
+  class="mica-estimate-bar {className}"
+  class:over={over > 0}
+  role={estimate === undefined ? "img" : "meter"}
+  aria-label={estimate === undefined ? `${label}: ${spoken}` : label}
+  aria-valuemin={estimate === undefined ? undefined : 0}
+  aria-valuemax={estimate === undefined ? undefined : Math.max(estimate, spent)}
+  aria-valuenow={estimate === undefined ? undefined : spent}
+  aria-valuetext={estimate === undefined ? undefined : spoken}
+  style:--meter={colorValue(color)}
+>
+  <span class="track">
+    <MeterTrack value={spent} limit={estimate} height={4} />
+  </span>
+  {#if text}<span class="amount" aria-hidden="true">{shown}</span>{/if}
+</span>
+
+<style>
+  .mica-estimate-bar {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    gap: var(--mica-space-2);
+    color: var(--mica-text-2);
+    font: var(--mica-type-small);
+    font-size: var(--mica-font-size-xs);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .track {
+    flex: 0 0 auto;
+    width: 4rem;
+  }
+  .over .amount {
+    color: var(--mica-danger-text);
+  }
+</style>
