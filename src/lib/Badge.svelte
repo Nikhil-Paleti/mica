@@ -14,6 +14,8 @@
     /** dot (default): a colored dot on a soft fill with normal text. soft: tinted text, no dot. outline: a hairline, for counts and states. */
     variant?: "dot" | "soft" | "outline";
     size?: "sm" | "md";
+    /** Set the text in Geist Mono, for short codes and keys (WRK, PER, v0.9). */
+    mono?: boolean;
     /** Replaces the dot, e.g. a status icon. */
     icon?: Snippet;
     /** Shows an x that calls this. Name it with `removeLabel`. */
@@ -27,6 +29,7 @@
     color = "gray",
     variant = "dot",
     size = "md",
+    mono = false,
     icon,
     onremove,
     removeLabel = "Remove",
@@ -39,6 +42,7 @@
 
 <span
   class="badge {variant} {size} {className}"
+  class:mono
   style:--hue={shades.fill}
   style:--hue-soft={shades.soft}
   style:--hue-text={shades.text}
@@ -94,6 +98,9 @@
     height: 18px;
     padding: 0 6px;
     font-size: var(--mica-font-size-xs);
+  }
+  .mono {
+    font-family: var(--mica-font-mono);
   }
   .soft {
     color: var(--hue-text);

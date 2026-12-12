@@ -28,6 +28,13 @@ describe("Badge", () => {
     expect(badge.style.getPropertyValue("--hue")).toBe("#ff0");
   });
 
+  it("sets short codes in mono when asked", () => {
+    const { container } = render(BadgeHarness, { props: { mono: true } });
+    expect(container.querySelector(".badge")).toHaveClass("mono");
+    const plain = render(BadgeHarness).container;
+    expect(plain.querySelector(".badge")).not.toHaveClass("mono");
+  });
+
   it("has no remove button unless asked, then calls onremove", async () => {
     const { unmount } = render(BadgeHarness);
     expect(screen.queryByRole("button")).toBeNull();
