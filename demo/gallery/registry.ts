@@ -38,6 +38,7 @@ import ProgressCountDemo from "./ProgressCountDemo.svelte";
 import ProgressDemo from "./ProgressDemo.svelte";
 import ProseDemo from "./ProseDemo.svelte";
 import QuickAddDemo from "./QuickAddDemo.svelte";
+import RelativeTimeDemo from "./RelativeTimeDemo.svelte";
 import RadioDemo from "./RadioDemo.svelte";
 import SegmentedDemo from "./SegmentedDemo.svelte";
 import SelectDemo from "./SelectDemo.svelte";
@@ -167,6 +168,7 @@ export const groups: Group[] = [
       e("weekday-bars", "WeekdayBars", WeekdayDemo),
       e("bar-list", "BarList", BarListDemo),
       e("sparkbars", "Sparkbars", SparkbarsDemo),
+      e("relative-time", "RelativeTime", RelativeTimeDemo),
       e("empty-state", "EmptyState", EmptyDemo),
     ],
   },

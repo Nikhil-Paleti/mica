@@ -158,6 +158,13 @@ export {
   parseDuration,
   type DurationOptions,
 } from "./lib/duration";
+export { default as RelativeTime } from "./lib/RelativeTime.svelte";
+export {
+  formatInstant,
+  formatRelative,
+  toInstant,
+  type Instant,
+} from "./lib/relative";
 export { default as YearGrid, type YearDay } from "./lib/YearGrid.svelte";
 export { default as DayStrip, type DayMark } from "./lib/DayStrip.svelte";
 export { default as MonthGrid, type MonthDay } from "./lib/MonthGrid.svelte";
