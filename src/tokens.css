@@ -47,6 +47,8 @@
   --mica-hover: light-dark(rgb(24 24 27 / 4.5%), rgb(255 255 255 / 9%));
   --mica-press: light-dark(rgb(24 24 27 / 10%), rgb(245 245 245 / 13%));
   --mica-scrim: light-dark(rgb(0 0 0 / 60%), rgb(0 0 0 / 80%));
+  /* Text on the scrim, like a video's length over its picture. */
+  --mica-on-scrim: #ffffff;
 
   /* Lines */
   /* Lines are see-through, so they read the same on any surface. line:
