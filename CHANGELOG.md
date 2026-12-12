@@ -2,6 +2,20 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.11.0
+
+What kite's interest feed asked for, made general: a time that says how long ago, placeholder rows while a list loads, a picture at a fixed shape, a field that holds several values as tags, a pill for new items and four icons. The faintest text gray now reads at 4.5:1. Nothing is removed or renamed.
+
+- `--mica-text-3`, the faintest text gray (dates, ids, hints), is darker: 5.0:1 on the light page and 5.3:1 on the dark one, from 2.9:1 and 4.1:1. It stays see-through so it reads on tinted washes. A test now keeps all three text grays at 4.5:1 or more on the page, surfaces and the muted fill in both themes. This is the one change apps see without using anything new.
+- New `RelativeTime`: when something happened, said short ("now", "5m ago", "3h ago", "2d ago", "in 2h"), in a `<time>` with the full date and time in a tooltip and for screen readers. Past a week it shows the date. Every one on a page shares one clock; pass `now` to count from another time. `formatRelative`, `formatInstant` and `toInstant` are exported.
+- New `SkeletonRows` and `Skeleton`: placeholders in the shape of `ListRow`s that will arrive (an icon or media in front, a description, an end), said once as "Loading" to screen readers, with a pulse that stops under reduced motion. `Skeleton` is the single piece for other layouts.
+- New `MediaThumbnail`: a picture at one shape (16:9 by default), cropped to fill and loaded lazily, with a video's length in the corner (`duration`, seconds or a word). If it is missing or fails it tries `fallbackSrc`, then shows an icon. `formatLength` is exported.
+- New `TagField`: several values in one field as removable tags. Enter or a comma adds one, pasted text with commas becomes several, doubles are skipped, `normalize` tidies each value, and Backspace steps onto the last tag and removes it. Changes are announced.
+- New `NewItemsPill`: sticks to the top of a live list and says how many new items wait ("3 new posts"); a press shows them. Pull to refresh is left out on purpose: in a browser the page already pulls to reload.
+- New token `--mica-on-scrim`, for text over `--mica-scrim`.
+- Icons: `bookmark`, `lightbulb`, `thumbs-up` and `thumbs-down`.
+- Guidelines: moments, loading, pictures of things, several values in one field, new items in a live list, and the contrast of the text grays.
+
 ## 0.10.0
 
 What slate's time-budget screens asked for, made general: a meter for time against a weekly limit, a way to pick a length of time, a small bar for time against an estimate, limits and budgets on the existing charts, a trailing value on menu items and two icons. Nothing is removed or renamed, and nothing looks different until an app uses the new pieces.
