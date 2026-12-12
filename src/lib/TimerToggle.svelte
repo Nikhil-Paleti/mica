@@ -129,4 +129,16 @@
       opacity: 1;
     }
   }
+  /* Touch screens: the press area grows to 40px around the button, which
+     looks the same, so a thumb can hit it in a list row. */
+  @media (pointer: coarse) {
+    .timer-toggle {
+      position: relative;
+    }
+    .timer-toggle::before {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc((100% - var(--mica-control-md)) / 2));
+    }
+  }
 </style>
