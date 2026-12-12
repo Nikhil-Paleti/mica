@@ -157,6 +157,7 @@ export { default as DayStrip, type DayMark } from "./lib/DayStrip.svelte";
 export { default as MonthGrid, type MonthDay } from "./lib/MonthGrid.svelte";
 export { default as HistoryStrip } from "./lib/HistoryStrip.svelte";
 export { default as WeekdayBars } from "./lib/WeekdayBars.svelte";
+export { default as BarList, type BarItem } from "./lib/BarList.svelte";
 export { default as TimerBar, formatClock } from "./lib/TimerBar.svelte";
 export { default as TimerToggle } from "./lib/TimerToggle.svelte";
 export { default as ProgressCount } from "./lib/ProgressCount.svelte";

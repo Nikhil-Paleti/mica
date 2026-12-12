@@ -1,0 +1,73 @@
+import { render, screen, within } from "@testing-library/svelte";
+import { describe, expect, it } from "vitest";
+import BarList, { type BarItem } from "./BarList.svelte";
+
+const hours = (minutes: number) => `${Math.floor(minutes / 60)}h`;
+
+const items: BarItem[] = [
+  {
+    id: "a",
+    label: "Kernels",
+    value: 240,
+    split: 180,
+    detail: "3h work, 1h personal",
+    color: "blue",
+  },
+  { id: "b", label: "Self-hosting", value: 360, color: "teal" },
+  {
+    id: "c",
+    label: "Reading",
+    value: 0,
+    note: "Nothing in 9 days",
+    noteColor: "warn",
+  },
+];
+
+describe("BarList", () => {
+  it("lists named bars with their values, longest as full", () => {
+    render(BarList, {
+      props: { items, label: "Hours this week", format: hours },
+    });
+    const list = screen.getByRole("list", { name: "Hours this week" });
+    const rows = within(list).getAllByRole("listitem");
+    expect(rows).toHaveLength(3);
+    expect(rows[0]).toHaveTextContent(/^Kernels\s*3h work, 1h personal\s*4h$/);
+    expect(rows[1]).toHaveTextContent(/^Self-hosting\s*6h$/);
+
+    const kernel = rows[0]!.querySelectorAll<HTMLElement>(".track i");
+    expect([...kernel].map((i) => i.className.split(" ")[0])).toEqual([
+      "solid",
+      "light",
+    ]);
+    expect(kernel[0]!.style.width).toBe("50%");
+    expect(parseFloat(kernel[1]!.style.width)).toBeCloseTo((60 / 360) * 100);
+    expect(rows[0]!.style.getPropertyValue("--bar")).toBe(
+      "var(--mica-label-blue)",
+    );
+
+    const self = rows[1]!.querySelectorAll<HTMLElement>(".track i");
+    expect(self).toHaveLength(1);
+    expect(self[0]!.style.width).toBe("100%");
+  });
+
+  it("writes a note under a bar in its color", () => {
+    render(BarList, { props: { items, label: "Hours" } });
+    const note = screen.getByText("Nothing in 9 days");
+    expect(note.style.color).toBe("var(--mica-warn-text)");
+  });
+
+  it("measures against a given max and keeps an empty list's bars at 0", () => {
+    render(BarList, {
+      props: {
+        items: [{ id: "x", label: "Games", value: 1, valueText: "1 of 2" }],
+        label: "Games",
+        max: 2,
+      },
+    });
+    expect(screen.getByRole("listitem")).toHaveTextContent(/^Games\s*1 of 2$/);
+    const bar = screen
+      .getByRole("listitem")
+      .querySelector<HTMLElement>(".solid")!;
+    expect(bar.style.width).toBe("50%");
+  });
+});
