@@ -1,0 +1,86 @@
+<script lang="ts" module>
+  import { createSubscriber } from "svelte/reactivity";
+
+  /** One clock for every RelativeTime on the page, ticking while any is shown. */
+  const subscribe = createSubscriber((update) => {
+    const tick = setInterval(update, 30_000);
+    return () => clearInterval(tick);
+  });
+
+  function clock(): number {
+    subscribe();
+    return Date.now();
+  }
+</script>
+
+<script lang="ts">
+  import Tooltip, { type TooltipTriggerProps } from "./Tooltip.svelte";
+  import {
+    formatInstant,
+    formatRelative,
+    toInstant,
+    type Instant,
+  } from "./relative";
+
+  interface Props {
+    /** When it happened (or will): a Date, epoch milliseconds or an ISO string. */
+    value: Instant;
+    /** The time to count from. Leave it out to follow the clock, updated every 30 seconds. */
+    now?: Instant;
+    /** Locale for dates past a week and for the full date. */
+    locale?: string;
+    class?: string;
+  }
+
+  let { value, now, locale, class: className = "" }: Props = $props();
+
+  const date = $derived(toInstant(value));
+  const text = $derived(formatRelative(value, now ?? clock(), locale));
+  const full = $derived(formatInstant(value, locale));
+
+  /**
+   * Timestamps come many to a list, so they aren't tab stops; the full date
+   * is in the element's own text for screen readers, and the tooltip shows
+   * it to the eye.
+   */
+  function quiet(props: TooltipTriggerProps): TooltipTriggerProps {
+    const {
+      tabindex: _tabindex,
+      "aria-describedby": _describedby,
+      ...rest
+    } = props;
+    return rest;
+  }
+</script>
+
+{#if date}
+  <Tooltip content={full}>
+    {#snippet trigger(props)}
+      <time
+        {...quiet(props)}
+        class="mica-relative-time {className}"
+        datetime={date.toISOString()}
+      >
+        <span aria-hidden="true">{text}</span>
+        <span class="full">{text}, {full}</span>
+      </time>
+    {/snippet}
+  </Tooltip>
+{:else}
+  <span class="mica-relative-time {className}">{String(value)}</span>
+{/if}
+
+<style>
+  .mica-relative-time {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .full {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>
