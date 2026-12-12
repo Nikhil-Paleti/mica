@@ -67,6 +67,71 @@ describe("tokens", () => {
     }
   });
 
+  it("keeps every text color at 4.5:1 or more on the page, surfaces and fills", () => {
+    // Resolve a token to its light and dark value: a hex, an rgb() with alpha,
+    // or a var() of another token.
+    const raw = (name: string) =>
+      tokens.match(new RegExp(`${name}:\\s*([^;]+);`))![1]!.trim();
+    const pick = (value: string, theme: 0 | 1): string => {
+      const pair = value.match(/^light-dark\((.+)\)$/);
+      if (pair) {
+        let depth = 0;
+        const inner = pair[1]!;
+        for (let i = 0; i < inner.length; i++) {
+          if (inner[i] === "(") depth++;
+          else if (inner[i] === ")") depth--;
+          else if (inner[i] === "," && depth === 0)
+            return pick(
+              (theme ? inner.slice(i + 1) : inner.slice(0, i)).trim(),
+              theme,
+            );
+        }
+      }
+      const ref = value.match(/^var\((--mica-[a-z0-9-]+)\)$/);
+      return ref ? pick(raw(ref[1]!), theme) : value;
+    };
+    type Rgba = [number, number, number, number];
+    const parse = (color: string): Rgba => {
+      const hex = color.match(/^#([0-9a-f]{6})$/i);
+      if (hex) {
+        const n = parseInt(hex[1]!, 16);
+        return [n >> 16, (n >> 8) & 255, n & 255, 1];
+      }
+      const rgb = color.match(/^rgb\((\d+) (\d+) (\d+)(?: \/ ([\d.]+)%)?\)$/);
+      if (!rgb) throw new Error(`can't read ${color}`);
+      return [+rgb[1]!, +rgb[2]!, +rgb[3]!, rgb[4] ? +rgb[4] / 100 : 1];
+    };
+    const luminance = ([r, g, b]: Rgba) => {
+      const c = [r, g, b].map((v) => {
+        const s = v / 255;
+        return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * c[0]! + 0.7152 * c[1]! + 0.0722 * c[2]!;
+    };
+    const contrast = (text: string, ground: string, theme: 0 | 1) => {
+      const bg = parse(pick(raw(ground), theme));
+      const fg = parse(pick(raw(text), theme));
+      const mixed: Rgba = [0, 1, 2].map(
+        (i) => fg[i]! * fg[3] + bg[i]! * (1 - fg[3]),
+      ) as unknown as Rgba;
+      const [a, b] = [luminance(mixed), luminance(bg)];
+      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    };
+    for (const text of ["--mica-text", "--mica-text-2", "--mica-text-3"])
+      for (const ground of [
+        "--mica-bg",
+        "--mica-bg-subtle",
+        "--mica-surface",
+        "--mica-raised",
+        "--mica-muted",
+      ])
+        for (const theme of [0, 1] as const)
+          expect(
+            contrast(text, ground, theme),
+            `${text} on ${ground}, ${theme ? "dark" : "light"}`,
+          ).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("defines every size, weight, leading and type role apps use", () => {
     const names = [
       ...["xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl"].map(
