@@ -1,0 +1,59 @@
+<script lang="ts">
+  interface Props {
+    /** CSS width: "60%", "8rem". Text lines fill their space by default. */
+    width?: string;
+    /** CSS height. Defaults to one line of small text for `text`. */
+    height?: string;
+    /** `text` a line of text, `circle` an avatar or icon, `block` a picture or card. */
+    shape?: "text" | "circle" | "block";
+    class?: string;
+  }
+
+  let {
+    width,
+    height,
+    shape = "text",
+    class: className = "",
+  }: Props = $props();
+</script>
+
+<span
+  class="mica-skeleton {shape} {className}"
+  style:width
+  style:height
+  aria-hidden="true"
+></span>
+
+<style>
+  .mica-skeleton {
+    display: block;
+    flex: none;
+    background: var(--mica-gray-5);
+    animation: pulse 1.6s var(--mica-ease) infinite alternate;
+  }
+  .text {
+    width: 100%;
+    height: 0.75em;
+    border-radius: var(--mica-radius-sm);
+  }
+  .circle {
+    width: var(--mica-icon-md);
+    height: var(--mica-icon-md);
+    border-radius: 50%;
+  }
+  .block {
+    width: 100%;
+    height: 100%;
+    border-radius: var(--mica-radius-md);
+  }
+  @keyframes pulse {
+    to {
+      opacity: 0.55;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mica-skeleton {
+      animation: none;
+    }
+  }
+</style>

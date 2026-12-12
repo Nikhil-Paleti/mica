@@ -44,6 +44,7 @@ import SegmentedDemo from "./SegmentedDemo.svelte";
 import SelectDemo from "./SelectDemo.svelte";
 import SheetDemo from "./SheetDemo.svelte";
 import SidebarDemo from "./SidebarDemo.svelte";
+import SkeletonDemo from "./SkeletonDemo.svelte";
 import SliderDemo from "./SliderDemo.svelte";
 import SlotMeterDemo from "./SlotMeterDemo.svelte";
 import SparkbarsDemo from "./SparkbarsDemo.svelte";
@@ -170,6 +171,7 @@ export const groups: Group[] = [
       e("sparkbars", "Sparkbars", SparkbarsDemo),
       e("relative-time", "RelativeTime", RelativeTimeDemo),
       e("empty-state", "EmptyState", EmptyDemo),
+      e("skeleton", "Skeleton and SkeletonRows", SkeletonDemo),
     ],
   },
 ];

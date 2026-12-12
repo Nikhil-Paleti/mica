@@ -158,6 +158,8 @@ export {
   parseDuration,
   type DurationOptions,
 } from "./lib/duration";
+export { default as Skeleton } from "./lib/Skeleton.svelte";
+export { default as SkeletonRows } from "./lib/SkeletonRows.svelte";
 export { default as RelativeTime } from "./lib/RelativeTime.svelte";
 export {
   formatInstant,
