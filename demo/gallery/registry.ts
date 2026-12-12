@@ -11,6 +11,7 @@ import ColorsDemo from "./ColorsDemo.svelte";
 import ColumnsDemo from "./ColumnsDemo.svelte";
 import ComboboxDemo from "./ComboboxDemo.svelte";
 import DateDemo from "./DateDemo.svelte";
+import DurationDemo from "./DurationDemo.svelte";
 import DayStripDemo from "./DayStripDemo.svelte";
 import DialogDemo from "./DialogDemo.svelte";
 import DisclosureDemo from "./DisclosureDemo.svelte";
@@ -107,6 +108,7 @@ export const groups: Group[] = [
       e("segmented-control", "SegmentedControl", SegmentedDemo),
       e("slider", "Slider", SliderDemo),
       e("date-field", "DateField and TimeField", DateDemo),
+      e("duration-picker", "DurationPicker", DurationDemo),
     ],
   },
   {

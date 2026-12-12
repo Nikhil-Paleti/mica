@@ -152,6 +152,12 @@ export {
 } from "./lib/dates";
 export { default as DateField } from "./lib/DateField.svelte";
 export { default as TimeField } from "./lib/TimeField.svelte";
+export { default as DurationPicker } from "./lib/DurationPicker.svelte";
+export {
+  formatDuration,
+  parseDuration,
+  type DurationOptions,
+} from "./lib/duration";
 export { default as YearGrid, type YearDay } from "./lib/YearGrid.svelte";
 export { default as DayStrip, type DayMark } from "./lib/DayStrip.svelte";
 export { default as MonthGrid, type MonthDay } from "./lib/MonthGrid.svelte";
