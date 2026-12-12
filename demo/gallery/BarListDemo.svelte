@@ -33,6 +33,26 @@
     },
   ];
 
+  const budgets: BarItem[] = [
+    { id: "work", label: "Work", value: 2650, budget: 2400 },
+    {
+      id: "personal",
+      label: "Personal",
+      value: 330,
+      split: 240,
+      budget: 840,
+      color: "teal",
+    },
+    {
+      id: "side",
+      label: "Side projects",
+      value: 400,
+      split: 200,
+      budget: 300,
+      color: "purple",
+    },
+  ];
+
   const sources: BarItem[] = [
     { id: "direct", label: "Direct", value: 1840 },
     { id: "search", label: "Search", value: 1210 },
@@ -42,7 +62,7 @@
 
 <Section
   title="BarList"
-  note="Named bars with their values, the longest full unless max says otherwise. A bar can split into a solid and a light part of one color, and carry a short note under it. For time per area, visits per source, anything compared side by side."
+  note="Named bars with their values, the longest full unless max says otherwise. A bar can split into a solid and a light part of one color, carry a short note under it, and mark a budget with a tick, the part past it in the danger color. For time per area, visits per source, anything compared side by side."
 >
   <div class="cols">
     <BarList label="Hours this week" items={week} format={time}>
@@ -55,6 +75,7 @@
       {/snippet}
     </BarList>
     <BarList label="Visits by source" items={sources} />
+    <BarList label="Hours against budget" items={budgets} format={time} />
   </div>
 </Section>
 

@@ -70,4 +70,52 @@ describe("BarList", () => {
       .querySelector<HTMLElement>(".solid")!;
     expect(bar.style.width).toBe("50%");
   });
+
+  it("marks each item's budget and draws the part past it in danger", () => {
+    render(BarList, {
+      props: {
+        label: "Hours",
+        format: hours,
+        items: [
+          { id: "a", label: "Work", value: 300, budget: 240 },
+          { id: "b", label: "Home", value: 60, split: 30, budget: 120 },
+          { id: "c", label: "Side", value: 180, split: 60, budget: 120 },
+        ],
+      },
+    });
+    const rows = screen.getAllByRole("listitem");
+    expect(rows[0]).toHaveTextContent(/^Work\s*5h\s*, budget 4h, 1h over$/);
+    expect(rows[0]).toHaveClass("over");
+    expect(rows[1]).toHaveTextContent(/^Home\s*1h\s*, budget 2h$/);
+    expect(rows[1]).not.toHaveClass("over");
+
+    const width = (row: HTMLElement, cls: string) =>
+      parseFloat(
+        row.querySelector<HTMLElement>(`.${cls}`)?.style.width ?? "NaN",
+      );
+    // Work: full is 300, so the budget sits at 80% and 20% runs over.
+    expect(rows[0]!.querySelector<HTMLElement>(".budget")!.style.left).toBe(
+      "80%",
+    );
+    expect(width(rows[0]!, "solid-over")).toBeCloseTo(20);
+    expect(rows[0]!.querySelector(".light-over")).toBeNull();
+    // Home is under: no over parts.
+    expect(rows[1]!.querySelector(".solid-over, .light-over")).toBeNull();
+    // Side: the solid part is under budget, the light part runs past it.
+    expect(rows[2]!.querySelector(".solid-over")).toBeNull();
+    expect(width(rows[2]!, "light-over")).toBeCloseTo(20);
+  });
+
+  it("counts budgets when it picks the full length", () => {
+    render(BarList, {
+      props: {
+        label: "Hours",
+        items: [{ id: "a", label: "Work", value: 100, budget: 200 }],
+      },
+    });
+    const solid = screen
+      .getByRole("listitem")
+      .querySelector<HTMLElement>(".solid")!;
+    expect(solid.style.width).toBe("50%");
+  });
 });
