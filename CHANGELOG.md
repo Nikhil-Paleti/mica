@@ -2,6 +2,19 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.9.0
+
+What slate's Interests screens asked for, made general: a card that opens as one button, three small ways to show amounts, nine kit and hobby icons, row hints in the command palette and mono tags. Nothing is removed or renamed, and nothing looks different until an app uses the new pieces.
+
+- New `Card`: a surface with a border, the large radius and a light shadow. With `onclick` or `href` the whole card is one button or link (name it with `label`), with keyboard focus and a lift on hover; buttons, links and fields inside keep their own presses. `selected` draws a ring and a soft wash in the card's `color` (a label hue, a state or any CSS color; the app accent by default) and sets `aria-current`. Sizes sm and md; `element` makes it a `li` or `article`.
+- New `SlotMeter`: "n of cap" as a row of small bars and a count ("3 of 4"), a meter for screen readers. Bars past the cap turn warn and so does the count. `format` changes the count's words.
+- New `BarList`: a list of labelled bars with their values, scaled to the largest or to `max`. Each bar can be split into a solid and a light part (`split`), carry a quiet `detail` before its value and a `note` line under it in a state's text color, and a `leading` snippet puts an icon chip before each label.
+- New `Sparkbars`: a tiny column chart for a trend beside a number, about eight bars with the newest marked in a color and the rest gray (or a pale tint with `tone="tint"`). One image to screen readers, which hear the label and every value.
+- Icons: `cpu`, `server`, `paddle`, `cog`, `package`, `printer`, `camera` and `compass`, in a new group for things, hobbies and kit. `cog` is a gear, apart from the `settings` sliders.
+- `CommandPalette`: a command's `hint` shows muted at the end of its row, before its shortcut, for a state or a count ("Active", "3 open"). A second action on Shift-Enter already worked through `actions`; it is now tested and in the guidelines.
+- `Badge` takes `mono`, which sets its text in Geist Mono, for short codes and keys (WRK, PER, v0.9.0).
+- Guidelines: cards, limits, comparing amounts, trends, palette row hints and mono badges.
+
 ## 0.8.1
 
 Fixes after 0.8.0. Nothing is removed or renamed, and nothing looks different with a mouse.
