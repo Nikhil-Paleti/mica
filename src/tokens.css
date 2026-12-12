@@ -59,7 +59,7 @@
   /* Text */
   --mica-text: var(--mica-gray-12);
   --mica-text-2: var(--mica-gray-11);
-  --mica-text-3: light-dark(rgb(23 23 23 / 45%), rgb(255 255 255 / 42%));
+  --mica-text-3: light-dark(rgb(23 23 23 / 62%), rgb(255 255 255 / 50%));
   --mica-text-disabled: var(--mica-gray-8);
 
   /* Disabled: a whole control fades; an item inside a list only greys its text */

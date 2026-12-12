@@ -49,7 +49,7 @@ mica sets all type. Apps import `mica/base.css` and use the roles; they never lo
 - Both themes ship together. Never design one and leave the other.
 - The theme follows the system by default; `data-theme` on any element forces it.
 - Colors come from `light-dark()` in `tokens.css`. Add a new color there, with both values, or don't add it.
-- Check contrast in both themes: 4.5:1 for text, 3:1 for icons and focus rings.
+- Check contrast in both themes: 4.5:1 for text, 3:1 for icons and focus rings. The three text grays (`--mica-text`, `-2`, `-3`) all reach 4.5:1 on the page, surfaces and the muted fill in both themes, and a test keeps them there; `--mica-text-disabled` is the one gray below it, for controls that are off.
 
 ## Color
 
