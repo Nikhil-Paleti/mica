@@ -1,0 +1,85 @@
+<script lang="ts">
+  import { colorValue } from "./color";
+
+  interface Props {
+    /** How many slots are taken. */
+    value: number;
+    /** How many there are: the cap. One bar each. */
+    max: number;
+    /** What it counts, for screen readers ("Active interests"). */
+    label: string;
+    /** Color of a taken slot: a label hue, a state or any CSS color. Default the accent. */
+    color?: string;
+    /** Write the count beside the bars. Default true. */
+    count?: boolean;
+    /** The count's words. Default "3 of 4". */
+    format?: (value: number, max: number) => string;
+    class?: string;
+  }
+
+  let {
+    value,
+    max,
+    label,
+    color,
+    count = true,
+    format = (value, max) => `${value} of ${max}`,
+    class: className = "",
+  }: Props = $props();
+
+  const cap = $derived(Math.max(0, Math.round(max)));
+  const taken = $derived(Math.max(0, Math.round(value)));
+  /** Past the cap, each slot over it is drawn too, in warn. */
+  const over = $derived(taken > cap);
+  const text = $derived(format(taken, cap));
+</script>
+
+<span
+  class="mica-slot-meter {className}"
+  class:over
+  role="meter"
+  aria-label={label}
+  aria-valuemin={0}
+  aria-valuemax={cap}
+  aria-valuenow={taken}
+  aria-valuetext={text}
+  style:--slot={colorValue(color)}
+>
+  <span class="slots" aria-hidden="true">
+    {#each Array.from({ length: Math.max(cap, taken) }, (_, i) => i) as i (i)}
+      <i class:taken={i < taken} class:extra={i >= cap}></i>
+    {/each}
+  </span>
+  {#if count}<span class="count" aria-hidden="true">{text}</span>{/if}
+</span>
+
+<style>
+  .mica-slot-meter {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mica-space-2);
+    color: var(--mica-text-2);
+    font: var(--mica-type-small);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .slots {
+    display: inline-flex;
+    gap: 3px;
+  }
+  i {
+    width: 14px;
+    height: 6px;
+    border-radius: var(--mica-radius-full);
+    background: color-mix(in srgb, var(--mica-text) 10%, transparent);
+  }
+  i.taken {
+    background: var(--slot, var(--mica-accent));
+  }
+  i.extra {
+    background: var(--mica-warn-solid);
+  }
+  .over .count {
+    color: var(--mica-warn-text);
+  }
+</style>

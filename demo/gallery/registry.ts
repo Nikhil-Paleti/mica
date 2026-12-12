@@ -40,6 +40,7 @@ import SelectDemo from "./SelectDemo.svelte";
 import SheetDemo from "./SheetDemo.svelte";
 import SidebarDemo from "./SidebarDemo.svelte";
 import SliderDemo from "./SliderDemo.svelte";
+import SlotMeterDemo from "./SlotMeterDemo.svelte";
 import SplitDemo from "./SplitDemo.svelte";
 import StatusDemo from "./StatusDemo.svelte";
 import SwitchDemo from "./SwitchDemo.svelte";
@@ -149,6 +150,7 @@ export const groups: Group[] = [
       e("status-dot", "StatusDot and Stat", DotDemo),
       e("progress", "ProgressBar and ProgressRing", ProgressDemo),
       e("progress-count", "ProgressCount", ProgressCountDemo),
+      e("slot-meter", "SlotMeter", SlotMeterDemo),
       e("timer-bar", "TimerBar", TimerDemo),
       e("year-grid", "YearGrid", YearDemo),
       e("day-strip", "DayStrip", DayStripDemo),

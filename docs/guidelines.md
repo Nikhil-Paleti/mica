@@ -129,6 +129,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Running timer: one `TimerBar` where the person will see it (top of the sidebar, above the tab bar on phones), never more than one.
 - Starting a timer: a `TimerToggle` on each row or card that can be timed, with `reveal` in dense lists so it shows on hover and while running (add `mica-reveal-scope` to the row). One timer runs at a time: starting one stops the other, and the app says so only through the `TimerBar` changing.
 - Counts with a bar: `ProgressCount` for how many of a few things are done (sub-tasks, checklist items). Short form on list rows, long form on cards and in panels.
+- Limits: a `SlotMeter` where the app keeps a cap on how many things are on at once (active areas, work in progress, seats), next to the heading of the list it counts. Say what happens at the cap where people add one, rather than only filling the last bar.
 - Parent line: a `ParentLine` under a sub-task that is shown away from its parent. Leave it out when the sub-task sits right under its parent.
 - Nested rows: `TreeRow` for things that sit under other things in a list (sub-tasks). Right unfolds, Left folds, and Left on a child moves to its parent.
 - Sub-lists on cards: a `CardDisclosure` at the bottom of a card opens its sub-tasks inside the card. Ticking one there doesn't open or drag the card.
