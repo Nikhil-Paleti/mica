@@ -2,6 +2,21 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.10.0
+
+What slate's time-budget screens asked for, made general: a meter for time against a weekly limit, a way to pick a length of time, a small bar for time against an estimate, limits and budgets on the existing charts, a trailing value on menu items and two icons. Nothing is removed or renamed, and nothing looks different until an app uses the new pieces.
+
+- New `CapacityMeter`: used, planned and a limit on one bar. The used part is solid, the rest of the plan light, and anything past the limit takes the danger color with a tick at the limit and "N over" in the danger text. With no limit set the bar is a dashed outline with words that say so (`unsetText`). Sizes md (label and numbers above) and sm (one line, for a sidebar or a phone). Values are plain numbers with a `format` function. A meter for screen readers, with a spoken value ("10h used of 40h, 30h planned").
+- New `EstimateBar`: a small bar of time spent against an estimate, for a row or a card, with "1h 10m / 2h" beside it (`text={false}` leaves the bar alone). The overrun takes the danger color with a tick at the estimate; with no estimate the bar is an outline. It draws on the same track as `CapacityMeter`.
+- New `DurationPicker`: a length of time from preset chips (15m to 1d by default) or typed text ("45m", "1h 30m", "1.5h", "1:30", "2d"). The value is in minutes; a day is `dayMinutes` long (480 by default, 0 turns days off). Text it can't read shows an error and keeps the last good value.
+- New `parseDuration` and `formatDuration` for reading and writing lengths of time ("1h 30m", "1d 2h").
+- `Sparkbars` takes `limit`: bars over it take the danger color and a faint dashed line marks it. Screen readers hear the limit and which values are over.
+- `BarList` items take `budget`: a tick marks it on the bar, the part past it takes the danger color and the value turns danger.
+- `Menu` items take `hint`, a muted value at the end of the row before its shortcut ("−2h", "3 open"), as `CommandPalette` rows already do.
+- `TextField` takes `invalid`, to mark the field invalid when its message shows elsewhere (a `Field` around it).
+- Icons: `bot` and `hourglass`.
+- Guidelines: capacity, estimates, lengths of time, limits on trends, budgets on bar lists and menu hints.
+
 ## 0.9.0
 
 What slate's Interests screens asked for, made general: a card that opens as one button, three small ways to show amounts, nine kit and hobby icons, row hints in the command palette and mono tags. Nothing is removed or renamed, and nothing looks different until an app uses the new pieces.
