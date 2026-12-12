@@ -27,6 +27,7 @@ import IconChipDemo from "./IconChipDemo.svelte";
 import IconDemo from "./IconDemo.svelte";
 import KbdDemo from "./KbdDemo.svelte";
 import ListDemo from "./ListDemo.svelte";
+import MediaThumbnailDemo from "./MediaThumbnailDemo.svelte";
 import MenuCheckDemo from "./MenuCheckDemo.svelte";
 import MenuDemo from "./MenuDemo.svelte";
 import MonthGridDemo from "./MonthGridDemo.svelte";
@@ -135,6 +136,7 @@ export const groups: Group[] = [
       e("list-columns", "ListColumns and ColumnRow", ColumnsDemo),
       e("tree-row", "TreeRow", TreeDemo),
       e("card", "Card", CardDemo),
+      e("media-thumbnail", "MediaThumbnail", MediaThumbnailDemo),
       e("board", "Board", BoardDemo),
       e("card-disclosure", "CardDisclosure", DisclosureDemo),
       e("accordion", "Accordion", AccordionDemo),
