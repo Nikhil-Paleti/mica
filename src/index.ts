@@ -170,6 +170,7 @@ export { default as TimerToggle } from "./lib/TimerToggle.svelte";
 export { default as ProgressCount } from "./lib/ProgressCount.svelte";
 export { default as SlotMeter } from "./lib/SlotMeter.svelte";
 export { default as CapacityMeter } from "./lib/CapacityMeter.svelte";
+export { default as EstimateBar } from "./lib/EstimateBar.svelte";
 export { default as ParentLine } from "./lib/ParentLine.svelte";
 export { default as TreeRow } from "./lib/TreeRow.svelte";
 export { default as CardDisclosure } from "./lib/CardDisclosure.svelte";
