@@ -2,6 +2,14 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.8.1
+
+Fixes after 0.8.0. Nothing is removed or renamed, and nothing looks different with a mouse.
+
+- `TimerToggle` has a 40px press area on touch screens, as the guidelines ask for touch targets, so a thumb can start a timer from a list row. It looks the same.
+- `ListColumns`: every column but the main one needs a fixed `width`. Each `ColumnRow` is a grid of its own, so a column left at `auto` sized to its own row and stopped lining up with the header. The docs and guidelines now say so; no code changed.
+- `./dev.sh` works behind a proxy that re-signs TLS (a company network, a cloud sandbox): when `NODE_EXTRA_CA_CERTS` points at a CA file, npm inside the image trusts it. It reaches the build as a secret and never lands in the image. Without it nothing changes, apart from one fresh `npm ci` the first time the image rebuilds.
+
 ## 0.8.0
 
 What starting a timer in one press asked for. Nothing is removed or renamed, and nothing looks different until an app uses the new piece.
