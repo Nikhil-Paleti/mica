@@ -46,6 +46,8 @@ describe("Icon", () => {
       "printer",
       "camera",
       "compass",
+      "bot",
+      "hourglass",
     ]) {
       expect(iconNames).toContain(name);
     }
