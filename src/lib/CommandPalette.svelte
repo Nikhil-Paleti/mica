@@ -20,6 +20,8 @@
     keys?: string[];
     /** A second, quieter text after the label, e.g. a task's key. */
     detail?: string;
+    /** A muted note at the end of the row, before its shortcut: a state or a count ("Active", "3 open"). */
+    hint?: string;
     run: () => void;
     /** Other ways to run it: ⌘↵, ⌥↵ or ⇧↵. */
     actions?: CommandAction[];
@@ -273,6 +275,11 @@
                                           </span>
                                         {/if}
                                       </span>
+                                      {#if row.command.hint}
+                                        <span class="row-hint">
+                                          {row.command.hint}
+                                        </span>
+                                      {/if}
                                       {#if row.command.keys}
                                         <Kbd keys={row.command.keys} />
                                       {/if}
@@ -412,6 +419,12 @@
     overflow: hidden;
     color: var(--mica-text-3);
     text-overflow: ellipsis;
+  }
+  .row-hint {
+    flex: none;
+    color: var(--mica-text-3);
+    font: var(--mica-type-small);
+    white-space: nowrap;
   }
   .footer {
     display: flex;

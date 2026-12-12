@@ -53,24 +53,28 @@
       id: "41",
       label: "Opaque issue panel",
       detail: "WRK-41",
+      hint: "In progress",
       group: "Issues",
       run: run("Open WRK-41"),
       enterLabel: "Open",
       actions: [
         { modifier: "mod", label: "Open in panel", run: run("Panel WRK-41") },
         { modifier: "alt", label: "Copy link", run: run("Copy WRK-41") },
+        { modifier: "shift", label: "Archive", run: run("Archive WRK-41") },
       ],
     },
     {
       id: "42",
       label: "Glass dropdowns",
       detail: "WRK-42",
+      hint: "Todo",
       group: "Issues",
       run: run("Open WRK-42"),
       enterLabel: "Open",
       actions: [
         { modifier: "mod", label: "Open in panel", run: run("Panel WRK-42") },
         { modifier: "alt", label: "Copy link", run: run("Copy WRK-42") },
+        { modifier: "shift", label: "Archive", run: run("Archive WRK-42") },
       ],
     },
   ];
@@ -88,7 +92,7 @@
 
 <Section
   title="CommandPalette"
-  note="Type 'glass': the hint row shows Enter, ⌘↵ and ⌥↵ for the highlighted issue."
+  note="Type 'glass': each issue shows its state at the end of the row, and the hint row shows Enter, ⌘↵, ⌥↵ and ⇧↵ for the highlighted one."
 >
   <div class="v3-row">
     <Button onclick={() => (open = true)}>Open palette</Button>
