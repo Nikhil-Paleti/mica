@@ -1,0 +1,161 @@
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import { colorShades } from "./color";
+
+  type DataAttributes = {
+    [key: `data-${string}`]: string | number | boolean | null | undefined;
+  };
+
+  type Props = DataAttributes & {
+    /** What's on the card. Buttons, links and fields in it stay pressable on their own. */
+    children: Snippet;
+    /** Opens the card as a link: a press anywhere on it follows the link. */
+    href?: string;
+    /** Opens the card: a press anywhere on it, or Enter or Space on its focus, calls this. */
+    onclick?: (event: MouseEvent) => void;
+    /** Keys pressed while the card has focus. */
+    onkeydown?: (event: KeyboardEvent) => void;
+    /** The card's name for screen readers when it opens, usually the thing's name ("Kernels"). Needed with href or onclick. */
+    label?: string;
+    /** The card that is open now or picked: a ring and soft wash in its `color`, and `aria-current` on the card's button or link. */
+    selected?: boolean;
+    /** A label hue, a state or any CSS color for the selected ring and wash, e.g. the thing's own hue. Default the app accent. */
+    color?: string;
+    /** sm: 12px inside, for phones and dense grids. md (default): 16px. */
+    size?: "sm" | "md";
+    /** li in a list of cards, article for a card that stands on its own. */
+    element?: "div" | "li" | "article";
+    class?: string;
+    style?: string;
+    id?: string;
+  };
+
+  let {
+    children,
+    href,
+    onclick,
+    onkeydown,
+    label,
+    selected = false,
+    color,
+    size = "md",
+    element = "div",
+    class: className = "",
+    style,
+    id,
+    ...data
+  }: Props = $props();
+
+  const interactive = $derived(href !== undefined || !!onclick);
+  const shades = $derived(color ? colorShades(color) : undefined);
+</script>
+
+<svelte:element
+  this={element}
+  {...data}
+  {id}
+  {style}
+  class="mica-card {size} {className}"
+  class:interactive
+  class:selected
+  style:--card-ring={shades?.fill}
+  style:--card-wash={shades?.soft}
+>
+  {#if href !== undefined}
+    <a
+      class="open"
+      {href}
+      {onclick}
+      {onkeydown}
+      aria-label={label}
+      aria-current={selected || undefined}
+    ></a>
+  {:else if onclick}
+    <button
+      type="button"
+      class="open"
+      {onclick}
+      {onkeydown}
+      aria-label={label}
+      aria-current={selected || undefined}
+    ></button>
+  {/if}
+  {@render children()}
+</svelte:element>
+
+<style>
+  .mica-card {
+    --ring: var(--card-ring, var(--mica-app-accent));
+    --wash: var(--card-wash, var(--mica-app-accent-soft));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--mica-space-3);
+    min-width: 0;
+    padding: var(--mica-space-4);
+    border: var(--mica-line-width) solid var(--mica-line);
+    border-radius: var(--mica-radius-xl);
+    background: var(--mica-surface);
+    box-shadow: var(--mica-shadow-mini);
+    color: var(--mica-text);
+    font: var(--mica-type-body);
+    text-align: left;
+    list-style: none;
+    transition:
+      border-color var(--mica-duration-fast) var(--mica-ease),
+      box-shadow var(--mica-duration-fast) var(--mica-ease);
+  }
+  .sm {
+    gap: 10px;
+    padding: var(--mica-space-3);
+  }
+  /* Lift: a stronger line and the deeper card shadow. */
+  .interactive:hover {
+    border-color: var(--mica-line-strong);
+    box-shadow: var(--mica-shadow-card);
+  }
+  .interactive:has(> .open:active) {
+    box-shadow: var(--mica-shadow-mini);
+    transform: translateY(0.5px);
+  }
+  .selected,
+  .selected.interactive:hover {
+    border-color: var(--ring);
+    background: linear-gradient(var(--wash), var(--wash)), var(--mica-surface);
+    box-shadow:
+      0 0 0 1px var(--ring),
+      var(--mica-shadow-card);
+  }
+  /* The link or button covers the whole card, under what's drawn on it;
+     controls on the card sit above it and keep their own presses. */
+  .open {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    background: none;
+    cursor: pointer;
+    outline: none;
+  }
+  .open:focus-visible {
+    outline: var(--mica-focus-outline);
+    outline-offset: var(--mica-focus-offset);
+  }
+  .mica-card
+    :global(
+      :is(a, button, input, select, textarea, label, [tabindex]):not(.open)
+    ) {
+    position: relative;
+    z-index: 2;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mica-card {
+      transition: none;
+    }
+    .interactive:has(> .open:active) {
+      transform: none;
+    }
+  }
+</style>
