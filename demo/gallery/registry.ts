@@ -42,6 +42,7 @@ import SheetDemo from "./SheetDemo.svelte";
 import SidebarDemo from "./SidebarDemo.svelte";
 import SliderDemo from "./SliderDemo.svelte";
 import SlotMeterDemo from "./SlotMeterDemo.svelte";
+import SparkbarsDemo from "./SparkbarsDemo.svelte";
 import SplitDemo from "./SplitDemo.svelte";
 import StatusDemo from "./StatusDemo.svelte";
 import SwitchDemo from "./SwitchDemo.svelte";
@@ -159,6 +160,7 @@ export const groups: Group[] = [
       e("history-strip", "HistoryStrip", HistoryDemo),
       e("weekday-bars", "WeekdayBars", WeekdayDemo),
       e("bar-list", "BarList", BarListDemo),
+      e("sparkbars", "Sparkbars", SparkbarsDemo),
       e("empty-state", "EmptyState", EmptyDemo),
     ],
   },
