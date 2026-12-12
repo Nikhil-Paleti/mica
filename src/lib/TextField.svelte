@@ -16,6 +16,8 @@
     description?: string;
     /** Error under the field; marks it invalid. Replaces the description while set. */
     error?: string;
+    /** Marks the field invalid with no message of its own, when the message shows elsewhere (a `Field` around it). */
+    invalid?: boolean;
     size?: "sm" | "md" | "lg";
     /** Icon inside the field, on the left. */
     icon?: Snippet;
@@ -45,6 +47,7 @@
     hideLabel = false,
     description,
     error,
+    invalid = false,
     size = "md",
     icon,
     end,
@@ -90,7 +93,7 @@
   });
 </script>
 
-<div class="text-field {size} {className}" class:invalid={!!error}>
+<div class="text-field {size} {className}" class:invalid={!!error || invalid}>
   <label for={id} class="label" class:hidden={hideLabel}>
     {label}{#if rest.required}<span class="required" aria-hidden="true">
         *
@@ -113,7 +116,7 @@
           {...rest as HTMLTextareaAttributes}
           {id}
           bind:value
-          aria-invalid={error ? true : undefined}
+          aria-invalid={error || invalid ? true : undefined}
           aria-describedby={note ? noteId : undefined}
           bind:this={ref}></textarea>
       {:else}
@@ -122,7 +125,7 @@
           {...rest as HTMLInputAttributes}
           {id}
           bind:value
-          aria-invalid={error ? true : undefined}
+          aria-invalid={error || invalid ? true : undefined}
           aria-describedby={note ? noteId : undefined}
           bind:this={ref}
         />
