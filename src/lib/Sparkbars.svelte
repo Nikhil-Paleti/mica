@@ -16,6 +16,8 @@
     height?: number;
     /** Width of one bar in px. */
     barWidth?: number;
+    /** A cap, e.g. hours a week. Bars over it take the danger color, and a faint line marks it. */
+    limit?: number;
     /** How a value is read out. Default as is. */
     format?: (value: number) => string;
     class?: string;
@@ -29,13 +31,21 @@
     tone = "gray",
     height = 24,
     barWidth = 5,
+    limit,
     format = (value) => String(value),
     class: className = "",
   }: Props = $props();
 
-  const top = $derived(Math.max(0, ...values));
+  const top = $derived(Math.max(0, ...values, limit ?? 0));
   const marked = $derived(highlight ?? values.length - 1);
-  const spoken = $derived(`${label}: ${values.map(format).join(", ")}`);
+  const isOver = (value: number) => limit !== undefined && value > limit;
+  const spoken = $derived(
+    `${label}${limit === undefined ? "" : `, limit ${format(limit)}`}: ${values
+      .map((value) => (isOver(value) ? `${format(value)} over` : format(value)))
+      .join(", ")}`,
+  );
+  const at = (value: number) =>
+    top > 0 ? `${(Math.max(value, 0) / top) * 100}%` : "0%";
 </script>
 
 <span
@@ -49,13 +59,18 @@
   {#each values as value, i (i)}
     <i
       class:marked={i === marked}
-      style:height={top > 0 ? `${(Math.max(value, 0) / top) * 100}%` : "0%"}
+      class:over={isOver(value)}
+      style:height={at(value)}
     ></i>
   {/each}
+  {#if limit !== undefined && top > 0}
+    <b class="limit" style:bottom={at(limit)}></b>
+  {/if}
 </span>
 
 <style>
   .mica-sparkbars {
+    position: relative;
     display: inline-flex;
     flex: none;
     align-items: flex-end;
@@ -77,5 +92,18 @@
   }
   i.marked {
     background: var(--bar, var(--mica-accent));
+  }
+  i.over {
+    background: color-mix(in srgb, var(--mica-danger-solid) 45%, transparent);
+  }
+  i.marked.over {
+    background: var(--mica-danger-solid);
+  }
+  .limit {
+    position: absolute;
+    right: -2px;
+    left: -2px;
+    border-top: var(--mica-line-width) dashed var(--mica-text-3);
+    pointer-events: none;
   }
 </style>
