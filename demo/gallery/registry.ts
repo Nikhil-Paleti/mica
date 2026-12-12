@@ -2,6 +2,7 @@ import type { Component } from "svelte";
 import AccordionDemo from "./AccordionDemo.svelte";
 import AppAccentDemo from "./AppAccentDemo.svelte";
 import BadgeDemo from "./BadgeDemo.svelte";
+import BarListDemo from "./BarListDemo.svelte";
 import BoardDemo from "./BoardDemo.svelte";
 import ButtonDemo from "./ButtonDemo.svelte";
 import CardDemo from "./CardDemo.svelte";
@@ -157,6 +158,7 @@ export const groups: Group[] = [
       e("month-grid", "MonthGrid", MonthGridDemo),
       e("history-strip", "HistoryStrip", HistoryDemo),
       e("weekday-bars", "WeekdayBars", WeekdayDemo),
+      e("bar-list", "BarList", BarListDemo),
       e("empty-state", "EmptyState", EmptyDemo),
     ],
   },

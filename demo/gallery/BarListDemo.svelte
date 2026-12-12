@@ -1,0 +1,67 @@
+<script lang="ts">
+  import { BarList, IconChip, type BarItem } from "../../src";
+  import Section from "./Section.svelte";
+
+  const time = (m: number) =>
+    m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}`;
+
+  const week: (BarItem & { icon: string })[] = [
+    {
+      id: "reading",
+      label: "Reading",
+      value: 250,
+      split: 190,
+      detail: "3h 10m work · 1h home",
+      color: "purple",
+      icon: "book",
+    },
+    {
+      id: "garden",
+      label: "Garden",
+      value: 340,
+      color: "green",
+      icon: "drop",
+    },
+    {
+      id: "piano",
+      label: "Piano",
+      value: 0,
+      color: "blue",
+      icon: "music",
+      note: "Nothing in 9 days",
+      noteColor: "warn",
+    },
+  ];
+
+  const sources: BarItem[] = [
+    { id: "direct", label: "Direct", value: 1840 },
+    { id: "search", label: "Search", value: 1210 },
+    { id: "social", label: "Social", value: 380 },
+  ];
+</script>
+
+<Section
+  title="BarList"
+  note="Named bars with their values, the longest full unless max says otherwise. A bar can split into a solid and a light part of one color, and carry a short note under it. For time per area, visits per source, anything compared side by side."
+>
+  <div class="cols">
+    <BarList label="Hours this week" items={week} format={time}>
+      {#snippet leading(item)}
+        <IconChip
+          size="sm"
+          icon={week.find((w) => w.id === item.id)?.icon}
+          color={item.color}
+        />
+      {/snippet}
+    </BarList>
+    <BarList label="Visits by source" items={sources} />
+  </div>
+</Section>
+
+<style>
+  .cols {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: var(--mica-space-8);
+  }
+</style>
