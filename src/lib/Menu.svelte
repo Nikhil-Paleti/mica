@@ -7,6 +7,12 @@
      * the app owns the shortcut.
      */
     keys?: string | string[] | string[][];
+    /**
+     * A muted value at the end of the row, before its shortcut: what the
+     * item changes or a count ("−2h", "3 open"). Same as a CommandPalette
+     * row's `hint`.
+     */
+    hint?: string;
     /** Older form of `keys` as one string ("⌘L"). Still drawn as caps, one per modifier. */
     shortcut?: string;
     /**
@@ -240,6 +246,7 @@
     </span>
   {/if}
   <span class="label">{item.label}</span>
+  {#if item.hint}<span class="hint">{item.hint}</span>{/if}
   {#if keys}<span class="shortcut" aria-hidden="true"><Kbd {keys} /></span>{/if}
 {/snippet}
 
@@ -434,6 +441,17 @@
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+  }
+  .hint {
+    flex: none;
+    margin-left: var(--mica-space-3);
+    color: var(--mica-text-3);
+    font: var(--mica-type-small);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .hint + .shortcut {
+    margin-left: var(--mica-space-2);
   }
   .shortcut {
     display: inline-flex;

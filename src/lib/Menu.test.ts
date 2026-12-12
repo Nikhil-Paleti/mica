@@ -131,6 +131,34 @@ describe("Menu", () => {
     ).toEqual(["⌘", "L"]);
   });
 
+  it("writes a hint at the end of the row, before its shortcut", async () => {
+    render(MenuHarness, {
+      props: {
+        items: [
+          {
+            label: "Reinforcement learning",
+            hint: "−2h",
+            keys: ["P"],
+            onselect: () => {},
+          },
+          { label: "Kernels", onselect: () => {} },
+        ],
+      },
+    });
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Actions" }));
+    const item = await screen.findByRole("menuitem", {
+      name: /Reinforcement learning\s*−2h/,
+    });
+    const hint = item.querySelector(".hint")!;
+    expect(hint).toHaveTextContent("−2h");
+    expect(hint.nextElementSibling).toHaveClass("shortcut");
+    expect(
+      screen.getByRole("menuitem", { name: "Kernels" }).querySelector(".hint"),
+    ).toBeNull();
+  });
+
   it("has checkable and radio items that report their state", async () => {
     const toggle = vi.fn();
     render(MenuHarness, {
