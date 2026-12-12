@@ -124,6 +124,29 @@ describe("CommandPalette", () => {
     expect(ran).not.toHaveBeenCalledWith("w41");
   });
 
+  it("shows a row's hint and runs its Shift-Enter action", async () => {
+    const { list, ran } = commands();
+    const task = list.find((c) => c.id === "w41")!;
+    Object.assign(task, {
+      hint: "Active",
+      enterLabel: "Open",
+      actions: [
+        { modifier: "shift", label: "Archive", run: () => ran("archive") },
+      ],
+    });
+    render(PaletteHarness, { props: { commands: list } });
+    const user = userEvent.setup();
+    await user.keyboard("opaque");
+    const option = screen.getByRole("option", { name: /Opaque panel/ });
+    expect(option.querySelector(".row-hint")).toHaveTextContent("Active");
+    const footer = document.querySelector(".footer")!;
+    expect(footer).toHaveTextContent("⇧");
+    expect(footer).toHaveTextContent("Archive");
+    await user.keyboard("{Shift>}{Enter}{/Shift}");
+    await waitFor(() => expect(ran).toHaveBeenCalledWith("archive"));
+    expect(ran).not.toHaveBeenCalledWith("w41");
+  });
+
   it("does nothing on a modifier the command has no action for", async () => {
     const { list, ran } = commands();
     render(PaletteHarness, { props: { commands: list } });
