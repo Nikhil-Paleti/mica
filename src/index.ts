@@ -163,6 +163,7 @@ export {
   default as MediaThumbnail,
   formatLength,
 } from "./lib/MediaThumbnail.svelte";
+export { default as NewItemsPill } from "./lib/NewItemsPill.svelte";
 export { default as Skeleton } from "./lib/Skeleton.svelte";
 export { default as SkeletonRows } from "./lib/SkeletonRows.svelte";
 export { default as RelativeTime } from "./lib/RelativeTime.svelte";

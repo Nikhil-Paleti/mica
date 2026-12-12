@@ -32,6 +32,7 @@ import MenuCheckDemo from "./MenuCheckDemo.svelte";
 import MenuDemo from "./MenuDemo.svelte";
 import MonthGridDemo from "./MonthGridDemo.svelte";
 import PaletteDemo from "./PaletteDemo.svelte";
+import NewItemsDemo from "./NewItemsDemo.svelte";
 import PanelDemo from "./PanelDemo.svelte";
 import PopoverDemo from "./PopoverDemo.svelte";
 import ParentLineDemo from "./ParentLineDemo.svelte";
@@ -137,6 +138,7 @@ export const groups: Group[] = [
       e("list-row", "ListRow and ListGroup", ListDemo),
       e("list-columns", "ListColumns and ColumnRow", ColumnsDemo),
       e("tree-row", "TreeRow", TreeDemo),
+      e("new-items", "NewItemsPill", NewItemsDemo),
       e("card", "Card", CardDemo),
       e("media-thumbnail", "MediaThumbnail", MediaThumbnailDemo),
       e("board", "Board", BoardDemo),
