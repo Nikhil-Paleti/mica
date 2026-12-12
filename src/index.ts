@@ -12,6 +12,7 @@ export {
   type MenuTriggerProps,
 } from "./lib/Menu.svelte";
 export { default as Panel } from "./lib/Panel.svelte";
+export { default as Card } from "./lib/Card.svelte";
 export { default as Sheet } from "./lib/Sheet.svelte";
 export { default as SplitView } from "./lib/SplitView.svelte";
 export { default as SidePanel } from "./lib/SidePanel.svelte";

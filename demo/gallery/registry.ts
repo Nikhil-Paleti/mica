@@ -4,6 +4,7 @@ import AppAccentDemo from "./AppAccentDemo.svelte";
 import BadgeDemo from "./BadgeDemo.svelte";
 import BoardDemo from "./BoardDemo.svelte";
 import ButtonDemo from "./ButtonDemo.svelte";
+import CardDemo from "./CardDemo.svelte";
 import CheckboxDemo from "./CheckboxDemo.svelte";
 import ColorsDemo from "./ColorsDemo.svelte";
 import ColumnsDemo from "./ColumnsDemo.svelte";
@@ -124,6 +125,7 @@ export const groups: Group[] = [
       e("list-row", "ListRow and ListGroup", ListDemo),
       e("list-columns", "ListColumns and ColumnRow", ColumnsDemo),
       e("tree-row", "TreeRow", TreeDemo),
+      e("card", "Card", CardDemo),
       e("board", "Board", BoardDemo),
       e("card-disclosure", "CardDisclosure", DisclosureDemo),
       e("accordion", "Accordion", AccordionDemo),
