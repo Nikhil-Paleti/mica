@@ -1,0 +1,295 @@
+<script lang="ts">
+  import { tick } from "svelte";
+  import Badge, { type BadgeColor } from "./Badge.svelte";
+
+  interface Props {
+    /** Visible label above the field. Also names it and its list for screen readers. */
+    label: string;
+    hideLabel?: boolean;
+    /** The values, in order. Bindable. */
+    values?: string[];
+    /** An example of one value, never the label. */
+    placeholder?: string;
+    /** Help under the field: say how to add one ("Press Enter after each term"). */
+    description?: string;
+    /** Replaces the description and marks the field invalid. */
+    error?: string;
+    /** Tidy a value before it's added, e.g. `(v) => v.toLowerCase()`. Return "" to refuse it. */
+    normalize?: (value: string) => string;
+    /** Called with the new list after each change. */
+    onchange?: (values: string[]) => void;
+    /** Hue of the tags. Default gray. */
+    color?: BadgeColor | (string & {});
+    /** Set the tags in Geist Mono, for codes, keys and times. */
+    mono?: boolean;
+    size?: "sm" | "md" | "lg";
+    disabled?: boolean;
+    class?: string;
+  }
+
+  let {
+    label,
+    hideLabel = false,
+    values = $bindable([]),
+    placeholder,
+    description,
+    error,
+    normalize = (value) => value,
+    onchange,
+    color = "gray",
+    mono = false,
+    size = "md",
+    disabled = false,
+    class: className = "",
+  }: Props = $props();
+
+  const uid = $props.id();
+  const id = `${uid}-field`;
+  const noteId = `${uid}-note`;
+  const note = $derived(error || description);
+
+  let draft = $state("");
+  let input = $state<HTMLInputElement | null>(null);
+  let list = $state<HTMLElement | null>(null);
+  /** What changed last, for screen readers. */
+  let said = $state("");
+
+  function set(next: string[]) {
+    values = next;
+    onchange?.(next);
+  }
+
+  /** Adds each piece that isn't empty or already there (case aside). */
+  function add(pieces: string[]) {
+    const next = [...values];
+    const added: string[] = [];
+    for (const piece of pieces) {
+      const value = normalize(piece.trim()).trim();
+      if (!value) continue;
+      if (next.some((v) => v.toLowerCase() === value.toLowerCase())) continue;
+      next.push(value);
+      added.push(value);
+    }
+    if (added.length) {
+      set(next);
+      said = `Added ${added.join(", ")}`;
+    }
+  }
+
+  function commit() {
+    if (!draft.trim()) return;
+    add([draft]);
+    draft = "";
+  }
+
+  async function remove(index: number) {
+    const value = values[index];
+    if (value === undefined) return;
+    set(values.filter((_, i) => i !== index));
+    said = `Removed ${value}`;
+    await tick();
+    // Focus the tag before it, or the field when none is left before it.
+    const buttons = list?.querySelectorAll<HTMLButtonElement>("button");
+    const before = index > 0 ? buttons?.[index - 1] : undefined;
+    (before ?? input)?.focus();
+  }
+
+  function onkeydown(event: KeyboardEvent) {
+    if (event.isComposing) return;
+    if (event.key === "Enter" || event.key === ",") {
+      if (!draft.trim()) return;
+      event.preventDefault();
+      commit();
+    } else if (
+      event.key === "Backspace" &&
+      draft === "" &&
+      values.length &&
+      input?.selectionStart === 0
+    ) {
+      // Step onto the last tag; a second Backspace there removes it.
+      event.preventDefault();
+      list?.querySelector<HTMLButtonElement>("li:last-child button")?.focus();
+    }
+  }
+
+  /** Text pasted or typed with commas becomes several tags at once. */
+  function oninput() {
+    if (!draft.includes(",")) return;
+    const parts = draft.split(",");
+    draft = parts.pop() ?? "";
+    add(parts);
+  }
+
+  function onTagKey(event: KeyboardEvent, index: number) {
+    if (event.key === "Backspace" || event.key === "Delete") {
+      event.preventDefault();
+      remove(index);
+    } else if (event.key === "ArrowRight" && index === values.length - 1) {
+      event.preventDefault();
+      input?.focus();
+    }
+  }
+</script>
+
+<div
+  class="mica-tag-field {size} {className}"
+  class:invalid={!!error}
+  class:disabled
+>
+  <label for={id} class="label" class:hidden={hideLabel}>{label}</label>
+  <!-- A click on the box's empty space goes to the field; keys are the input's own. -->
+  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+  <div
+    class="box"
+    onclick={(event) => {
+      if (event.target === event.currentTarget) input?.focus();
+    }}
+  >
+    {#if values.length}
+      <!-- display: contents drops the list role in Safari, so it's said again. -->
+      <!-- svelte-ignore a11y_no_redundant_roles -->
+      <ul class="tags" role="list" aria-label={label} bind:this={list}>
+        {#each values as value, index (value)}
+          <!-- Backspace or Delete on a tag's remove button removes it. -->
+          <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+          <li onkeydown={(event) => onTagKey(event, index)}>
+            <Badge
+              variant="soft"
+              {color}
+              {mono}
+              size={size === "sm" ? "sm" : "md"}
+              removeLabel="Remove {value}"
+              onremove={disabled ? undefined : () => remove(index)}
+            >
+              {value}
+            </Badge>
+          </li>
+        {/each}
+      </ul>
+    {/if}
+    <input
+      {id}
+      type="text"
+      bind:this={input}
+      bind:value={draft}
+      {placeholder}
+      {disabled}
+      enterkeyhint="done"
+      autocomplete="off"
+      aria-invalid={error ? true : undefined}
+      aria-describedby={note ? noteId : undefined}
+      {onkeydown}
+      {oninput}
+      onblur={commit}
+    />
+  </div>
+  {#if note}
+    <p id={noteId} class="note" class:error={!!error}>{note}</p>
+  {/if}
+  <span class="said" role="status">{said}</span>
+</div>
+
+<style>
+  .mica-tag-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .label {
+    font: var(--mica-type-label);
+    font-size: var(--mica-font-size-sm);
+    color: var(--mica-text-2);
+  }
+  .label.hidden,
+  .said {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .box {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mica-space-1);
+    min-height: var(--mica-control-md);
+    padding: 3px 10px 3px 5px;
+    border: var(--mica-line-width) solid var(--mica-line-strong);
+    border-radius: var(--mica-radius-md);
+    background: var(--mica-surface);
+    color: var(--mica-text);
+    font-size: var(--mica-font-size-md);
+    cursor: text;
+    transition:
+      border-color var(--mica-duration-fast) var(--mica-ease),
+      box-shadow var(--mica-duration-fast) var(--mica-ease);
+  }
+  .sm .box {
+    min-height: var(--mica-control-sm);
+    padding: 2px var(--mica-space-2) 2px 3px;
+    border-radius: var(--mica-radius-sm);
+    font-size: var(--mica-font-size-sm);
+  }
+  .lg .box {
+    min-height: var(--mica-control-lg);
+    padding: 5px var(--mica-space-3) 5px 7px;
+    border-radius: var(--mica-radius-lg);
+    font-size: var(--mica-font-size-lg);
+  }
+  .box:hover {
+    border-color: var(--mica-gray-7);
+  }
+  .box:focus-within {
+    border-color: var(--mica-accent);
+    box-shadow: 0 0 0 3px var(--mica-accent-soft);
+  }
+  .invalid .box {
+    border-color: var(--mica-danger-solid);
+  }
+  .invalid .box:focus-within {
+    box-shadow: 0 0 0 3px var(--mica-danger-soft);
+  }
+  .disabled .box {
+    opacity: var(--mica-disabled-opacity);
+    cursor: not-allowed;
+  }
+  .tags {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+  }
+  input {
+    flex: 1 0 6rem;
+    min-width: 0;
+    height: 26px;
+    padding: 0 0 0 5px;
+    border: 0;
+    outline: none;
+    background: none;
+    color: inherit;
+    font: inherit;
+  }
+  @media (pointer: coarse) {
+    input {
+      font-size: max(var(--mica-font-size-touch), 1em);
+    }
+  }
+  input::placeholder {
+    color: var(--mica-text-3);
+  }
+  .note {
+    margin: 0;
+    font: var(--mica-type-small);
+    color: var(--mica-text-3);
+  }
+  .note.error {
+    color: var(--mica-danger-text);
+  }
+</style>

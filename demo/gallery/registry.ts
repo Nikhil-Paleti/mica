@@ -54,6 +54,7 @@ import StatusDemo from "./StatusDemo.svelte";
 import SwitchDemo from "./SwitchDemo.svelte";
 import TabBarDemo from "./TabBarDemo.svelte";
 import TabsDemo from "./TabsDemo.svelte";
+import TagFieldDemo from "./TagFieldDemo.svelte";
 import TextFieldDemo from "./TextFieldDemo.svelte";
 import TimerDemo from "./TimerDemo.svelte";
 import ToastDemo from "./ToastDemo.svelte";
@@ -104,6 +105,7 @@ export const groups: Group[] = [
     entries: [
       e("text-field", "TextField", TextFieldDemo),
       e("highlight", "TextField highlights", HighlightDemo),
+      e("tag-field", "TagField", TagFieldDemo),
       e("field", "Field", FieldDemo),
       e("select", "Select", SelectDemo),
       e("combobox", "Combobox", ComboboxDemo),
