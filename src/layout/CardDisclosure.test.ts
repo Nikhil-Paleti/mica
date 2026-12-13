@@ -27,7 +27,7 @@ describe("CardDisclosure", () => {
       screen.getByRole("checkbox", { name: "Done: Write up the numbers" }),
     );
     expect(
-      screen.getByText("3 of 3 done").closest(".progress-count"),
+      screen.getByText("3 of 3 done").closest(".mica-progress-count"),
     ).toHaveClass("finished");
   });
 

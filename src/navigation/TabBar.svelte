@@ -51,7 +51,7 @@
   }
 </script>
 
-<div class="mica-tab-bar tab-bar {className}" class:floating>
+<div class="mica-tab-bar {className}" class:floating>
   <nav class="tabs" aria-label={label}>
     {#each tabs as tab, index (index)}
       {@const selected = Object.is(tab.value, value)}
@@ -77,7 +77,7 @@
 </div>
 
 <style>
-  .tab-bar {
+  .mica-tab-bar {
     display: flex;
     align-items: center;
     gap: var(--mica-space-2);

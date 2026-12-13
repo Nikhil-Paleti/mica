@@ -206,12 +206,6 @@
     light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 7%));
   --mica-shadow-popover: 0 7px 12px 3px
     light-dark(rgb(24 24 27 / 10%), rgb(0 0 0 / 30%));
-  /* Deprecated, older names; they go in 0.14. --mica-shadow-sm is
-     --mica-shadow-mini; --mica-shadow and --mica-shadow-lg are
-     --mica-shadow-popover. No mica component uses them. */
-  --mica-shadow-sm: var(--mica-shadow-mini);
-  --mica-shadow: var(--mica-shadow-popover);
-  --mica-shadow-lg: var(--mica-shadow-popover);
 
   /* Selected text, bits-ui.com's pale yellow with black text. */
   --mica-selection: #fdffa4;

@@ -48,7 +48,7 @@
 </script>
 
 <svg
-  class="mica-priority-icon priority {className}"
+  class="mica-priority-icon {className}"
   class:urgent={priority === 1}
   class:high={priority === 2}
   class:none={priority === 0}
@@ -83,7 +83,7 @@
 </svg>
 
 <style>
-  .priority {
+  .mica-priority-icon {
     flex: none;
   }
   .bar {

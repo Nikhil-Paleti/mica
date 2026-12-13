@@ -22,7 +22,7 @@
   }: Props = $props();
 </script>
 
-<div class="mica-subhead subhead {className}">
+<div class="mica-subhead {className}">
   <svelte:element this={`h${level}`} class="title">
     {title}{#if count !== undefined}<span class="count">{count}</span>{/if}
   </svelte:element>
@@ -30,7 +30,7 @@
 </div>
 
 <style>
-  .subhead {
+  .mica-subhead {
     display: flex;
     align-items: center;
     justify-content: space-between;

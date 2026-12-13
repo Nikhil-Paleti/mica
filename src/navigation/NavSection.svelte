@@ -31,7 +31,7 @@
 
 <svelte:element
   this={grouped ? "div" : "nav"}
-  class="mica-nav-section section {className}"
+  class="mica-nav-section {className}"
   role={grouped ? "group" : undefined}
   aria-labelledby={title ? `${uid}-title` : undefined}
   aria-label={title ? undefined : label}
@@ -48,7 +48,7 @@
 </svelte:element>
 
 <style>
-  .section {
+  .mica-nav-section {
     display: flex;
     flex-direction: column;
     gap: 2px;

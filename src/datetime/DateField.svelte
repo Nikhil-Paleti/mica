@@ -33,15 +33,15 @@
     label: string;
     /**
      * Show the label above the field, styled like a TextField's. Hidden by
-     * default in 0.13 (it still names the field for screen readers). The
-     * plan for 0.14: the label shows by default, like every text-like field,
+     * default for now (it still names the field for screen readers). The
+     * plan for a later release: the label shows by default, like every text-like field,
      * and `hideLabel` is the way to hide it, so `showLabel` goes.
      */
     showLabel?: boolean;
     /**
      * Hide the label visually; it still names the field. Wins over
      * `showLabel`, so `hideLabel={false}` shows it too. Pass it now where the
-     * label should stay hidden once 0.14 shows labels by default.
+     * label should stay hidden once labels show by default.
      */
     hideLabel?: boolean;
     placeholder?: string;

@@ -23,7 +23,7 @@ describe("EmptyState", () => {
     const { container } = render(EmptyState, {
       props: { title: "Nothing done today", variant: "inline" },
     });
-    expect(container.querySelector(".empty")).toHaveClass("inline");
+    expect(container.querySelector(".mica-empty-state")).toHaveClass("inline");
     expect(container.querySelectorAll("p")).toHaveLength(1);
     expect(container.querySelector(".action")).toBeNull();
   });

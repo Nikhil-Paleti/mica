@@ -27,7 +27,6 @@ describe("row core", () => {
     const row = open.closest("li")!;
     for (const name of [
       "mica-list-row",
-      "list-row",
       "sm",
       "mine",
       "selected",

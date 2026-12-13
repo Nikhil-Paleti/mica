@@ -104,7 +104,7 @@
 
 <div
   bind:this={grid}
-  class="mica-year-grid year {className}"
+  class="mica-year-grid {className}"
   role="group"
   aria-label={label}
   style:--cell="{cell}px"
@@ -162,7 +162,7 @@
 </div>
 
 <style>
-  .year {
+  .mica-year-grid {
     display: flex;
     flex-direction: column;
     gap: var(--mica-space-1);

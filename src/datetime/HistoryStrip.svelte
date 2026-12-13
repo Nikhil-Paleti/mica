@@ -130,7 +130,7 @@
 <div
   bind:this={strip}
   bind:clientWidth={width}
-  class="mica-history-strip mica-history {className}"
+  class="mica-history-strip {className}"
   class:fill={weeks === undefined}
   role={show === "days" ? "group" : undefined}
   aria-label={show === "days" ? label : undefined}
@@ -194,7 +194,7 @@
 </div>
 
 <style>
-  .mica-history {
+  .mica-history-strip {
     display: flex;
     gap: var(--week-gap);
     min-width: 0;

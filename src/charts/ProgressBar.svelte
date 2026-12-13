@@ -32,7 +32,7 @@
   {#snippet child({ props })}
     <div
       {...props}
-      class="mica-progress-bar bar {size} {className}"
+      class="mica-progress-bar {size} {className}"
       style:--fill={fill}
       style:--meter={fill}
     >
@@ -42,7 +42,7 @@
 </Progress.Root>
 
 <style>
-  .bar {
+  .mica-progress-bar {
     display: block;
     width: 100%;
   }

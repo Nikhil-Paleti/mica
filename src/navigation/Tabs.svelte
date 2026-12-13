@@ -52,7 +52,7 @@
   loop
 >
   {#snippet child({ props })}
-    <div {...props} class="mica-tabs tabs {className}">
+    <div {...props} class="mica-tabs {className}">
       <Tabs.List aria-label={label}>
         {#snippet child({ props })}
           <div {...props} class="list" class:fill={width === "fill"}>
@@ -101,7 +101,7 @@
 </Tabs.Root>
 
 <style>
-  .tabs {
+  .mica-tabs {
     display: grid;
     gap: var(--mica-space-4);
     min-width: 0;

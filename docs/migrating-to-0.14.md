@@ -3,7 +3,7 @@
 0.14 removes every name that 0.13 deprecated. Each one had a replacement in 0.13 that works the same, so the way to upgrade is:
 
 1. Upgrade to 0.13 first and move to the new names, following [migrating to 0.13](migrating-to-0.13.md). Your editor strikes the old names through, since they are marked `@deprecated`.
-2. When nothing deprecated is left, bump the tag to `v0.14.0`. TypeScript and svelte-check flag any removed prop, type or export you missed.
+2. When nothing deprecated is left, bump the tag to `v0.14.0`. TypeScript and svelte-check flag any removed prop, type or export you missed; removed CSS classes, variables and tokens are listed at the end, since nothing flags those.
 
 Nothing else changes in 0.14: no new looks or behaviour beyond what 0.13 already had.
 
@@ -94,3 +94,20 @@ Without it, `<Icon name="dumbbell" />` draws nothing.
 ## Utils
 
 `step`, `edge` and `typeahead` are removed from `mica/utils`. No mica component used them; copy them from the 0.13 source if your app needs them.
+
+## CSS classes, variables and tokens
+
+Nothing flags these for you, so search your own CSS for them. Each component's root now has only its `mica-<name>` class: the short class next to it (`list-row`, `board`, `badge`, `button` and the rest) is gone, so a selector like `.list-row` in your app no longer matches.
+
+| Removed                                                                      | Use instead                                                       |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| The short root class on every component (`.list-row`, `.board`, `.badge`, …) | `.mica-<name>`: `.mica-list-row`, `.mica-board`, `.mica-badge`, … |
+| `.mica-palette` (CommandPalette)                                             | `.mica-command-palette`                                           |
+| `.mica-new-items` (NewItemsPill)                                             | `.mica-new-items-pill`                                            |
+| `.mica-history` (HistoryStrip)                                               | `.mica-history-strip`                                             |
+| `.mica-split` (SplitView)                                                    | `.mica-split-view`                                                |
+| `.mica-drag-scope` (DragHandle `reveal`)                                     | `.mica-reveal-scope`                                              |
+| CSS variable `--column-gap` (ListColumns, ColumnRow)                         | `--mica-column-gap`                                               |
+| CSS variable `--list-sticky-top` (ListColumns, ListGroup)                    | `--mica-list-sticky-top`                                          |
+| Token `--mica-shadow-sm`                                                     | `--mica-shadow-mini`                                              |
+| Tokens `--mica-shadow`, `--mica-shadow-lg`                                   | `--mica-shadow-popover`                                           |

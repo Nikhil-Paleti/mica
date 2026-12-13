@@ -11,7 +11,7 @@ const options = [
   { value: "b", label: "Beta" },
 ];
 
-// Each field whose label is hidden by default in 0.13, rendered with props.
+// Each field whose label is hidden by default for now, rendered with props.
 const fields = [
   [
     "Select",

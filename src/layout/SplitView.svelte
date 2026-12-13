@@ -88,7 +88,7 @@
 </script>
 
 <div
-  class="mica-split-view mica-split {className}"
+  class="mica-split-view {className}"
   class:docked={split.docked}
   class:open
   style:--panel="{shown}px"
@@ -119,7 +119,7 @@
 </div>
 
 <style>
-  .mica-split {
+  .mica-split-view {
     position: relative;
     display: grid;
     flex: 1;
@@ -129,7 +129,7 @@
     min-height: 0;
     height: 100%;
   }
-  .mica-split.open {
+  .mica-split-view.open {
     grid-template-columns: minmax(0, 1fr) 0 var(--panel);
   }
   /* A row, as in most app shells: content with flex 1 fills the width. */

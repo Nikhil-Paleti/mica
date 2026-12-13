@@ -60,7 +60,7 @@
 </script>
 
 <section
-  class="mica-toaster toaster {position}"
+  class="mica-toaster {position}"
   style:--offset="{offset}px"
   aria-label={words.region}
   {@attach portal}
@@ -127,7 +127,7 @@
 </section>
 
 <style>
-  .toaster {
+  .mica-toaster {
     position: fixed;
     left: 50%;
     z-index: var(--mica-z-toast);

@@ -90,7 +90,7 @@
   {...data}
   {id}
   {style}
-  class="mica-column-row column-row {size} {className}"
+  class="mica-column-row {size} {className}"
   {selected}
   {current}
   {muted}

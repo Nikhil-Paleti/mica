@@ -42,7 +42,7 @@
   {#if end}{@render end()}{/if}
 {/snippet}
 
-<li class="mica-nav-item nav-item {className}">
+<li class="mica-nav-item {className}">
   {#if href !== undefined}
     <a
       class="item"
@@ -67,7 +67,7 @@
 </li>
 
 <style>
-  .nav-item {
+  .mica-nav-item {
     display: block;
   }
   .item {

@@ -53,6 +53,6 @@ describe("Button", () => {
     render(ButtonHarness, { props: { href: "/docs", variant: "primary" } });
     const link = screen.getByRole("link", { name: "Open docs" });
     expect(link).toHaveAttribute("href", "/docs");
-    expect(link).toHaveClass("button", "primary");
+    expect(link).toHaveClass("mica-button", "primary");
   });
 });

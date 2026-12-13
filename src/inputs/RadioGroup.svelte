@@ -49,7 +49,7 @@
   {error}
   required={!!required}
   mode="text"
-  class="mica-radio-group radio-group {orientation} {className}"
+  class="mica-radio-group {orientation} {className}"
 >
   {#snippet children({ labelId, describedBy })}
     <RadioGroup.Root
