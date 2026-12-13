@@ -1,10 +1,10 @@
 <script lang="ts">
   import { Avatar } from "bits-ui";
   import type { Snippet } from "svelte";
-  import { colorShades, colorValue } from "./color";
+  import { colorShades, colorValue } from "../foundations/color";
   import Icon from "./Icon.svelte";
   import type { IconName } from "./icons";
-  import type { LabelHue } from "./color";
+  import type { LabelHue } from "../foundations/color";
 
   interface Props {
     /** The app's name. Read by screen readers, and its first letter is the fallback mark. */

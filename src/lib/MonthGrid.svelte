@@ -6,14 +6,14 @@
 
 <script lang="ts">
   import Button from "./Button.svelte";
-  import { colorShades } from "./color";
+  import { colorShades } from "../foundations/color";
   import {
     addDays,
     addMonths,
     fromISODate,
     monthGrid,
     toISODate,
-  } from "./dates";
+  } from "../utils/dates";
   import Icon from "./Icon.svelte";
 
   interface Props {

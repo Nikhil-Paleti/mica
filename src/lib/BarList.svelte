@@ -30,7 +30,7 @@
 
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { colorShades, colorValue } from "./color";
+  import { colorShades, colorValue } from "../foundations/color";
 
   interface Props {
     items: BarItem[];

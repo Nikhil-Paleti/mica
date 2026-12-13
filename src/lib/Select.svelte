@@ -12,7 +12,7 @@
   import { Command, Popover, Select } from "bits-ui";
   import type { Snippet } from "svelte";
   import Field from "./Field.svelte";
-  import { themeHere } from "./floating";
+  import { themeHere } from "../utils/floating";
 
   interface Props {
     options: SelectOption<T>[];

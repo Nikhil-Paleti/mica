@@ -1,6 +1,6 @@
 <script lang="ts">
   import { fly } from "svelte/transition";
-  import { portal } from "./floating";
+  import { portal } from "../utils/floating";
   import { dismiss, toasts, type Toast } from "./toast.svelte";
 
   interface Props {

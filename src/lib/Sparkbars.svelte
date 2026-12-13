@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { colorValue } from "./color";
+  import { colorValue } from "../foundations/color";
 
   interface Props {
     /** One number per bar, oldest first, e.g. the last 8 weeks. */

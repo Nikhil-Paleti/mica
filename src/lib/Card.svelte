@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { colorShades } from "./color";
+  import { colorShades } from "../foundations/color";
 
   type DataAttributes = {
     [key: `data-${string}`]: string | number | boolean | null | undefined;

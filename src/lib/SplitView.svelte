@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
-  import { breakpoints } from "./breakpoints";
+  import { breakpoints } from "../foundations/breakpoints";
   import { SplitState, setSplit } from "./split.svelte";
 
   interface Props {

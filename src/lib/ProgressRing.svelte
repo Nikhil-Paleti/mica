@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { colorShades } from "./color";
+  import { colorShades } from "../foundations/color";
 
   interface Props {
     value: number;

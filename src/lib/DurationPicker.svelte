@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { formatDuration, parseDuration } from "./duration";
+  import { formatDuration, parseDuration } from "../utils/duration";
   import Field from "./Field.svelte";
   import TextField from "./TextField.svelte";
   import ToggleGroup from "./ToggleGroup.svelte";

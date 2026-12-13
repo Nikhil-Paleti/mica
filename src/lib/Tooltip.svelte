@@ -6,7 +6,7 @@
 <script lang="ts">
   import { Tooltip } from "bits-ui";
   import type { Snippet } from "svelte";
-  import { themeHere } from "./floating";
+  import { themeHere } from "../utils/floating";
 
   interface Props {
     /** What the tooltip says. A short phrase; never the only way to learn something. */

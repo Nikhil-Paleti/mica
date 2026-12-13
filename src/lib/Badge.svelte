@@ -1,12 +1,12 @@
 <script lang="ts" module>
-  import type { LabelHue, StateTone } from "./color";
+  import type { LabelHue, StateTone } from "../foundations/color";
 
   export type BadgeColor = LabelHue | StateTone;
 </script>
 
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { colorShades } from "./color";
+  import { colorShades } from "../foundations/color";
 
   interface Props {
     /** A label hue, a state (ok, warn, danger, info), or any CSS color (a project's own color). Default gray. */

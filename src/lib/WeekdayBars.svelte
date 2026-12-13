@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { colorValue } from "./color";
+  import { colorValue } from "../foundations/color";
 
   interface Props {
     /** What the bars show, for screen readers ("Reading, done by weekday"). */

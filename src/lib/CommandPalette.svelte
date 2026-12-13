@@ -45,7 +45,7 @@
   import Dialog from "./Dialog.svelte";
   import Highlight from "./Highlight.svelte";
   import Kbd from "./Kbd.svelte";
-  import { rank, type Match } from "./match";
+  import { rank, type Match } from "../utils/match";
 
   interface Props {
     /** Bindable. The app opens it on Cmd+K. */

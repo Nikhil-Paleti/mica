@@ -31,11 +31,13 @@ describe("tokens", () => {
   });
 
   it("only gives components and prose.css tokens that exist", () => {
-    const files = readdirSync(
-      join(dirname(fileURLToPath(import.meta.url)), "lib"),
-    )
-      .filter((file) => file.endsWith(".svelte"))
-      .map((file) => `./lib/${file}`);
+    // Every component, in whichever group folder it lives.
+    const files = readdirSync(dirname(fileURLToPath(import.meta.url)), {
+      recursive: true,
+      encoding: "utf8",
+    })
+      .filter((file) => file.endsWith(".svelte") && !file.includes("fixtures"))
+      .map((file) => `./${file}`);
     for (const file of [...files, "./prose.css"]) {
       for (const name of used(read(file))) {
         expect([...defined], `${file}: ${name}`).toContain(name);

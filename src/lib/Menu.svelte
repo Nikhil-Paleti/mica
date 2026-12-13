@@ -49,7 +49,7 @@
 <script lang="ts">
   import { ContextMenu, DropdownMenu } from "bits-ui";
   import type { Snippet } from "svelte";
-  import { themeHere } from "./floating";
+  import { themeHere } from "../utils/floating";
   import Kbd from "./Kbd.svelte";
 
   interface Props {

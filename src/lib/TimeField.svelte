@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Time } from "@internationalized/date";
   import { TimeField } from "bits-ui";
-  import { addMinutes } from "./dates";
+  import { addMinutes } from "../utils/dates";
 
   interface Props {
     /** "HH:MM", 24-hour, or undefined. Bindable. */
