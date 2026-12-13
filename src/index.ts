@@ -2,7 +2,7 @@
 export { containKeys, portal, themeHere } from "./utils/floating";
 export { breakpoints, media, type Breakpoint } from "./foundations/breakpoints";
 export { edge, step, typeahead } from "./utils/list";
-export { default as Select, type SelectOption } from "./lib/Select.svelte";
+export { default as Select, type SelectOption } from "./inputs/Select.svelte";
 export {
   default as Menu,
   type MenuAction,
@@ -20,9 +20,9 @@ export {
   default as Button,
   type ButtonSize,
   type ButtonVariant,
-} from "./lib/Button.svelte";
-export { default as TextField } from "./lib/TextField.svelte";
-export { default as TagField } from "./lib/TagField.svelte";
+} from "./inputs/Button.svelte";
+export { default as TextField } from "./inputs/TextField.svelte";
+export { default as TagField } from "./inputs/TagField.svelte";
 export {
   findMarks,
   splitMarks,
@@ -30,7 +30,7 @@ export {
   type TextMark,
   type TextPattern,
 } from "./utils/marks";
-export { default as Field, type FieldControl } from "./lib/Field.svelte";
+export { default as Field, type FieldControl } from "./inputs/Field.svelte";
 export { default as Dialog } from "./lib/Dialog.svelte";
 export { default as Kbd } from "./lib/Kbd.svelte";
 export {
@@ -44,8 +44,8 @@ export {
 export {
   default as RadioGroup,
   type RadioOption,
-} from "./lib/RadioGroup.svelte";
-export { default as Slider } from "./lib/Slider.svelte";
+} from "./inputs/RadioGroup.svelte";
+export { default as Slider } from "./inputs/Slider.svelte";
 export { default as Tabs, type TabItem } from "./lib/Tabs.svelte";
 export {
   default as Tooltip,
@@ -74,17 +74,17 @@ export {
 export { default as Badge, type BadgeColor } from "./lib/Badge.svelte";
 export { default as ProgressBar } from "./lib/ProgressBar.svelte";
 export { default as ProgressRing } from "./lib/ProgressRing.svelte";
-export { default as Checkbox } from "./lib/Checkbox.svelte";
-export { default as Switch } from "./lib/Switch.svelte";
-export { default as ToggleButton } from "./lib/ToggleButton.svelte";
+export { default as Checkbox } from "./inputs/Checkbox.svelte";
+export { default as Switch } from "./inputs/Switch.svelte";
+export { default as ToggleButton } from "./inputs/ToggleButton.svelte";
 export {
   default as ToggleGroup,
   type ToggleItem,
-} from "./lib/ToggleGroup.svelte";
+} from "./inputs/ToggleGroup.svelte";
 export {
   default as SegmentedControl,
   type Segment,
-} from "./lib/SegmentedControl.svelte";
+} from "./inputs/SegmentedControl.svelte";
 export {
   default as StatusIcon,
   statusNames,
@@ -133,7 +133,7 @@ export { default as Highlight } from "./lib/Highlight.svelte";
 export {
   default as Combobox,
   type ComboboxOption,
-} from "./lib/Combobox.svelte";
+} from "./inputs/Combobox.svelte";
 export {
   default as CommandPalette,
   isApple,

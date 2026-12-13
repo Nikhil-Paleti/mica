@@ -1,6 +1,6 @@
 <script lang="ts">
   import Dialog from "../Dialog.svelte";
-  import Select from "../Select.svelte";
+  import Select from "../../inputs/Select.svelte";
 
   let {
     alert = false,

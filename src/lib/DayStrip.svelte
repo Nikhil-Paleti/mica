@@ -8,7 +8,7 @@
 </script>
 
 <script lang="ts">
-  import Button from "./Button.svelte";
+  import Button from "../inputs/Button.svelte";
   import { colorValue } from "../foundations/color";
   import { addDays, fromISODate, toISODate } from "../utils/dates";
   import Icon from "./Icon.svelte";

@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import Select from "./Select.svelte";
+import Select from "../inputs/Select.svelte";
 import MenuHarness from "./fixtures/MenuHarness.svelte";
 
 // Apps listen for single-key shortcuts on document or window. While a mica
