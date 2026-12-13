@@ -1,5 +1,4 @@
 <script lang="ts">
-  import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
   import type {
     HTMLInputAttributes,
@@ -7,6 +6,7 @@
   } from "svelte/elements";
   import { colorValue } from "../foundations/color";
   import { splitMarks, type TextMark } from "../utils/marks";
+  import Field from "./Field.svelte";
 
   type Common = {
     /** Visible label above the field. Also names it for screen readers. */
@@ -61,10 +61,7 @@
     ...rest
   }: Props = $props();
 
-  const uid = $props.id();
-  const id = $derived(givenId ?? `${uid}-field`);
-  const noteId = `${uid}-note`;
-  const note = $derived(error || description);
+  const bad = $derived(!!error || invalid);
 
   const runs = $derived.by(() => {
     if (!highlight) return undefined;
@@ -94,73 +91,60 @@
   });
 </script>
 
-<div
-  class="mica-text-field text-field {size} {className}"
-  class:invalid={!!error || invalid}
+<Field
+  {label}
+  {hideLabel}
+  {description}
+  {error}
+  required={!!rest.required}
+  id={givenId ?? undefined}
+  class="mica-text-field text-field {size} {className}{bad ? ' invalid' : ''}"
 >
-  <label for={id} class="label" class:mica-visually-hidden={hideLabel}>
-    {label}{#if rest.required}<span class="required" aria-hidden="true">
-        *
-      </span>{/if}
-  </label>
-  <div class="box" class:multiline>
-    {#if icon}<span class="icon" aria-hidden="true">{@render icon()}</span>{/if}
-    <div class="ink" class:marked={!!runs}>
-      {#if runs}
-        <!-- prettier-ignore -->
-        <div class="mirror" bind:this={mirror} aria-hidden="true">{#each runs as run, index (index)}{#if run.mark}<span
-                class="mark"
-                data-kind={run.mark.kind}
-                style:--hue={colorValue(run.mark.color)}>{run.text}</span
-              >{:else}{run.text}{/if}{/each}{multiline ? "\u200b" : ""}</div>
-      {/if}
-      {#if multiline}
-        <textarea
-          rows={3}
-          {...rest as HTMLTextareaAttributes}
-          {id}
-          bind:value
-          aria-invalid={error || invalid ? true : undefined}
-          aria-describedby={note ? noteId : undefined}
-          bind:this={ref}></textarea>
-      {:else}
-        <input
-          type="text"
-          {...rest as HTMLInputAttributes}
-          {id}
-          bind:value
-          aria-invalid={error || invalid ? true : undefined}
-          aria-describedby={note ? noteId : undefined}
-          bind:this={ref}
-        />
-      {/if}
+  {#snippet children({ id, describedBy })}
+    <div class="box {size}" class:multiline class:invalid={bad}>
+      {#if icon}<span class="icon" aria-hidden="true">
+          {@render icon()}
+        </span>{/if}
+      <div class="ink" class:marked={!!runs}>
+        {#if runs}
+          <!-- prettier-ignore -->
+          <div class="mirror" bind:this={mirror} aria-hidden="true">{#each runs as run, index (index)}{#if run.mark}<span
+                  class="mark"
+                  data-kind={run.mark.kind}
+                  style:--hue={colorValue(run.mark.color)}>{run.text}</span
+                >{:else}{run.text}{/if}{/each}{multiline ? "\u200b" : ""}</div>
+        {/if}
+        {#if multiline}
+          <textarea
+            rows={3}
+            {...rest as HTMLTextareaAttributes}
+            {id}
+            bind:value
+            aria-invalid={bad ? true : undefined}
+            aria-describedby={describedBy}
+            bind:this={ref}></textarea>
+        {:else}
+          <input
+            type="text"
+            {...rest as HTMLInputAttributes}
+            {id}
+            bind:value
+            aria-invalid={bad ? true : undefined}
+            aria-describedby={describedBy}
+            bind:this={ref}
+          />
+        {/if}
+      </div>
+      {#if end}<span class="end">{@render end()}</span>{/if}
     </div>
-    {#if end}<span class="end">{@render end()}</span>{/if}
-  </div>
-  {#if note}
-    <p id={noteId} class="note" class:error={!!error}>{note}</p>
-  {/if}
-</div>
+  {/snippet}
+</Field>
 
 <style>
-  .text-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-  }
-  .label {
-    font: var(--mica-type-label);
-    font-size: var(--mica-font-size-sm);
-    color: var(--mica-text-2);
-  }
-  .required {
-    margin-left: 2px;
-    color: var(--mica-danger-text);
-  }
-
   .box {
     display: flex;
+    flex: 1 1 100%;
+    min-width: 0;
     align-items: center;
     gap: var(--mica-space-2);
     height: var(--mica-control-md);
@@ -175,13 +159,13 @@
       border-color var(--mica-duration-fast) var(--mica-ease),
       box-shadow var(--mica-duration-fast) var(--mica-ease);
   }
-  .sm .box {
+  .box.sm {
     height: var(--mica-control-sm);
     padding: 0 var(--mica-space-2);
     border-radius: var(--mica-radius-sm);
     font-size: var(--mica-font-size-sm);
   }
-  .lg .box {
+  .box.lg {
     height: var(--mica-control-lg);
     padding: 0 var(--mica-space-3);
     border-radius: var(--mica-radius-lg);
@@ -200,10 +184,10 @@
     border-color: var(--mica-accent);
     box-shadow: 0 0 0 3px var(--mica-accent-soft);
   }
-  .invalid .box {
+  .box.invalid {
     border-color: var(--mica-danger-solid);
   }
-  .invalid .box:focus-within {
+  .box.invalid:focus-within {
     box-shadow: 0 0 0 3px var(--mica-danger-soft);
   }
   .box:has(:disabled) {
@@ -305,15 +289,6 @@
     align-items: center;
     color: var(--mica-text-3);
     font-size: var(--mica-font-size-sm);
-  }
-
-  .note {
-    margin: 0;
-    font: var(--mica-type-small);
-    color: var(--mica-text-3);
-  }
-  .note.error {
-    color: var(--mica-danger-text);
   }
   /* iOS zooms the page into fields with text under 16px. */
   @media (pointer: coarse) {

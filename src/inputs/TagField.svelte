@@ -2,6 +2,7 @@
   import "../utils/visually-hidden.css";
   import { tick } from "svelte";
   import Badge, { type BadgeColor } from "../display/Badge.svelte";
+  import Field from "./Field.svelte";
 
   interface Props {
     /** Visible label above the field. Also names it and its list for screen readers. */
@@ -43,11 +44,6 @@
     disabled = false,
     class: className = "",
   }: Props = $props();
-
-  const uid = $props.id();
-  const id = `${uid}-field`;
-  const noteId = `${uid}-note`;
-  const note = $derived(error || description);
 
   let draft = $state("");
   let input = $state<HTMLInputElement | null>(null);
@@ -132,80 +128,71 @@
   }
 </script>
 
-<div
-  class="mica-tag-field {size} {className}"
-  class:invalid={!!error}
-  class:disabled
+<Field
+  {label}
+  {hideLabel}
+  {description}
+  {error}
+  class="mica-tag-field {size} {className}{disabled ? ' disabled' : ''}"
 >
-  <label for={id} class="label" class:mica-visually-hidden={hideLabel}>
-    {label}
-  </label>
-  <!-- A click on the box's empty space goes to the field; keys are the input's own. -->
-  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div
-    class="box"
-    onclick={(event) => {
-      if (event.target === event.currentTarget) input?.focus();
-    }}
-  >
-    {#if values.length}
-      <!-- display: contents drops the list role in Safari, so it's said again. -->
-      <!-- svelte-ignore a11y_no_redundant_roles -->
-      <ul class="tags" role="list" aria-label={label} bind:this={list}>
-        {#each values as value, index (value)}
-          <!-- Backspace or Delete on a tag's remove button removes it. -->
-          <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-          <li onkeydown={(event) => onTagKey(event, index)}>
-            <Badge
-              variant="soft"
-              {color}
-              {mono}
-              size={size === "sm" ? "sm" : "md"}
-              removeLabel="Remove {value}"
-              onremove={disabled ? undefined : () => remove(index)}
-            >
-              {value}
-            </Badge>
-          </li>
-        {/each}
-      </ul>
-    {/if}
-    <input
-      {id}
-      type="text"
-      bind:this={input}
-      bind:value={draft}
-      {placeholder}
-      {disabled}
-      enterkeyhint="done"
-      autocomplete="off"
-      aria-invalid={error ? true : undefined}
-      aria-describedby={note ? noteId : undefined}
-      {onkeydown}
-      {oninput}
-      onblur={commit}
-    />
-  </div>
-  {#if note}
-    <p id={noteId} class="note" class:error={!!error}>{note}</p>
-  {/if}
-  <span class="mica-visually-hidden" role="status">{said}</span>
-</div>
+  {#snippet children({ id, describedBy })}
+    <!-- A click on the box's empty space goes to the field; keys are the input's own. -->
+    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
+    <div
+      class="box {size}"
+      class:invalid={!!error}
+      class:disabled
+      onclick={(event) => {
+        if (event.target === event.currentTarget) input?.focus();
+      }}
+    >
+      {#if values.length}
+        <!-- display: contents drops the list role in Safari, so it's said again. -->
+        <!-- svelte-ignore a11y_no_redundant_roles -->
+        <ul class="tags" role="list" aria-label={label} bind:this={list}>
+          {#each values as value, index (value)}
+            <!-- Backspace or Delete on a tag's remove button removes it. -->
+            <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+            <li onkeydown={(event) => onTagKey(event, index)}>
+              <Badge
+                variant="soft"
+                {color}
+                {mono}
+                size={size === "sm" ? "sm" : "md"}
+                removeLabel="Remove {value}"
+                onremove={disabled ? undefined : () => remove(index)}
+              >
+                {value}
+              </Badge>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+      <input
+        {id}
+        type="text"
+        bind:this={input}
+        bind:value={draft}
+        {placeholder}
+        {disabled}
+        enterkeyhint="done"
+        autocomplete="off"
+        aria-invalid={error ? true : undefined}
+        aria-describedby={describedBy}
+        {onkeydown}
+        {oninput}
+        onblur={commit}
+      />
+    </div>
+    <span class="mica-visually-hidden" role="status">{said}</span>
+  {/snippet}
+</Field>
 
 <style>
-  .mica-tag-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-  }
-  .label {
-    font: var(--mica-type-label);
-    font-size: var(--mica-font-size-sm);
-    color: var(--mica-text-2);
-  }
   .box {
     display: flex;
+    flex: 1 1 100%;
+    min-width: 0;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--mica-space-1);
@@ -221,13 +208,13 @@
       border-color var(--mica-duration-fast) var(--mica-ease),
       box-shadow var(--mica-duration-fast) var(--mica-ease);
   }
-  .sm .box {
+  .box.sm {
     min-height: var(--mica-control-sm);
     padding: 2px var(--mica-space-2) 2px 3px;
     border-radius: var(--mica-radius-sm);
     font-size: var(--mica-font-size-sm);
   }
-  .lg .box {
+  .box.lg {
     min-height: var(--mica-control-lg);
     padding: 5px var(--mica-space-3) 5px 7px;
     border-radius: var(--mica-radius-lg);
@@ -240,13 +227,13 @@
     border-color: var(--mica-accent);
     box-shadow: 0 0 0 3px var(--mica-accent-soft);
   }
-  .invalid .box {
+  .box.invalid {
     border-color: var(--mica-danger-solid);
   }
-  .invalid .box:focus-within {
+  .box.invalid:focus-within {
     box-shadow: 0 0 0 3px var(--mica-danger-soft);
   }
-  .disabled .box {
+  .box.disabled {
     opacity: var(--mica-disabled-opacity);
     cursor: not-allowed;
   }
@@ -277,13 +264,5 @@
   }
   input::placeholder {
     color: var(--mica-text-3);
-  }
-  .note {
-    margin: 0;
-    font: var(--mica-type-small);
-    color: var(--mica-text-3);
-  }
-  .note.error {
-    color: var(--mica-danger-text);
   }
 </style>
