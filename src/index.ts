@@ -151,9 +151,9 @@ export {
   parseTime,
   toISODate,
 } from "./utils/dates";
-export { default as DateField } from "./lib/DateField.svelte";
-export { default as TimeField } from "./lib/TimeField.svelte";
-export { default as DurationPicker } from "./lib/DurationPicker.svelte";
+export { default as DateField } from "./datetime/DateField.svelte";
+export { default as TimeField } from "./datetime/TimeField.svelte";
+export { default as DurationPicker } from "./datetime/DurationPicker.svelte";
 export {
   formatDuration,
   parseDuration,
@@ -166,17 +166,20 @@ export {
 export { default as NewItemsPill } from "./lib/NewItemsPill.svelte";
 export { default as Skeleton } from "./lib/Skeleton.svelte";
 export { default as SkeletonRows } from "./lib/SkeletonRows.svelte";
-export { default as RelativeTime } from "./lib/RelativeTime.svelte";
+export { default as RelativeTime } from "./datetime/RelativeTime.svelte";
 export {
   formatInstant,
   formatRelative,
   toInstant,
   type Instant,
 } from "./utils/relative";
-export { default as YearGrid, type YearDay } from "./lib/YearGrid.svelte";
-export { default as DayStrip, type DayMark } from "./lib/DayStrip.svelte";
-export { default as MonthGrid, type MonthDay } from "./lib/MonthGrid.svelte";
-export { default as HistoryStrip } from "./lib/HistoryStrip.svelte";
+export { default as YearGrid, type YearDay } from "./datetime/YearGrid.svelte";
+export { default as DayStrip, type DayMark } from "./datetime/DayStrip.svelte";
+export {
+  default as MonthGrid,
+  type MonthDay,
+} from "./datetime/MonthGrid.svelte";
+export { default as HistoryStrip } from "./datetime/HistoryStrip.svelte";
 export { default as WeekdayBars } from "./lib/WeekdayBars.svelte";
 export { default as BarList, type BarItem } from "./lib/BarList.svelte";
 export { default as Sparkbars } from "./lib/Sparkbars.svelte";

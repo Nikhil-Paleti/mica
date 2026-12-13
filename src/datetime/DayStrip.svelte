@@ -11,7 +11,7 @@
   import Button from "../inputs/Button.svelte";
   import { colorValue } from "../foundations/color";
   import { addDays, fromISODate, toISODate } from "../utils/dates";
-  import Icon from "./Icon.svelte";
+  import Icon from "../lib/Icon.svelte";
 
   interface Props {
     /** Name of the strip, for screen readers ("Day"). */

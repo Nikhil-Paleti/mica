@@ -14,7 +14,7 @@
 </script>
 
 <script lang="ts">
-  import Tooltip, { type TooltipTriggerProps } from "./Tooltip.svelte";
+  import Tooltip, { type TooltipTriggerProps } from "../lib/Tooltip.svelte";
   import {
     formatInstant,
     formatRelative,
