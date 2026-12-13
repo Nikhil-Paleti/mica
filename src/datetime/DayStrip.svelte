@@ -22,8 +22,8 @@
     today?: string;
     /** Days after this can't be chosen, "YYYY-MM-DD". Default: today. Pass "" for no limit. */
     max?: string;
-    /** 0 starts weeks on Sunday, 1 on Monday. */
-    weekStart?: 0 | 1;
+    /** The day weeks start on: 0 Sunday, 1 Monday, up to 6 Saturday. */
+    weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
     /** What is due each day, drawn as a ring of segments, each filled in its color when done. */
     marks?: (date: string) => DayMark[];
     /** Each day's name for screen readers. Default: "Mon, Dec 7, 2 of 3 done". */

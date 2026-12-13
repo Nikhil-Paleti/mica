@@ -1,29 +1,50 @@
 <script module lang="ts">
-  /** How a day went: nothing, part of the goal, all of it, or skipped on purpose. */
+  /**
+   * How a day went: nothing, part of the goal, all of it, or skipped on purpose.
+   * @deprecated Use `DayLevel` (0 to 1, "rest" or null); `YearDay` goes in 0.14.
+   */
   export type YearDay = "empty" | "some" | "done" | "skipped";
 </script>
 
 <script lang="ts">
   import { colorValue } from "../foundations/color";
   import { addDays, fromISODate, toISODate } from "../utils/dates";
+  import {
+    cellOf,
+    dayName,
+    DayNav,
+    firstOfWeeks,
+    levelOf,
+    type DayLevel,
+    type DayWord,
+    type GridDay,
+    type WeekStart,
+  } from "./day-grid.svelte";
 
   interface Props {
     /** What the grid shows, for screen readers ("Reading, the last year"). */
     label: string;
-    /** How each day went. Days after `today` are not drawn. */
-    day: (date: string) => YearDay;
+    /**
+     * Each day's level: 0 (nothing) to 1 (all of it), "rest" for a day left
+     * out on purpose, null for a day that doesn't count. Days after `today`
+     * are not drawn. The old words ("empty", "some", "done", "skipped",
+     * "off") still work until 0.14.
+     */
+    day: (date: string) => DayLevel | DayWord;
     /** The last day drawn, "YYYY-MM-DD". Default: today. */
     today?: string;
     /** Number of week columns. */
     weeks?: number;
-    /** 0 starts weeks on Sunday, 1 on Monday. */
-    weekStart?: 0 | 1;
+    /** The day weeks start on: 0 Sunday, 1 Monday, up to 6 Saturday. */
+    weekStart?: WeekStart;
     /** Cell size in pixels. */
     cell?: number;
     /** Fill for done days: a label hue name or any CSS color. Default accent. */
     color?: string;
-    /** Each day's name for screen readers and the hover tooltip. */
-    describe?: (date: string, state: YearDay) => string;
+    /** Each day's name for screen readers and the hover tooltip. Default the date and its level ("Mon, Dec 7, 2026: 50%"). */
+    describeDay?: (day: GridDay) => string;
+    /** @deprecated Use `describeDay`, which gets the day's level; `describe` goes in 0.14. */
+    describe?: (date: string, state: DayWord) => string;
     /** Called when a day is clicked or Enter/Space is pressed on it. With it,
      * days are buttons you can move between with the arrow keys. */
     onselect?: (date: string, event: MouseEvent | KeyboardEvent) => void;
@@ -39,23 +60,14 @@
     weekStart = 1,
     cell = 9,
     color,
+    describeDay,
     describe,
     onselect,
     locale,
     class: className = "",
   }: Props = $props();
 
-  const words: Record<YearDay, string> = {
-    empty: "not done",
-    some: "partly done",
-    done: "done",
-    skipped: "skipped",
-  };
-
-  const first = $derived.by(() => {
-    const lead = (fromISODate(today)!.getDay() - weekStart + 7) % 7;
-    return addDays(today, -lead - 7 * (weeks - 1));
-  });
+  const first = $derived(firstOfWeeks(today, weeks, weekStart));
 
   const columns = $derived(
     Array.from({ length: weeks }, (_, w) =>
@@ -80,44 +92,13 @@
     });
   });
 
-  function name(date: string, state: YearDay) {
-    if (describe) return describe(date, state);
-    const when = fromISODate(date)!.toLocaleDateString(locale, {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-      year: "numeric",
-    });
-    return `${when}: ${words[state]}`;
-  }
-
-  let focused = $state<string | undefined>();
-  const current = $derived(
-    focused && focused >= first && focused <= today ? focused : today,
-  );
   let grid = $state<HTMLElement>();
-
-  function move(to: string) {
-    const next = to < first ? first : to > today ? today : to;
-    focused = next;
-    queueMicrotask(() =>
-      grid?.querySelector<HTMLElement>(`[data-date="${next}"]`)?.focus(),
-    );
-  }
-
-  function onkeydown(event: KeyboardEvent) {
-    const steps: Record<string, number> = {
-      ArrowLeft: -7,
-      ArrowRight: 7,
-      ArrowUp: -1,
-      ArrowDown: 1,
-    };
-    if (event.key in steps) move(addDays(current, steps[event.key]!));
-    else if (event.key === "Home") move(first);
-    else if (event.key === "End") move(today);
-    else return;
-    event.preventDefault();
-  }
+  const nav = new DayNav({
+    range: () => [first, today],
+    home: () => today,
+    root: () => grid,
+    weeksAcross: true,
+  });
 </script>
 
 <div
@@ -136,27 +117,35 @@
       <div class="column">
         {#each column as date, d (d)}
           {#if date}
-            {@const state = day(date)}
-            {@const title = name(date, state)}
+            {@const given = day(date)}
+            {@const cell = cellOf(levelOf(given))}
+            {@const title = dayName(date, given, today, {
+              locale,
+              year: true,
+              describeDay,
+              describe,
+            })}
             {#if onselect}
               <button
                 type="button"
-                class="cell {state}"
+                class="cell {cell.kind}"
                 class:today={date === today}
+                style:--level={cell.level}
                 data-date={date}
-                tabindex={date === current ? 0 : -1}
+                tabindex={date === nav.current ? 0 : -1}
                 aria-label={title}
                 {title}
-                {onkeydown}
+                onkeydown={(event) => nav.keydown(event, date)}
                 onclick={(event) => {
-                  focused = date;
+                  nav.focused = date;
                   onselect(date, event);
                 }}
               ></button>
             {:else}
               <span
-                class="cell {state}"
+                class="cell {cell.kind}"
                 class:today={date === today}
+                style:--level={cell.level}
                 role="img"
                 aria-label={title}
                 {title}
@@ -216,12 +205,17 @@
   .cell.blank {
     background: none;
   }
+  /* A partial day deepens with its level: 40% at half. */
   .cell.some {
     background: color-mix(
       in srgb,
-      var(--done, var(--mica-accent)) 40%,
+      var(--done, var(--mica-accent)) calc(20% + var(--level, 0.5) * 40%),
       transparent
     );
+  }
+  .cell.off {
+    background: none;
+    box-shadow: inset 0 0 0 var(--mica-line-width) var(--mica-line);
   }
   .cell.done {
     background: var(--done, var(--mica-accent));

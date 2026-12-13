@@ -7,3 +7,4 @@ export { default as YearGrid, type YearDay } from "./YearGrid.svelte";
 export { default as DayStrip, type DayMark } from "./DayStrip.svelte";
 export { default as MonthGrid, type MonthDay } from "./MonthGrid.svelte";
 export { default as HistoryStrip } from "./HistoryStrip.svelte";
+export type { DayLevel, GridDay, WeekStart } from "./day-grid.svelte";

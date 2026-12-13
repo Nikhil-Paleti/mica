@@ -1,38 +1,52 @@
 <script module lang="ts">
   import type { YearDay } from "./YearGrid.svelte";
-  /** How a day went, as in YearGrid, or "off" when nothing was due that day. */
+  /**
+   * How a day went, as in YearGrid, or "off" when nothing was due that day.
+   * @deprecated Use `DayLevel` (0 to 1, "rest" or null); `MonthDay` goes in 0.14.
+   */
   export type MonthDay = YearDay | "off";
 </script>
 
 <script lang="ts">
   import Button from "../inputs/Button.svelte";
   import { colorShades } from "../foundations/color";
-  import {
-    addDays,
-    addMonths,
-    fromISODate,
-    monthGrid,
-    toISODate,
-  } from "../utils/dates";
+  import { addMonths, fromISODate, monthGrid, toISODate } from "../utils/dates";
   import Icon from "../icons/Icon.svelte";
+  import {
+    cellOf,
+    dayName,
+    DayNav,
+    levelOf,
+    type DayLevel,
+    type DayWord,
+    type GridDay,
+    type WeekStart,
+  } from "./day-grid.svelte";
 
   interface Props {
     /** What the calendar shows, for screen readers ("Reading"). */
     label: string;
-    /** How each day went. Days after `max` show no state. */
-    day: (date: string) => MonthDay;
+    /**
+     * Each day's level: 0 (nothing) to 1 (all of it), "rest" for a day left
+     * out on purpose, null for a day that doesn't count. Days after `max`
+     * show none. The old words ("empty", "some", "done", "skipped", "off")
+     * still work until 0.14.
+     */
+    day: (date: string) => DayLevel | DayWord;
     /** Any day in the month shown, "YYYY-MM-DD". Bindable; the arrows change it. Default: today. */
     month?: string;
     /** Today, "YYYY-MM-DD". Default: the real today. */
     today?: string;
     /** Days after this are faded and can't be pressed. Default: today. Pass "" for no limit. */
     max?: string;
-    /** 0 starts weeks on Sunday, 1 on Monday. */
-    weekStart?: 0 | 1;
+    /** The day weeks start on: 0 Sunday, 1 Monday, up to 6 Saturday. */
+    weekStart?: WeekStart;
     /** Fill for done days: a label hue name or any CSS color. Default accent. */
     color?: string;
-    /** Each day's name for screen readers and the hover tooltip. */
-    describe?: (date: string, state: MonthDay) => string;
+    /** Each day's name for screen readers and the hover tooltip. Default the date and its level ("Today, Mon, Dec 7: 50%"). */
+    describeDay?: (day: GridDay) => string;
+    /** @deprecated Use `describeDay`, which gets the day's level; `describe` goes in 0.14. */
+    describe?: (date: string, state: DayWord) => string;
     /** Called when a day is pressed. With it, days are buttons you move between with the arrow keys. */
     onselect?: (date: string) => void;
     locale?: string;
@@ -47,6 +61,7 @@
     max,
     weekStart = 1,
     color,
+    describeDay,
     describe,
     onselect,
     locale,
@@ -79,23 +94,21 @@
     })),
   );
 
-  const words: Record<MonthDay, string> = {
-    empty: "not done",
-    some: "partly done",
-    done: "done",
-    skipped: "skipped",
-    off: "nothing due",
-  };
-
-  function name(date: string, state: MonthDay | undefined) {
-    const when = fromISODate(date)!.toLocaleDateString(locale, {
+  /** A day's name; a later day has no level, only its date. */
+  function name(date: string, given: DayLevel | DayWord | undefined) {
+    if (given !== undefined) {
+      return dayName(date, given, today, {
+        locale,
+        sayToday: true,
+        describeDay,
+        describe,
+      });
+    }
+    return fromISODate(date)!.toLocaleDateString(locale, {
       weekday: "short",
       month: "short",
       day: "numeric",
     });
-    if (!state) return when;
-    if (describe) return describe(date, state);
-    return `${date === today ? "Today, " : ""}${when}: ${words[state]}`;
   }
 
   function go(months: number) {
@@ -103,41 +116,14 @@
   }
 
   let grid = $state<HTMLElement>();
-  let focused = $state<string | undefined>();
   const days = $derived(weeks.flat().filter(inMonth));
   const pressable = $derived(days.filter((d) => !later(d)));
-  const current = $derived(
-    focused && pressable.includes(focused)
-      ? focused
-      : pressable.includes(today)
-        ? today
-        : pressable[0],
-  );
-
-  function move(to: string) {
-    if (!pressable.length) return;
-    const first = pressable[0]!;
-    const last = pressable.at(-1)!;
-    const next = to < first ? first : to > last ? last : to;
-    focused = next;
-    queueMicrotask(() =>
-      grid?.querySelector<HTMLElement>(`[data-date="${next}"]`)?.focus(),
-    );
-  }
-
-  function onkeydown(event: KeyboardEvent, date: string) {
-    const steps: Record<string, number> = {
-      ArrowLeft: -1,
-      ArrowRight: 1,
-      ArrowUp: -7,
-      ArrowDown: 7,
-    };
-    if (event.key in steps) move(addDays(date, steps[event.key]!));
-    else if (event.key === "Home") move(pressable[0]!);
-    else if (event.key === "End") move(pressable.at(-1)!);
-    else return;
-    event.preventDefault();
-  }
+  const nav = new DayNav({
+    range: () =>
+      pressable.length ? [pressable[0]!, pressable.at(-1)!] : undefined,
+    home: () => today,
+    root: () => grid,
+  });
 </script>
 
 <div
@@ -173,22 +159,24 @@
         <span class="cell blank"></span>
       {:else}
         {@const future = later(date)}
-        {@const state = future ? undefined : day(date)}
-        {@const text = name(date, state)}
+        {@const given = future ? undefined : day(date)}
+        {@const cell = given === undefined ? undefined : cellOf(levelOf(given))}
+        {@const text = name(date, given)}
         {@const n = fromISODate(date)!.getDate()}
         {#if onselect}
           <button
             type="button"
-            class="cell {state ?? 'future'}"
+            class="cell {cell?.kind ?? 'future'}"
             class:today={date === today}
+            style:--level={cell?.level}
             data-date={date}
             aria-label={text}
             title={text}
             disabled={future}
-            tabindex={date === current ? 0 : -1}
-            onkeydown={(event) => onkeydown(event, date)}
+            tabindex={date === nav.current ? 0 : -1}
+            onkeydown={(event) => nav.keydown(event, date)}
             onclick={() => {
-              focused = date;
+              nav.focused = date;
               onselect(date);
             }}
           >
@@ -196,8 +184,9 @@
           </button>
         {:else}
           <span
-            class="cell {state ?? 'future'}"
+            class="cell {cell?.kind ?? 'future'}"
             class:today={date === today}
+            style:--level={cell?.level}
             data-date={date}
             role="img"
             aria-label={text}
@@ -270,10 +259,11 @@
     outline: var(--mica-focus-outline);
     outline-offset: var(--mica-focus-offset);
   }
+  /* A partial day deepens with its level: 30% at half. */
   .cell.some {
     background: color-mix(
       in srgb,
-      var(--done, var(--mica-accent)) 30%,
+      var(--done, var(--mica-accent)) calc(15% + var(--level, 0.5) * 30%),
       transparent
     );
     color: var(--mica-text);

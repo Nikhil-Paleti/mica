@@ -10,8 +10,8 @@
      * nothing to count.
      */
     values: (number | null)[];
-    /** 0 starts the row on Sunday, 1 on Monday. */
-    weekStart?: 0 | 1;
+    /** The day the row starts on: 0 Sunday, 1 Monday, up to 6 Saturday. */
+    weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
     /** Bar color: a label hue name, a state or any CSS color. Default accent. */
     color?: string;
     /** Height of a full bar in px. */
