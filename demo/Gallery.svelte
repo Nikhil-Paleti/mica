@@ -5,6 +5,7 @@
   // dialogs) open in the page's theme, which follows the one chosen here, or
   // the system for "Both".
   import { SegmentedControl, TextField } from "../src";
+  import ComponentDocs from "./docs/ComponentDocs.svelte";
   import Pane from "./gallery/Pane.svelte";
   import { groups, type Entry, type Group } from "./gallery/registry";
   import logo from "../src/logo/favicon.svg";
@@ -176,6 +177,11 @@
               <Pane {theme} primary={index === 0} demo={e.demo} />
             {/each}
           </article>
+          {#if entry}
+            {#each e.components as name (name)}
+              <ComponentDocs {name} heading={e.components.length > 1} />
+            {/each}
+          {/if}
         {/each}
       {/each}
     {:else if query.trim()}
