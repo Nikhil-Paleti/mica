@@ -23,7 +23,7 @@
     },
     {
       id: "music",
-      name: "Piano",
+      name: "Language",
       note: "One new piece a month, played from memory.",
       icon: "music",
       color: "blue",

@@ -31,7 +31,7 @@
     since: number;
     /** What is being timed. */
     title: string;
-    /** A short id shown before the title in mono ("WRK-12"). */
+    /** A short id shown before the title in mono ("ENG-12"). */
     tag?: string;
     /** Time already logged before `since`, in ms, added to the clock. */
     offset?: number;
@@ -40,7 +40,7 @@
     onstop: () => void;
     /**
      * Its own words, for another language; each one left out stays English.
-     * `running`: (tag) => "Timer running on WRK-12" ("Timer running" with no
+     * `running`: (tag) => "Timer running on ENG-12" ("Timer running" with no
      * tag); `stop`: "Stop timer".
      */
     labels?: Partial<TimerBarLabels>;

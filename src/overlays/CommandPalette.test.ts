@@ -40,7 +40,7 @@ function commands() {
       {
         id: "w41",
         label: "Opaque panel",
-        detail: "WRK-41",
+        detail: "ENG-41",
         group: "Tasks",
         run: () => ran("w41"),
       },

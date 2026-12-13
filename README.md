@@ -5,7 +5,7 @@
   </picture>
 </h1>
 
-Shared design tokens, guidelines and Svelte 5 components for my apps (slate, tessera, the website and whatever comes next). Components are built on [Bits UI](https://bits-ui.com), which mica installs with itself.
+Shared design tokens, guidelines and Svelte 5 components for building apps. Components are built on [Bits UI](https://bits-ui.com), which mica installs with itself.
 
 ## Use in an app
 

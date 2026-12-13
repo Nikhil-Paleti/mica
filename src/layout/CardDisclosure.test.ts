@@ -11,7 +11,7 @@ describe("CardDisclosure", () => {
     expect(screen.queryByRole("list")).toBeNull();
     await userEvent.setup().click(bar);
     expect(bar).toHaveAttribute("aria-expanded", "true");
-    const list = screen.getByRole("list", { name: "Sub-tasks of WRK-4" });
+    const list = screen.getByRole("list", { name: "Sub-tasks of ENG-4" });
     expect(bar).toHaveAttribute("aria-controls", list.id);
     expect(list.querySelectorAll("li")).toHaveLength(3);
   });
@@ -20,7 +20,7 @@ describe("CardDisclosure", () => {
     render(DisclosureHarness, { props: { open: true } });
     const user = userEvent.setup();
     await user.click(
-      screen.getByRole("checkbox", { name: "Done: Fix bank conflicts" }),
+      screen.getByRole("checkbox", { name: "Done: Fix broken links" }),
     );
     expect(screen.getByText("2 of 3 done")).toBeTruthy();
     await user.click(

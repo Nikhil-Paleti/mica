@@ -47,7 +47,7 @@ const props: Record<string, Record<string, unknown>> = {
   Skeleton: {},
   SkeletonRows: {},
   Icon: { name: "check" },
-  AppMark: { name: "slate" },
+  AppMark: { name: "Tasks" },
   IconChip: {},
   Select: { label: "Status", options, value: "a", open: true },
   Button: { children: snippet },
@@ -105,9 +105,9 @@ const props: Record<string, Record<string, unknown>> = {
   StatusIcon: { status: "in_progress" },
   PriorityIcon: { priority: 1 },
   ProgressBar: { value: 3, max: 10, label: "Progress" },
-  TimerBar: { since: 0, title: "Work", tag: "WRK-1", onstop: () => {} },
+  TimerBar: { since: 0, title: "Work", tag: "ENG-1", onstop: () => {} },
   TimerToggle: { running: true, label: "Timer" },
-  ParentLine: { tag: "PER-3", title: "Move" },
+  ParentLine: { tag: "OPS-3", title: "Move" },
 };
 
 /** Every component a group exports, by name, as the docs site finds them. */

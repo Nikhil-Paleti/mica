@@ -8,7 +8,7 @@
   }: { onclose?: () => void; flush?: boolean; color?: string } = $props();
 </script>
 
-<Panel title="WRK-41 Opaque issue panel" {onclose} {flush} {color}>
+<Panel title="ENG-41 Opaque issue panel" {onclose} {flush} {color}>
   {#snippet actions()}
     <button type="button">Copy link</button>
   {/snippet}

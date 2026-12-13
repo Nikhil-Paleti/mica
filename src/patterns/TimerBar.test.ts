@@ -22,11 +22,11 @@ describe("TimerBar", () => {
       props: {
         since: Date.now() - 65_000,
         title: "Write the patterns page",
-        tag: "WRK-12",
+        tag: "ENG-12",
         onstop: () => {},
       },
     });
-    expect(screen.getByRole("group", { name: "Timer running on WRK-12" }));
+    expect(screen.getByRole("group", { name: "Timer running on ENG-12" }));
     expect(screen.getByText("1:05")).toBeTruthy();
     await vi.advanceTimersByTimeAsync(2000);
     expect(screen.getByText("1:07")).toBeTruthy();

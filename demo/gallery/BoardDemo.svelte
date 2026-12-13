@@ -18,19 +18,19 @@
   }
   let cards = $state<Card[]>([
     {
-      id: "WRK-41",
+      id: "ENG-41",
       title: "Opaque issue panel",
       status: "in_progress",
       priority: 1,
     },
-    { id: "WRK-42", title: "Glass dropdowns", status: "todo", priority: 2 },
+    { id: "ENG-42", title: "Glass dropdowns", status: "todo", priority: 2 },
     {
-      id: "WRK-45",
+      id: "ENG-45",
       title: "Interaction patterns page",
       status: "todo",
       priority: 3,
     },
-    { id: "WRK-38", title: "Habit year grid", status: "done", priority: 4 },
+    { id: "ENG-38", title: "Year grid", status: "done", priority: 4 },
   ]);
   const order: { key: ItemStatus; title: string }[] = [
     { key: "todo", title: "Todo" },

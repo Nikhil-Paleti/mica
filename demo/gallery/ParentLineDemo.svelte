@@ -11,20 +11,20 @@
 >
   <div class="v3-stack">
     <div class="v3-row">
-      <span>get a new print of the letter from the dmv</span>
+      <span>Book the venue for the launch party</span>
       <ParentLine
-        tag="PER-3"
-        title="Visit DMV to get photo taken"
-        onclick={() => (opened = "PER-3")}
+        tag="OPS-3"
+        title="Plan the launch event"
+        onclick={() => (opened = "OPS-3")}
       />
     </div>
     <div class="v3-row">
-      <span>Fix shared-memory bank conflicts</span>
+      <span>Fix the broken links in the setup steps</span>
       <ParentLine
-        tag="WRK-4"
-        title="Profile the decoder kernel and write up where the time goes"
+        tag="ENG-4"
+        title="Draft the onboarding guide and share it with the team"
         maxWidth={200}
-        onclick={() => (opened = "WRK-4")}
+        onclick={() => (opened = "ENG-4")}
       />
     </div>
     <span class="v3-muted">opened: {opened}</span>

@@ -7,7 +7,7 @@ const hours = (minutes: number) => `${Math.floor(minutes / 60)}h`;
 const items: BarItem[] = [
   {
     id: "a",
-    label: "Kernels",
+    label: "Documentation",
     value: 240,
     split: 180,
     detail: "3h work, 1h personal",
@@ -31,18 +31,18 @@ describe("BarList", () => {
     const list = screen.getByRole("list", { name: "Hours this week" });
     const rows = within(list).getAllByRole("listitem");
     expect(rows).toHaveLength(3);
-    expect(rows[0]).toHaveTextContent(/^Kernels\s*3h work, 1h personal\s*4h$/);
+    expect(rows[0]).toHaveTextContent(
+      /^Documentation\s*3h work, 1h personal\s*4h$/,
+    );
     expect(rows[1]).toHaveTextContent(/^Self-hosting\s*6h$/);
 
-    const kernel = rows[0]!.querySelectorAll<HTMLElement>(
-      ".mica-meter-track i",
-    );
-    expect([...kernel].map((i) => i.className.split(" ")[0])).toEqual([
+    const first = rows[0]!.querySelectorAll<HTMLElement>(".mica-meter-track i");
+    expect([...first].map((i) => i.className.split(" ")[0])).toEqual([
       "used",
       "plan",
     ]);
-    expect(kernel[0]!.style.width).toBe("50%");
-    expect(parseFloat(kernel[1]!.style.width)).toBeCloseTo((60 / 360) * 100);
+    expect(first[0]!.style.width).toBe("50%");
+    expect(parseFloat(first[1]!.style.width)).toBeCloseTo((60 / 360) * 100);
     expect(rows[0]!.style.getPropertyValue("--meter")).toBe(
       "var(--mica-label-blue)",
     );

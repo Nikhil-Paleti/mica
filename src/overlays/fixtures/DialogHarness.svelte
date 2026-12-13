@@ -22,7 +22,7 @@
 <Dialog
   bind:open
   title="Delete issue"
-  description="WRK-41 goes to the trash."
+  description="ENG-41 goes to the trash."
   {alert}
   {onclose}
 >

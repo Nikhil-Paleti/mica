@@ -23,8 +23,8 @@
       icon: "drop",
     },
     {
-      id: "piano",
-      label: "Piano",
+      id: "language",
+      label: "Language",
       value: 0,
       color: "blue",
       icon: "music",

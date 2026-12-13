@@ -16,7 +16,7 @@
   import { withLabels } from "../utils/locale";
 
   interface Props {
-    /** The parent's short id ("PER-3"). */
+    /** The parent's short id ("OPS-3"). */
     tag: string;
     /** The parent's title. Cut with an ellipsis when long; the full text shows on hover. */
     title: string;

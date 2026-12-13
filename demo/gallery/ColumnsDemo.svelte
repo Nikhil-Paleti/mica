@@ -25,7 +25,7 @@
   }
   const tasks: Task[] = [
     {
-      id: "WRK-41",
+      id: "ENG-41",
       title: "Opaque task panel",
       status: "in_progress",
       priority: 1,
@@ -35,7 +35,7 @@
       due: "Dec 8",
     },
     {
-      id: "WRK-42",
+      id: "ENG-42",
       title: "Glass dropdowns",
       status: "in_progress",
       priority: 2,
@@ -43,19 +43,19 @@
       due: "Dec 9",
     },
     {
-      id: "WRK-45",
+      id: "ENG-45",
       title: "Interaction patterns page",
       status: "todo",
       priority: 3,
       label: "Docs",
-      project: "slate",
+      project: "beta",
     },
     {
-      id: "WRK-46",
+      id: "ENG-46",
       title: "Board keyboard moves",
       status: "todo",
       priority: 4,
-      project: "slate",
+      project: "beta",
       subtasks: [0, 3],
     },
   ];
@@ -70,7 +70,7 @@
     { id: "subtasks", label: "Subtasks", width: "64px", hideBelow: 560 },
     { id: "due", label: "Due", width: "48px", align: "end" },
   ];
-  let open = $state("WRK-41");
+  let open = $state("ENG-41");
 </script>
 
 <Section

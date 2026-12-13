@@ -21,7 +21,7 @@ describe("Icon", () => {
     expect(img.style.width).toBe("24px");
   });
 
-  it("covers what slate's sidebar and tabs need", () => {
+  it("covers what an app's sidebar and tabs need", () => {
     for (const name of [
       "plus",
       "clock",
@@ -73,9 +73,9 @@ describe("Icon", () => {
 
 describe("AppMark", () => {
   it("falls back to the name's first letter on the accent tile", () => {
-    render(AppMark, { props: { name: "slate" } });
-    const mark = screen.getByRole("img", { name: "slate" });
-    expect(mark.textContent?.trim()).toBe("S");
+    render(AppMark, { props: { name: "Tasks" } });
+    const mark = screen.getByRole("img", { name: "Tasks" });
+    expect(mark.textContent?.trim()).toBe("T");
     expect(mark.style.getPropertyValue("--size")).toBe("var(--mica-tile-sm)");
   });
 
@@ -93,7 +93,7 @@ describe("AppMark", () => {
 
   it("takes an icon, an image, a hue and a size", () => {
     const { container, unmount } = render(AppMark, {
-      props: { name: "tessera", icon: "layers", color: "teal", size: "lg" },
+      props: { name: "Teams", icon: "layers", color: "teal", size: "lg" },
     });
     const el = container.querySelector("[data-app-mark]") as HTMLElement;
     expect(el.querySelector('[data-icon="layers"]')).not.toBeNull();
@@ -106,7 +106,7 @@ describe("AppMark", () => {
 
   it("can be hidden when the name is written beside it", () => {
     const { container } = render(AppMark, {
-      props: { name: "slate", decorative: true },
+      props: { name: "Tasks", decorative: true },
     });
     expect(screen.queryByRole("img")).toBeNull();
     expect(

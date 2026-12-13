@@ -21,7 +21,7 @@
   interface Props {
     /** The page's name. Truncates before anything overlaps. */
     title: string;
-    /** Where the page sits: ["Projects", "slate v1"]. The title is added as the current page. */
+    /** Where the page sits: ["Projects", "Beta launch"]. The title is added as the current page. */
     breadcrumb?: Crumb[];
     /** One line under the title. */
     description?: string;

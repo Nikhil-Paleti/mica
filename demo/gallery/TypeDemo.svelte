@@ -21,7 +21,7 @@
     <small>Small text for metadata and captions.</small>
     <pre><code
         >font: var(--mica-type-code);
-const ids = ["WRK-41", "WRK-42"];</code
+const ids = ["ENG-41", "ENG-42"];</code
       ></pre>
   </div>
 </Section>

@@ -16,7 +16,7 @@ describe("PageHeader", () => {
     const onclick = vi.fn();
     render(PageHeader, {
       props: {
-        title: "slate v1",
+        title: "Beta launch",
         breadcrumb: [{ label: "Projects", onclick }, { label: "Work" }],
         actions: createRawSnippet(() => ({
           render: () => `<button>New task</button>`,

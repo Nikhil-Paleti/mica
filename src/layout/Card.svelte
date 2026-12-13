@@ -15,7 +15,7 @@
     onclick?: (event: MouseEvent) => void;
     /** Keys pressed while the card has focus. */
     onkeydown?: (event: KeyboardEvent) => void;
-    /** The card's name for screen readers when it opens, usually the thing's name ("Kernels"). Needed with href or onclick. */
+    /** The card's name for screen readers when it opens, usually the thing's name ("Documentation"). Needed with href or onclick. */
     label?: string;
     /** The card that is open now or picked: a ring and soft wash in its `color`, and `aria-current` on the card's button or link. */
     selected?: boolean;

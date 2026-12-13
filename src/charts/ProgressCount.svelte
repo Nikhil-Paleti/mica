@@ -19,7 +19,7 @@
     done?: number;
     /** @deprecated Use `max`; `total` goes in 0.14. */
     total?: number;
-    /** What is being counted, for screen readers ("Sub-tasks of WRK-4"). */
+    /** What is being counted, for screen readers ("Sub-tasks of ENG-4"). */
     label: string;
     /** short: "1/3" next to a row. long: "1 of 3 done" on a card or panel. */
     format?: "short" | "long";

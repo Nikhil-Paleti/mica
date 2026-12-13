@@ -17,7 +17,7 @@
 <span data-testid="state">{open ? "open" : "closed"}</span>
 <Sheet
   bind:open
-  title="WRK-41 Opaque panel"
+  title="ENG-41 Opaque panel"
   {modal}
   {onclose}
   {fullscreenBelow}

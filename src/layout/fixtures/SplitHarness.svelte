@@ -20,7 +20,7 @@
   <span data-testid="state">{open ? "open" : "closed"}</span>
   <span data-testid="width">{width}</span>
   {#snippet panel()}
-    <SidePanel bind:open title="WRK-41 Opaque panel" {onclose} {focusOnOpen}>
+    <SidePanel bind:open title="ENG-41 Opaque panel" {onclose} {focusOnOpen}>
       <!-- svelte-ignore a11y_autofocus -->
       <input aria-label="Title" autofocus />
     </SidePanel>

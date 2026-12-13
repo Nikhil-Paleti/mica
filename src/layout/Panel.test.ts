@@ -7,10 +7,10 @@ describe("Panel", () => {
   it("renders a named region with title, actions, body and footer", () => {
     render(PanelHarness);
     const region = screen.getByRole("region", {
-      name: "WRK-41 Opaque issue panel",
+      name: "ENG-41 Opaque issue panel",
     });
     expect(
-      screen.getByRole("heading", { name: "WRK-41 Opaque issue panel" }),
+      screen.getByRole("heading", { name: "ENG-41 Opaque issue panel" }),
     ).toBeInTheDocument();
     expect(region).toContainElement(
       screen.getByRole("button", { name: "Copy link" }),

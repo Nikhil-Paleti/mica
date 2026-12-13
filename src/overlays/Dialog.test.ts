@@ -31,7 +31,7 @@ describe("Dialog", () => {
     const dialog = screen.getByRole("dialog", { name: "Delete issue" });
     expect(dialog).toHaveAttribute("data-state", "open");
     expect(dialog).toHaveAttribute("aria-modal", "true");
-    expect(dialog).toHaveAccessibleDescription("WRK-41 goes to the trash.");
+    expect(dialog).toHaveAccessibleDescription("ENG-41 goes to the trash.");
     expect(dialog).toHaveAttribute(MODAL_ATTR);
     await waitFor(() => expect(dialog).toHaveFocus());
   });

@@ -7,8 +7,8 @@
     { icon: "dumbbell", color: "orange", name: "Work out" },
     { icon: "drop", color: "blue", name: "Drink water" },
     { icon: "pen", color: "teal", name: "Journal" },
-    { icon: "music", color: "pink", name: "Practice piano" },
-    { icon: "moon", color: "gray", name: "Lights out by 11" },
+    { icon: "music", color: "pink", name: "Practice a language" },
+    { icon: "moon", color: "gray", name: "Screens off by 10" },
   ];
 </script>
 

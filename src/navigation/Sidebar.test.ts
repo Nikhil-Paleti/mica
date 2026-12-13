@@ -35,9 +35,9 @@ describe("Sidebar", () => {
     expect(
       screen.getByRole("button", { name: "In progress" }),
     ).not.toHaveTextContent("0");
-    expect(screen.getByRole("link", { name: /slate v1/ })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: /Beta launch/ })).toHaveAttribute(
       "href",
-      "#slate",
+      "#beta",
     );
   });
 
@@ -72,7 +72,7 @@ describe("Sidebar", () => {
     const menu = screen.getByRole("button", { name: "Menu" });
     await user.click(menu);
     const first = screen.getByRole("button", { name: /All tasks/ });
-    const last = screen.getByRole("link", { name: /slate v1/ });
+    const last = screen.getByRole("link", { name: /Beta launch/ });
     await user.tab();
     expect(first).toHaveFocus();
     last.focus();

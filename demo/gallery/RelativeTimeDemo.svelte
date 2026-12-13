@@ -5,11 +5,14 @@
   const loaded = Date.now();
   const min = 60_000;
   const items = [
-    { title: "New board firmware is out", at: loaded - 20_000 },
-    { title: "Rover team posts its test drive", at: loaded - 42 * min },
-    { title: "Paper on soft grippers", at: loaded - 3 * 60 * min },
-    { title: "Weekly parts roundup", at: loaded - 2 * 24 * 60 * min },
-    { title: "Camera module teardown", at: loaded - 19 * 24 * 60 * min },
+    { title: "Version 2.4 is out", at: loaded - 20_000 },
+    { title: "Team update: the new office opens", at: loaded - 42 * min },
+    { title: "Guide to accessible forms", at: loaded - 3 * 60 * min },
+    { title: "Weekly product roundup", at: loaded - 2 * 24 * 60 * min },
+    {
+      title: "Video: a tour of the new editor",
+      at: loaded - 19 * 24 * 60 * min,
+    },
   ];
 </script>
 

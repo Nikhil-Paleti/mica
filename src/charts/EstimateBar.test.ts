@@ -15,11 +15,11 @@ describe("EstimateBar", () => {
       props: {
         value: 30,
         estimate: 120,
-        label: "Time on WRK-12",
+        label: "Time on ENG-12",
         format: formatDuration,
       },
     });
-    const meter = screen.getByRole("meter", { name: "Time on WRK-12" });
+    const meter = screen.getByRole("meter", { name: "Time on ENG-12" });
     expect(meter).toHaveAttribute("aria-valuenow", "30");
     expect(meter).toHaveAttribute("aria-valuemax", "120");
     expect(meter).toHaveAttribute(

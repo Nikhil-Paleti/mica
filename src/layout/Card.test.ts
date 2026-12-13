@@ -20,7 +20,7 @@ describe("Card", () => {
     const onstep = vi.fn();
     const { container } = render(CardHarness, { props: { onclick, onstep } });
     const user = userEvent.setup();
-    const open = screen.getByRole("button", { name: "Kernels" });
+    const open = screen.getByRole("button", { name: "Documentation" });
     await user.click(open);
     expect(onclick).toHaveBeenCalledOnce();
 
@@ -37,14 +37,14 @@ describe("Card", () => {
 
     const card = container.querySelector(".mica-card") as HTMLElement;
     expect(card).toHaveClass("interactive");
-    expect(card.dataset.id).toBe("kernels");
+    expect(card.dataset.id).toBe("docs");
   });
 
   it("opens as a link with href", () => {
-    render(CardHarness, { props: { href: "/interests/kernels" } });
-    expect(screen.getByRole("link", { name: "Kernels" })).toHaveAttribute(
+    render(CardHarness, { props: { href: "/projects/docs" } });
+    expect(screen.getByRole("link", { name: "Documentation" })).toHaveAttribute(
       "href",
-      "/interests/kernels",
+      "/projects/docs",
     );
   });
 
@@ -60,10 +60,9 @@ describe("Card", () => {
     expect(card.style.getPropertyValue("--card-wash")).toBe(
       "var(--mica-label-blue-soft)",
     );
-    expect(screen.getByRole("button", { name: "Kernels" })).toHaveAttribute(
-      "aria-current",
-      "true",
-    );
+    expect(
+      screen.getByRole("button", { name: "Documentation" }),
+    ).toHaveAttribute("aria-current", "true");
   });
 
   it("follows the app accent without a color", () => {

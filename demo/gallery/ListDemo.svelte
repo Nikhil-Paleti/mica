@@ -19,27 +19,27 @@
   }
   const issues: Issue[] = [
     {
-      id: "WRK-41",
+      id: "ENG-41",
       title: "Opaque issue panel",
       status: "in_progress",
       label: "Bug",
       due: "Dec 8",
     },
     {
-      id: "WRK-42",
+      id: "ENG-42",
       title: "Glass dropdowns",
       status: "in_progress",
       due: "Dec 9",
     },
     {
-      id: "WRK-45",
+      id: "ENG-45",
       title: "Interaction patterns page",
       status: "todo",
       label: "Docs",
     },
-    { id: "WRK-46", title: "Board keyboard moves", status: "todo" },
+    { id: "ENG-46", title: "Board keyboard moves", status: "todo" },
   ];
-  let open = $state("WRK-41");
+  let open = $state("ENG-41");
   let renaming = $state("Pack for the trip");
   let shopping = $state([
     { name: "Milk", done: true },

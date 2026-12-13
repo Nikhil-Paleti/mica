@@ -21,7 +21,7 @@ describe("SplitView and SidePanel beside the content", () => {
     await openIt({ dockFrom: 800 });
     expect(screen.queryByRole("dialog")).toBeNull();
     const panel = screen.getByRole("complementary", {
-      name: "WRK-41 Opaque panel",
+      name: "ENG-41 Opaque panel",
     });
     expect(panel.closest(".mica-split")).toHaveClass("open");
     expect(screen.getByRole("button", { name: "Open" })).toBeTruthy();
@@ -90,7 +90,7 @@ describe("SidePanel below the docking width", () => {
     const onclose = vi.fn();
     const user = await openIt({ onclose });
     const sheet = await screen.findByRole("dialog", {
-      name: "WRK-41 Opaque panel",
+      name: "ENG-41 Opaque panel",
     });
     expect(sheet).toHaveClass("mica-sheet");
     expect(screen.queryByRole("separator")).toBeNull();

@@ -6,9 +6,9 @@
     oncreate,
   }: { value?: string; oncreate?: (text: string) => void } = $props();
   const options = [
-    { value: "slate", label: "slate v1" },
+    { value: "beta", label: "Beta launch" },
     { value: "mica", label: "mica", keywords: "design styles" },
-    { value: "tessera", label: "tessera" },
+    { value: "Website", label: "Website" },
     { value: "old", label: "Old site", disabled: true },
   ];
 </script>

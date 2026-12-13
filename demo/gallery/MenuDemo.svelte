@@ -39,14 +39,14 @@
   const park: MenuItem[] = [
     { heading: "Park to free time" },
     {
-      label: "Reinforcement learning",
+      label: "Research",
       hint: "−2h",
       onselect: () => (last = "Park RL"),
     },
     {
-      label: "Kernels",
+      label: "Documentation",
       hint: "−1h 30m",
-      onselect: () => (last = "Park Kernels"),
+      onselect: () => (last = "Park Documentation"),
     },
     { label: "Reading", hint: "−45m", onselect: () => (last = "Park Reading") },
   ];

@@ -11,12 +11,12 @@
   import Section from "./Section.svelte";
 
   const tasks: { id: string; title: string; status: ItemStatus }[] = [
-    { id: "WRK-41", title: "Opaque task panel", status: "in_progress" },
-    { id: "WRK-42", title: "Glass dropdowns", status: "in_progress" },
-    { id: "WRK-45", title: "Interaction patterns page", status: "todo" },
-    { id: "WRK-46", title: "Board keyboard moves", status: "todo" },
+    { id: "ENG-41", title: "Opaque task panel", status: "in_progress" },
+    { id: "ENG-42", title: "Glass dropdowns", status: "in_progress" },
+    { id: "ENG-45", title: "Interaction patterns page", status: "todo" },
+    { id: "ENG-46", title: "Board keyboard moves", status: "todo" },
   ];
-  let openId = $state<string | undefined>("WRK-41");
+  let openId = $state<string | undefined>("ENG-41");
   let width = $state(320);
   const open = $derived(tasks.find((task) => task.id === openId));
 </script>

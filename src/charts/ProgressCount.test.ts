@@ -5,9 +5,9 @@ import ProgressCount from "./ProgressCount.svelte";
 describe("ProgressCount", () => {
   it("shows a short count beside a small bar", () => {
     const { container } = render(ProgressCount, {
-      props: { done: 1, total: 3, label: "Sub-tasks of WRK-4" },
+      props: { done: 1, total: 3, label: "Sub-tasks of ENG-4" },
     });
-    const bar = screen.getByRole("progressbar", { name: "Sub-tasks of WRK-4" });
+    const bar = screen.getByRole("progressbar", { name: "Sub-tasks of ENG-4" });
     expect(bar).toHaveAttribute("aria-valuenow", "1");
     expect(bar).toHaveAttribute("aria-valuemax", "3");
     expect(screen.getByText("1/3")).toBeTruthy();
