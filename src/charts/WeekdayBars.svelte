@@ -1,5 +1,14 @@
+<script lang="ts" module>
+  /** The words WeekdayBars say of their own. Pass any of them in `labels`. */
+  export interface WeekdayBarsLabels {
+    /** A day with no value (null). */
+    none: string;
+  }
+</script>
+
 <script lang="ts">
   import { colorValue } from "../foundations/color";
+  import { formatNumber, withLabels } from "../utils/locale";
 
   interface Props {
     /** What the bars show, for screen readers ("Reading, done by weekday"). */
@@ -19,6 +28,11 @@
     /** The value written over each bar. Default a whole percent. */
     format?: (value: number) => string;
     locale?: string;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `none`: "nothing due".
+     */
+    labels?: Partial<WeekdayBarsLabels>;
     class?: string;
   }
 
@@ -28,10 +42,24 @@
     weekStart = 1,
     color,
     height = 64,
-    format = (value) => `${Math.round(value * 100)}%`,
+    format: ownFormat,
     locale,
+    labels,
     class: className = "",
   }: Props = $props();
+
+  /** A percent; in `locale` when given, else as it always was ("50%"). */
+  const format = $derived(
+    ownFormat ??
+      ((value: number) =>
+        locale === undefined
+          ? `${Math.round(value * 100)}%`
+          : formatNumber(value, locale, {
+              style: "percent",
+              maximumFractionDigits: 0,
+            })),
+  );
+  const words = $derived(withLabels({ none: "nothing due" }, labels));
 
   // Jan 4 2026 was a Sunday: day k of the week is Jan 4 + k.
   const dayName = (index: number, style: "short" | "long") =>
@@ -66,7 +94,7 @@
     <div
       class="day"
       role="img"
-      aria-label="{bar.long}: {bar.value === null ? 'nothing due' : bar.text}"
+      aria-label="{bar.long}: {bar.value === null ? words.none : bar.text}"
     >
       <span class="value" aria-hidden="true">{bar.text}</span>
       <span class="track" aria-hidden="true">

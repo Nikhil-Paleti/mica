@@ -10,12 +10,23 @@
     selected: boolean;
     dragging: boolean;
   }
+
+  /** The words a Board shows and says of its own. Pass any of them in `labels`. */
+  export interface BoardLabels {
+    /** Text in the drop gap, given the column's title. */
+    drop: (column: string) => string;
+    /** Said after a card moves, given its column and place (1 is the top). */
+    moved: (column: string, position: number) => string;
+    /** How to use a card from the keyboard, read with each card. */
+    help: string;
+  }
 </script>
 
 <script lang="ts" generics="T">
   import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
   import Sortable from "sortablejs";
+  import { formatNumber, withLabels } from "../utils/locale";
 
   interface Props {
     columns: BoardColumn<T>[];
@@ -35,7 +46,16 @@
     columnAction?: Snippet<[BoardColumn<T>]>;
     /** Shown in a column with no cards, e.g. a "New task" button. */
     empty?: Snippet<[BoardColumn<T>]>;
-    /** Text in the drop gap. */
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `drop`: (column) => "Move to Done"; `moved`: (column, position) =>
+     * "Moved to Done, position 2"; `help`: "Enter opens. Arrow keys move
+     * between cards. Shift and an arrow key moves the card."
+     */
+    labels?: Partial<BoardLabels>;
+    /** Language the column counts are written in ("de"). */
+    locale?: string;
+    /** @deprecated Use `labels.drop`, which gets the column's title; `dropText` goes in 0.14. */
     dropText?: (column: BoardColumn<T>) => string;
     /** Name of the board. */
     label?: string;
@@ -52,10 +72,23 @@
     columnIcon,
     columnAction,
     empty,
-    dropText = (column) => `Move to ${column.title}`,
+    labels,
+    locale,
+    dropText,
     label = "Board",
     class: className = "",
   }: Props = $props();
+
+  const words = $derived(
+    withLabels<BoardLabels>(
+      {
+        drop: (column) => `Move to ${column}`,
+        moved: (column, position) => `Moved to ${column}, position ${position}`,
+        help: "Enter opens. Arrow keys move between cards. Shift and an arrow key moves the card.",
+      },
+      labels,
+    ),
+  );
 
   const uid = $props.id();
 
@@ -187,13 +220,19 @@
   }
 
   const dropTexts = $derived(
-    Object.fromEntries(columns.map((column) => [column.key, dropText(column)])),
+    Object.fromEntries(
+      columns.map((column) => [
+        column.key,
+        // `labels` is the newer prop, so its words win over `dropText`.
+        labels?.drop || !dropText ? words.drop(column.title) : dropText(column),
+      ]),
+    ),
   );
 
   function commit(item: T, to: string, index: number) {
     const column = columns.find((c) => c.key === to);
     onmove?.(item, to, index);
-    if (column) said = `Moved to ${column.title}, position ${index + 1}`;
+    if (column) said = words.moved(column.title, index + 1);
   }
 
   function onKey(event: KeyboardEvent, itemId: string) {
@@ -263,7 +302,7 @@
       <header class="head">
         {#if columnIcon}{@render columnIcon(column)}{/if}
         <h3 id="{uid}-{column.key}" class="title">{column.title}</h3>
-        <span class="count">{column.items.length}</span>
+        <span class="count">{formatNumber(column.items.length, locale)}</span>
         {#if columnAction}<span class="action">
             {@render columnAction(column)}
           </span>{/if}
@@ -296,10 +335,7 @@
       </ul>
     </section>
   {/each}
-  <p id="{uid}-how" class="mica-visually-hidden">
-    Enter opens. Arrow keys move between cards. Shift and an arrow key moves the
-    card.
-  </p>
+  <p id="{uid}-how" class="mica-visually-hidden">{words.help}</p>
   <p class="mica-visually-hidden" aria-live="polite">{said}</p>
 </div>
 

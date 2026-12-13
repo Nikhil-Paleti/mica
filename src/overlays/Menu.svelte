@@ -49,6 +49,8 @@
   export interface MenuLabels {
     /** How a sequence shortcut is said, given its steps (["N", "P"]). */
     sequence: (steps: string[]) => string;
+    /** Shown between the caps of a sequence. */
+    then: string;
   }
 </script>
 
@@ -89,7 +91,8 @@
     onopenchange?: (open: boolean) => void;
     /**
      * Its own words, for another language; each one left out stays English.
-     * `sequence`: (steps) => `Shortcut: ${steps.join(" then ")}`.
+     * `sequence`: (steps) => `Shortcut: ${steps.join(" then ")}`; `then`:
+     * "then".
      */
     labels?: Partial<MenuLabels>;
   }
@@ -107,7 +110,10 @@
 
   const words = $derived(
     withLabels<MenuLabels>(
-      { sequence: (steps) => `Shortcut: ${steps.join(" then ")}` },
+      {
+        sequence: (steps) => `Shortcut: ${steps.join(" then ")}`,
+        then: "then",
+      },
       labels,
     ),
   );
@@ -285,7 +291,9 @@
   {/if}
   <span class="label">{item.label}</span>
   {#if item.hint}<span class="hint">{item.hint}</span>{/if}
-  {#if keys}<span class="shortcut" aria-hidden="true"><Kbd {keys} /></span>{/if}
+  {#if keys}<span class="shortcut" aria-hidden="true">
+      <Kbd {keys} labels={{ then: words.then }} />
+    </span>{/if}
 {/snippet}
 
 {#snippet blockOf(block: Block)}

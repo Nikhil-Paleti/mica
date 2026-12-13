@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Board, { type BoardColumn } from "../Board.svelte";
+  import Board, { type BoardColumn, type BoardLabels } from "../Board.svelte";
   import DragHandle from "../DragHandle.svelte";
 
   interface Item {
@@ -10,9 +10,13 @@
   let {
     onmove,
     onopen,
+    labels,
+    locale,
   }: {
     onmove?: (item: Item, to: string, index: number) => void;
     onopen?: (item: Item) => void;
+    labels?: Partial<BoardLabels>;
+    locale?: string;
   } = $props();
 
   const columns: BoardColumn<Item>[] = [
@@ -29,7 +33,15 @@
   ];
 </script>
 
-<Board {columns} id={(item) => item.id} {onmove} {onopen} selected="b">
+<Board
+  {columns}
+  id={(item) => item.id}
+  {onmove}
+  {onopen}
+  {labels}
+  {locale}
+  selected="b"
+>
   {#snippet card(item, state)}
     <span data-selected={state.selected}>{item.title}</span>
     {#if item.id === "a"}

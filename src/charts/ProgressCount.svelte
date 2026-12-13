@@ -1,5 +1,14 @@
+<script lang="ts" module>
+  /** The words a ProgressCount shows of its own. Pass any of them in `labels`. */
+  export interface ProgressCountLabels {
+    /** The long text and the hover title, given the counts as written. */
+    done: (value: string, max: string) => string;
+  }
+</script>
+
 <script lang="ts">
   import ProgressBar from "./ProgressBar.svelte";
+  import { formatNumber, withLabels } from "../utils/locale";
 
   interface Props {
     /** How many are done. */
@@ -16,6 +25,13 @@
     format?: "short" | "long";
     /** Bar width in px; "fill" stretches to the space it is given. */
     width?: number | "fill";
+    /** Language the counts are written in ("de"). */
+    locale?: string;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `done`: (value, max) => "1 of 3 done".
+     */
+    labels?: Partial<ProgressCountLabels>;
     class?: string;
   }
 
@@ -27,14 +43,28 @@
     label,
     format = "short",
     width = 36,
+    locale,
+    labels,
     class: className = "",
   }: Props = $props();
+
+  const words = $derived(
+    withLabels<ProgressCountLabels>(
+      { done: (value, max) => `${value} of ${max} done` },
+      labels,
+    ),
+  );
 
   const done = $derived(value ?? oldDone ?? 0);
   const total = $derived(max ?? oldTotal ?? 0);
   const finished = $derived(total > 0 && done >= total);
+  const long = $derived(
+    words.done(formatNumber(done, locale), formatNumber(total, locale)),
+  );
   const text = $derived(
-    format === "short" ? `${done}/${total}` : `${done} of ${total} done`,
+    format === "short"
+      ? `${formatNumber(done, locale)}/${formatNumber(total, locale)}`
+      : long,
   );
 </script>
 
@@ -42,7 +72,7 @@
   class="mica-progress-count progress-count {className}"
   class:fill={width === "fill"}
   class:finished
-  title="{done} of {total} done"
+  title={long}
   style:--bar={width === "fill" ? undefined : `${width}px`}
 >
   <ProgressBar

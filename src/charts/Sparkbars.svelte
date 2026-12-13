@@ -1,5 +1,18 @@
+<script lang="ts" module>
+  /**
+   * The words Sparkbars say of their own, given amounts as `format` writes
+   * them. Pass any of them in `labels`.
+   */
+  export interface SparkbarsLabels {
+    limit: (limit: string) => string;
+    /** A value past the limit. */
+    over: (value: string) => string;
+  }
+</script>
+
 <script lang="ts">
   import { colorValue } from "../foundations/color";
+  import { formatNumber, withLabels } from "../utils/locale";
 
   interface Props {
     /** One number per bar, oldest first, e.g. the last 8 weeks. */
@@ -20,6 +33,13 @@
     limit?: number;
     /** How a value is read out. Default as is. */
     format?: (value: number) => string;
+    /** Language the values are written in when there's no `format` ("de"). */
+    locale?: string;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `limit`: (limit) => "limit 5"; `over`: (value) => "7 over".
+     */
+    labels?: Partial<SparkbarsLabels>;
     class?: string;
   }
 
@@ -32,16 +52,32 @@
     height = 24,
     barWidth = 5,
     limit,
-    format = (value) => String(value),
+    format: ownFormat,
+    locale,
+    labels,
     class: className = "",
   }: Props = $props();
 
+  const format = $derived(
+    ownFormat ?? ((value: number) => formatNumber(value, locale)),
+  );
+  const words = $derived(
+    withLabels<SparkbarsLabels>(
+      {
+        limit: (limit) => `limit ${limit}`,
+        over: (value) => `${value} over`,
+      },
+      labels,
+    ),
+  );
   const top = $derived(Math.max(0, ...values, limit ?? 0));
   const marked = $derived(highlight ?? values.length - 1);
   const isOver = (value: number) => limit !== undefined && value > limit;
   const spoken = $derived(
-    `${label}${limit === undefined ? "" : `, limit ${format(limit)}`}: ${values
-      .map((value) => (isOver(value) ? `${format(value)} over` : format(value)))
+    `${label}${limit === undefined ? "" : `, ${words.limit(format(limit))}`}: ${values
+      .map((value) =>
+        isOver(value) ? words.over(format(value)) : format(value),
+      )
       .join(", ")}`,
   );
   const at = (value: number) =>

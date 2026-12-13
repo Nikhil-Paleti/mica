@@ -5,11 +5,18 @@
     href?: string;
     onclick?: () => void;
   }
+
+  /** The words a PageHeader says of its own. Pass any of them in `labels`. */
+  export interface PageHeaderLabels {
+    /** Name of the breadcrumb's navigation landmark. */
+    breadcrumb: string;
+  }
 </script>
 
 <script lang="ts">
   import type { Snippet } from "svelte";
   import Icon from "../icons/Icon.svelte";
+  import { withLabels } from "../utils/locale";
 
   interface Props {
     /** The page's name. Truncates before anything overlaps. */
@@ -26,6 +33,11 @@
     below?: Snippet;
     /** Sticks to the top of its scroll container. */
     sticky?: boolean;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `breadcrumb`: "Breadcrumb".
+     */
+    labels?: Partial<PageHeaderLabels>;
     class?: string;
   }
 
@@ -37,15 +49,18 @@
     actions,
     below,
     sticky = false,
+    labels,
     class: className = "",
   }: Props = $props();
+
+  const words = $derived(withLabels({ breadcrumb: "Breadcrumb" }, labels));
 </script>
 
 <header class="mica-page-header page-header {className}" class:sticky>
   <div class="bar">
     <div class="heading">
       {#if breadcrumb.length}
-        <nav aria-label="Breadcrumb">
+        <nav aria-label={words.breadcrumb}>
           <ol>
             {#each breadcrumb as crumb, index (index)}
               <li>
