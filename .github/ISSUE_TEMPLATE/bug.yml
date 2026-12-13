@@ -27,7 +27,7 @@ body:
     attributes:
       label: mica version
       description: The tag you install, from your package.json.
-      placeholder: v0.13.0
+      placeholder: v0.14.0
     validations:
       required: true
   - type: input

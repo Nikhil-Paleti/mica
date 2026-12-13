@@ -5,18 +5,18 @@ mica follows [semantic versioning](https://semver.org) from 0.14.0 on. Releases 
 ## Install and pin a version
 
 ```sh
-npm install github:Nikhil-Paleti/mica#v0.13.0
+npm install github:Nikhil-Paleti/mica#v0.14.0
 ```
 
 That writes the tag into your `package.json`:
 
 ```json
 "dependencies": {
-  "mica": "github:Nikhil-Paleti/mica#v0.13.0"
+  "mica": "github:Nikhil-Paleti/mica#v0.14.0"
 }
 ```
 
-Always pin a tag (`#v0.13.0`), never a branch: `main` moves, a tag doesn't. Your lockfile records the exact commit.
+Always pin a tag (`#v0.14.0`), never a branch: `main` moves, a tag doesn't. Your lockfile records the exact commit.
 
 To upgrade, change the tag, read the [CHANGELOG](../CHANGELOG.md) entries in between (and the migration guide for each minor, such as [migrating to 0.13](migrating-to-0.13.md)), then run `npm install`.
 
@@ -49,7 +49,7 @@ Only the maintainer cuts releases and pushes tags.
 
 ```sh
 git checkout main && git pull
-git tag v0.13.0 && git push origin v0.13.0
+git tag v0.14.0 && git push origin v0.14.0
 ```
 
 Tags are never moved or deleted once pushed, since apps may pin them.
