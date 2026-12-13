@@ -10,7 +10,7 @@ Shared design tokens, guidelines and Svelte 5 components for building apps. Comp
 ## Use in an app
 
 ```json
-"mica": "github:Nikhil-Paleti/mica#v0.12.0"
+"mica": "github:Nikhil-Paleti/mica#v0.13.0"
 ```
 
 ```ts
