@@ -6,11 +6,11 @@
     StatusIcon,
     TextField,
     breakpoints,
-    type Status,
+    type ItemStatus,
   } from "../../src";
   import Section from "./Section.svelte";
 
-  const tasks: { id: string; title: string; status: Status }[] = [
+  const tasks: { id: string; title: string; status: ItemStatus }[] = [
     { id: "WRK-41", title: "Opaque task panel", status: "in_progress" },
     { id: "WRK-42", title: "Glass dropdowns", status: "in_progress" },
     { id: "WRK-45", title: "Interaction patterns page", status: "todo" },

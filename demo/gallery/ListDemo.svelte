@@ -6,14 +6,14 @@
     ListGroup,
     ListRow,
     StatusIcon,
-    type Status,
+    type ItemStatus,
   } from "../../src";
   import Section from "./Section.svelte";
 
   interface Issue {
     id: string;
     title: string;
-    status: Status;
+    status: ItemStatus;
     label?: string;
     due?: string;
   }

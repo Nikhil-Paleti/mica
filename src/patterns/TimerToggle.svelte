@@ -1,3 +1,8 @@
+<!--
+  A small start/stop button for timing one item, on each row or card that
+  can be timed. With `reveal` it shows on hover in dense lists and always
+  while running. Pair it with one TimerBar for the timer that runs.
+-->
 <script lang="ts">
   import type { HTMLButtonAttributes } from "svelte/elements";
 

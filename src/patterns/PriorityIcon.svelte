@@ -1,8 +1,11 @@
 <script lang="ts" module>
-  /** 0 none, 1 urgent, 2 high, 3 medium, 4 low. */
-  export type Priority = 0 | 1 | 2 | 3 | 4;
+  /** How urgent a tracked item is: 0 none, 1 urgent, 2 high, 3 medium, 4 low. */
+  export type ItemPriority = 0 | 1 | 2 | 3 | 4;
 
-  export const priorityNames: Record<Priority, string> = {
+  /** @deprecated Use `ItemPriority`; `Priority` goes in 0.14. */
+  export type Priority = ItemPriority;
+
+  export const priorityNames: Record<ItemPriority, string> = {
     0: "No priority",
     1: "Urgent",
     2: "High",
@@ -11,18 +14,24 @@
   };
 </script>
 
+<!--
+  The priority of a tracked item as three bars filled to its level, with
+  urgent as a red square with an exclamation mark and none as dashes.
+  Use it wherever an item's priority shows, with label="" when the name is
+  written beside it.
+-->
 <script lang="ts">
   import { withLabels } from "../utils/locale";
 
   interface Props {
-    priority: Priority;
+    priority: ItemPriority;
     /** Name read by screen readers. Defaults to the priority name; pass "" when it's written next to it. */
     label?: string;
     /**
      * The priority names, for another language; each one left out stays
      * English (`priorityNames`): `{ 1: "Dringend" }`.
      */
-    labels?: Partial<Record<Priority, string>>;
+    labels?: Partial<Record<ItemPriority, string>>;
     size?: number;
     class?: string;
   }

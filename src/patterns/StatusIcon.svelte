@@ -1,8 +1,15 @@
 <script lang="ts" module>
-  export type Status =
+  /**
+   * Where a tracked item (a task, an issue, a request) is in its workflow.
+   * The same six states in every app, so they look the same everywhere.
+   */
+  export type ItemStatus =
     "backlog" | "todo" | "in_progress" | "in_review" | "done" | "canceled";
 
-  export const statusNames: Record<Status, string> = {
+  /** @deprecated Use `ItemStatus`; `Status` goes in 0.14. */
+  export type Status = ItemStatus;
+
+  export const statusNames: Record<ItemStatus, string> = {
     backlog: "Backlog",
     todo: "Todo",
     in_progress: "In progress",
@@ -12,11 +19,18 @@
   };
 </script>
 
+<!--
+  The status of a tracked item as a small icon: a ring for backlog and
+  todo, a filling pie in progress, a full disc in review, a check when
+  done and a cross when canceled.
+  Use it wherever an item's status shows (rows, cards, menus), with
+  label="" when the status name is written beside it.
+-->
 <script lang="ts">
   import { withLabels } from "../utils/locale";
 
   interface Props {
-    status: Status;
+    status: ItemStatus;
     /** How far along an in-progress item is, 0 to 1. Default a half. */
     progress?: number;
     /** Name read by screen readers. Defaults to the status name; pass "" when the name is written next to it. */
@@ -25,7 +39,7 @@
      * The status names, for another language; each one left out stays
      * English (`statusNames`): `{ done: "Erledigt" }`.
      */
-    labels?: Partial<Record<Status, string>>;
+    labels?: Partial<Record<ItemStatus, string>>;
     /** Diameter in px. Default 14. */
     size?: number;
     class?: string;

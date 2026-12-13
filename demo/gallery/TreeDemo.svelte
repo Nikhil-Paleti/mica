@@ -1,11 +1,16 @@
 <script lang="ts">
-  import { ProgressCount, StatusIcon, TreeRow, type Status } from "../../src";
+  import {
+    ProgressCount,
+    StatusIcon,
+    TreeRow,
+    type ItemStatus,
+  } from "../../src";
   import Section from "./Section.svelte";
 
   interface Task {
     id: string;
     title: string;
-    status: Status;
+    status: ItemStatus;
     kids?: Task[];
   }
   const tasks: Task[] = [
