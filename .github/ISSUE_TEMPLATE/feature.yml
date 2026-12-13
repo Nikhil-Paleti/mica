@@ -1,0 +1,23 @@
+name: Feature
+description: A component, prop, token or change you'd like in mica.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need
+      description: The problem in your app, not the solution. What are people trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you'd like mica to do
+      description: The component, prop or token you have in mind, and how it would be used.
+    validations:
+      required: true
+  - type: textarea
+    id: other
+    attributes:
+      label: What you tried
+      description: How you handle it today, or other design systems that do it well.

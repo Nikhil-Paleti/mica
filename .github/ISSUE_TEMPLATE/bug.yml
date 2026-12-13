@@ -1,0 +1,46 @@
+name: Bug
+description: Something in mica doesn't work or look as it should.
+labels: [bug]
+body:
+  - type: input
+    id: component
+    attributes:
+      label: Component or token
+      placeholder: Select, ListRow, --mica-row ...
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you did, step by step, and what you saw. A small code snippet helps most.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: mica version
+      description: The tag you install, from your package.json.
+      placeholder: v0.13.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Browser and OS
+      placeholder: Safari 19 on macOS, Chrome on Android ...
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options:
+        - Light
+        - Dark
+        - Both
+        - Doesn't matter
