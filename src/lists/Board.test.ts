@@ -129,6 +129,9 @@ describe("Board keyboard dragging with a DragHandle", () => {
       1,
     );
     expect(order("High")).toEqual(["b", "a"]);
+    // The moved card's handle gets focus back a frame later.
+    await frame();
+    expect(screen.getByRole("button", { name: "Drag Alpha" })).toHaveFocus();
     await user.keyboard("{ArrowRight}");
     await frame();
     expect(order("Medium")).toEqual(["a"]);
