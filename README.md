@@ -87,3 +87,7 @@ Run `./dev.sh` from a WSL 2 terminal, with Docker Desktop's WSL integration turn
 - If the Windows browser can't reach localhost, run `MICA_HOST=0.0.0.0 ./dev.sh`. That also lets other machines on your network open it, so use it only on a network you trust.
 
 mica ships source, not a build. Components use only the TypeScript that Svelte 5 strips on its own, so any Svelte 5 + Vite app can compile them without extra setup.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). The bundled Geist and Geist Mono fonts are under the SIL Open Font License 1.1; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

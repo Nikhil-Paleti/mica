@@ -1,11 +1,28 @@
 {
   "name": "mica",
   "version": "0.13.0",
-  "description": "Shared design tokens, guidelines and Svelte components for building apps",
+  "description": "Design tokens, guidelines and Svelte 5 components for building apps",
   "private": true,
   "type": "module",
-  "license": "UNLICENSED",
-  "repository": "github:Nikhil-Paleti/mica",
+  "license": "MIT",
+  "keywords": [
+    "svelte",
+    "svelte5",
+    "design-system",
+    "design-tokens",
+    "components",
+    "ui",
+    "css",
+    "bits-ui"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Nikhil-Paleti/mica.git"
+  },
+  "homepage": "https://github.com/Nikhil-Paleti/mica#readme",
+  "bugs": {
+    "url": "https://github.com/Nikhil-Paleti/mica/issues"
+  },
   "exports": {
     ".": {
       "types": "./src/index.ts",
@@ -93,7 +110,8 @@
     "src",
     "!src/**/*.test.ts",
     "!src/**/fixtures",
-    "!src/test-setup.ts"
+    "!src/test-setup.ts",
+    "THIRD_PARTY_NOTICES.md"
   ],
   "sideEffects": [
     "**/*.css",
