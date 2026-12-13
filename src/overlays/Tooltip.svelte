@@ -57,7 +57,7 @@
             <div
               {...props}
               role="tooltip"
-              class="tooltip {className}"
+              class="mica-tooltip tooltip {className}"
               data-theme={theme}
             >
               {#if typeof content === "string"}{content}{:else}{@render content()}{/if}

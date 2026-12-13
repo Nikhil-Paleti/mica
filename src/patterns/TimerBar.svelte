@@ -51,7 +51,7 @@
 </script>
 
 <div
-  class="timer {size} {className}"
+  class="mica-timer-bar timer {size} {className}"
   role="group"
   aria-label="Timer running{tag ? ` on ${tag}` : ''}"
 >

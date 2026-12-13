@@ -53,7 +53,7 @@
   loop
 >
   {#snippet child({ props })}
-    <div {...props} class="tabs {className}">
+    <div {...props} class="mica-tabs tabs {className}">
       <Tabs.List aria-label={label}>
         {#snippet child({ props })}
           <div {...props} class="list" class:fill={width === "fill"}>

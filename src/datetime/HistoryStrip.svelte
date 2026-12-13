@@ -144,7 +144,7 @@
 <div
   bind:this={strip}
   bind:clientWidth={width}
-  class="mica-history {className}"
+  class="mica-history-strip mica-history {className}"
   class:fill={weeks === undefined}
   role={show === "days" ? "group" : undefined}
   aria-label={show === "days" ? label : undefined}

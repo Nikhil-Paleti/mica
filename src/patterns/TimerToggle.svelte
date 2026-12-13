@@ -44,7 +44,7 @@
 <button
   type="button"
   {...rest}
-  class="timer-toggle {size} {className}"
+  class="mica-timer-toggle timer-toggle {size} {className}"
   class:running
   class:reveal
   aria-label={label}

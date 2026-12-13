@@ -144,6 +144,7 @@
     id={triggerId}
     type="button"
     class="trigger {size} {className}"
+    class:mica-date-field={!showLabel}
     class:empty={!value}
     class:past
     {disabled}

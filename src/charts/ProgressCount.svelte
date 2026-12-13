@@ -31,7 +31,7 @@
 </script>
 
 <span
-  class="progress-count {className}"
+  class="mica-progress-count progress-count {className}"
   class:fill={width === "fill"}
   class:finished
   title="{done} of {total} done"

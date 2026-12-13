@@ -335,7 +335,7 @@
         <div {...wrapperProps} class="layer">
           <div
             {...props}
-            class="menu"
+            class="mica-menu menu"
             data-theme={theme}
             onkeydown={(event) => {
               (props.onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(

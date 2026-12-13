@@ -40,7 +40,7 @@
   }: Props = $props();
 </script>
 
-<header class="page-header {className}" class:sticky>
+<header class="mica-page-header page-header {className}" class:sticky>
   <div class="bar">
     <div class="heading">
       {#if breadcrumb.length}

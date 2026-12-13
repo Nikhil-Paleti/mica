@@ -59,7 +59,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <aside
   bind:this={aside}
-  class="sidebar {className}"
+  class="mica-sidebar sidebar {className}"
   class:overlay
   class:open
   aria-label={label}

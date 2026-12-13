@@ -181,7 +181,13 @@
   }
 </script>
 
-<Dialog bind:open title={label} headerless glass class="mica-palette">
+<Dialog
+  bind:open
+  title={label}
+  headerless
+  glass
+  class="mica-command-palette mica-palette"
+>
   <Cmd.Root shouldFilter={false} loop bind:value={current} {label}>
     {#snippet child({ props })}
       <div {...props} class="palette">

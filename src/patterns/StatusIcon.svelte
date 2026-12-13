@@ -45,7 +45,7 @@
 </script>
 
 <svg
-  class="status {status} {className}"
+  class="mica-status-icon status {status} {className}"
   width={size}
   height={size}
   viewBox="0 0 14 14"

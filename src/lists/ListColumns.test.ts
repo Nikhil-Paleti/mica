@@ -96,7 +96,7 @@ describe("ListColumns and ColumnRow", () => {
     render(ColumnsHarness);
     expect(
       (header().parentElement as HTMLElement).style.getPropertyValue(
-        "--list-sticky-top",
+        "--mica-list-sticky-top",
       ),
     ).toBe("var(--mica-row-sm)");
   });

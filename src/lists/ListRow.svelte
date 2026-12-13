@@ -63,7 +63,7 @@
   {...data}
   {id}
   {style}
-  class="list-row {size} {className}"
+  class="mica-list-row list-row {size} {className}"
   class:selected
   class:current={isCurrent}
   class:muted

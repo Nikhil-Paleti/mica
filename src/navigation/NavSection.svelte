@@ -23,7 +23,7 @@
 </script>
 
 <nav
-  class="section {className}"
+  class="mica-nav-section section {className}"
   aria-labelledby={title ? `${uid}-title` : undefined}
   aria-label={title ? undefined : label}
 >

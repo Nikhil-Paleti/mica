@@ -4,7 +4,12 @@
   type Props = Omit<HTMLButtonAttributes, "children"> & {
     /** What dragging does, for screen readers. */
     label?: string;
-    /** Only show on hover or focus of the nearest `.mica-drag-scope` ancestor. Always shown on touch screens. */
+    /**
+     * Only show on hover or focus of the nearest `.mica-reveal-scope` ancestor
+     * (a row, a card), the same scope `TimerToggle` uses. Always shown on touch
+     * screens. `.mica-drag-scope` still works as an older name for the scope
+     * until 0.14.
+     */
     reveal?: boolean;
   };
 
@@ -19,7 +24,7 @@
 <button
   type="button"
   {...rest}
-  class="drag-handle {className}"
+  class="mica-drag-handle drag-handle {className}"
   class:reveal
   data-drag-handle=""
   aria-label={label}
@@ -66,6 +71,9 @@
     opacity: 0;
     transition: opacity var(--mica-duration-fast) var(--mica-ease);
   }
+  :global(.mica-reveal-scope:hover) .reveal,
+  :global(.mica-reveal-scope:focus-within) .reveal,
+  /* Deprecated: `.mica-drag-scope` is the 0.12 name of the scope; 0.14 drops it. */
   :global(.mica-drag-scope:hover) .reveal,
   .reveal:focus-visible {
     opacity: 1;

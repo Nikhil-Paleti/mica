@@ -38,9 +38,19 @@ describe("tokens", () => {
     })
       .filter((file) => file.endsWith(".svelte") && !file.includes("fixtures"))
       .map((file) => `./${file}`);
+    // A component may also hand a variable of its own to the rows inside it,
+    // like ListColumns' --mica-column-gap; those are set with style:.
+    const handed = new Set(
+      files.flatMap((file) =>
+        [...read(file).matchAll(/style:(--mica-[a-z0-9-]+)/g)].map(
+          (m) => m[1]!,
+        ),
+      ),
+    );
+    const known = [...defined, ...handed];
     for (const file of [...files, "./prose.css"]) {
       for (const name of used(read(file))) {
-        expect([...defined], `${file}: ${name}`).toContain(name);
+        expect(known, `${file}: ${name}`).toContain(name);
       }
     }
   });

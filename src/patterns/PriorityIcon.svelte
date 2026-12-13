@@ -29,7 +29,7 @@
 </script>
 
 <svg
-  class="priority {className}"
+  class="mica-priority-icon priority {className}"
   class:urgent={priority === 1}
   class:high={priority === 2}
   class:none={priority === 0}

@@ -41,7 +41,7 @@
 </script>
 
 <span
-  class="badge {variant} {size} {className}"
+  class="mica-badge badge {variant} {size} {className}"
   class:mono
   style:--hue={shades.fill}
   style:--hue-soft={shades.soft}

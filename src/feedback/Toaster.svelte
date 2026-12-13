@@ -47,7 +47,7 @@
 </script>
 
 <section
-  class="toaster {position}"
+  class="mica-toaster toaster {position}"
   style:--offset="{offset}px"
   aria-label="Notifications"
   {@attach portal}
