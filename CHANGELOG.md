@@ -2,6 +2,16 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.12.0
+
+The components are grouped into twelve folders, each importable on its own, and the gallery is now a docs site grouped the same way, with usage and props for every component. Nothing an app imports from `mica` changes: every name is still there.
+
+- Twelve groups in `src/`: foundations, inputs, datetime, overlays, layout, navigation, lists, display, feedback, charts, icons and patterns, plus `utils` for shared helpers. `src/lib/` is gone.
+- Each group is its own entry point: `import { Button, Select } from "mica/inputs"`. `import { … } from "mica"` still exports exactly the same names. A test keeps the root and the groups in step.
+- The docs site (`./dev.sh`, http://localhost:5173): a home page with the groups, a page per group with its components live in light and dark, and a page per component with a usage snippet and a props table. The props are read from each component's own `Props` type, JSDoc and defaults, so they follow the code. A test fails if an exported component has no demo.
+- `./dev.sh` works from WSL on Windows: every file checks out with LF line endings, the dev server polls for changes when the repo is on a Windows drive, and `MICA_HOST` picks the address the port is published on (still `127.0.0.1` by default).
+- The README lists the groups, their imports and their main exports.
+
 ## 0.11.0
 
 What kite's interest feed asked for, made general: a time that says how long ago, placeholder rows while a list loads, a picture at a fixed shape, a field that holds several values as tags, a pill for new items and four icons. The faintest text gray now reads at 4.5:1. Nothing is removed or renamed.
