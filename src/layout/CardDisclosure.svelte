@@ -40,7 +40,13 @@
             class="bar"
             aria-label="{label}: {done} of {total} done"
           >
-            <ProgressCount {done} {total} {label} format="long" width="fill" />
+            <ProgressCount
+              value={done}
+              max={total}
+              {label}
+              format="long"
+              width="fill"
+            />
             <Icon
               name="chevron-right"
               size="sm"
@@ -61,7 +67,13 @@
     </Collapsible.Root>
   {:else}
     <div class="bar">
-      <ProgressCount {done} {total} {label} format="long" width="fill" />
+      <ProgressCount
+        value={done}
+        max={total}
+        {label}
+        format="long"
+        width="fill"
+      />
     </div>
   {/if}
 </div>

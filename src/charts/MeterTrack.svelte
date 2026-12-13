@@ -1,28 +1,52 @@
 <!--
-  The bar shared by CapacityMeter and EstimateBar: an amount used, an
-  optional amount planned on top, and a limit. Anything past the limit is
-  drawn in the danger color, with a tick where the limit is. Drawing only:
-  the component around it names it for screen readers.
+  Internal: the one meter under ProgressBar (and so ProgressCount),
+  BarList, CapacityMeter and EstimateBar. Drawing only: the component around
+  it names it for screen readers. SlotMeter stays discrete and draws its own.
+
+  The prop names every meter settles on:
+  - `value`: the amount done or used, drawn solid.
+  - `planned`: the total expected, `value` included; the part past `value`
+    is drawn light.
+  - `max`: the full length of the bar. Amounts past it are cut off.
+  - `limit`: a threshold that an amount may pass (a budget, an estimate, a
+    cap). The part past it takes the danger color and a tick marks it. Use
+    `max` when the end of the bar is the end; use `limit` when going over is
+    possible and worth showing.
 -->
 <script lang="ts">
   interface Props {
-    /** Amount used so far. */
+    /** Amount done or used, drawn solid. */
     value: number;
-    /** Total expected, used included. The part past `value` is drawn light. */
+    /** Total expected, `value` included. The part past `value` is drawn light. */
     planned?: number;
-    /** The cap. Leave it out for a track with no limit set. */
+    /** The full length of the bar. Default the larger of the total and the limit. */
+    max?: number;
+    /** A threshold an amount may pass: the part past it takes the danger color. */
     limit?: number;
+    /** When the limit's tick shows: only once something is past it (default), or always. */
+    tick?: "over" | "always";
+    /** Nothing to measure against yet: an empty dashed outline. */
+    unset?: boolean;
     /** Height in px. */
     height?: number;
   }
 
-  let { value, planned, limit, height = 6 }: Props = $props();
+  let {
+    value,
+    planned,
+    max,
+    limit,
+    tick = "over",
+    unset = false,
+    height = 6,
+  }: Props = $props();
 
   const used = $derived(Math.max(0, value));
   const total = $derived(Math.max(used, planned ?? 0));
   const cap = $derived(limit === undefined ? undefined : Math.max(0, limit));
-  const scale = $derived(Math.max(total, cap ?? 0));
-  const at = (n: number) => (scale > 0 ? (n / scale) * 100 : 0);
+  const scale = $derived(Math.max(0, max ?? Math.max(total, cap ?? 0)));
+  const clamp = (n: number) => Math.min(Math.max(n, 0), scale);
+  const at = (n: number) => (scale > 0 ? (clamp(n) / scale) * 100 : 0);
 
   interface Part {
     from: number;
@@ -30,23 +54,25 @@
     kind: "used" | "plan" | "used-over" | "plan-over";
   }
   const parts = $derived.by(() => {
-    // No limit, no scale: the outline alone says it isn't set.
-    if (cap === undefined) return [];
-    const line = cap;
+    if (unset) return [];
+    const line = cap ?? Infinity;
     const out: Part[] = [
       { from: 0, to: Math.min(used, line), kind: "used" },
       { from: line, to: used, kind: "used-over" },
       { from: used, to: Math.min(total, line), kind: "plan" },
       { from: Math.max(used, line), to: total, kind: "plan-over" },
     ];
-    return out.filter((part) => part.to > part.from);
+    return out.filter((part) => at(part.to) > at(part.from));
   });
   const over = $derived(cap !== undefined && total > cap);
+  const showTick = $derived(
+    !unset && cap !== undefined && (tick === "always" || over),
+  );
 </script>
 
 <span
   class="mica-meter-track"
-  class:unset={cap === undefined}
+  class:unset
   style:--height="{height}px"
   aria-hidden="true"
 >
@@ -57,7 +83,7 @@
       style:width="{at(part.to) - at(part.from)}%"
     ></i>
   {/each}
-  {#if over && cap !== undefined}
+  {#if showTick && cap !== undefined}
     <b class="limit" style:left="{at(cap)}%"></b>
   {/if}
 </span>
@@ -82,6 +108,9 @@
     position: absolute;
     top: 0;
     bottom: 0;
+    transition:
+      left var(--mica-duration-base) var(--mica-ease),
+      width var(--mica-duration-base) var(--mica-ease);
   }
   i:first-child {
     border-radius: var(--mica-radius-full) 0 0 var(--mica-radius-full);

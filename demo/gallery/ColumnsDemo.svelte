@@ -111,8 +111,8 @@
                   {task.project}
                 {:else if column.id === "subtasks"}
                   {#if task.subtasks}<ProgressCount
-                      done={task.subtasks[0]}
-                      total={task.subtasks[1]}
+                      value={task.subtasks[0]}
+                      max={task.subtasks[1]}
                       label="Subtasks of {task.id}"
                     />{/if}
                 {:else}

@@ -7,7 +7,7 @@
 
 <Section
   title="SlotMeter"
-  note={'"n of cap" at a glance: a short bar per slot, the taken ones filled, and the count beside them. For any limit: things kept active at once, work in progress, seats. Slots past the cap show in warn.'}
+  note={'"n of cap" at a glance: a short bar per slot, the taken ones filled, and the count beside them. For any limit: things kept active at once, work in progress, seats. Slots past the cap show in danger, like every meter.'}
 >
   <div class="v3-stack">
     <div class="v3-row">

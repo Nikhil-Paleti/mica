@@ -3,9 +3,13 @@
 
   interface Props {
     /** How many are done. */
-    done: number;
+    value?: number;
     /** How many there are. */
-    total: number;
+    max?: number;
+    /** @deprecated Use `value`; `done` goes in 0.14. */
+    done?: number;
+    /** @deprecated Use `max`; `total` goes in 0.14. */
+    total?: number;
     /** What is being counted, for screen readers ("Sub-tasks of WRK-4"). */
     label: string;
     /** short: "1/3" next to a row. long: "1 of 3 done" on a card or panel. */
@@ -16,14 +20,18 @@
   }
 
   let {
-    done,
-    total,
+    value,
+    max,
+    done: oldDone,
+    total: oldTotal,
     label,
     format = "short",
     width = 36,
     class: className = "",
   }: Props = $props();
 
+  const done = $derived(value ?? oldDone ?? 0);
+  const total = $derived(max ?? oldTotal ?? 0);
   const finished = $derived(total > 0 && done >= total);
   const text = $derived(
     format === "short" ? `${done}/${total}` : `${done} of ${total} done`,

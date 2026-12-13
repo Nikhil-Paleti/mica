@@ -56,8 +56,8 @@
           </div>
         </div>
         <ProgressCount
-          done={thing.done}
-          total={thing.total}
+          value={thing.done}
+          max={thing.total}
           label="Steps"
           format="long"
           width="fill"

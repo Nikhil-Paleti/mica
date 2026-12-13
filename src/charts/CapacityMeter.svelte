@@ -92,7 +92,13 @@
     aria-valuenow={limit === undefined ? undefined : used}
     aria-valuetext={limit === undefined ? undefined : spoken}
   >
-    <MeterTrack value={used} {planned} {limit} height={size === "sm" ? 4 : 8} />
+    <MeterTrack
+      value={used}
+      {planned}
+      {limit}
+      unset={limit === undefined}
+      height={size === "sm" ? 4 : 8}
+    />
   </div>
 </div>
 
