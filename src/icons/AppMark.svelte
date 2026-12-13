@@ -9,7 +9,7 @@
   interface Props {
     /** The app's name. Read by screen readers, and its first letter is the fallback mark. */
     name: string;
-    /** sm 20, md 28 (default), lg 40, or a size in px. */
+    /** sm 20, md 28 (default), lg 40 (--mica-icon-lg, --mica-tile-sm, --mica-tile-lg), or a size in px. */
     size?: "sm" | "md" | "lg" | number;
     /** The app's own mark: an SVG drawn with currentColor. Wins over `icon` and `src`. */
     mark?: Snippet;
@@ -38,15 +38,24 @@
     class: className = "",
   }: Props = $props();
 
+  const tokens = {
+    sm: "var(--mica-icon-lg)",
+    md: "var(--mica-tile-sm)",
+    lg: "var(--mica-tile-lg)",
+  };
+  /** The tokens' default sizes, for the icon drawn inside (60% of the tile). */
   const sizes = { sm: 20, md: 28, lg: 40 };
   const px = $derived(typeof size === "number" ? size : sizes[size]);
+  const cssSize = $derived(
+    typeof size === "number" ? `${size}px` : tokens[size],
+  );
   const letter = $derived(name.trim().charAt(0).toUpperCase());
 </script>
 
 <span
   class="mica-app-mark {className}"
   class:bare
-  style:--size="{px}px"
+  style:--size={cssSize}
   style:--tile={colorValue(color)}
   style:--tile-on={color ? colorShades(color).on : undefined}
   role={decorative ? undefined : "img"}

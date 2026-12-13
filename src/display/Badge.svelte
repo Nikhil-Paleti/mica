@@ -83,8 +83,8 @@
     align-items: center;
     gap: 6px;
     max-width: 100%;
-    height: 22px;
-    padding: 0 8px;
+    height: var(--mica-chip-md);
+    padding: 0 var(--mica-space-2);
     border-radius: var(--mica-radius-full);
     background: var(--hue-soft);
     color: var(--mica-text);
@@ -95,7 +95,7 @@
   }
   .sm {
     gap: 5px;
-    height: 18px;
+    height: var(--mica-chip-sm);
     padding: 0 6px;
     font-size: var(--mica-font-size-xs);
   }
@@ -113,14 +113,14 @@
   /* i: the badge itself also has the class dot, as its variant. */
   i.dot {
     flex: none;
-    width: 8px;
-    height: 8px;
+    width: var(--mica-dot-md);
+    height: var(--mica-dot-md);
     border-radius: 50%;
     background: var(--hue);
   }
   .sm i.dot {
-    width: 6px;
-    height: 6px;
+    width: var(--mica-dot-sm);
+    height: var(--mica-dot-sm);
   }
   .icon {
     display: inline-flex;
@@ -139,9 +139,9 @@
   .remove {
     display: grid;
     place-items: center;
-    width: 16px;
-    height: 16px;
-    margin-right: -4px;
+    width: var(--mica-icon-md);
+    height: var(--mica-icon-md);
+    margin-right: calc(-1 * var(--mica-space-1));
     padding: 0;
     border: 0;
     border-radius: 50%;

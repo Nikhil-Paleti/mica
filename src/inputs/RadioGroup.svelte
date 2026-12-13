@@ -150,8 +150,8 @@
     display: grid;
     flex: none;
     place-items: center;
-    width: 20px;
-    height: 20px;
+    width: var(--mica-check-md);
+    height: var(--mica-check-md);
     margin: 1px 0 0;
     padding: 0;
     border: var(--mica-line-width) solid var(--mica-line-strong);

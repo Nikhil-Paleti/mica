@@ -108,7 +108,7 @@
     z-index: var(--mica-z-popover) !important;
   }
   .popover {
-    max-width: calc(100vw - 16px);
+    max-width: calc(100vw - var(--mica-space-4));
     max-height: var(--bits-popover-content-available-height);
     overflow-y: auto;
     padding: var(--mica-space-4);
@@ -122,10 +122,10 @@
     outline: none;
   }
   .sm {
-    width: 240px;
+    width: var(--mica-popover-sm);
   }
   .md {
-    width: 320px;
+    width: var(--mica-popover-md);
   }
   .popover[data-state="open"] {
     animation: enter var(--mica-duration-base) var(--mica-ease);

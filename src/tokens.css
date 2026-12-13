@@ -331,7 +331,22 @@
   --mica-icon-sm: 14px;
   --mica-icon-md: 16px;
   --mica-icon-lg: 20px;
+  --mica-icon-xl: 24px;
   --mica-icon-stroke: 1.5px;
+
+  /* Small parts. Chips: the pills of Badge and the key caps of Kbd. Dots:
+     the color dot in a Badge. Checks: the box of a Checkbox and the dot of
+     a RadioGroup. Tiles: the squares of IconChip and AppMark. */
+  --mica-chip-sm: 18px;
+  --mica-chip-md: 22px;
+  --mica-dot-sm: 6px;
+  --mica-dot-md: 8px;
+  --mica-check-sm: 16px;
+  --mica-check-md: 20px;
+  --mica-tile-sm: 28px;
+  --mica-tile-md: 36px;
+  --mica-tile-lg: 40px;
+  --mica-tile-xl: 52px;
 
   /* Layout */
   --mica-sidebar-width: 240px;
@@ -343,6 +358,24 @@
   --mica-dialog-lg: 720px;
   /* Side sheet (Sheet) width on wide screens; phones get the full screen. */
   --mica-sheet-width: 480px;
+  /* Floating layers. Popover sm and md widths; a Menu is at least
+     menu-min-width wide, at most popover-md, and scrolls past
+     menu-max-height; a Combobox list likewise. Each also stays
+     --mica-space-4 narrower than the screen. */
+  --mica-popover-sm: 240px;
+  --mica-popover-md: 320px;
+  --mica-menu-min-width: 220px;
+  --mica-menu-max-height: 420px;
+  --mica-combobox-min-width: 180px;
+  --mica-combobox-max-width: 360px;
+  --mica-combobox-max-height: 280px;
+  /* Lists: a Board column's width and the step a tree level indents by,
+     which lines a child up under its parent's fold button. */
+  --mica-board-column-width: 264px;
+  --mica-tree-indent: 22px;
+  /* TabBar: the height of a tab and the size of its round action. */
+  --mica-tab-bar-height: 52px;
+  --mica-tab-bar-action: 60px;
 
   /* Motion. ease for hover, press and small moves; ease-out for things
      arriving (layers opening), ease-in for things leaving. */

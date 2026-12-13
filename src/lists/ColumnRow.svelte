@@ -189,7 +189,7 @@
   }
   /* In a tree, children step in under their parent's fold button. */
   .cell.main.tree {
-    padding-left: calc(var(--depth) * 22px);
+    padding-left: calc(var(--depth) * var(--mica-tree-indent));
   }
   .lines {
     display: flex;

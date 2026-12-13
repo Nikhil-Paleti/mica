@@ -98,9 +98,9 @@
   .cap {
     display: inline-grid;
     place-items: center;
-    min-width: 18px;
-    height: 18px;
-    padding: 0 4px;
+    min-width: var(--mica-chip-sm);
+    height: var(--mica-chip-sm);
+    padding: 0 var(--mica-space-1);
     border-radius: var(--mica-radius-xs);
     color: var(--mica-text-2);
     font: var(--mica-weight-medium) var(--mica-font-size-xs) / 1
@@ -118,8 +118,8 @@
     font-size: var(--mica-font-size-sm);
   }
   .md .cap {
-    min-width: 22px;
-    height: 22px;
+    min-width: var(--mica-chip-md);
+    height: var(--mica-chip-md);
     padding: 0 6px;
     font-size: var(--mica-font-size-sm);
   }

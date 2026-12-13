@@ -402,8 +402,14 @@
     z-index: var(--mica-z-popover) !important;
   }
   .list {
-    min-width: max(180px, var(--bits-combobox-anchor-width));
-    max-width: min(360px, calc(100vw - 16px));
+    min-width: max(
+      var(--mica-combobox-min-width),
+      var(--bits-combobox-anchor-width)
+    );
+    max-width: min(
+      var(--mica-combobox-max-width),
+      calc(100vw - var(--mica-space-4))
+    );
     padding: var(--mica-space-1);
     border: var(--mica-line-width) solid var(--mica-glass-line);
     border-radius: var(--mica-radius-xl);
@@ -423,13 +429,16 @@
     animation: leave var(--mica-duration-fast) var(--mica-ease-in);
   }
   .viewport {
-    max-height: min(280px, var(--bits-combobox-content-available-height));
+    max-height: min(
+      var(--mica-combobox-max-height),
+      var(--bits-combobox-content-available-height)
+    );
     overflow-y: auto;
   }
   .option {
     display: flex;
     align-items: center;
-    gap: 9px;
+    gap: var(--mica-space-2);
     height: var(--mica-row);
     padding: 0 6px 0 var(--mica-space-3);
     border-radius: var(--mica-radius-xs);

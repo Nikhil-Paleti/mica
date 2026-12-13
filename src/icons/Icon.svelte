@@ -3,8 +3,8 @@
 
   interface Props {
     name: IconName;
-    /** sm 14, md 16 (default), lg 20, or a size in px. */
-    size?: "sm" | "md" | "lg" | number;
+    /** sm 14, md 16 (default), lg 20, xl 24 (the --mica-icon-* tokens), or a size in px. */
+    size?: "sm" | "md" | "lg" | "xl" | number;
     /** Name for screen readers when the icon stands alone. Without it the icon is decoration. */
     label?: string;
     class?: string;
@@ -17,6 +17,7 @@
     sm: "var(--mica-icon-sm)",
     md: "var(--mica-icon-md)",
     lg: "var(--mica-icon-lg)",
+    xl: "var(--mica-icon-xl)",
   };
   const px = $derived(typeof size === "number" ? `${size}px` : sizes[size]);
 </script>

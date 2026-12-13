@@ -78,8 +78,8 @@
     display: grid;
     flex: none;
     place-items: center;
-    width: 20px;
-    height: 20px;
+    width: var(--mica-check-md);
+    height: var(--mica-check-md);
     margin: 0;
     padding: 2px;
     border: var(--mica-line-width) solid var(--mica-line-strong);
@@ -100,8 +100,8 @@
     border-radius: 50%;
   }
   .sm .box {
-    width: 16px;
-    height: 16px;
+    width: var(--mica-check-sm);
+    height: var(--mica-check-sm);
     padding: 1px;
     border-radius: var(--mica-radius-xs);
   }
