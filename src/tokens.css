@@ -318,11 +318,13 @@
 
   /* Sizes */
   /* Sizes. Controls: sm for dense toolbars, md the default, lg fields and
-     touch. row: menu, select and list items. */
+     touch. Rows: --mica-row for menu, select and list items, --mica-row-sm
+     for dense lists and list headers. */
   --mica-control-sm: 32px;
   --mica-control-md: 40px;
   --mica-control-lg: 48px;
   --mica-row: 40px;
+  --mica-row-sm: 32px;
 
   /* Icons: sm inline with small text, md the default, lg in empty states
      and touch targets. Stroke icons use --mica-icon-stroke. */

@@ -98,6 +98,6 @@ describe("ListColumns and ColumnRow", () => {
       (header().parentElement as HTMLElement).style.getPropertyValue(
         "--list-sticky-top",
       ),
-    ).toBe("32px");
+    ).toBe("var(--mica-row-sm)");
   });
 });

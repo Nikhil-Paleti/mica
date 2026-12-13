@@ -65,7 +65,7 @@
   class="mica-list-columns {className}"
   style:--columns={template}
   style:--column-gap={gap}
-  style:--list-sticky-top={header && sticky ? "32px" : undefined}
+  style:--list-sticky-top={header && sticky ? "var(--mica-row-sm)" : undefined}
   bind:clientWidth={width}
 >
   {#if header}
@@ -93,7 +93,7 @@
     grid-template-columns: var(--columns);
     column-gap: var(--column-gap, var(--mica-space-3));
     align-items: center;
-    height: 32px;
+    height: var(--mica-row-sm);
     padding: 0 var(--mica-space-4);
     border-bottom: var(--mica-line-width) solid var(--mica-line);
     background: var(--mica-raised);
