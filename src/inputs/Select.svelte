@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts" generics="T">
+  import { reportOpen } from "../utils/open.svelte";
   import { Command, Popover, Select } from "bits-ui";
   import type { Snippet } from "svelte";
   import Field from "./Field.svelte";
@@ -45,9 +46,18 @@
     /** Leading content for an option, e.g. a status ring. Shown in the list and the trigger. */
     icon?: Snippet<[Option<T>]>;
     onchange?: (value: T) => void;
+    /**
+     * Whether the list is open. Bindable: `bind:open` follows it, and
+     * setting it opens or closes the list from the app.
+     */
+    open?: boolean;
+    /** Called with the new state each time the list opens or closes. */
+    onopenchange?: (open: boolean) => void;
   }
 
   let {
+    open = $bindable(false),
+    onopenchange,
     options,
     value = $bindable(),
     label,
@@ -64,13 +74,17 @@
     onchange,
   }: Props = $props();
 
+  reportOpen(
+    () => open,
+    () => onopenchange,
+  );
+
   /** `hideLabel` is the newer prop, so it decides when both are given. */
   const labelShown = $derived(hideLabel === undefined ? showLabel : !hideLabel);
 
   const uid = $props.id();
   const triggerId = $derived(id ?? `${uid}-trigger`);
 
-  let open = $state(false);
   let query = $state("");
   /** Highlighted option in the searchable list, as Bits UI's Command value. */
   let highlighted = $state("");

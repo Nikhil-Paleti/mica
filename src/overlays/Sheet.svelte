@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { reportOpen } from "../utils/open.svelte";
   import { Dialog } from "bits-ui";
   import type { Snippet } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
@@ -43,9 +44,12 @@
     onclose?: () => void;
     closeLabel?: string;
     class?: string;
+    /** Called with the new state each time the sheet opens or closes. */
+    onopenchange?: (open: boolean) => void;
   }
 
   let {
+    onopenchange,
     open = $bindable(false),
     title,
     header,
@@ -62,6 +66,11 @@
     closeLabel = "Close",
     class: className = "",
   }: Props = $props();
+
+  reportOpen(
+    () => open,
+    () => onopenchange,
+  );
 
   const phone = $derived(
     new MediaQuery(`(width < ${fullscreenBelow}px)`, false),

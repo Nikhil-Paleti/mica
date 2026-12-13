@@ -20,8 +20,14 @@ function attribute(prop: Prop) {
 export function usage(doc: ComponentDoc) {
   const children = doc.props.find((prop) => prop.name === "children");
   const takesText = children && /^Snippet(<\[\]>)?$/.test(children.type);
+  // A control that holds a value (Select, DateField) is opened by people,
+  // not the app, so its open state stays out of the starting snippet.
+  const holdsValue = doc.props.some(
+    (prop) => prop.bindable && prop.name !== "open" && BIND.has(prop.name),
+  );
   const attributes = doc.props
     .filter((prop) => prop.name !== "children")
+    .filter((prop) => !(holdsValue && prop.name === "open"))
     .map(attribute)
     .filter((text): text is string => !!text);
   const open = attributes.length

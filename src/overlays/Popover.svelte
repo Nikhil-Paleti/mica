@@ -4,9 +4,10 @@
 </script>
 
 <script lang="ts">
+  import { reportOpen } from "../utils/open.svelte";
   import { Popover } from "bits-ui";
   import type { Snippet } from "svelte";
-  import { themeHere } from "../utils/floating";
+  import { keepKey, themeHere } from "../utils/floating";
 
   interface Props {
     /**
@@ -25,9 +26,12 @@
     /** Content width: "sm" 240px, "md" 320px, or "auto" to fit. */
     width?: "sm" | "md" | "auto";
     class?: string;
+    /** Called with the new state each time the popover opens or closes. */
+    onopenchange?: (open: boolean) => void;
   }
 
   let {
+    onopenchange,
     trigger,
     children,
     label,
@@ -37,6 +41,11 @@
     width = "md",
     class: className = "",
   }: Props = $props();
+
+  reportOpen(
+    () => open,
+    () => onopenchange,
+  );
 
   let theme: string | undefined = $state();
   $effect.pre(() => {
@@ -52,7 +61,7 @@
    */
   function onKey(event: KeyboardEvent) {
     if (event.metaKey || event.ctrlKey || event.altKey) return;
-    event.stopPropagation();
+    keepKey(event);
     if (event.key === "Escape") {
       event.preventDefault();
       close();

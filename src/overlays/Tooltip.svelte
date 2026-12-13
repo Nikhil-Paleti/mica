@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts">
+  import { reportOpen } from "../utils/open.svelte";
   import { Tooltip } from "bits-ui";
   import type { Snippet } from "svelte";
   import { themeHere } from "../utils/floating";
@@ -24,9 +25,12 @@
     open?: boolean;
     disabled?: boolean;
     class?: string;
+    /** Called with the new state each time the tooltip opens or closes. */
+    onopenchange?: (open: boolean) => void;
   }
 
   let {
+    onopenchange,
     content,
     trigger,
     side = "top",
@@ -36,6 +40,11 @@
     disabled = false,
     class: className = "",
   }: Props = $props();
+
+  reportOpen(
+    () => open,
+    () => onopenchange,
+  );
 
   /** Names the trigger, so a tooltip opened from code knows its anchor. */
   const uid = $props.id();

@@ -47,9 +47,10 @@
 </script>
 
 <script lang="ts">
+  import { reportOpen } from "../utils/open.svelte";
   import { ContextMenu, DropdownMenu } from "bits-ui";
   import type { Snippet } from "svelte";
-  import { themeHere } from "../utils/floating";
+  import { keepKey, themeHere } from "../utils/floating";
   import Kbd from "../display/Kbd.svelte";
   import Icon from "../icons/Icon.svelte";
 
@@ -72,9 +73,18 @@
      * `{#snippet trigger(props)}<button {...props}>…</button>{/snippet}`
      */
     trigger: Snippet<[MenuTriggerProps]>;
+    /**
+     * Whether the menu is open. Bindable: `bind:open` follows it, and
+     * setting it opens or closes the menu from the app.
+     */
+    open?: boolean;
+    /** Called with the new state each time the menu opens or closes. */
+    onopenchange?: (open: boolean) => void;
   }
 
   let {
+    open = $bindable(false),
+    onopenchange,
     items,
     label,
     align = "start",
@@ -82,11 +92,15 @@
     trigger,
   }: Props = $props();
 
+  reportOpen(
+    () => open,
+    () => onopenchange,
+  );
+
   const context = $derived(opensOn === "context");
   /** The two kinds share every part but the root, trigger and content. */
   const Kind = $derived(context ? ContextMenu : DropdownMenu);
 
-  let open = $state(false);
   let content: HTMLElement | null = $state(null);
   /** Opened with ArrowUp: start on the last item, as menus on macOS do. */
   let fromEnd = false;
@@ -129,14 +143,15 @@
    * Keys pressed in an open menu stay in it, so an app's single-key
    * shortcuts on document or window don't fire while someone types to jump.
    * Escape too, so the menu closes itself rather than leave it to Bits UI's
-   * listener on document.
+   * listener on document. Chords with Cmd, Ctrl or Alt pass, so app commands
+   * like Cmd+K still work while it is open (the rule of `containKeys`).
    */
   function onMenuKey(event: KeyboardEvent) {
-    event.stopPropagation();
     if (event.key === "Escape") {
       event.preventDefault();
       open = false;
     }
+    keepKey(event);
   }
 
   function onOpenAutoFocus(event: Event) {
