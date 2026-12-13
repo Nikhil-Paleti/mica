@@ -44,6 +44,12 @@
    * They come from Bits UI's menu trigger (ids, ARIA, handlers).
    */
   export type MenuTriggerProps = Record<string, unknown>;
+
+  /** The words a Menu says of its own. Pass any of them in `labels`. */
+  export interface MenuLabels {
+    /** How a sequence shortcut is said, given its steps (["N", "P"]). */
+    sequence: (steps: string[]) => string;
+  }
 </script>
 
 <script lang="ts">
@@ -53,6 +59,7 @@
   import { keepKey, themeHere } from "../utils/floating";
   import Kbd from "../display/Kbd.svelte";
   import Icon from "../icons/Icon.svelte";
+  import { withLabels } from "../utils/locale";
 
   interface Props {
     items: MenuItem[];
@@ -80,6 +87,11 @@
     open?: boolean;
     /** Called with the new state each time the menu opens or closes. */
     onopenchange?: (open: boolean) => void;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `sequence`: (steps) => `Shortcut: ${steps.join(" then ")}`.
+     */
+    labels?: Partial<MenuLabels>;
   }
 
   let {
@@ -90,7 +102,15 @@
     align = "start",
     opensOn = "click",
     trigger,
+    labels,
   }: Props = $props();
+
+  const words = $derived(
+    withLabels<MenuLabels>(
+      { sequence: (steps) => `Shortcut: ${steps.join(" then ")}` },
+      labels,
+    ),
+  );
 
   reportOpen(
     () => open,
@@ -242,7 +262,9 @@
   ): Record<string, string> =>
     keys?.some(Array.isArray)
       ? {
-          "aria-description": `Shortcut: ${(keys as string[][]).map((step) => step.join("+")).join(" then ")}`,
+          "aria-description": words.sequence(
+            (keys as string[][]).map((step) => step.join("+")),
+          ),
         }
       : {};
 

@@ -6,6 +6,12 @@
    * Select draws an option's `label` and `hint`.
    */
   export type SelectOption<T> = Option<T>;
+
+  /** The words a Select shows of its own. Pass any of them in `labels`. */
+  export interface SelectLabels {
+    /** Shown when the search finds nothing. */
+    empty: string;
+  }
 </script>
 
 <script lang="ts" generics="T">
@@ -15,6 +21,7 @@
   import Field from "./Field.svelte";
   import Icon from "../icons/Icon.svelte";
   import { themeHere } from "../utils/floating";
+  import { withLabels } from "../utils/locale";
 
   interface Props {
     options: Option<T>[];
@@ -39,6 +46,11 @@
     /** Adds a filter field at the top of the list. */
     searchable?: boolean;
     searchPlaceholder?: string;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `empty`: "No matches". The placeholders are the props above.
+     */
+    labels?: Partial<SelectLabels>;
     disabled?: boolean;
     size?: "sm" | "md" | "lg";
     id?: string;
@@ -66,6 +78,7 @@
     placeholder = "Select…",
     searchable = false,
     searchPlaceholder = "Search…",
+    labels,
     disabled = false,
     size = "md",
     id,
@@ -78,6 +91,8 @@
     () => open,
     () => onopenchange,
   );
+
+  const words = $derived(withLabels({ empty: "No matches" }, labels));
 
   /** `hideLabel` is the newer prop, so it decides when both are given. */
   const labelShown = $derived(hideLabel === undefined ? showLabel : !hideLabel);
@@ -383,7 +398,7 @@
                               {/snippet}
                             </Command.Item>
                           {:else}
-                            <div class="empty">No matches</div>
+                            <div class="empty">{words.empty}</div>
                           {/each}
                         </div>
                       {/snippet}

@@ -1,11 +1,20 @@
 <script lang="ts">
-  import CommandPalette, { type Command } from "../CommandPalette.svelte";
+  import CommandPalette, {
+    type Command,
+    type CommandPaletteLabels,
+  } from "../CommandPalette.svelte";
 
   let {
     commands,
     hints = true,
     ownFooter = false,
-  }: { commands: Command[]; hints?: boolean; ownFooter?: boolean } = $props();
+    labels,
+  }: {
+    commands: Command[];
+    hints?: boolean;
+    ownFooter?: boolean;
+    labels?: Partial<CommandPaletteLabels>;
+  } = $props();
   let open = $state(true);
   let highlighted: Command | undefined = $state();
 </script>
@@ -19,6 +28,7 @@
   bind:highlighted
   {commands}
   {hints}
+  {labels}
   footer={ownFooter ? mine : undefined}
 />
 <output data-testid="highlighted">{highlighted?.id ?? ""}</output>
