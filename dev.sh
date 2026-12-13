@@ -9,12 +9,19 @@
 #   ./dev.sh shell       a shell inside the image
 #
 # Behind a proxy that re-signs TLS, set NODE_EXTRA_CA_CERTS to its CA file and
-# npm inside the image trusts it too.
+# npm inside the image trusts it too. MICA_PORT picks the port (5173) and
+# MICA_HOST the address it is published on (127.0.0.1, this machine only).
 set -eu
 
 cd "$(dirname "$0")"
 image=mica-dev
 port=${MICA_PORT:-5173}
+host=${MICA_HOST:-127.0.0.1}
+
+# File changes don't reach the container as events from a Windows drive
+# mounted in WSL (/mnt/c/...), so the server polls for them there.
+poll=""
+case "$PWD" in /mnt/?/*) poll=1 ;; esac
 
 # An extra CA, when one is set, reaches the build as a secret and every run
 # as a read-only file, so it never lands in the image.
@@ -55,7 +62,8 @@ case "$cmd" in
     # dependency change rebuilt the image.
     docker rm --force mica-gallery >/dev/null 2>&1 || true
     echo "mica gallery: http://localhost:$port"
-    run --name mica-gallery --publish "127.0.0.1:$port:5173" "$image" \
+    run --name mica-gallery --publish "$host:$port:5173" \
+      --env MICA_POLL="$poll" "$image" \
       npx vite demo --host 0.0.0.0 --port 5173 --strictPort
     ;;
   verify | lint | check | test | build | format)

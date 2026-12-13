@@ -1,0 +1,6 @@
+# Checked out with LF everywhere, also on Windows, so ./dev.sh runs as-is in
+# WSL and Docker sees the same files on every machine.
+* text=auto eol=lf
+*.woff2 binary
+*.png binary
+*.ico binary
