@@ -10,10 +10,10 @@ export {
   type MenuItem,
   type MenuSeparator,
   type MenuTriggerProps,
-} from "./lib/Menu.svelte";
+} from "./overlays/Menu.svelte";
 export { default as Panel } from "./lib/Panel.svelte";
 export { default as Card } from "./lib/Card.svelte";
-export { default as Sheet } from "./lib/Sheet.svelte";
+export { default as Sheet } from "./overlays/Sheet.svelte";
 export { default as SplitView } from "./lib/SplitView.svelte";
 export { default as SidePanel } from "./lib/SidePanel.svelte";
 export {
@@ -31,12 +31,12 @@ export {
   type TextPattern,
 } from "./utils/marks";
 export { default as Field, type FieldControl } from "./inputs/Field.svelte";
-export { default as Dialog } from "./lib/Dialog.svelte";
+export { default as Dialog } from "./overlays/Dialog.svelte";
 export { default as Kbd } from "./lib/Kbd.svelte";
 export {
   default as Popover,
   type PopoverTriggerProps,
-} from "./lib/Popover.svelte";
+} from "./overlays/Popover.svelte";
 export {
   default as Accordion,
   type AccordionItem,
@@ -50,7 +50,7 @@ export { default as Tabs, type TabItem } from "./lib/Tabs.svelte";
 export {
   default as Tooltip,
   type TooltipTriggerProps,
-} from "./lib/Tooltip.svelte";
+} from "./overlays/Tooltip.svelte";
 export { default as Icon } from "./lib/Icon.svelte";
 export { default as AppMark } from "./lib/AppMark.svelte";
 export { default as IconChip } from "./lib/IconChip.svelte";
@@ -139,7 +139,7 @@ export {
   isApple,
   type Command,
   type CommandAction,
-} from "./lib/CommandPalette.svelte";
+} from "./overlays/CommandPalette.svelte";
 export {
   addDays,
   addMinutes,

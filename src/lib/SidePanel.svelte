@@ -1,7 +1,7 @@
 <script lang="ts">
   import { untrack, type Snippet } from "svelte";
   import Panel from "./Panel.svelte";
-  import Sheet from "./Sheet.svelte";
+  import Sheet from "../overlays/Sheet.svelte";
   import { getSplit } from "./split.svelte";
 
   interface Props {

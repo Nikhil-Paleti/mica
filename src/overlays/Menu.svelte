@@ -50,7 +50,7 @@
   import { ContextMenu, DropdownMenu } from "bits-ui";
   import type { Snippet } from "svelte";
   import { themeHere } from "../utils/floating";
-  import Kbd from "./Kbd.svelte";
+  import Kbd from "../lib/Kbd.svelte";
 
   interface Props {
     items: MenuItem[];
