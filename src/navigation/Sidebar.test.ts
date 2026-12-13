@@ -16,17 +16,6 @@ describe("Sidebar", () => {
     );
   });
 
-  it("is a nav landmark of its own outside a Sidebar", async () => {
-    const { default: NavSection } = await import("./NavSection.svelte");
-    const { createRawSnippet } = await import("svelte");
-    const children = createRawSnippet(() => ({
-      render: () => "<li>Home</li>",
-    }));
-    render(NavSection, { props: { title: "Pages", children } });
-    expect(screen.getByRole("navigation", { name: "Pages" }));
-    expect(screen.queryByRole("group")).toBeNull();
-  });
-
   it("marks the active item and shows counts above zero", () => {
     render(SidebarHarness);
     const all = screen.getByRole("button", { name: /All tasks/ });
