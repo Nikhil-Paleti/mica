@@ -40,8 +40,6 @@
      * `hour`: "h", `minute`: "m" (typed lengths are read in either).
      */
     labels?: Partial<DurationPickerLabels>;
-    /** @deprecated Use `labels.typed`; `typedLabel` goes in 0.14. */
-    typedLabel?: string;
     placeholder?: string;
     /** Help under the picker. */
     description?: string;
@@ -60,7 +58,6 @@
     presets,
     dayMinutes = 480,
     labels,
-    typedLabel,
     placeholder = "e.g. 1h 30m",
     description,
     error,
@@ -70,12 +67,11 @@
     class: className = "",
   }: Props = $props();
 
-  /** `labels` is the newer prop, so its words win over `typedLabel`. */
   const words = $derived(
     withLabels<DurationPickerLabels>(
       {
         presets: "Presets",
-        typed: typedLabel ?? "Other length",
+        typed: "Other length",
         unreadable: (examples) =>
           `Couldn't read that. Try ${examples.slice(0, 2).join(", ")}${examples[2] ? ` or ${examples[2]}` : ""}.`,
         day: "d",

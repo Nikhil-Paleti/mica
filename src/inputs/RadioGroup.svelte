@@ -1,14 +1,5 @@
-<script lang="ts" module>
-  import type { Option } from "../utils/option";
-
-  /**
-   * @deprecated Use `Option` from mica; `RadioOption` goes in 0.14. A
-   * RadioGroup draws an option's `label` and `description`.
-   */
-  export type RadioOption = Option<string>;
-</script>
-
 <script lang="ts">
+  import type { Option } from "../utils/option";
   import { RadioGroup } from "bits-ui";
   import Field from "./Field.svelte";
 

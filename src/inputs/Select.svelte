@@ -1,12 +1,6 @@
 <script lang="ts" module>
   import type { Option } from "../utils/option";
 
-  /**
-   * @deprecated Use `Option<T>` from mica; `SelectOption` goes in 0.14. A
-   * Select draws an option's `label` and `hint`.
-   */
-  export type SelectOption<T> = Option<T>;
-
   /** The words a Select shows of its own. Pass any of them in `labels`. */
   export interface SelectLabels {
     /** Shown when the search finds nothing. */

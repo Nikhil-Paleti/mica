@@ -14,12 +14,6 @@
      */
     hint?: string;
     /**
-     * Older form of `keys` as one string ("⌘L"). Still drawn as caps, one
-     * per modifier; `keys` wins when both are given.
-     * @deprecated Use `keys` (["⌘", "L"]); `shortcut` goes in 0.14.
-     */
-    shortcut?: string;
-    /**
      * Makes the item checkable: a tick shows when true (`menuitemcheckbox`).
      * The app flips it in `onselect`.
      */
@@ -235,18 +229,10 @@
     return out;
   });
 
-  /** "⌘⇧L" → ["⌘", "⇧", "L"]: each modifier its own cap, the rest one cap. */
+  /** The item's key caps: one string is one cap. */
   function caps(item: MenuAction): string[] | string[][] | undefined {
-    if (item.keys) return Array.isArray(item.keys) ? item.keys : [item.keys];
-    if (!item.shortcut) return undefined;
-    const out: string[] = [];
-    let rest = item.shortcut;
-    while (rest && "⌘⇧⌥⌃".includes(rest[0]!)) {
-      out.push(rest[0]!);
-      rest = rest.slice(1);
-    }
-    if (rest) out.push(rest);
-    return out;
+    if (!item.keys) return undefined;
+    return Array.isArray(item.keys) ? item.keys : [item.keys];
   }
 
   const modifiers: Record<string, string> = {

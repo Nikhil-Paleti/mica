@@ -1,14 +1,5 @@
-<script lang="ts" module>
-  import type { Option } from "../utils/option";
-
-  /**
-   * @deprecated Use `Option<T>` from mica; `Segment` goes in 0.14. A
-   * SegmentedControl draws an option's `label` and `hint`.
-   */
-  export type Segment<T> = Option<T>;
-</script>
-
 <script lang="ts" generics="T">
+  import type { Option } from "../utils/option";
   import { RadioGroup } from "bits-ui";
   import type { Snippet } from "svelte";
   import Field from "./Field.svelte";

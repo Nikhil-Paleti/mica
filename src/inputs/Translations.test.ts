@@ -40,11 +40,10 @@ describe("labels and locale", () => {
     expect(screen.getByText("Keine Treffer")).toBeInTheDocument();
   });
 
-  it("Combobox takes labels over the old props, which still work", async () => {
+  it("Combobox says its words in labels", async () => {
     const { unmount } = render(Combobox<string>, {
       options,
       label: "Projekt",
-      emptyText: "Old words",
       labels: { empty: "Keine Treffer" },
     });
     const u = user();

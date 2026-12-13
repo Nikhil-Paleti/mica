@@ -1,12 +1,13 @@
 <script lang="ts">
-  import ToggleGroup, { type ToggleItem } from "../ToggleGroup.svelte";
+  import ToggleGroup from "../ToggleGroup.svelte";
+  import type { Option } from "../../utils/option";
 
-  const views: ToggleItem[] = [
+  const views: Option[] = [
     { value: "list", label: "List", icon: "list" },
     { value: "board", label: "Board", icon: "board" },
     { value: "calendar", label: "Calendar", icon: "calendar", disabled: true },
   ];
-  const days: ToggleItem[] = [
+  const days: Option[] = [
     { value: "mon", label: "Mon" },
     { value: "tue", label: "Tue" },
   ];

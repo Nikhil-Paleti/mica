@@ -1,6 +1,5 @@
 // mica/utils: Small helpers the components share, for apps that need them too.
 export { containKeys, portal, themeHere } from "./floating";
-export { edge, step, typeahead } from "./list";
 export {
   findMarks,
   splitMarks,

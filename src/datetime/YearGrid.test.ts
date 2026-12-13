@@ -1,14 +1,15 @@
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
-import YearGrid, { type YearDay } from "./YearGrid.svelte";
+import YearGrid from "./YearGrid.svelte";
+import type { DayLevel } from "./day-grid.svelte";
 
-const log: Record<string, YearDay> = {
-  "2026-12-07": "done",
-  "2026-12-06": "some",
-  "2026-12-05": "skipped",
+const log: Record<string, DayLevel> = {
+  "2026-12-07": 1,
+  "2026-12-06": 0.5,
+  "2026-12-05": "rest",
 };
-const day = (date: string) => log[date] ?? "empty";
+const day = (date: string) => log[date] ?? 0;
 
 describe("YearGrid", () => {
   it("draws 53 weeks ending today, with nothing after today", () => {
@@ -20,10 +21,10 @@ describe("YearGrid", () => {
     expect(container.querySelectorAll(".cell.blank")).toHaveLength(6);
     expect(container.querySelectorAll(".cell.today")).toHaveLength(1);
     expect(
-      screen.getByRole("img", { name: "Mon, Dec 7, 2026: done" }),
+      screen.getByRole("img", { name: "Mon, Dec 7, 2026: full" }),
     ).toHaveClass("done", "today");
     expect(
-      screen.getByRole("img", { name: "Sun, Dec 6, 2026: partly done" }),
+      screen.getByRole("img", { name: "Sun, Dec 6, 2026: 50%" }),
     ).toHaveClass("some");
     expect(screen.getByText("Jan")).toBeTruthy();
   });
@@ -44,7 +45,7 @@ describe("YearGrid", () => {
         day,
         today: "2026-12-07",
         onselect,
-        describe: (date: string) => date,
+        describeDay: ({ date }: { date: string }) => date,
       },
     });
     const today = screen.getByRole("button", { name: "2026-12-07" });

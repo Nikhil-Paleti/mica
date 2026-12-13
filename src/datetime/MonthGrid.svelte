@@ -1,11 +1,5 @@
 <script module lang="ts">
-  import type { YearDay } from "./YearGrid.svelte";
   import type { DayLabels } from "./day-grid.svelte";
-  /**
-   * How a day went, as in YearGrid, or "off" when nothing was due that day.
-   * @deprecated Use `DayLevel` (0 to 1, "rest" or null); `MonthDay` goes in 0.14.
-   */
-  export type MonthDay = YearDay | "off";
 
   /** The words a MonthGrid says of its own. Pass any of them in `labels`. */
   export interface MonthGridLabels extends DayLabels {
@@ -26,7 +20,6 @@
     DayNav,
     levelOf,
     type DayLevel,
-    type DayWord,
     type GridDay,
     type WeekStart,
   } from "./day-grid.svelte";
@@ -38,10 +31,9 @@
     /**
      * Each day's level: 0 (nothing) to 1 (all of it), "rest" for a day left
      * out on purpose, null for a day that doesn't count. Days after `max`
-     * show none. The old words ("empty", "some", "done", "skipped", "off")
-     * still work until 0.14.
+     * show none.
      */
-    day: (date: string) => DayLevel | DayWord;
+    day: (date: string) => DayLevel;
     /** Any day in the month shown, "YYYY-MM-DD". Bindable; the arrows change it. Default: today. */
     month?: string;
     /** Today, "YYYY-MM-DD". Default: the real today. Pass it when rendering on the server, where the clock and time zone are the server's. */
@@ -54,8 +46,6 @@
     color?: string;
     /** Each day's name for screen readers and the hover tooltip. Default the date and its level ("Today, Mon, Dec 7: 50%"). */
     describeDay?: (day: GridDay) => string;
-    /** @deprecated Use `describeDay`, which gets the day's level; `describe` goes in 0.14. */
-    describe?: (date: string, state: DayWord) => string;
     /** Called when a day is pressed. With it, days are buttons you move between with the arrow keys. */
     onselect?: (date: string) => void;
     /** Language for month and weekday names and percents ("de"). Default the browser's. */
@@ -80,7 +70,6 @@
     weekStart = 1,
     color,
     describeDay,
-    describe,
     onselect,
     locale,
     labels,
@@ -125,14 +114,13 @@
   );
 
   /** A day's name; a later day has no level, only its date. */
-  function name(date: string, given: DayLevel | DayWord | undefined) {
+  function name(date: string, given: DayLevel | undefined) {
     if (given !== undefined) {
       return dayName(date, given, today, {
         locale,
         labels: words,
         sayToday: true,
         describeDay,
-        describe,
       });
     }
     return fromISODate(date)!.toLocaleDateString(locale, {

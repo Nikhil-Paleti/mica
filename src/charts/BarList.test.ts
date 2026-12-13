@@ -73,15 +73,15 @@ describe("BarList", () => {
     expect(bar.style.width).toBe("50%");
   });
 
-  it("marks each item's budget and draws the part past it in danger", () => {
+  it("marks each item's limit and draws the part past it in danger", () => {
     render(BarList, {
       props: {
         label: "Hours",
         format: hours,
         items: [
-          { id: "a", label: "Work", value: 300, budget: 240 },
-          { id: "b", label: "Home", value: 60, split: 30, budget: 120 },
-          { id: "c", label: "Side", value: 180, split: 60, budget: 120 },
+          { id: "a", label: "Work", value: 300, limit: 240 },
+          { id: "b", label: "Home", value: 60, split: 30, limit: 120 },
+          { id: "c", label: "Side", value: 180, split: 60, limit: 120 },
         ],
       },
     });
@@ -108,34 +108,16 @@ describe("BarList", () => {
     expect(width(rows[2]!, "plan-over")).toBeCloseTo(20);
   });
 
-  it("counts budgets when it picks the full length", () => {
+  it("counts limits when it picks the full length", () => {
     render(BarList, {
       props: {
         label: "Hours",
-        items: [{ id: "a", label: "Work", value: 100, budget: 200 }],
+        items: [{ id: "a", label: "Work", value: 100, limit: 200 }],
       },
     });
     const solid = screen
       .getByRole("listitem")
       .querySelector<HTMLElement>(".used")!;
     expect(solid.style.width).toBe("50%");
-  });
-
-  it("takes limit, and budget still works until 0.14", () => {
-    render(BarList, {
-      props: {
-        label: "Hours",
-        format: hours,
-        items: [
-          { id: "a", label: "Work", value: 300, limit: 240 },
-          { id: "b", label: "Home", value: 300, budget: 240 },
-          { id: "c", label: "Side", value: 300, limit: 240, budget: 60 },
-        ],
-      },
-    });
-    for (const row of screen.getAllByRole("listitem")) {
-      expect(row).toHaveTextContent(/, budget 4h, 1h over$/);
-      expect(row.querySelector<HTMLElement>(".limit")!.style.left).toBe("80%");
-    }
   });
 });

@@ -110,12 +110,12 @@ describe("Menu", () => {
     await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
   });
 
-  it("draws shortcuts as key caps, from keys or the older shortcut string", async () => {
+  it("draws shortcuts as key caps, from a list or one string", async () => {
     render(MenuHarness, {
       props: {
         items: [
           { label: "Archive", keys: ["⌘", "⇧", "A"], onselect: () => {} },
-          { label: "Copy link", shortcut: "⌘L", onselect: () => {} },
+          { label: "Copy link", keys: "L", onselect: () => {} },
         ],
       },
     });
@@ -128,7 +128,7 @@ describe("Menu", () => {
     const copy = screen.getByRole("menuitem", { name: /Copy link/ });
     expect(
       [...copy.querySelectorAll(".cap")].map((c) => c.textContent),
-    ).toEqual(["⌘", "L"]);
+    ).toEqual(["L"]);
   });
 
   it("writes a hint at the end of the row, before its shortcut", async () => {

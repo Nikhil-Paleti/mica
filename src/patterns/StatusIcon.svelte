@@ -6,9 +6,6 @@
   export type ItemStatus =
     "backlog" | "todo" | "in_progress" | "in_review" | "done" | "canceled";
 
-  /** @deprecated Use `ItemStatus`; `Status` goes in 0.14. */
-  export type Status = ItemStatus;
-
   export const statusNames: Record<ItemStatus, string> = {
     backlog: "Backlog",
     todo: "Todo",

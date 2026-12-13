@@ -10,7 +10,6 @@
     levelOf,
     type DayLabels,
     type DayLevel,
-    type DayWord,
     type GridDay,
     type WeekStart,
   } from "./day-grid.svelte";
@@ -22,10 +21,9 @@
     /**
      * Each day's level: 0 (nothing) to 1 (all of it), "rest" for a day left
      * out on purpose, null for a day that doesn't count. Days after `today`
-     * are left blank. The old words ("empty", "some", "done", "skipped",
-     * "off") still work until 0.14.
+     * are left blank.
      */
-    day: (date: string) => DayLevel | DayWord;
+    day: (date: string) => DayLevel;
     /** The last day, "YYYY-MM-DD". Default: today. Pass it when rendering on the server, where the clock and time zone are the server's. */
     today?: string;
     /** Number of weeks. Left out, the strip takes the width it is given and fits as many weeks as it can, up to `maxWeeks`. */
@@ -45,8 +43,6 @@
     show?: "days" | "months";
     /** Each day's name for screen readers and the hover tooltip. Default the date and its level ("Today, Mon, Dec 7: 50%"). */
     describeDay?: (day: GridDay) => string;
-    /** @deprecated Use `describeDay`, which gets the day's level; `describe` goes in 0.14. */
-    describe?: (date: string, state: DayWord) => string;
     /** Called when a day is clicked or Enter/Space is pressed on it. With it,
      * days are buttons you can move between with the arrow keys. */
     onselect?: (date: string, event: MouseEvent | KeyboardEvent) => void;
@@ -73,7 +69,6 @@
     color,
     show = "days",
     describeDay,
-    describe,
     onselect,
     locale,
     labels,
@@ -162,7 +157,6 @@
               labels: words,
               sayToday: true,
               describeDay,
-              describe,
             })}
             {#if onselect}
               <button

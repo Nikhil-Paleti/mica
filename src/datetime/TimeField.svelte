@@ -28,8 +28,6 @@
      * or 12 with no locale.
      */
     hourCycle?: 12 | 24;
-    /** @deprecated Use `hourCycle` (12 or 24); `hour12` goes in 0.14. */
-    hour12?: boolean;
     /** Language for the parts of the time and AM/PM ("de"). Default English. */
     locale?: string;
     /** Minutes the arrow keys move the minutes by. */
@@ -51,7 +49,6 @@
     showLabel = false,
     hideLabel,
     hourCycle,
-    hour12,
     locale,
     step = 15,
     disabled = false,
@@ -69,17 +66,7 @@
       .hourCycle;
     return cycle === "h11" || cycle === "h12" ? 12 : 24;
   };
-  /** `hourCycle` is the newer prop, so it decides when both are given. */
-  const cycle = $derived(
-    hourCycle ??
-      (hour12 !== undefined
-        ? hour12
-          ? 12
-          : 24
-        : locale
-          ? localeCycle(locale)
-          : 12),
-  );
+  const cycle = $derived(hourCycle ?? (locale ? localeCycle(locale) : 12));
 
   /** `hideLabel` is the newer prop, so it decides when both are given. */
   const labelShown = $derived(hideLabel === undefined ? showLabel : !hideLabel);

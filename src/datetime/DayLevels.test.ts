@@ -56,33 +56,6 @@ describe("day levels", () => {
     expect(screen.getByRole("img", { name: "2026-12-08 0 today" }));
   });
 
-  it("still calls an old describe with the old words", () => {
-    render(YearGrid, {
-      props: {
-        label: "Practice",
-        day: level,
-        today,
-        weeks: 2,
-        describe: (date: string, state: string) => `${date} ${state}`,
-      },
-    });
-    expect(screen.getByRole("img", { name: "2026-12-01 some" }));
-    expect(screen.getByRole("img", { name: "2026-12-02 skipped" }));
-    expect(screen.getByRole("img", { name: "2026-12-03 off" }));
-    expect(screen.getByRole("img", { name: "2026-12-04 done" }));
-  });
-
-  it("keeps the old words' fills and spoken text", () => {
-    render(YearGrid, {
-      props: { label: "Reading", day: () => "some", today, weeks: 1 },
-    });
-    const cell = screen.getByRole("img", {
-      name: "Tue, Dec 8, 2026: partly done",
-    });
-    expect(cell).toHaveClass("some");
-    expect(cell.style.getPropertyValue("--level")).toBe("0.5");
-  });
-
   it("starts weeks on any day", async () => {
     // Weeks from Thursday: the strip's first week starts on Thu, Dec 3.
     const onselect = vi.fn();

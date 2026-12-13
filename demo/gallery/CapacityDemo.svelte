@@ -47,7 +47,12 @@
         color="teal"
         format={formatDuration}
       />
-      <CapacityMeter size="sm" label="Side" value={0} unsetText="Set hours" />
+      <CapacityMeter
+        size="sm"
+        label="Side"
+        value={0}
+        labels={{ unset: "Set hours" }}
+      />
     </div>
   </div>
 </Section>

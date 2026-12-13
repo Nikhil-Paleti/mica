@@ -14,18 +14,14 @@ import { formatNumber } from "../utils/locale";
  */
 export type DayLevel = number | "rest" | null;
 
-/**
- * The words calendars used before levels.
- * @deprecated Return a `DayLevel`: empty is 0, some is 0.5, done is 1,
- * skipped is "rest", off is null. These words go in 0.14.
- */
-export type DayWord = "empty" | "some" | "done" | "skipped" | "off";
+/** The class a day's cell is drawn with, by its level. */
+type CellKind = "empty" | "some" | "done" | "skipped" | "off";
 
 /** A day as `describeDay` gets it. */
 export interface GridDay {
   /** "YYYY-MM-DD". */
   date: string;
-  /** Its level, after any old word was mapped onto one. */
+  /** Its level. */
   level: DayLevel;
   /** Whether it is today. */
   today: boolean;
@@ -34,36 +30,14 @@ export interface GridDay {
 /** The first day of a week: 0 Sunday, 1 Monday, up to 6 Saturday. */
 export type WeekStart = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
-const WORD_LEVELS: Record<DayWord, DayLevel> = {
-  empty: 0,
-  some: 0.5,
-  done: 1,
-  skipped: "rest",
-  off: null,
-};
-
-/** Spoken words for the old day words, kept while apps still return them. */
-const WORD_TEXT: Record<DayWord, string> = {
-  empty: "not done",
-  some: "partly done",
-  done: "done",
-  skipped: "skipped",
-  off: "nothing due",
-};
-
-const isWord = (value: unknown): value is DayWord =>
-  typeof value === "string" && value in WORD_LEVELS;
-
-/** A day's level, from a level or an old day word. */
-export function levelOf(value: DayLevel | DayWord | undefined): DayLevel {
+/** A day's level as given, kept between 0 and 1; none is null. */
+export function levelOf(value: DayLevel | undefined): DayLevel {
   if (value === undefined) return null;
-  if (isWord(value)) return WORD_LEVELS[value];
   if (value === "rest" || value === null) return value;
   return Math.min(1, Math.max(0, value));
 }
 
-/** The old word for a level, for a deprecated `describe(date, state)`. */
-export function wordOf(level: DayLevel): DayWord {
+function kindOf(level: DayLevel): CellKind {
   if (level === null) return "off";
   if (level === "rest") return "skipped";
   if (level <= 0) return "empty";
@@ -71,11 +45,11 @@ export function wordOf(level: DayLevel): DayWord {
 }
 
 /**
- * The class a cell is drawn with, and its fill. The class names are the old
- * words, so a grid's CSS stays as it was; `--level` deepens a partial fill.
+ * The class a cell is drawn with, and its fill: empty, some, done, skipped
+ * (rest) or off (null). `--level` deepens a partial fill.
  */
-export function cellOf(level: DayLevel): { kind: DayWord; level?: number } {
-  const kind = wordOf(level);
+export function cellOf(level: DayLevel): { kind: CellKind; level?: number } {
+  const kind = kindOf(level);
   return kind === "some" ? { kind, level: level as number } : { kind };
 }
 
@@ -133,18 +107,15 @@ export interface NameOptions {
   sayToday?: boolean;
   /** The app's own words for a day. */
   describeDay?: (day: GridDay) => string;
-  /** @deprecated The old callback with the old words. */
-  describe?: (date: string, state: DayWord) => string;
 }
 
 /**
  * A day's name for screen readers and its tooltip: the app's `describeDay`,
- * else its old `describe`, else the date and the level's words. A day an app
- * gave as an old word keeps that word's old text ("not done").
+ * else the date and the level's words.
  */
 export function dayName(
   date: string,
-  given: DayLevel | DayWord | undefined,
+  given: DayLevel | undefined,
   today: string,
   options: NameOptions,
 ): string {
@@ -152,7 +123,6 @@ export function dayName(
   if (options.describeDay) {
     return options.describeDay({ date, level, today: date === today });
   }
-  if (options.describe) return options.describe(date, wordOf(level));
   const when = fromISODate(date)!.toLocaleDateString(options.locale, {
     weekday: "short",
     month: "short",
@@ -160,9 +130,7 @@ export function dayName(
     ...(options.year ? { year: "numeric" } : {}),
   });
   const labels = options.labels ?? dayLabels;
-  const words = isWord(given)
-    ? WORD_TEXT[given]
-    : levelText(level, labels, options.locale);
+  const words = levelText(level, labels, options.locale);
   const named = options.sayToday && date === today ? labels.today(when) : when;
   return `${named}: ${words}`;
 }

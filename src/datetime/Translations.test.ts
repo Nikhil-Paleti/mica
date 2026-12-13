@@ -43,7 +43,7 @@ describe("labels and locale", () => {
     expect(screen.getByRole("grid", { name: /Dezember 2026/ })).toBeTruthy();
   });
 
-  it("TimeField takes its clock from hourCycle, then hour12, then locale", () => {
+  it("TimeField takes its clock from hourCycle, then locale", () => {
     const parts = (props: Record<string, unknown>) => {
       const { unmount } = render(TimeField, { label: "Start", ...props });
       const count = within(
@@ -56,9 +56,8 @@ describe("labels and locale", () => {
     expect(parts({ locale: "de" })).toBe(2);
     expect(parts({ locale: "en-US" })).toBe(3);
     expect(parts({ hourCycle: 24 })).toBe(2);
-    expect(parts({ hour12: false })).toBe(2);
-    expect(parts({ hourCycle: 12, hour12: false })).toBe(3);
-    expect(parts({ locale: "en-US", hour12: false })).toBe(2);
+    expect(parts({ hourCycle: 12 })).toBe(3);
+    expect(parts({ hourCycle: 24, locale: "en-US" })).toBe(2);
   });
 
   it("DurationPicker names its parts and writes units in its words", async () => {

@@ -19,8 +19,6 @@
      * marks it on the bar, and the part past it takes the danger color.
      */
     limit?: number;
-    /** @deprecated Use `limit`; `budget` goes in 0.14. */
-    budget?: number;
     /** Bar color: a label hue, a state or any CSS color. Default the accent. */
     color?: string;
     /** A short line under the bar. */
@@ -90,12 +88,11 @@
       labels,
     ),
   );
-  const limitOf = (item: BarItem) => item.limit ?? item.budget;
   const full = $derived(
     max ??
       Math.max(
         0,
-        ...items.map((item) => Math.max(item.value, limitOf(item) ?? 0)),
+        ...items.map((item) => Math.max(item.value, item.limit ?? 0)),
       ),
   );
 </script>
@@ -103,7 +100,7 @@
 <ul class="mica-bar-list {className}" aria-label={label}>
   {#each items as item (item.id)}
     {@const solid = Math.min(item.split ?? item.value, item.value)}
-    {@const given = limitOf(item)}
+    {@const given = item.limit}
     {@const budget = given === undefined ? undefined : Math.max(0, given)}
     {@const over = budget === undefined ? 0 : item.value - budget}
     <li

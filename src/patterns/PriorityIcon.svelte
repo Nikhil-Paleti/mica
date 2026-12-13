@@ -2,9 +2,6 @@
   /** How urgent a tracked item is: 0 none, 1 urgent, 2 high, 3 medium, 4 low. */
   export type ItemPriority = 0 | 1 | 2 | 3 | 4;
 
-  /** @deprecated Use `ItemPriority`; `Priority` goes in 0.14. */
-  export type Priority = ItemPriority;
-
   export const priorityNames: Record<ItemPriority, string> = {
     0: "No priority",
     1: "Urgent",

@@ -6,17 +6,13 @@ export {
   type DurationPickerLabels,
 } from "./DurationPicker.svelte";
 export { default as RelativeTime } from "./RelativeTime.svelte";
-export { default as YearGrid, type YearDay } from "./YearGrid.svelte";
+export { default as YearGrid } from "./YearGrid.svelte";
 export {
   default as DayStrip,
   type DayMark,
   type DayStripLabels,
 } from "./DayStrip.svelte";
-export {
-  default as MonthGrid,
-  type MonthDay,
-  type MonthGridLabels,
-} from "./MonthGrid.svelte";
+export { default as MonthGrid, type MonthGridLabels } from "./MonthGrid.svelte";
 export { default as HistoryStrip } from "./HistoryStrip.svelte";
 export type {
   DayLabels,

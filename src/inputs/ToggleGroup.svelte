@@ -1,14 +1,5 @@
-<script lang="ts" module>
-  import type { Option } from "../utils/option";
-
-  /**
-   * @deprecated Use `Option` from mica; `ToggleItem` goes in 0.14. A
-   * ToggleGroup draws an item's `icon` and `label`.
-   */
-  export type ToggleItem = Option<string>;
-</script>
-
 <script lang="ts">
+  import type { Option } from "../utils/option";
   import { ToggleGroup } from "bits-ui";
   import Icon from "../icons/Icon.svelte";
 
