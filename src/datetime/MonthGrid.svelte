@@ -14,7 +14,7 @@
     monthGrid,
     toISODate,
   } from "../utils/dates";
-  import Icon from "../lib/Icon.svelte";
+  import Icon from "../icons/Icon.svelte";
 
   interface Props {
     /** What the calendar shows, for screen readers ("Reading"). */

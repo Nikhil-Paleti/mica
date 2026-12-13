@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Collapsible } from "bits-ui";
   import type { Snippet } from "svelte";
-  import ProgressCount from "../lib/ProgressCount.svelte";
+  import ProgressCount from "../charts/ProgressCount.svelte";
 
   interface Props {
     /** How many sub-items are done. */
