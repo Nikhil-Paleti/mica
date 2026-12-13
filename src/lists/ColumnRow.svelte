@@ -1,7 +1,10 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { getColumns, type ListColumn } from "./columns.svelte";
-  import Icon from "../icons/Icon.svelte";
+  import RowCore from "./RowCore.svelte";
+  import RowFold from "./RowFold.svelte";
+  import RowOpen from "./RowOpen.svelte";
+  import { treeKey } from "./row";
 
   type DataAttributes = {
     [key: `data-${string}`]: string | number | boolean | null | undefined;
@@ -79,71 +82,36 @@
   function keys(event: KeyboardEvent) {
     onkeydown?.(event);
     if (!tree || event.defaultPrevented) return;
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
-      return;
-    if (event.key === "ArrowRight" && expanded === false) set(true);
-    else if (event.key === "ArrowLeft" && expanded === true) set(false);
-    else if (event.key === "ArrowLeft" && depth > 0 && onparent) onparent();
-    else return;
-    event.preventDefault();
+    treeKey(event, { expanded, depth, set, onparent });
   }
 </script>
 
-<li
+<RowCore
   {...data}
   {id}
   {style}
   class="mica-column-row column-row {size} {className}"
-  class:selected
-  class:current
-  class:muted
-  class:interactive={href !== undefined || !!onclick}
-  style:--row-columns={columns.template}
+  {selected}
+  {current}
+  {muted}
+  interactive={href !== undefined || !!onclick}
+  columns={columns.template}
 >
   {#each columns.visible as column (column.id)}
     {#if column.id === columns.main}
       <span class="cell main" class:tree style:--depth={depth}>
         {#if tree}
-          {#if expanded !== undefined}
-            <button
-              type="button"
-              class="fold"
-              class:unfolded={expanded}
-              aria-expanded={expanded}
-              aria-label={toggleLabel}
-              onclick={() => set(!expanded)}
-              onkeydown={keys}
-            >
-              <Icon name="chevron-right" size="sm" />
-            </button>
-          {:else}
-            <span class="fold leaf" aria-hidden="true"></span>
-          {/if}
+          <RowFold
+            {expanded}
+            label={toggleLabel}
+            ontoggle={() => set(!expanded)}
+            onkeydown={keys}
+          />
         {/if}
         <span class="lines">
-          {#if href !== undefined}
-            <a
-              class="text open"
-              {href}
-              {onclick}
-              onkeydown={keys}
-              aria-current={current || undefined}
-            >
-              {@render cell(column)}
-            </a>
-          {:else if onclick}
-            <button
-              type="button"
-              class="text open"
-              {onclick}
-              onkeydown={keys}
-              aria-current={current || undefined}
-            >
-              {@render cell(column)}
-            </button>
-          {:else}
-            <span class="text">{@render cell(column)}</span>
-          {/if}
+          <RowOpen {href} {onclick} onkeydown={keys} {current} {muted}>
+            {@render cell(column)}
+          </RowOpen>
           {#if description}<span class="description">
               {@render description()}
             </span>{/if}
@@ -155,45 +123,9 @@
       </span>
     {/if}
   {/each}
-</li>
+</RowCore>
 
 <style>
-  .column-row {
-    position: relative;
-    display: grid;
-    grid-template-columns: var(--row-columns);
-    column-gap: var(--mica-column-gap, var(--column-gap, var(--mica-space-3)));
-    align-items: center;
-    min-height: var(--mica-row);
-    padding: 0 var(--mica-space-4);
-    border-bottom: var(--mica-line-width) solid var(--mica-line);
-    color: var(--mica-text);
-    font: var(--mica-type-body);
-  }
-  .sm {
-    min-height: var(--mica-row-sm);
-  }
-  .interactive:hover {
-    background: var(--mica-hover);
-  }
-  .selected,
-  .current,
-  .selected.interactive:hover,
-  .current.interactive:hover {
-    background: var(--mica-app-accent-soft);
-  }
-  .current::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: var(--mica-line-width-strong);
-    background: var(--mica-app-accent);
-  }
-  .muted .text {
-    color: var(--mica-text-3);
-  }
   /* Cells other than the main one sit above its link or button, so controls
      in them work; a press anywhere else in them still opens the row. */
   .cell {
@@ -273,59 +205,5 @@
     font: var(--mica-type-small);
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .fold {
-    position: relative;
-    z-index: 1;
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--mica-radius-xs);
-    background: none;
-    color: var(--mica-text-3);
-    cursor: pointer;
-  }
-  button.fold:hover {
-    background: var(--mica-hover);
-    color: var(--mica-text);
-  }
-  button.fold:focus-visible {
-    outline: var(--mica-focus-outline);
-  }
-  .fold :global(.mica-icon) {
-    transition: transform var(--mica-duration-base) var(--mica-ease);
-  }
-  .unfolded :global(.mica-icon) {
-    transform: rotate(90deg);
-  }
-  .text {
-    overflow: hidden;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    text-decoration: none;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .open {
-    cursor: pointer;
-    outline: none;
-  }
-  /* The link or button covers the whole row; the other cells sit above it. */
-  .open::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-  .open:focus-visible::after {
-    outline: var(--mica-focus-outline);
-    outline-offset: -2px;
   }
 </style>

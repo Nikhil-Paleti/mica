@@ -1,0 +1,84 @@
+<!--
+  Internal: a row's main text, and the link or button that opens the row.
+  The link or button covers the whole row (the row element is the nearest
+  positioned box); whatever sits above it (leading, end, other cells) stays
+  pressable. Without href or onclick it is plain text. Not exported from mica.
+-->
+<script lang="ts">
+  import type { Snippet } from "svelte";
+
+  interface Props {
+    children: Snippet;
+    href?: string;
+    onclick?: (event: MouseEvent) => void;
+    onkeydown?: (event: KeyboardEvent) => void;
+    /** Marks the link or button `aria-current`. */
+    current?: boolean;
+    /** Quieter text, for a muted row. */
+    muted?: boolean;
+  }
+
+  let { children, href, onclick, onkeydown, current, muted }: Props = $props();
+</script>
+
+{#if href !== undefined}
+  <a
+    class="text open"
+    class:muted
+    {href}
+    {onclick}
+    {onkeydown}
+    aria-current={current || undefined}
+  >
+    {@render children()}
+  </a>
+{:else if onclick}
+  <button
+    type="button"
+    class="text open"
+    class:muted
+    {onclick}
+    {onkeydown}
+    aria-current={current || undefined}
+  >
+    {@render children()}
+  </button>
+{:else}
+  <span class="text" class:muted>{@render children()}</span>
+{/if}
+
+<style>
+  .text {
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .muted {
+    color: var(--mica-text-3);
+  }
+  .open {
+    cursor: pointer;
+    outline: none;
+  }
+  /* The link or button covers the whole row; what sits above it stays pressable. */
+  .open::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+  .open:focus-visible::after {
+    outline: var(--mica-focus-outline);
+    outline-offset: -2px;
+  }
+  /* A field in the row (renaming in place) keeps its focus ring. */
+  .text:global(:has(input, textarea, select, [contenteditable])) {
+    overflow: visible;
+  }
+</style>

@@ -1,5 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import RowCore from "./RowCore.svelte";
+  import RowOpen from "./RowOpen.svelte";
 
   type DataAttributes = {
     [key: `data-${string}`]: string | number | boolean | null | undefined;
@@ -59,88 +61,29 @@
   const isCurrent = $derived(current ?? selected);
 </script>
 
-<li
+<RowCore
   {...data}
   {id}
   {style}
   class="mica-list-row list-row {size} {className}"
-  class:selected
-  class:current={isCurrent}
-  class:muted
-  class:interactive={href !== undefined || !!onclick}
+  {selected}
+  current={isCurrent}
+  {muted}
+  interactive={href !== undefined || !!onclick}
 >
   {#if leading}<span class="leading">{@render leading()}</span>{/if}
   <span class="main">
-    {#if href !== undefined}
-      <a
-        class="text open"
-        {href}
-        {onclick}
-        {onkeydown}
-        aria-current={isCurrent || undefined}
-      >
-        {@render children()}
-      </a>
-    {:else if onclick}
-      <button
-        type="button"
-        class="text open"
-        {onclick}
-        {onkeydown}
-        aria-current={isCurrent || undefined}
-      >
-        {@render children()}
-      </button>
-    {:else}
-      <span class="text">{@render children()}</span>
-    {/if}
+    <RowOpen {href} {onclick} {onkeydown} current={isCurrent} {muted}>
+      {@render children()}
+    </RowOpen>
     {#if description}<span class="description">
         {@render description()}
       </span>{/if}
   </span>
   {#if end}<span class="end">{@render end()}</span>{/if}
-</li>
+</RowCore>
 
 <style>
-  .list-row {
-    position: relative;
-    display: flex;
-    align-items: center;
-    gap: var(--mica-space-3);
-    min-height: var(--mica-row);
-    padding: 0 var(--mica-space-4);
-    border-bottom: var(--mica-line-width) solid var(--mica-line);
-    color: var(--mica-text);
-    font: var(--mica-type-body);
-  }
-  .sm {
-    gap: 10px;
-    min-height: var(--mica-row-sm);
-    padding: 0 var(--mica-space-3);
-  }
-  .interactive:hover {
-    background: var(--mica-hover);
-  }
-  .selected,
-  .current {
-    background: var(--mica-app-accent-soft);
-  }
-  .selected.interactive:hover,
-  .current.interactive:hover {
-    background: var(--mica-app-accent-soft);
-  }
-  .current::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: var(--mica-line-width-strong);
-    background: var(--mica-app-accent);
-  }
-  .muted .text {
-    color: var(--mica-text-3);
-  }
   .leading,
   .end {
     position: relative;
@@ -162,36 +105,7 @@
     min-width: 0;
     padding: 7px 0;
   }
-  .text {
-    overflow: hidden;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    text-decoration: none;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .open {
-    cursor: pointer;
-    outline: none;
-  }
-  /* The link or button covers the whole row; leading and end sit above it. */
-  .open::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-  .open:focus-visible::after {
-    outline: var(--mica-focus-outline);
-    outline-offset: -2px;
-  }
-  /* A field in the row (renaming in place) keeps its focus ring. */
-  .text:global(:has(input, textarea, select, [contenteditable])) {
-    overflow: visible;
-  }
+  /* A field in the row (renaming in place) keeps room for its focus ring. */
   .main:global(:has(input, textarea, select, [contenteditable])) {
     padding: 5px 0;
   }
