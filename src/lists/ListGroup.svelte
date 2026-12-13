@@ -2,6 +2,7 @@
   import { Collapsible } from "bits-ui";
   import type { Snippet } from "svelte";
   import { slide } from "svelte/transition";
+  import { motionSafe } from "../utils/motion.svelte";
   import Icon from "../icons/Icon.svelte";
   import { formatNumber } from "../utils/locale";
 
@@ -39,6 +40,8 @@
     locale,
     class: className = "",
   }: Props = $props();
+
+  const fold = motionSafe(slide);
 
   const uid = $props.id();
 </script>
@@ -81,7 +84,7 @@
       <Collapsible.Content forceMount>
         {#snippet child({ props, open })}
           {#if open}
-            <ul {...props} class="rows" transition:slide={{ duration: 160 }}>
+            <ul {...props} class="rows" transition:fold={{ duration: 160 }}>
               {@render children()}
             </ul>
           {/if}

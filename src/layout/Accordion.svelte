@@ -28,7 +28,11 @@
   import { Accordion } from "bits-ui";
   import type { Snippet } from "svelte";
   import { slide } from "svelte/transition";
+  import { motionSafe } from "../utils/motion.svelte";
   import Icon from "../icons/Icon.svelte";
+
+  /** The open and close slide, still while reduced motion is asked for. */
+  const fold = motionSafe(slide);
 
   interface Props {
     items: AccordionItem[];
@@ -90,7 +94,7 @@
                   role="region"
                   aria-labelledby={titleId(item)}
                   class="content"
-                  transition:slide={{ duration: 180 }}
+                  transition:fold={{ duration: 180 }}
                 >
                   <div class="inner">{@render content(item)}</div>
                 </div>
