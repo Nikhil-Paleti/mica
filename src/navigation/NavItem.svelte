@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import Kbd from "./Kbd.svelte";
+  import Kbd from "../lib/Kbd.svelte";
 
   interface Props {
     /** The item's name. */

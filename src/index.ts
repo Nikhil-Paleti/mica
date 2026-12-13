@@ -11,11 +11,11 @@ export {
   type MenuSeparator,
   type MenuTriggerProps,
 } from "./overlays/Menu.svelte";
-export { default as Panel } from "./lib/Panel.svelte";
-export { default as Card } from "./lib/Card.svelte";
+export { default as Panel } from "./layout/Panel.svelte";
+export { default as Card } from "./layout/Card.svelte";
 export { default as Sheet } from "./overlays/Sheet.svelte";
-export { default as SplitView } from "./lib/SplitView.svelte";
-export { default as SidePanel } from "./lib/SidePanel.svelte";
+export { default as SplitView } from "./layout/SplitView.svelte";
+export { default as SidePanel } from "./layout/SidePanel.svelte";
 export {
   default as Button,
   type ButtonSize,
@@ -40,13 +40,13 @@ export {
 export {
   default as Accordion,
   type AccordionItem,
-} from "./lib/Accordion.svelte";
+} from "./layout/Accordion.svelte";
 export {
   default as RadioGroup,
   type RadioOption,
 } from "./inputs/RadioGroup.svelte";
 export { default as Slider } from "./inputs/Slider.svelte";
-export { default as Tabs, type TabItem } from "./lib/Tabs.svelte";
+export { default as Tabs, type TabItem } from "./navigation/Tabs.svelte";
 export {
   default as Tooltip,
   type TooltipTriggerProps,
@@ -102,12 +102,12 @@ export {
   type DotState,
 } from "./lib/StatusDot.svelte";
 export { default as Stat } from "./lib/Stat.svelte";
-export { default as PageHeader, type Crumb } from "./lib/PageHeader.svelte";
-export { default as Subhead } from "./lib/Subhead.svelte";
-export { default as Sidebar } from "./lib/Sidebar.svelte";
-export { default as NavSection } from "./lib/NavSection.svelte";
-export { default as NavItem } from "./lib/NavItem.svelte";
-export { default as TabBar, type Tab } from "./lib/TabBar.svelte";
+export { default as PageHeader, type Crumb } from "./layout/PageHeader.svelte";
+export { default as Subhead } from "./layout/Subhead.svelte";
+export { default as Sidebar } from "./navigation/Sidebar.svelte";
+export { default as NavSection } from "./navigation/NavSection.svelte";
+export { default as NavItem } from "./navigation/NavItem.svelte";
+export { default as TabBar, type Tab } from "./navigation/TabBar.svelte";
 export { default as ListRow } from "./lib/ListRow.svelte";
 export { default as ListGroup } from "./lib/ListGroup.svelte";
 export { default as ListColumns } from "./lib/ListColumns.svelte";
@@ -191,4 +191,4 @@ export { default as CapacityMeter } from "./lib/CapacityMeter.svelte";
 export { default as EstimateBar } from "./lib/EstimateBar.svelte";
 export { default as ParentLine } from "./lib/ParentLine.svelte";
 export { default as TreeRow } from "./lib/TreeRow.svelte";
-export { default as CardDisclosure } from "./lib/CardDisclosure.svelte";
+export { default as CardDisclosure } from "./layout/CardDisclosure.svelte";
