@@ -40,13 +40,13 @@ import markUrl from "mica/logo/mark-accent.svg";
 Everything runs in Docker through one script; nothing is installed on your machine except Docker.
 
 ```sh
-./dev.sh          # gallery of every component at http://localhost:5173
+./dev.sh          # docs site with every component at http://localhost:5173
 ./dev.sh verify   # lint, typecheck, test and build
 ./dev.sh shots    # screenshot every component, light, dark and at phone width, into shots/
 ./dev.sh help     # the other commands (lint, check, test, build, format, npm, shell)
 ```
 
-The gallery shows each component in every state, light and dark side by side. Its bar switches to one theme or to 375px phone panes, and the URL keeps the choice: `?c=select&theme=dark&w=phone` shows only Select, dark, at phone width. New components get a demo in `demo/gallery/` and a line in `demo/gallery/registry.ts`.
+The docs site groups the components as `src/` does, in twelve groups. Each group has a page with all its components live, light and dark side by side, and each component has its own page. The bar switches to one theme or to 375px phone panes, and the URL keeps the choice: `?g=inputs` shows a group, `?c=select&theme=dark&w=phone` only Select, dark, at phone width. New components get a demo in `demo/gallery/` and a line in its group in `demo/gallery/registry.ts`; a test fails until they do.
 
 `MICA_PORT=5180 ./dev.sh` serves on another port.
 

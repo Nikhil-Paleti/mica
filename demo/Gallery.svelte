@@ -1,11 +1,12 @@
 <script lang="ts">
-  // The gallery: every component in every state, light and dark side by side.
-  // URL: ?c=<id> shows one component, ?theme=light|dark one theme,
-  // ?w=phone panes 375px wide. Overlays (menus, dialogs) open in the page's
-  // theme, which follows the one chosen here, or the system for "Both".
+  // The docs site: every component, grouped as in src/, light and dark side
+  // by side. URL: ?g=<group> shows one group, ?c=<id> one entry,
+  // ?theme=light|dark one theme, ?w=phone panes 375px wide. Overlays (menus,
+  // dialogs) open in the page's theme, which follows the one chosen here, or
+  // the system for "Both".
   import { SegmentedControl, TextField } from "../src";
   import Pane from "./gallery/Pane.svelte";
-  import { groups } from "./gallery/registry";
+  import { groups, type Entry, type Group } from "./gallery/registry";
   import logo from "../src/logo/favicon.svg";
 
   type Themes = "both" | "light" | "dark";
@@ -15,19 +16,31 @@
   let themes: Themes = $state((params.get("theme") as Themes) ?? "both");
   let width: Width = $state(params.get("w") === "phone" ? "phone" : "full");
   let only = $state(params.get("c") ?? "");
+  let group = $state(params.get("g") ?? "");
   let query = $state("");
 
+  const url = (next: { c?: string; g?: string }) => {
+    const search = new URLSearchParams();
+    if (next.c) search.set("c", next.c);
+    else if (next.g) search.set("g", next.g);
+    if (themes !== "both") search.set("theme", themes);
+    if (width === "phone") search.set("w", "phone");
+    return `${location.pathname}${search.size ? `?${search}` : ""}`;
+  };
+
+  /** Moves to a page and keeps it in history, so Back works. */
+  function go(event: MouseEvent, next: { c?: string; g?: string }) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.button)
+      return;
+    event.preventDefault();
+    only = next.c ?? "";
+    group = next.c ? "" : (next.g ?? "");
+    history.pushState(null, "", url(next));
+    scrollTo(0, 0);
+  }
+
   $effect(() => {
-    const next = new URLSearchParams();
-    if (only) next.set("c", only);
-    if (themes !== "both") next.set("theme", themes);
-    if (width === "phone") next.set("w", "phone");
-    const search = next.size ? `?${next}` : "";
-    history.replaceState(
-      null,
-      "",
-      `${location.pathname}${search}${location.hash}`,
-    );
+    history.replaceState(null, "", url({ c: only, g: group }));
   });
 
   $effect(() => {
@@ -36,28 +49,48 @@
     else root.dataset.theme = themes;
   });
 
+  function onpopstate() {
+    const next = new URLSearchParams(location.search);
+    only = next.get("c") ?? "";
+    group = next.get("g") ?? "";
+  }
+
   const shown = $derived(
     themes === "both" ? (["light", "dark"] as const) : ([themes] as const),
   );
-  const visible = $derived(
+  const matches = (entry: Entry) =>
+    entry.name.toLowerCase().includes(query.trim().toLowerCase());
+  const filtered = $derived(
     groups
-      .map((group) => ({
-        ...group,
-        entries: group.entries.filter(
-          (entry) =>
-            (!only || entry.id === only) &&
-            entry.name.toLowerCase().includes(query.trim().toLowerCase()),
-        ),
-      }))
-      .filter((group) => group.entries.length),
+      .map((g) => ({ ...g, entries: g.entries.filter(matches) }))
+      .filter((g) => g.entries.length),
   );
+  const entry = $derived(
+    groups.flatMap((g) => g.entries).find((e) => e.id === only),
+  );
+  const home = $derived(
+    groups.find((g) => g.entries.some((e) => e.id === only)) ??
+      groups.find((g) => g.id === group),
+  );
+  const visible: Group[] = $derived(
+    entry && home
+      ? [{ ...home, entries: [entry] }]
+      : home
+        ? [home]
+        : query.trim()
+          ? filtered
+          : [],
+  );
+  const names = (g: Group) => g.entries.flatMap((e) => e.components);
 </script>
+
+<svelte:window {onpopstate} />
 
 <div class="page" class:phone={width === "phone"}>
   <header class="bar">
-    <a class="brand" href="./" onclick={() => (only = "")}>
+    <a class="brand" href={url({})} onclick={(event) => go(event, {})}>
       <img src={logo} alt="" width="20" height="20" />
-      mica <span>gallery</span>
+      mica <span>docs</span>
     </a>
     <div class="controls">
       <TextField
@@ -91,37 +124,87 @@
   </header>
 
   <nav aria-label="Components">
-    {#each groups as group (group.name)}
-      <p>{group.name}</p>
-      {#each group.entries as entry (entry.id)}
+    {#each filtered as g (g.id)}
+      <a
+        class="group-link"
+        href={url({ g: g.id })}
+        aria-current={!only && group === g.id ? "page" : undefined}
+        onclick={(event) => go(event, { g: g.id })}
+      >
+        {g.name}
+      </a>
+      {#each g.entries as e (e.id)}
         <a
-          href="?c={entry.id}"
-          aria-current={only === entry.id ? "page" : undefined}
-          onclick={(event) => {
-            event.preventDefault();
-            only = only === entry.id ? "" : entry.id;
-            scrollTo(0, 0);
-          }}
+          href={url({ c: e.id })}
+          aria-current={only === e.id ? "page" : undefined}
+          onclick={(event) => go(event, { c: e.id })}
         >
-          {entry.name}
+          {e.name}
         </a>
       {/each}
     {/each}
   </nav>
 
   <main id="top">
-    {#each visible as group (group.name)}
-      <h2 class="group">{group.name}</h2>
-      {#each group.entries as entry (entry.id)}
-        <article id={entry.id} class="entry" data-count={shown.length}>
-          {#each shown as theme, index (theme)}
-            <Pane {theme} primary={index === 0} demo={entry.demo} />
-          {/each}
-        </article>
+    {#if visible.length}
+      {#each visible as g (g.id)}
+        <div class="heading">
+          {#if entry}
+            <a
+              class="crumb"
+              href={url({ g: g.id })}
+              onclick={(event) => go(event, { g: g.id })}
+            >
+              {g.name}
+            </a>
+            <h1>{entry.name}</h1>
+          {:else}
+            <h1>{g.name}</h1>
+            <p>{g.about}</p>
+          {/if}
+          {#if names(g).length && g.id !== "foundations"}
+            <code class="import">
+              import {"{"}
+              {(entry ? entry.components : names(g)).join(", ")}
+              {"}"} from "mica/{g.id}";
+            </code>
+          {/if}
+        </div>
+        {#each g.entries as e (e.id)}
+          <article id={e.id} class="entry" data-count={shown.length}>
+            {#each shown as theme, index (theme)}
+              <Pane {theme} primary={index === 0} demo={e.demo} />
+            {/each}
+          </article>
+        {/each}
       {/each}
-    {:else}
+    {:else if query.trim()}
       <p class="none">No component matches “{query}”.</p>
-    {/each}
+    {:else}
+      <div class="heading">
+        <h1>mica</h1>
+        <p>
+          Design tokens and Svelte 5 components, in twelve groups. Import from
+          <code>mica</code>, or from one group, as in <code>mica/inputs</code>.
+        </p>
+      </div>
+      <div class="cards">
+        {#each groups as g (g.id)}
+          <a
+            class="card"
+            href={url({ g: g.id })}
+            onclick={(event) => go(event, { g: g.id })}
+          >
+            <strong>{g.name}</strong>
+            <span>{g.about}</span>
+            <span class="count">
+              {g.entries.length}
+              {g.entries.length === 1 ? "page" : "pages"}
+            </span>
+          </a>
+        {/each}
+      </div>
+    {/if}
   </main>
 </div>
 
@@ -179,13 +262,13 @@
     padding: var(--mica-space-4) var(--mica-space-3);
     border-right: 1px solid var(--mica-line);
   }
-  nav p {
-    margin: var(--mica-space-4) var(--mica-space-2) var(--mica-space-1);
+  nav .group-link {
+    margin-top: var(--mica-space-3);
     color: var(--mica-text-3);
     font: var(--mica-type-small);
     font-weight: var(--mica-weight-medium);
   }
-  nav p:first-child {
+  nav .group-link:first-child {
     margin-top: 0;
   }
   nav a {
@@ -210,13 +293,67 @@
     min-width: 0;
     padding: var(--mica-space-5);
   }
-  .group {
-    margin: var(--mica-space-4) 0 0;
-    color: var(--mica-text-3);
-    font: var(--mica-type-label);
+  .heading {
+    display: grid;
+    gap: var(--mica-space-2);
+    justify-items: start;
   }
-  .group:first-child {
-    margin-top: 0;
+  .heading + .heading,
+  .entry + .heading {
+    margin-top: var(--mica-space-5);
+  }
+  h1 {
+    margin: 0;
+    font: var(--mica-type-h2);
+    letter-spacing: var(--mica-tracking-tight);
+  }
+  .heading p {
+    margin: 0;
+    max-width: 60ch;
+    color: var(--mica-text-2);
+  }
+  .crumb {
+    color: var(--mica-text-3);
+    font: var(--mica-type-small);
+    text-decoration: none;
+  }
+  .crumb:hover {
+    color: var(--mica-text);
+  }
+  code {
+    font-family: var(--mica-font-mono);
+    font-size: var(--mica-font-size-sm);
+  }
+  .import {
+    padding: var(--mica-space-1) var(--mica-space-2);
+    border-radius: var(--mica-radius-md);
+    background: var(--mica-bg-subtle);
+    color: var(--mica-text-2);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: var(--mica-space-3);
+  }
+  .card {
+    display: grid;
+    gap: var(--mica-space-1);
+    padding: var(--mica-space-4);
+    border: 1px solid var(--mica-line);
+    border-radius: var(--mica-radius-lg);
+    color: var(--mica-text-2);
+    font-size: var(--mica-font-size-sm);
+    text-decoration: none;
+  }
+  .card:hover {
+    background: var(--mica-hover);
+  }
+  .card strong {
+    color: var(--mica-text);
+    font-weight: var(--mica-weight-semibold);
+  }
+  .count {
+    color: var(--mica-text-3);
   }
   .entry {
     display: grid;

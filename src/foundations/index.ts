@@ -1,4 +1,4 @@
-// mica/foundations: Colour helpers and breakpoints.
+// mica/foundations: Color helpers and breakpoints.
 export { breakpoints, media, type Breakpoint } from "./breakpoints";
 export {
   appAccent,
