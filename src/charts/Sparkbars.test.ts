@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/svelte";
+import { render, screen, within } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
 import Sparkbars from "./Sparkbars.svelte";
 
@@ -12,9 +12,10 @@ describe("Sparkbars", () => {
         format: (v: number) => `${v}h`,
       },
     });
-    const img = screen.getByRole("img", {
+    const table = screen.getByRole("table", {
       name: "Hours, last 4 weeks: 2h, 4h, 0h, 8h",
     });
+    const img = table.parentElement!;
     const bars = [...img.querySelectorAll("i")];
     expect(bars.map((bar) => bar.style.height)).toEqual([
       "25%",
@@ -35,7 +36,7 @@ describe("Sparkbars", () => {
     render(Sparkbars, {
       props: { values: [0, 0, 0], label: "Visits", highlight: 1, tone: "tint" },
     });
-    const img = screen.getByRole("img");
+    const img = screen.getByRole("table").parentElement!;
     expect(img).toHaveClass("tint");
     const bars = [...img.querySelectorAll("i")];
     expect(bars[1]).toHaveClass("marked");
@@ -51,9 +52,9 @@ describe("Sparkbars", () => {
         format: (v: number) => `${v}h`,
       },
     });
-    const img = screen.getByRole("img", {
+    const img = screen.getByRole("table", {
       name: "Hours, limit 40h: 20h, 50h over, 30h",
-    });
+    }).parentElement!;
     const bars = [...img.querySelectorAll("i")];
     expect(bars.map((bar) => bar.classList.contains("over"))).toEqual([
       false,
@@ -69,8 +70,32 @@ describe("Sparkbars", () => {
     render(Sparkbars, {
       props: { values: [10, 20], label: "Hours", limit: 40 },
     });
-    const bars = [...screen.getByRole("img").querySelectorAll("i")];
+    const bars = [
+      ...screen.getByRole("table").parentElement!.querySelectorAll("i"),
+    ];
     expect(bars.map((bar) => bar.style.height)).toEqual(["25%", "50%"]);
     expect(bars.some((bar) => bar.classList.contains("over"))).toBe(false);
+  });
+
+  it("gives screen readers a table of named values, the bars hidden", () => {
+    render(Sparkbars, {
+      props: {
+        values: [3, 9],
+        label: "Hours",
+        names: ["Week 1", "Week 2"],
+        limit: 5,
+      },
+    });
+    const table = screen.getByRole("table");
+    const rows = within(table).getAllByRole("row");
+    expect(
+      rows.map((row) => row.textContent?.replace(/\s+/g, " ").trim()),
+    ).toEqual(["Bar Value", "Week 1 3", "Week 2 9 over"]);
+    expect(within(table).getAllByRole("rowheader")[0]).toHaveTextContent(
+      "Week 1",
+    );
+    expect(table).toHaveClass("mica-visually-hidden");
+    for (const bar of table.parentElement!.querySelectorAll("i"))
+      expect(bar).toHaveAttribute("aria-hidden", "true");
   });
 });

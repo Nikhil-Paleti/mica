@@ -21,4 +21,11 @@ describe("TabBar", () => {
     expect(onchange).toHaveBeenCalledWith("tasks");
     expect(tasks).toHaveAttribute("aria-current", "page");
   });
+
+  it("is navigation, not a tab list: every tab is in the tab order", () => {
+    render(TabBar);
+    expect(screen.queryByRole("tablist")).toBeNull();
+    for (const tab of screen.getAllByRole("button"))
+      expect(tab).not.toHaveAttribute("tabindex", "-1");
+  });
 });

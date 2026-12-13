@@ -1,5 +1,11 @@
+<!--
+  A captioned group of NavItems. Inside a Sidebar it is a named group
+  (role="group") within the Sidebar's one nav landmark. On its own it is a
+  named nav landmark, so it never puts a nav inside a nav.
+-->
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { insideNav } from "./nav-context";
 
   interface Props {
     /** Small caption above the items, e.g. "Projects". Names the group. */
@@ -20,10 +26,13 @@
     class: className = "",
   }: Props = $props();
   const uid = $props.id();
+  const grouped = insideNav();
 </script>
 
-<nav
+<svelte:element
+  this={grouped ? "div" : "nav"}
   class="mica-nav-section section {className}"
+  role={grouped ? "group" : undefined}
   aria-labelledby={title ? `${uid}-title` : undefined}
   aria-label={title ? undefined : label}
 >
@@ -36,7 +45,7 @@
   <ul>
     {@render children()}
   </ul>
-</nav>
+</svelte:element>
 
 <style>
   .section {

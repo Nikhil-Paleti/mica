@@ -56,7 +56,7 @@ describe("ProgressRing with press actions", () => {
   it("is a button named by its label that presses on click", async () => {
     const onpress = vi.fn();
     const { container } = render(RingHarness, { props: { onpress } });
-    const button = screen.getByRole("button", { name: "Read" });
+    const button = screen.getByRole("button", { name: "Read, 2 of 4" });
     expect(button.getAttribute("data-value")).toBe("2");
     expect(container.querySelector("[data-center]")).not.toBeNull();
     await userEvent.setup().click(button);
@@ -113,7 +113,7 @@ describe("ProgressRing with press actions", () => {
     render(RingHarness, {
       props: { onpress, onlongpress, longPressLabel: "Skip today" },
     });
-    const button = screen.getByRole("button", { name: "Read" });
+    const button = screen.getByRole("button", { name: "Read, 2 of 4" });
     expect(button).toHaveAccessibleDescription(
       "Skip today: hold, or Shift+Enter",
     );
@@ -129,6 +129,23 @@ describe("ProgressRing with press actions", () => {
     expect(onlongpress).toHaveBeenCalledTimes(2);
     await user.click(button);
     expect(onpress).toHaveBeenCalledTimes(2);
+  });
+
+  it("says the value in its button name, in other words when given", async () => {
+    const { default: ProgressRing } = await import("./ProgressRing.svelte");
+    render(ProgressRing, {
+      props: {
+        value: 1500,
+        max: 3000,
+        label: "Steps",
+        onpress: () => {},
+        locale: "de",
+        labels: { value: (v: string, m: string) => `${v} von ${m}` },
+      },
+    });
+    expect(
+      screen.getByRole("button", { name: "Steps, 1.500 von 3.000" }),
+    ).toBeTruthy();
   });
 
   it("stays a plain progressbar with no actions", () => {
@@ -180,7 +197,7 @@ describe("ProgressRing done style", () => {
         onpress: () => {},
       },
     });
-    const button = screen.getByRole("button", { name: "Water" });
+    const button = screen.getByRole("button", { name: "Water, 0 of 1" });
     expect(button).toHaveAttribute("aria-pressed", "false");
     await rerender({
       value: 1,

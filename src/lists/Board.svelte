@@ -19,6 +19,12 @@
     moved: (column: string, position: number) => string;
     /** How to use a card from the keyboard, read with each card. */
     help: string;
+    /** Said when a DragHandle picks a card up from the keyboard, given its column and place. */
+    grabbed: (column: string, position: number) => string;
+    /** Said when the card is put down, given its column and place. */
+    dropped: (column: string, position: number) => string;
+    /** Said when Escape puts the card back, given its column and place. */
+    reverted: (column: string, position: number) => string;
   }
 </script>
 
@@ -28,6 +34,7 @@
   import Sortable from "sortablejs";
   import { formatNumber, withLabels } from "../utils/locale";
   import { motionDuration } from "../utils/motion.svelte";
+  import { provideKeyboardDrag, type DragDirection } from "./drag-context";
 
   interface Props {
     columns: BoardColumn<T>[];
@@ -51,7 +58,10 @@
      * Its own words, for another language; each one left out stays English.
      * `drop`: (column) => "Move to Done"; `moved`: (column, position) =>
      * "Moved to Done, position 2"; `help`: "Enter opens. Arrow keys move
-     * between cards. Shift and an arrow key moves the card."
+     * between cards. Shift and an arrow key moves the card."; `grabbed`,
+     * `dropped`, `reverted`: (column, position) => "Picked up in Done,
+     * position 2", "Dropped in …", "Put back in …" for a DragHandle moved
+     * from the keyboard.
      */
     labels?: Partial<BoardLabels>;
     /** Language the column counts are written in ("de"). */
@@ -86,6 +96,12 @@
         drop: (column) => `Move to ${column}`,
         moved: (column, position) => `Moved to ${column}, position ${position}`,
         help: "Enter opens. Arrow keys move between cards. Shift and an arrow key moves the card.",
+        grabbed: (column, position) =>
+          `Picked up in ${column}, position ${position}`,
+        dropped: (column, position) =>
+          `Dropped in ${column}, position ${position}`,
+        reverted: (column, position) =>
+          `Put back in ${column}, position ${position}`,
       },
       labels,
     ),
@@ -236,6 +252,108 @@
     if (column) said = words.moved(column.title, index + 1);
   }
 
+  /** Moves a card one column across or one place up or down; false at an edge. */
+  function moveBy(itemId: string, dc: number, dr: number): boolean {
+    const at = find(itemId);
+    if (!at) return false;
+    const column = columns[at.col]!;
+    const item = column.items[at.row]!;
+    if (dc) {
+      const to = columns[at.col + dc];
+      if (!to) return false;
+      commit(item, to.key, Math.min(at.row, to.items.length));
+    } else {
+      const index = at.row + dr;
+      if (index < 0 || index >= column.items.length) return false;
+      commit(item, column.key, index);
+    }
+    return true;
+  }
+
+  // Keyboard dragging with a DragHandle in a card: Space picks the card up,
+  // the arrows move it (through `onmove`, as Shift and the arrows do), Space
+  // or Enter puts it down and Escape moves it back where it started.
+  let grabbed: string | null = $state(null);
+  let origin: { column: string; row: number } | null = null;
+
+  function where(itemId: string): [string, number] | null {
+    const at = find(itemId);
+    return at ? [columns[at.col]!.title, at.row + 1] : null;
+  }
+
+  function focusHandle(itemId: string) {
+    requestAnimationFrame(() =>
+      board
+        ?.querySelector<HTMLElement>(
+          `[data-card="${CSS.escape(itemId)}"] [data-drag-handle]`,
+        )
+        ?.focus(),
+    );
+  }
+
+  const steps: Record<DragDirection, [number, number]> = {
+    up: [0, -1],
+    down: [0, 1],
+    left: [-1, 0],
+    right: [1, 0],
+  };
+
+  provideKeyboardDrag({
+    get grabbed() {
+      return grabbed;
+    },
+    grab(itemId) {
+      const at = find(itemId);
+      if (!at) return;
+      grabbed = itemId;
+      origin = { column: columns[at.col]!.key, row: at.row };
+      const here = where(itemId);
+      if (here) said = words.grabbed(...here);
+    },
+    step(itemId, direction) {
+      if (grabbed !== itemId) return;
+      const [dc, dr] = steps[direction];
+      if (moveBy(itemId, dc, dr)) focusHandle(itemId);
+    },
+    release(itemId) {
+      if (grabbed !== itemId) return;
+      grabbed = null;
+      origin = null;
+      const here = where(itemId);
+      if (here) said = words.dropped(...here);
+    },
+    revert(itemId) {
+      if (grabbed !== itemId) return;
+      const from = origin;
+      grabbed = null;
+      origin = null;
+      const at = find(itemId);
+      if (!from || !at) return;
+      const column = columns.find((c) => c.key === from.column);
+      if (!column) return;
+      if (columns[at.col]!.key !== from.column || at.row !== from.row) {
+        onmove?.(columns[at.col]!.items[at.row]!, from.column, from.row);
+        focusHandle(itemId);
+      }
+      said = words.reverted(column.title, from.row + 1);
+    },
+  });
+
+  /** Focus leaving the board puts a card picked up from the keyboard down. */
+  function onFocusOut(event: FocusEvent) {
+    if (grabbed === null) return;
+    const next = event.relatedTarget as Node | null;
+    if (next && board?.contains(next)) return;
+    // A card that moved columns is drawn anew and refocused a frame later.
+    const itemId = grabbed;
+    requestAnimationFrame(() => {
+      if (grabbed !== itemId) return;
+      if (board?.contains(document.activeElement)) return;
+      grabbed = null;
+      origin = null;
+    });
+  }
+
   function onKey(event: KeyboardEvent, itemId: string) {
     // Keys pressed in a control inside the card (a field, a checkbox, a
     // menu button) belong to that control.
@@ -260,17 +378,7 @@
     event.preventDefault();
     const [dc, dr] = delta;
     if (event.shiftKey) {
-      // Move the card.
-      if (dc) {
-        const to = columns[at.col + dc];
-        if (!to) return;
-        commit(item, to.key, Math.min(at.row, to.items.length));
-      } else {
-        const index = at.row + dr;
-        if (index < 0 || index >= column.items.length) return;
-        commit(item, column.key, index);
-      }
-      focusCard(itemId);
+      if (moveBy(itemId, dc, dr)) focusCard(itemId);
       return;
     }
     // Move focus.
@@ -293,16 +401,18 @@
   class:dragging={dragging !== null}
   role="group"
   aria-label={label}
+  onfocusout={onFocusOut}
 >
-  {#each columns as column (column.key)}
+  {#each columns as column, c (column.key)}
+    <!-- Ids go by place, not key: a key may hold spaces or symbols. -->
     <section
       class="column"
       class:over={dragging !== null && over === column.key}
-      aria-labelledby="{uid}-{column.key}"
+      aria-labelledby="{uid}-col-{c}"
     >
       <header class="head">
         {#if columnIcon}{@render columnIcon(column)}{/if}
-        <h3 id="{uid}-{column.key}" class="title">{column.title}</h3>
+        <h3 id="{uid}-col-{c}" class="title">{column.title}</h3>
         <span class="count">{formatNumber(column.items.length, locale)}</span>
         {#if columnAction}<span class="action">
             {@render columnAction(column)}
@@ -316,6 +426,7 @@
             <div
               class="card"
               class:selected={selected === itemId}
+              class:grabbed={grabbed === itemId}
               data-card={itemId}
               role="button"
               tabindex="0"
@@ -436,6 +547,11 @@
       linear-gradient(var(--mica-app-accent-soft), var(--mica-app-accent-soft)),
       var(--mica-surface);
     box-shadow: 0 0 0 1px var(--mica-app-accent);
+  }
+  /* Picked up from the keyboard with its DragHandle. */
+  .card.grabbed {
+    border-color: var(--mica-accent);
+    box-shadow: var(--mica-shadow);
   }
   /* The card's place while it is dragged: a gap that names the column. */
   .slot:global(.ghost) {

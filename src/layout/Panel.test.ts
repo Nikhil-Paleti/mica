@@ -49,3 +49,17 @@ describe("Panel", () => {
     expect(screen.getByRole("region")).toHaveClass("flush");
   });
 });
+
+describe("Panel heading level", () => {
+  it("is an h2 by default and takes headingLevel", async () => {
+    const { default: Panel } = await import("./Panel.svelte");
+    const { createRawSnippet } = await import("svelte");
+    const children = createRawSnippet(() => ({ render: () => "<p>Body</p>" }));
+    const { unmount } = render(Panel, { props: { title: "Notes", children } });
+    expect(screen.getByRole("heading", { name: "Notes", level: 2 }));
+    unmount();
+    render(Panel, { props: { title: "Notes", headingLevel: 3, children } });
+    expect(screen.getByRole("heading", { name: "Notes", level: 3 }));
+    expect(screen.getByRole("region", { name: "Notes" }));
+  });
+});

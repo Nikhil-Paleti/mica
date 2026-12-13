@@ -5,6 +5,8 @@
   interface Props {
     /** Heading text. Truncates when long; also names the panel for screen readers. */
     title?: string;
+    /** Level of the `title` heading, to fit the page's outline. Default 2 (an h2). */
+    headingLevel?: 1 | 2 | 3 | 4 | 5 | 6;
     /** Custom header content in place of `title`, e.g. an ID and a title. */
     header?: Snippet;
     /** Buttons on the right of the header. They wrap below the title rather than overlap it. */
@@ -30,6 +32,7 @@
 
   let {
     title,
+    headingLevel = 2,
     header,
     actions,
     footer,
@@ -68,7 +71,9 @@
         {#if header}
           {@render header()}
         {:else if title}
-          <h2 id={titleId} class="title">{title}</h2>
+          <svelte:element this={`h${headingLevel}`} id={titleId} class="title">
+            {title}
+          </svelte:element>
         {/if}
       </div>
       {#if actions || onclose}

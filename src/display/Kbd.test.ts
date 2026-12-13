@@ -1,4 +1,4 @@
-import { render } from "@testing-library/svelte";
+import { render, screen } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
 import Kbd from "./Kbd.svelte";
 
@@ -8,6 +8,11 @@ describe("Kbd", () => {
     const kbd = container.querySelector("kbd")!;
     expect(kbd.querySelectorAll(".cap")).toHaveLength(3);
     expect(kbd).toHaveAttribute("aria-label", "Command Shift K");
+  });
+
+  it("has an accessible name screen readers read", () => {
+    render(Kbd, { props: { keys: ["⌘", "K"] } });
+    expect(screen.getByRole("img", { name: "Command K" })).toBeTruthy();
   });
 
   it("takes a single key and a variant", () => {

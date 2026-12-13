@@ -126,7 +126,7 @@ describe("labels and locale", () => {
       },
     });
     expect(
-      screen.getByRole("img", {
+      screen.getByRole("table", {
         name: "Woche, Grenze 2.000: 1.500, 2.500 drüber",
       }),
     ).toBeTruthy();
@@ -137,10 +137,9 @@ describe("labels and locale", () => {
       locale: "de",
       labels: { none: "nichts fällig" },
     });
-    expect(screen.getByRole("img", { name: /^Sonntag: 50\s%$/ })).toBeTruthy();
-    expect(
-      screen.getByRole("img", { name: "Montag: nichts fällig" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("rowheader", { name: "Sonntag" })).toBeTruthy();
+    expect(screen.getByRole("cell", { name: /^50\s%$/ })).toBeTruthy();
+    expect(screen.getByRole("cell", { name: "nichts fällig" })).toBeTruthy();
 
     const { container } = render(BarList, {
       label: "Stunden",

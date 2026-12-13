@@ -5,12 +5,17 @@
    */
   export interface SparkbarsLabels {
     limit: (limit: string) => string;
+    /** Head of the column that names each bar in the table screen readers get. */
+    bar: string;
+    /** Head of the column of values in that table. */
+    value: string;
     /** A value past the limit. */
     over: (value: string) => string;
   }
 </script>
 
 <script lang="ts">
+  import "../utils/visually-hidden.css";
   import { colorValue } from "../foundations/color";
   import { formatNumber, withLabels } from "../utils/locale";
 
@@ -19,6 +24,11 @@
     values: number[];
     /** What the bars show, for screen readers ("Hours, last 8 weeks"). The values are read after it. */
     label: string;
+    /**
+     * A name for each bar, oldest first ("Week 1", "Mar 3"), for the table
+     * screen readers get. Default its place: 1, 2, 3.
+     */
+    names?: string[];
     /** Color of the marked bar: a label hue, a state or any CSS color. Default the accent. */
     color?: string;
     /** Which bar is marked in the color. Default the last (now). */
@@ -37,7 +47,8 @@
     locale?: string;
     /**
      * Its own words, for another language; each one left out stays English.
-     * `limit`: (limit) => "limit 5"; `over`: (value) => "7 over".
+     * `limit`: (limit) => "limit 5"; `over`: (value) => "7 over"; `bar`:
+     * "Bar" and `value`: "Value", the heads of the table's columns.
      */
     labels?: Partial<SparkbarsLabels>;
     class?: string;
@@ -46,6 +57,7 @@
   let {
     values,
     label,
+    names,
     color,
     highlight,
     tone = "gray",
@@ -66,6 +78,8 @@
       {
         limit: (limit) => `limit ${limit}`,
         over: (value) => `${value} over`,
+        bar: "Bar",
+        value: "Value",
       },
       labels,
     ),
@@ -84,24 +98,47 @@
     top > 0 ? `${(Math.max(value, 0) / top) * 100}%` : "0%";
 </script>
 
+<!--
+  Screen readers get a table of the values, named with the label and every
+  value so it reads the same inside a button or link. It is drawn with ARIA
+  table roles on spans, not a <table>, so Sparkbars stays phrasing content
+  and can sit inside a paragraph or a button.
+-->
 <span
   class="mica-sparkbars {tone} {className}"
-  role="img"
-  aria-label={spoken}
   style:--bar={colorValue(color)}
   style:--height="{height}px"
   style:--width="{barWidth}px"
 >
   {#each values as value, i (i)}
     <i
+      aria-hidden="true"
       class:marked={i === marked}
       class:over={isOver(value)}
       style:height={at(value)}
     ></i>
   {/each}
   {#if limit !== undefined && top > 0}
-    <b class="limit" style:bottom={at(limit)}></b>
+    <b class="limit" aria-hidden="true" style:bottom={at(limit)}></b>
   {/if}
+  <span class="mica-visually-hidden" role="table" aria-label={spoken}>
+    <span role="rowgroup">
+      <span role="row">
+        <span role="columnheader">{words.bar}</span>
+        <span role="columnheader">{words.value}</span>
+      </span>
+    </span>
+    <span role="rowgroup">
+      {#each values as value, i (i)}
+        <span role="row">
+          <span role="rowheader">{names?.[i] ?? String(i + 1)}</span>
+          <span role="cell">
+            {isOver(value) ? words.over(format(value)) : format(value)}
+          </span>
+        </span>
+      {/each}
+    </span>
+  </span>
 </span>
 
 <style>

@@ -6,7 +6,7 @@
   import { dateTimeFormat } from "../utils/locale";
 
   interface Props {
-    /** "HH:MM", 24-hour, or undefined. Bindable. */
+    /** "HH:MM", 24-hour, or undefined. Bindable. A malformed value shows as empty. */
     value?: string;
     /** What the time is ("Start"). Names the field; shown above with `showLabel`. */
     label: string;
@@ -85,9 +85,16 @@
   const labelShown = $derived(hideLabel === undefined ? showLabel : !hideLabel);
 
   const pad = (n: number) => String(n).padStart(2, "0");
+  /**
+   * "HH:MM" (or "HH:MM:SS") as a Time. Anything else, e.g. "", "9am" or
+   * "25:00", reads as no time, so a bad value never breaks the field.
+   */
   const toTime = (hhmm: string | undefined) => {
-    if (!hhmm) return undefined;
-    const [h, m] = hhmm.split(":").map(Number) as [number, number];
+    const match = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(hhmm?.trim() ?? "");
+    if (!match) return undefined;
+    const h = Number(match[1]);
+    const m = Number(match[2]);
+    if (h > 23 || m > 59) return undefined;
     return new Time(h, m);
   };
   const time = $derived(toTime(value));
@@ -118,7 +125,8 @@
       (event.key === "ArrowUp" || event.key === "ArrowDown")
     ) {
       event.preventDefault();
-      set(addMinutes(value ?? "09:00", event.key === "ArrowUp" ? step : -step));
+      const from = time ? `${pad(time.hour)}:${pad(time.minute)}` : "09:00";
+      set(addMinutes(from, event.key === "ArrowUp" ? step : -step));
       return;
     }
     handler?.(event);

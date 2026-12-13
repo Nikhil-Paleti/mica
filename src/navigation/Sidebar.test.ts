@@ -4,11 +4,27 @@ import { describe, expect, it, vi } from "vitest";
 import SidebarHarness from "./fixtures/SidebarHarness.svelte";
 
 describe("Sidebar", () => {
-  it("is a landmark with named nav sections", () => {
+  it("is a landmark holding one nav, with its sections as named groups", () => {
     render(SidebarHarness);
-    expect(screen.getByRole("complementary", { name: "Sidebar" }));
-    expect(screen.getByRole("navigation", { name: "Views" }));
-    expect(screen.getByRole("navigation", { name: "Projects" }));
+    const aside = screen.getByRole("complementary", { name: "Sidebar" });
+    const nav = screen.getByRole("navigation", { name: "Sidebar" });
+    expect(aside).toContainElement(nav);
+    expect(screen.getAllByRole("navigation")).toHaveLength(1);
+    expect(nav).toContainElement(screen.getByRole("group", { name: "Views" }));
+    expect(nav).toContainElement(
+      screen.getByRole("group", { name: "Projects" }),
+    );
+  });
+
+  it("is a nav landmark of its own outside a Sidebar", async () => {
+    const { default: NavSection } = await import("./NavSection.svelte");
+    const { createRawSnippet } = await import("svelte");
+    const children = createRawSnippet(() => ({
+      render: () => "<li>Home</li>",
+    }));
+    render(NavSection, { props: { title: "Pages", children } });
+    expect(screen.getByRole("navigation", { name: "Pages" }));
+    expect(screen.queryByRole("group")).toBeNull();
   });
 
   it("marks the active item and shows counts above zero", () => {
@@ -48,5 +64,23 @@ describe("Sidebar", () => {
     await user.keyboard("{Escape}");
     expect(screen.getByText("open false")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Menu" })).toHaveFocus();
+  });
+
+  it("as an open overlay keeps Tab inside and gives focus back on close", async () => {
+    render(SidebarHarness, { props: { overlay: true } });
+    const user = userEvent.setup();
+    const menu = screen.getByRole("button", { name: "Menu" });
+    await user.click(menu);
+    const first = screen.getByRole("button", { name: /All tasks/ });
+    const last = screen.getByRole("link", { name: /slate v1/ });
+    await user.tab();
+    expect(first).toHaveFocus();
+    last.focus();
+    await user.tab();
+    expect(first).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(last).toHaveFocus();
+    await user.keyboard("{Escape}");
+    expect(menu).toHaveFocus();
   });
 });

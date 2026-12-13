@@ -1,12 +1,24 @@
+<script lang="ts" module>
+  /** The words a ProgressRing says of its own. Pass any of them in `labels`. */
+  export interface ProgressRingLabels {
+    /**
+     * The value, read after the label when the ring is a button, given the
+     * value and the max as `locale` writes them.
+     */
+    value: (value: string, max: string) => string;
+  }
+</script>
+
 <script lang="ts">
   import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
   import { colorShades } from "../foundations/color";
+  import { formatNumber, withLabels } from "../utils/locale";
 
   interface Props {
     value: number;
     max?: number;
-    /** For screen readers. Without it the ring is decoration (aria-hidden). When the ring is pressable this names the button. */
+    /** For screen readers. Without it the ring is decoration (aria-hidden). When the ring is pressable this names the button, followed by the value ("Read, 2 of 4"). */
     label?: string;
     /** Ring color: a label hue name, a token, or any CSS color. Default accent. */
     color?: string;
@@ -38,6 +50,13 @@
     toggle?: boolean;
     /** Drawn in the middle of the ring, e.g. an icon, a count or an emoji. */
     children?: Snippet;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `value`: (value, max) => "2 of 4".
+     */
+    labels?: Partial<ProgressRingLabels>;
+    /** Language the value is written in when the ring is a button ("de"). */
+    locale?: string;
     class?: string;
   }
 
@@ -56,6 +75,8 @@
     doneStyle = "ring",
     toggle = false,
     children,
+    labels,
+    locale,
     class: className = "",
   }: Props = $props();
 
@@ -71,6 +92,21 @@
   const pressable = $derived(!!(onpress || onlongpress));
   const full = $derived(max > 0 && clamped >= max);
   const ticked = $derived(doneStyle === "tick" && full);
+
+  const words = $derived(
+    withLabels<ProgressRingLabels>(
+      { value: (value, max) => `${value} of ${max}` },
+      labels,
+    ),
+  );
+  /** A button has no value of its own, so its name carries it: "Read, 2 of 4". */
+  const buttonName = $derived.by(() => {
+    const text = words.value(
+      formatNumber(clamped, locale),
+      formatNumber(max, locale),
+    );
+    return label ? `${label}, ${text}` : text;
+  });
 
   /** Counts each time the ring becomes full after it first showed, to replay the pop. */
   let pops = $state(0);
@@ -212,7 +248,7 @@
     style:--on={on}
     style:--size="{size}px"
     style:--hold="{holdMs}ms"
-    aria-label={label}
+    aria-label={buttonName}
     aria-pressed={toggle ? full : undefined}
     aria-describedby={longPressLabel ? `${id}-long` : undefined}
     aria-keyshortcuts={onlongpress ? "Shift+Enter" : undefined}

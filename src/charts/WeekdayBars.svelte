@@ -3,10 +3,15 @@
   export interface WeekdayBarsLabels {
     /** A day with no value (null). */
     none: string;
+    /** Head of the column of days in the table screen readers get. */
+    day: string;
+    /** Head of the column of values in that table. */
+    value: string;
   }
 </script>
 
 <script lang="ts">
+  import "../utils/visually-hidden.css";
   import { colorValue } from "../foundations/color";
   import { formatNumber, withLabels } from "../utils/locale";
 
@@ -30,7 +35,8 @@
     locale?: string;
     /**
      * Its own words, for another language; each one left out stays English.
-     * `none`: "nothing due".
+     * `none`: "nothing due"; `day`: "Day" and `value`: "Value", the heads
+     * of the columns of the table screen readers get.
      */
     labels?: Partial<WeekdayBarsLabels>;
     class?: string;
@@ -59,7 +65,12 @@
               maximumFractionDigits: 0,
             })),
   );
-  const words = $derived(withLabels({ none: "nothing due" }, labels));
+  const words = $derived(
+    withLabels<WeekdayBarsLabels>(
+      { none: "nothing due", day: "Day", value: "Value" },
+      labels,
+    ),
+  );
 
   // Jan 4 2026 was a Sunday: day k of the week is Jan 4 + k.
   const dayName = (index: number, style: "short" | "long") =>
@@ -83,26 +94,39 @@
   );
 </script>
 
+<!-- Screen readers get a table of the days and their values; the bars are
+     drawn for the eye only. -->
 <div
   class="mica-weekday-bars {className}"
-  role="group"
-  aria-label={label}
   style:--bar={colorValue(color)}
   style:--height="{height}px"
 >
   {#each bars as bar (bar.index)}
-    <div
-      class="day"
-      role="img"
-      aria-label="{bar.long}: {bar.value === null ? words.none : bar.text}"
-    >
-      <span class="value" aria-hidden="true">{bar.text}</span>
-      <span class="track" aria-hidden="true">
+    <div class="day" aria-hidden="true">
+      <span class="value">{bar.text}</span>
+      <span class="track">
         <span class="fill" style:height="{(bar.value ?? 0) * 100}%"></span>
       </span>
-      <span class="name" aria-hidden="true">{bar.short}</span>
+      <span class="name">{bar.short}</span>
     </div>
   {/each}
+  <table class="mica-visually-hidden">
+    <caption>{label}</caption>
+    <thead>
+      <tr>
+        <th scope="col">{words.day}</th>
+        <th scope="col">{words.value}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {#each bars as bar (bar.index)}
+        <tr>
+          <th scope="row">{bar.long}</th>
+          <td>{bar.value === null ? words.none : bar.text}</td>
+        </tr>
+      {/each}
+    </tbody>
+  </table>
 </div>
 
 <style>
