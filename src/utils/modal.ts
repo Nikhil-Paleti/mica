@@ -7,6 +7,10 @@
 // its own, and stops keys there that came from inside an open modal. The
 // app root has already seen them by then; listeners on document and window
 // that the app added later have not.
+//
+// It stays at import, not on first use: added later, it would run after the
+// app's own document listeners and stop nothing. On the server there is no
+// document, so importing this does nothing there.
 
 /** Attribute that marks an element whose keys stay away from app shortcuts. */
 export const MODAL_ATTR = "data-mica-modal";

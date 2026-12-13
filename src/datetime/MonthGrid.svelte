@@ -44,7 +44,7 @@
     day: (date: string) => DayLevel | DayWord;
     /** Any day in the month shown, "YYYY-MM-DD". Bindable; the arrows change it. Default: today. */
     month?: string;
-    /** Today, "YYYY-MM-DD". Default: the real today. */
+    /** Today, "YYYY-MM-DD". Default: the real today. Pass it when rendering on the server, where the clock and time zone are the server's. */
     today?: string;
     /** Days after this are faded and can't be pressed. Default: today. Pass "" for no limit. */
     max?: string;

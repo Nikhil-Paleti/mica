@@ -26,7 +26,7 @@
      * "off") still work until 0.14.
      */
     day: (date: string) => DayLevel | DayWord;
-    /** The last day, "YYYY-MM-DD". Default: today. */
+    /** The last day, "YYYY-MM-DD". Default: today. Pass it when rendering on the server, where the clock and time zone are the server's. */
     today?: string;
     /** Number of weeks. Left out, the strip takes the width it is given and fits as many weeks as it can, up to `maxWeeks`. */
     weeks?: number;

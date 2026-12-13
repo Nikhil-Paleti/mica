@@ -34,7 +34,7 @@
      * "off") still work until 0.14.
      */
     day: (date: string) => DayLevel | DayWord;
-    /** The last day drawn, "YYYY-MM-DD". Default: today. */
+    /** The last day drawn, "YYYY-MM-DD". Default: today. Pass it when rendering on the server, where the clock and time zone are the server's. */
     today?: string;
     /** Number of week columns. */
     weeks?: number;
