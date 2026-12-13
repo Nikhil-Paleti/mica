@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Icon from "./Icon.svelte";
+  import Icon from "../lib/Icon.svelte";
 
   interface Props {
     /** How many new items wait above. Nothing shows at 0. */

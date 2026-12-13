@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tick } from "svelte";
-  import Badge, { type BadgeColor } from "../lib/Badge.svelte";
+  import Badge, { type BadgeColor } from "../display/Badge.svelte";
 
   interface Props {
     /** Visible label above the field. Also names it and its list for screen readers. */

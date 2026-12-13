@@ -32,7 +32,7 @@ export {
 } from "./utils/marks";
 export { default as Field, type FieldControl } from "./inputs/Field.svelte";
 export { default as Dialog } from "./overlays/Dialog.svelte";
-export { default as Kbd } from "./lib/Kbd.svelte";
+export { default as Kbd } from "./display/Kbd.svelte";
 export {
   default as Popover,
   type PopoverTriggerProps,
@@ -71,7 +71,7 @@ export {
   type LabelHue,
   type StateTone,
 } from "./foundations/color";
-export { default as Badge, type BadgeColor } from "./lib/Badge.svelte";
+export { default as Badge, type BadgeColor } from "./display/Badge.svelte";
 export { default as ProgressBar } from "./lib/ProgressBar.svelte";
 export { default as ProgressRing } from "./lib/ProgressRing.svelte";
 export { default as Checkbox } from "./inputs/Checkbox.svelte";
@@ -95,13 +95,13 @@ export {
   priorityNames,
   type Priority,
 } from "./lib/PriorityIcon.svelte";
-export { default as EmptyState } from "./lib/EmptyState.svelte";
+export { default as EmptyState } from "./feedback/EmptyState.svelte";
 export {
   default as StatusDot,
   dotStates,
   type DotState,
-} from "./lib/StatusDot.svelte";
-export { default as Stat } from "./lib/Stat.svelte";
+} from "./display/StatusDot.svelte";
+export { default as Stat } from "./display/Stat.svelte";
 export { default as PageHeader, type Crumb } from "./layout/PageHeader.svelte";
 export { default as Subhead } from "./layout/Subhead.svelte";
 export { default as Sidebar } from "./navigation/Sidebar.svelte";
@@ -126,10 +126,10 @@ export {
   type Toast,
   type ToastAction,
   type ToastOptions,
-} from "./lib/toast.svelte";
-export { default as Toaster } from "./lib/Toaster.svelte";
+} from "./feedback/toast.svelte";
+export { default as Toaster } from "./feedback/Toaster.svelte";
 export { match, rank, type Match } from "./utils/match";
-export { default as Highlight } from "./lib/Highlight.svelte";
+export { default as Highlight } from "./display/Highlight.svelte";
 export {
   default as Combobox,
   type ComboboxOption,
@@ -162,10 +162,10 @@ export {
 export {
   default as MediaThumbnail,
   formatLength,
-} from "./lib/MediaThumbnail.svelte";
-export { default as NewItemsPill } from "./lib/NewItemsPill.svelte";
-export { default as Skeleton } from "./lib/Skeleton.svelte";
-export { default as SkeletonRows } from "./lib/SkeletonRows.svelte";
+} from "./display/MediaThumbnail.svelte";
+export { default as NewItemsPill } from "./feedback/NewItemsPill.svelte";
+export { default as Skeleton } from "./feedback/Skeleton.svelte";
+export { default as SkeletonRows } from "./feedback/SkeletonRows.svelte";
 export { default as RelativeTime } from "./datetime/RelativeTime.svelte";
 export {
   formatInstant,
