@@ -1,5 +1,22 @@
+<script lang="ts" module>
+  /** The words a DurationPicker shows of its own. Pass any of them in `labels`. */
+  export interface DurationPickerLabels {
+    /** Names the preset buttons for screen readers. */
+    presets: string;
+    /** Names the typed field for screen readers. */
+    typed: string;
+    /** The error for text it can't read, given lengths to try ("45m"). */
+    unreadable: (examples: string[]) => string;
+    /** Unit letters in written lengths. */
+    day: string;
+    hour: string;
+    minute: string;
+  }
+</script>
+
 <script lang="ts">
   import { formatDuration, parseDuration } from "../utils/duration";
+  import { withLabels } from "../utils/locale";
   import Field from "../inputs/Field.svelte";
   import TextField from "../inputs/TextField.svelte";
   import ToggleGroup from "../inputs/ToggleGroup.svelte";
@@ -16,7 +33,14 @@
      * Default 480 (8 hours). 0 turns days off.
      */
     dayMinutes?: number;
-    /** Names the typed field for screen readers. */
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `presets`: "Presets"; `typed`: "Other length"; `unreadable`: (examples)
+     * => "Couldn't read that. Try 45m, 1h 30m or 1d."; units `day`: "d",
+     * `hour`: "h", `minute`: "m" (typed lengths are read in either).
+     */
+    labels?: Partial<DurationPickerLabels>;
+    /** @deprecated Use `labels.typed`; `typedLabel` goes in 0.14. */
     typedLabel?: string;
     placeholder?: string;
     /** Help under the picker. */
@@ -35,7 +59,8 @@
     label,
     presets,
     dayMinutes = 480,
-    typedLabel = "Other length",
+    labels,
+    typedLabel,
     placeholder = "e.g. 1h 30m",
     description,
     error,
@@ -45,7 +70,25 @@
     class: className = "",
   }: Props = $props();
 
-  const options = $derived({ dayMinutes: dayMinutes || undefined });
+  /** `labels` is the newer prop, so its words win over `typedLabel`. */
+  const words = $derived(
+    withLabels<DurationPickerLabels>(
+      {
+        presets: "Presets",
+        typed: typedLabel ?? "Other length",
+        unreadable: (examples) =>
+          `Couldn't read that. Try ${examples.slice(0, 2).join(", ")}${examples[2] ? ` or ${examples[2]}` : ""}.`,
+        day: "d",
+        hour: "h",
+        minute: "m",
+      },
+      labels,
+    ),
+  );
+  const options = $derived({
+    dayMinutes: dayMinutes || undefined,
+    units: { day: words.day, hour: words.hour, minute: words.minute },
+  });
   const lengths = $derived(
     presets ?? [15, 30, 60, 120, 240, ...(dayMinutes ? [dayMinutes] : [])],
   );
@@ -95,7 +138,11 @@
   {description}
   error={error ??
     (unreadable
-      ? `Couldn't read that. Try 45m, 1h 30m${dayMinutes ? " or 1d" : ""}.`
+      ? words.unreadable(
+          [45, 90, ...(dayMinutes ? [dayMinutes] : [])].map((minutes) =>
+            formatDuration(minutes, options),
+          ),
+        )
       : undefined)}
   class="mica-duration-picker {className}"
 >
@@ -103,7 +150,7 @@
     <div class="row">
       <ToggleGroup
         {items}
-        label="Presets"
+        label={words.presets}
         value={value === undefined ? "" : String(value)}
         onchange={(next) => {
           if (typeof next === "string" && next) set(Number(next));
@@ -112,7 +159,7 @@
         {disabled}
       />
       <TextField
-        label={typedLabel}
+        label={words.typed}
         hideLabel
         bind:value={text}
         {placeholder}

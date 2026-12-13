@@ -4,6 +4,7 @@
 // its days out its own way on top. Only the types are exported from mica.
 
 import { addDays, fromISODate } from "../utils/dates";
+import { formatNumber } from "../utils/locale";
 
 /**
  * How much happened on a day: a number from 0 (nothing) to 1 (all of it),
@@ -78,20 +79,57 @@ export function cellOf(level: DayLevel): { kind: DayWord; level?: number } {
   return kind === "some" ? { kind, level: level as number } : { kind };
 }
 
-/** Neutral words for a level. */
-export function levelText(level: DayLevel): string {
-  if (level === null) return "not counted";
-  if (level === "rest") return "rest";
-  if (level <= 0) return "nothing";
-  if (level >= 1) return "full";
-  return `${Math.round(level * 100)}%`;
+/**
+ * The words YearGrid, HistoryStrip and MonthGrid say about a day, in a
+ * day's default name ("Today, Mon, Dec 7: 50%"). Pass any in `labels`.
+ */
+export interface DayLabels {
+  /** Today's name, from its date ("Mon, Dec 7"). */
+  today: (date: string) => string;
+  /** A day at level 0. */
+  nothing: string;
+  /** A day at level 1. */
+  full: string;
+  /** A "rest" day. */
+  rest: string;
+  /** A day that doesn't count (null). */
+  notCounted: string;
+}
+
+/** The English words for a day. */
+export const dayLabels: DayLabels = {
+  today: (date) => `Today, ${date}`,
+  nothing: "nothing",
+  full: "full",
+  rest: "rest",
+  notCounted: "not counted",
+};
+
+/** Neutral words for a level; a part is a percent, in `locale` if given. */
+export function levelText(
+  level: DayLevel,
+  labels: DayLabels = dayLabels,
+  locale?: string,
+): string {
+  if (level === null) return labels.notCounted;
+  if (level === "rest") return labels.rest;
+  if (level <= 0) return labels.nothing;
+  if (level >= 1) return labels.full;
+  return locale === undefined
+    ? `${Math.round(level * 100)}%`
+    : formatNumber(level, locale, {
+        style: "percent",
+        maximumFractionDigits: 0,
+      });
 }
 
 export interface NameOptions {
   locale?: string;
+  /** The day words, English by default. */
+  labels?: DayLabels;
   /** Write the year ("Mon, Dec 7, 2026"). */
   year?: boolean;
-  /** Start today's name with "Today, ". */
+  /** Name today with `labels.today` ("Today, Mon, Dec 7"). */
   sayToday?: boolean;
   /** The app's own words for a day. */
   describeDay?: (day: GridDay) => string;
@@ -121,9 +159,12 @@ export function dayName(
     day: "numeric",
     ...(options.year ? { year: "numeric" } : {}),
   });
-  const words = isWord(given) ? WORD_TEXT[given] : levelText(level);
-  const lead = options.sayToday && date === today ? "Today, " : "";
-  return `${lead}${when}: ${words}`;
+  const labels = options.labels ?? dayLabels;
+  const words = isWord(given)
+    ? WORD_TEXT[given]
+    : levelText(level, labels, options.locale);
+  const named = options.sayToday && date === today ? labels.today(when) : when;
+  return `${named}: ${words}`;
 }
 
 /** The first day of the week `weeks - 1` weeks before the one `last` is in. */

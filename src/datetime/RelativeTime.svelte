@@ -30,7 +30,10 @@
     value: Instant;
     /** The time to count from. Leave it out to follow the clock, updated every 30 seconds. */
     now?: Instant;
-    /** Locale for dates past a week and for the full date. */
+    /**
+     * Language for the time ("de": "vor 5 m"), dates past a week and the full
+     * date. Left out, it says "5m ago" and writes dates the browser's way.
+     */
     locale?: string;
     class?: string;
   }

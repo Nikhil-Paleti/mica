@@ -1,6 +1,8 @@
 // Plain calendar dates as "YYYY-MM-DD" strings and times as "HH:MM",
 // in local time. No time zones: a due date is a day, not an instant.
 
+import { dateTimeFormat } from "./locale";
+
 const pad = (n: number) => String(n).padStart(2, "0");
 
 export function toISODate(date: Date): string {
@@ -88,9 +90,23 @@ export function parseTime(text: string): string | null {
   return `${pad(hour)}:${pad(minute)}`;
 }
 
-/** "9:30 AM" or "09:30". */
-export function formatTime(hhmm: string, hour12 = true): string {
+/**
+ * "9:30 AM" or "09:30". With a locale, written its way on the same clock
+ * (German, for one, writes "9:30 PM" with `hour12` and "21:30" without).
+ */
+export function formatTime(
+  hhmm: string,
+  hour12 = true,
+  locale?: string,
+): string {
   const [h, m] = hhmm.split(":").map(Number) as [number, number];
+  if (locale !== undefined) {
+    return dateTimeFormat(locale, {
+      hour: hour12 ? "numeric" : "2-digit",
+      minute: "2-digit",
+      hourCycle: hour12 ? "h12" : "h23",
+    }).format(new Date(2000, 0, 1, h, m));
+  }
   if (!hour12) return `${pad(h)}:${pad(m)}`;
   return `${h % 12 || 12}:${pad(m)} ${h < 12 ? "AM" : "PM"}`;
 }

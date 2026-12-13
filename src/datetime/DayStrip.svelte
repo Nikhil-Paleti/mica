@@ -5,6 +5,18 @@
     color?: string;
     done: boolean;
   }
+
+  /** The words a DayStrip shows and says of its own. Pass any of them in `labels`. */
+  export interface DayStripLabels {
+    /** Over today's number, in place of its weekday letter. */
+    today: string;
+    /** Today's name, from its date ("Mon, Dec 7"). */
+    todayName: (date: string) => string;
+    /** How much of a day's marks are done. */
+    done: (done: number, total: number) => string;
+    previousWeek: string;
+    nextWeek: string;
+  }
 </script>
 
 <script lang="ts">
@@ -12,6 +24,7 @@
   import { colorValue } from "../foundations/color";
   import { addDays, fromISODate, toISODate } from "../utils/dates";
   import Icon from "../icons/Icon.svelte";
+  import { formatNumber, withLabels } from "../utils/locale";
 
   interface Props {
     /** Name of the strip, for screen readers ("Day"). */
@@ -29,7 +42,15 @@
     /** Each day's name for screen readers. Default: "Mon, Dec 7, 2 of 3 done". */
     describe?: (date: string, marks: DayMark[]) => string;
     onchange?: (date: string) => void;
+    /** Language for month and weekday names and numbers ("de"). Default the browser's. */
     locale?: string;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `today`: "Today"; `todayName`: (date) => `Today, ${date}`; `done`:
+     * (done, total) => `${done} of ${total} done`; `previousWeek`: "Previous
+     * week"; `nextWeek`: "Next week".
+     */
+    labels?: Partial<DayStripLabels>;
     class?: string;
   }
 
@@ -43,8 +64,23 @@
     describe,
     onchange,
     locale,
+    labels,
     class: className = "",
   }: Props = $props();
+
+  const words = $derived(
+    withLabels<DayStripLabels>(
+      {
+        today: "Today",
+        todayName: (date) => `Today, ${date}`,
+        done: (done, total) =>
+          `${formatNumber(done, locale)} of ${formatNumber(total, locale)} done`,
+        previousWeek: "Previous week",
+        nextWeek: "Next week",
+      },
+      labels,
+    ),
+  );
 
   const chosen = $derived(value ?? today);
   const limit = $derived(max === undefined ? today : max || undefined);
@@ -85,8 +121,8 @@
       day: "numeric",
     });
     const done = list.filter((m) => m.done).length;
-    const parts = [date === today ? `Today, ${when}` : when];
-    if (list.length) parts.push(`${done} of ${list.length} done`);
+    const parts = [date === today ? words.todayName(when) : when];
+    if (list.length) parts.push(words.done(done, list.length));
     return parts.join(", ");
   }
 
@@ -132,7 +168,7 @@
     <Button
       variant="ghost"
       size="sm"
-      label="Previous week"
+      label={words.previousWeek}
       onclick={() => (shown = addDays(first, -7))}
     >
       {#snippet icon()}<Icon name="chevron-left" />{/snippet}
@@ -140,7 +176,7 @@
     <Button
       variant="ghost"
       size="sm"
-      label="Next week"
+      label={words.nextWeek}
       disabled={!canNext}
       onclick={() => (shown = addDays(first, 7))}
     >
@@ -166,7 +202,7 @@
       >
         <span class="weekday" aria-hidden="true">
           {date === today
-            ? "Today"
+            ? words.today
             : d.toLocaleDateString(locale, { weekday: "narrow" })}
         </span>
         <span class="disc" aria-hidden="true">
