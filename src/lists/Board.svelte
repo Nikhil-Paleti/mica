@@ -13,6 +13,7 @@
 </script>
 
 <script lang="ts" generics="T">
+  import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
   import Sortable from "sortablejs";
 
@@ -295,11 +296,11 @@
       </ul>
     </section>
   {/each}
-  <p id="{uid}-how" class="sr">
+  <p id="{uid}-how" class="mica-visually-hidden">
     Enter opens. Arrow keys move between cards. Shift and an arrow key moves the
     card.
   </p>
-  <p class="sr" aria-live="polite">{said}</p>
+  <p class="mica-visually-hidden" aria-live="polite">{said}</p>
 </div>
 
 <style>
@@ -435,14 +436,5 @@
     padding: var(--mica-space-4) 0;
     color: var(--mica-text-3);
     font: var(--mica-type-small);
-  }
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
   }
 </style>

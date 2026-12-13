@@ -2,6 +2,7 @@
   import { Collapsible } from "bits-ui";
   import type { Snippet } from "svelte";
   import { slide } from "svelte/transition";
+  import Icon from "../icons/Icon.svelte";
 
   interface Props {
     /** The group's name: "In progress", "Today". */
@@ -61,20 +62,7 @@
           <Collapsible.Trigger>
             {#snippet child({ props })}
               <button {...props} class="toggle">
-                <svg
-                  class="chevron"
-                  width="12"
-                  height="12"
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="m3 4.5 3 3 3-3" />
-                </svg>
+                <Icon name="chevron-down" size={12} class="chevron" />
                 {@render heading()}
               </button>
             {/snippet}
@@ -139,12 +127,11 @@
     outline: var(--mica-focus-outline);
     outline-offset: 0;
   }
-  .chevron {
-    flex: none;
+  .toggle :global(.chevron) {
     color: var(--mica-text-3);
     transition: transform var(--mica-duration-fast) var(--mica-ease);
   }
-  [aria-expanded="false"] .chevron {
+  .toggle[aria-expanded="false"] :global(.chevron) {
     transform: rotate(-90deg);
   }
   .icon {

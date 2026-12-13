@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/visually-hidden.css";
   import { RadioGroup } from "bits-ui";
 
   interface Props {
@@ -44,7 +45,11 @@
 </script>
 
 <div class="mica-radio-group radio-group {orientation} {className}">
-  <span id="{uid}-label" class="group-label" class:hidden={hideLabel}>
+  <span
+    id="{uid}-label"
+    class="group-label"
+    class:mica-visually-hidden={hideLabel}
+  >
     {label}
   </span>
   <RadioGroup.Root
@@ -108,14 +113,6 @@
   .group-label {
     color: var(--mica-text);
     font: var(--mica-type-label);
-  }
-  .hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   .options {
     display: grid;

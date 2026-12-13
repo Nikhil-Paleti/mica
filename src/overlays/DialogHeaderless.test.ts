@@ -20,7 +20,7 @@ describe("Dialog headerless", () => {
     });
     const dialog = screen.getByRole("dialog", { name: "New task" });
     expect(dialog).toHaveClass("headerless", "top");
-    expect(dialog.querySelector("header")).toHaveClass("sr");
+    expect(dialog.querySelector("header")).toHaveClass("mica-visually-hidden");
     expect(screen.queryByRole("button", { name: "Close" })).toBeNull();
     const field = screen.getByRole("textbox", { name: "Task title" });
     await waitFor(() => expect(field).toHaveFocus());

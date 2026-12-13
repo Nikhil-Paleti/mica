@@ -51,6 +51,7 @@
   import type { Snippet } from "svelte";
   import { themeHere } from "../utils/floating";
   import Kbd from "../display/Kbd.svelte";
+  import Icon from "../icons/Icon.svelte";
 
   interface Props {
     items: MenuItem[];
@@ -241,7 +242,7 @@
       {#if checked && radio}
         <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" /></svg>
       {:else if checked}
-        <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>
+        <Icon name="check" />
       {/if}
     </span>
   {/if}
@@ -469,13 +470,6 @@
   .check svg {
     width: 100%;
     height: 100%;
-  }
-  .check path {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
   .check circle {
     fill: currentColor;

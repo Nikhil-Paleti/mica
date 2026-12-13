@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../utils/visually-hidden.css";
   import Skeleton from "./Skeleton.svelte";
 
   interface Props {
@@ -32,7 +33,7 @@
 </script>
 
 <div class="mica-skeleton-rows {size} {className}" role="status">
-  <span class="label">{label}</span>
+  <span class="mica-visually-hidden">{label}</span>
   {#each { length: count }, i (i)}
     <div class="row" aria-hidden="true">
       {#if leading === "icon"}
@@ -83,13 +84,5 @@
   }
   .row :global(.end) {
     font: var(--mica-type-small);
-  }
-  .label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 </style>

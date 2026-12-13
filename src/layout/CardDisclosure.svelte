@@ -2,6 +2,7 @@
   import { Collapsible } from "bits-ui";
   import type { Snippet } from "svelte";
   import ProgressCount from "../charts/ProgressCount.svelte";
+  import Icon from "../icons/Icon.svelte";
 
   interface Props {
     /** How many sub-items are done. */
@@ -40,14 +41,11 @@
             aria-label="{label}: {done} of {total} done"
           >
             <ProgressCount {done} {total} {label} format="long" width="fill" />
-            <svg
-              class="chevron"
-              class:open
-              viewBox="0 0 16 16"
-              aria-hidden="true"
-            >
-              <path d="M6 4l4 4-4 4" />
-            </svg>
+            <Icon
+              name="chevron-right"
+              size="sm"
+              class={open ? "chevron open" : "chevron"}
+            />
           </button>
         {/snippet}
       </Collapsible.Trigger>
@@ -95,18 +93,11 @@
   button.bar:hover {
     background: var(--mica-hover);
   }
-  .chevron {
-    flex: none;
-    width: var(--mica-icon-sm);
-    height: var(--mica-icon-sm);
-    fill: none;
-    stroke: var(--mica-text-3);
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: var(--mica-icon-stroke);
+  .bar :global(.chevron) {
+    color: var(--mica-text-3);
     transition: transform var(--mica-duration-base) var(--mica-ease);
   }
-  .chevron.open {
+  .bar :global(.chevron.open) {
     transform: rotate(90deg);
   }
   .items {

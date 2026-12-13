@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
 
   interface Props {
@@ -56,7 +57,7 @@
         class:bad={good === false}
       >
         {#if trend}<span aria-hidden="true">{arrows[trend]}</span><span
-            class="hidden"
+            class="mica-visually-hidden"
           >
             {words[trend]}
           </span>{/if}
@@ -125,13 +126,5 @@
   .detail {
     font: var(--mica-type-caption);
     color: var(--mica-text-3);
-  }
-  .hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 </style>

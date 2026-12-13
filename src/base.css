@@ -5,6 +5,8 @@
  */
 
 @import "./fonts.css";
+/* .mica-visually-hidden: hides text on screen, keeps it for screen readers. */
+@import "./utils/visually-hidden.css";
 
 *,
 *::before,

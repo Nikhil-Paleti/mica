@@ -9,6 +9,7 @@
 
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import Icon from "../icons/Icon.svelte";
 
   interface Props {
     /** The page's name. Truncates before anything overlaps. */
@@ -57,19 +58,7 @@
                 {:else}
                   <span>{crumb.label}</span>
                 {/if}
-                <svg
-                  class="sep"
-                  width="12"
-                  height="12"
-                  viewBox="0 0 12 12"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="1.5"
-                  stroke-linecap="round"
-                  aria-hidden="true"
-                >
-                  <path d="m4.5 2.5 3 3.5-3 3.5" />
-                </svg>
+                <Icon name="chevron-right" size="sm" class="sep" />
               </li>
             {/each}
             <li aria-current="page" class="current">
@@ -162,8 +151,7 @@
   li:first-child :is(a, button, span:not(.icon)) {
     margin-left: calc(-1 * var(--mica-space-1));
   }
-  .sep {
-    flex: none;
+  li :global(.sep) {
     color: var(--mica-text-3);
   }
   .current {

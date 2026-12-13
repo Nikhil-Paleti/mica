@@ -11,6 +11,7 @@
   import { Accordion } from "bits-ui";
   import type { Snippet } from "svelte";
   import { slide } from "svelte/transition";
+  import Icon from "../icons/Icon.svelte";
 
   interface Props {
     items: AccordionItem[];
@@ -57,13 +58,7 @@
                   {#snippet child({ props })}
                     <button {...props} class="trigger">
                       <span class="title">{item.title}</span>
-                      <svg
-                        class="chevron"
-                        viewBox="0 0 16 16"
-                        aria-hidden="true"
-                      >
-                        <path d="M4 6l4 4 4-4" />
-                      </svg>
+                      <Icon name="chevron-down" class="chevron" />
                     </button>
                   {/snippet}
                 </Accordion.Trigger>
@@ -155,21 +150,11 @@
     color: var(--mica-text-disabled);
     cursor: not-allowed;
   }
-  .chevron {
-    flex: none;
-    width: 16px;
-    height: 16px;
+  .trigger :global(.chevron) {
     color: var(--mica-text-3);
     transition: transform var(--mica-duration-base) var(--mica-ease);
   }
-  .chevron path {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-  .trigger[data-state="open"] .chevron {
+  .trigger[data-state="open"] :global(.chevron) {
     transform: rotate(180deg);
   }
   .content {

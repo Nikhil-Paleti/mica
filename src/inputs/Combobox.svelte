@@ -15,6 +15,7 @@
   import type { Snippet } from "svelte";
   import { themeHere } from "../utils/floating";
   import Highlight from "../display/Highlight.svelte";
+  import Icon from "../icons/Icon.svelte";
   import { rank } from "../utils/match";
 
   interface Props {
@@ -177,20 +178,7 @@
         />
       {/snippet}
     </Combobox.Input>
-    <svg
-      class="chevron"
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <path d="m6 9 6 6 6-6" />
-    </svg>
+    <Icon name="chevron-down" size="sm" class="chevron" />
   </div>
   <Combobox.Portal>
     <Combobox.Content
@@ -226,13 +214,7 @@
                             <span class="hint">{option.hint}</span>
                           {/if}
                           {#if isSelected}
-                            <svg
-                              class="check"
-                              viewBox="0 0 16 16"
-                              aria-hidden="true"
-                            >
-                              <path d="M3.5 8.5l3 3 6-7" />
-                            </svg>
+                            <Icon name="check" class="check" />
                           {/if}
                         </div>
                       {/snippet}
@@ -337,8 +319,7 @@
   input:disabled {
     cursor: not-allowed;
   }
-  .chevron {
-    flex: none;
+  .combobox :global(.chevron) {
     color: var(--mica-text-3);
     pointer-events: none;
   }
@@ -401,16 +382,6 @@
     flex: none;
     color: var(--mica-text-3);
     font-size: var(--mica-font-size-xs);
-  }
-  .check {
-    flex: none;
-    width: 16px;
-    height: 16px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-linejoin: round;
   }
   .empty {
     padding: 10px var(--mica-space-3);

@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/visually-hidden.css";
   import Tooltip, {
     type TooltipTriggerProps,
   } from "../overlays/Tooltip.svelte";
@@ -71,7 +72,11 @@
       data-cut={cut || undefined}
     >
       <i class="dot" aria-hidden="true"></i>
-      <span class="text" class:hidden={hideLabel} bind:this={text}>
+      <span
+        class="text"
+        class:mica-visually-hidden={hideLabel}
+        bind:this={text}
+      >
         {label}
       </span>
     </span>
@@ -143,11 +148,5 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .text.hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    clip-path: inset(50%);
   }
 </style>

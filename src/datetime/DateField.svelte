@@ -7,6 +7,7 @@
   import { Calendar, Popover } from "bits-ui";
   import { tick } from "svelte";
   import Field from "../inputs/Field.svelte";
+  import Icon from "../icons/Icon.svelte";
   import { themeHere } from "../utils/floating";
   import { addDays, formatDate, fromISODate, toISODate } from "../utils/dates";
 
@@ -168,22 +169,6 @@
   </button>
 {/snippet}
 
-{#snippet chevron(path: string)}
-  <svg
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
-  >
-    <path d={path} />
-  </svg>
-{/snippet}
-
 <Popover.Root bind:open>
   <Popover.Trigger {disabled}>
     {#snippet child({ props })}
@@ -268,7 +253,7 @@
                             class="nav"
                             aria-label="Previous month"
                           >
-                            {@render chevron("m15 6-6 6 6 6")}
+                            <Icon name="chevron-left" size="sm" />
                           </button>
                         {/snippet}
                       </Calendar.PrevButton>
@@ -279,7 +264,7 @@
                             class="nav"
                             aria-label="Next month"
                           >
-                            {@render chevron("m9 6 6 6-6 6")}
+                            <Icon name="chevron-right" size="sm" />
                           </button>
                         {/snippet}
                       </Calendar.NextButton>

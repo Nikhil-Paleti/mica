@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../utils/visually-hidden.css";
   import { Dialog } from "bits-ui";
   import type { Snippet } from "svelte";
   import Button from "../inputs/Button.svelte";
@@ -121,7 +122,7 @@
           }}
         >
           <div class="content">
-            <header class="head" class:sr={headerless}>
+            <header class="head" class:mica-visually-hidden={headerless}>
               <div class="heading">
                 <Dialog.Title>
                   {#snippet child({ props })}
@@ -232,16 +233,6 @@
   }
   .headerless .body {
     padding: var(--mica-space-4) var(--mica-space-5);
-  }
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: -1px;
-    padding: 0;
-    overflow: hidden;
-    clip: rect(0 0 0 0);
-    white-space: nowrap;
   }
 
   .content {

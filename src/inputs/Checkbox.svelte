@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Checkbox } from "bits-ui";
+  import Icon from "../icons/Icon.svelte";
   import type { Snippet } from "svelte";
   import type { HTMLButtonAttributes } from "svelte/elements";
 
@@ -56,18 +57,7 @@
   >
     {#snippet child({ props, checked: on, indeterminate: some })}
       <button {...rest} {...props} class="box" class:on={on || some}>
-        <svg
-          viewBox="0 0 16 16"
-          fill="none"
-          stroke="currentColor"
-          aria-hidden="true"
-        >
-          {#if some}
-            <path d="M4.5 8h7" />
-          {:else}
-            <path d="m4.2 8.3 2.5 2.4 5-5.4" />
-          {/if}
-        </svg>
+        <Icon name={some ? "minus" : "check"} size={size === "sm" ? 10 : 12} />
       </button>
     {/snippet}
   </Checkbox.Root>
@@ -122,12 +112,7 @@
     gap: var(--mica-space-2);
     font: var(--mica-type-small);
   }
-  svg {
-    width: 100%;
-    height: 100%;
-    stroke-width: 2.25;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  .box :global(.mica-icon) {
     opacity: 0;
     transform: scale(0.7);
     transition:
@@ -144,7 +129,7 @@
     border-color: var(--mica-accent);
     background: var(--mica-accent);
   }
-  .box.on svg {
+  .box.on :global(.mica-icon) {
     opacity: 1;
     transform: none;
   }

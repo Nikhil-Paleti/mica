@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../utils/visually-hidden.css";
   import { tick } from "svelte";
   import Badge, { type BadgeColor } from "../display/Badge.svelte";
 
@@ -136,7 +137,9 @@
   class:invalid={!!error}
   class:disabled
 >
-  <label for={id} class="label" class:hidden={hideLabel}>{label}</label>
+  <label for={id} class="label" class:mica-visually-hidden={hideLabel}>
+    {label}
+  </label>
   <!-- A click on the box's empty space goes to the field; keys are the input's own. -->
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div
@@ -186,7 +189,7 @@
   {#if note}
     <p id={noteId} class="note" class:error={!!error}>{note}</p>
   {/if}
-  <span class="said" role="status">{said}</span>
+  <span class="mica-visually-hidden" role="status">{said}</span>
 </div>
 
 <style>
@@ -200,15 +203,6 @@
     font: var(--mica-type-label);
     font-size: var(--mica-font-size-sm);
     color: var(--mica-text-2);
-  }
-  .label.hidden,
-  .said {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   .box {
     display: flex;

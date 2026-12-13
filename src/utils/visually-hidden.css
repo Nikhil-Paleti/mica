@@ -1,0 +1,18 @@
+/*
+ * Hides text on screen and keeps it for screen readers. The one definition
+ * mica's components share: each imports this file, so it works when an app
+ * imports only tokens.css. base.css imports it too, for the app's own markup.
+ * The !important keeps a component's own layout rules (padding, width,
+ * overflow) from showing the text again.
+ */
+.mica-visually-hidden {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+  clip-path: inset(50%) !important;
+  white-space: nowrap !important;
+}
