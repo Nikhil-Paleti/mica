@@ -1,10 +1,12 @@
-// Keyboard movement through a list of options or menu items.
+// Keyboard movement through a list of options or menu items. No mica
+// component uses these any more, so they are deprecated and go in 0.14.
 
 type IsDisabled = (index: number) => boolean;
 
 /**
  * The next enabled index from `from` in direction `dir`, wrapping around.
  * Use `from = -1` to find the first enabled item. Returns -1 if none.
+ * @deprecated Unused by mica; goes in 0.14. Copy it into your app if you need it.
  */
 export function step(
   count: number,
@@ -21,7 +23,10 @@ export function step(
   return -1;
 }
 
-/** The first or last enabled index, or -1. */
+/**
+ * The first or last enabled index, or -1.
+ * @deprecated Unused by mica; goes in 0.14. Copy it into your app if you need it.
+ */
 export function edge(
   count: number,
   which: "first" | "last",
@@ -35,6 +40,7 @@ export function edge(
 /**
  * Typeahead: the first enabled label after `from` that starts with `query`
  * (case-insensitive), wrapping around. Returns -1 if none.
+ * @deprecated Unused by mica; goes in 0.14. Copy it into your app if you need it.
  */
 export function typeahead(
   labels: string[],

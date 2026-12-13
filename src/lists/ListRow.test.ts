@@ -10,7 +10,6 @@ describe("ListRow", () => {
     render(ListHarness, { props: { onopen, ondone } });
     const user = userEvent.setup();
     const open = screen.getByRole("button", { name: "Opaque panel" });
-    expect(open).toHaveAttribute("aria-current", "true");
     await user.click(open);
     expect(onopen).toHaveBeenCalledWith("41");
     await user.click(screen.getByRole("button", { name: "Done 41" }));
@@ -46,11 +45,11 @@ describe("ListRow states and attributes", () => {
     expect(picked.closest("li")).not.toHaveClass("current");
   });
 
-  it("still treats selected alone as current, as before 0.4", () => {
+  it("keeps the bar on a row that is only selected, without aria-current", () => {
     render(ListHarness);
-    const row = screen
-      .getByRole("button", { name: "Opaque panel" })
-      .closest("li")!;
+    const open = screen.getByRole("button", { name: "Opaque panel" });
+    expect(open).not.toHaveAttribute("aria-current");
+    const row = open.closest("li")!;
     expect(row).toHaveClass("selected");
     expect(row).toHaveClass("current");
   });

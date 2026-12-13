@@ -68,11 +68,6 @@
       return () => clearTimeout(timer);
     });
   }
-
-  function act(item: Toast) {
-    item.action?.run();
-    dismiss(item.id);
-  }
 </script>
 
 <section
@@ -107,8 +102,16 @@
       {/if}
       <span class="text">{item.text}</span>
       {#if item.action}
-        <button type="button" class="action" onclick={() => act(item)}>
-          {item.action.label}
+        {@const action = item.action}
+        <button
+          type="button"
+          class="action"
+          onclick={() => {
+            action.run();
+            dismiss(item.id);
+          }}
+        >
+          {action.label}
         </button>
       {/if}
       <button
@@ -178,7 +181,7 @@
     background: var(--mica-glass);
     -webkit-backdrop-filter: var(--mica-glass-filter);
     backdrop-filter: var(--mica-glass-filter);
-    box-shadow: var(--mica-shadow);
+    box-shadow: var(--mica-shadow-popover);
     color: var(--mica-text);
     font: var(--mica-type-body);
     pointer-events: auto;

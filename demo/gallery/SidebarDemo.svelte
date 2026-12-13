@@ -12,9 +12,17 @@
   let page = $state("Inbox");
   let made = $state("nothing yet");
   const create: MenuItem[] = [
-    { label: "Issue", shortcut: "C", onselect: () => (made = "an issue") },
-    { label: "Project", shortcut: "N P", onselect: () => (made = "a project") },
-    { label: "Habit", shortcut: "N H", onselect: () => (made = "a habit") },
+    { label: "Issue", keys: "C", onselect: () => (made = "an issue") },
+    {
+      label: "Project",
+      keys: [["N"], ["P"]],
+      onselect: () => (made = "a project"),
+    },
+    {
+      label: "Habit",
+      keys: [["N"], ["H"]],
+      onselect: () => (made = "a habit"),
+    },
   ];
   const places = [
     { label: "Inbox", count: 3 },

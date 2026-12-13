@@ -5,12 +5,14 @@ import TimerBar, { formatClock } from "./TimerBar.svelte";
 
 afterEach(() => vi.useRealTimers());
 
-describe("formatClock", () => {
+describe("formatClock (deprecated, now formatLength)", () => {
   it("shows minutes and seconds, and hours once there are any", () => {
     expect(formatClock(0)).toBe("0:00");
     expect(formatClock(42_000)).toBe("0:42");
     expect(formatClock(3_725_000)).toBe("1:02:05");
     expect(formatClock(-5_000)).toBe("0:00");
+    // Whole seconds only, so a timer never runs ahead.
+    expect(formatClock(59_999)).toBe("0:59");
   });
 });
 

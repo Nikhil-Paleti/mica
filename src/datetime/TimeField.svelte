@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Time } from "@internationalized/date";
   import { TimeField } from "bits-ui";
-  import { addMinutes } from "../utils/dates";
+  import { addMinutes, splitTime } from "../utils/dates";
   import Field from "../inputs/Field.svelte";
   import { dateTimeFormat } from "../utils/locale";
 
@@ -90,12 +90,8 @@
    * "25:00", reads as no time, so a bad value never breaks the field.
    */
   const toTime = (hhmm: string | undefined) => {
-    const match = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(hhmm?.trim() ?? "");
-    if (!match) return undefined;
-    const h = Number(match[1]);
-    const m = Number(match[2]);
-    if (h > 23 || m > 59) return undefined;
-    return new Time(h, m);
+    const parts = splitTime(hhmm);
+    return parts ? new Time(...parts) : undefined;
   };
   const time = $derived(toTime(value));
 

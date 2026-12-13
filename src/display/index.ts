@@ -11,5 +11,6 @@ export { default as Highlight } from "./Highlight.svelte";
 export {
   default as MediaThumbnail,
   type MediaThumbnailLabels,
-  formatLength,
 } from "./MediaThumbnail.svelte";
+/** A length of time as a clock ("12:34"); MediaThumbnail and TimerBar both use it. */
+export { formatLength } from "../utils/dates";

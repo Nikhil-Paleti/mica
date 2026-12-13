@@ -1,13 +1,4 @@
 <script lang="ts" module>
-  /** 754 → "12:34", 3725 → "1:02:05". */
-  export function formatLength(seconds: number): string {
-    const total = Math.max(0, Math.round(seconds));
-    const h = Math.floor(total / 3600);
-    const m = Math.floor((total % 3600) / 60);
-    const s = String(total % 60).padStart(2, "0");
-    return h ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
-  }
-
   /** The words a MediaThumbnail says of its own. Pass any of them in `labels`. */
   export interface MediaThumbnailLabels {
     /** Said before the duration, which follows with a space. */
@@ -18,6 +9,7 @@
 <script lang="ts">
   import "../utils/visually-hidden.css";
   import Icon from "../icons/Icon.svelte";
+  import { formatLength } from "../utils/dates";
   import type { IconName } from "../icons/icons";
   import { withLabels } from "../utils/locale";
 

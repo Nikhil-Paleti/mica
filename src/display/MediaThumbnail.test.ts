@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
-import MediaThumbnail, { formatLength } from "./MediaThumbnail.svelte";
+import MediaThumbnail from "./MediaThumbnail.svelte";
+import { formatLength } from "./index";
 
 describe("MediaThumbnail", () => {
   it("shows the picture at its ratio, lazily, with its alt text", () => {

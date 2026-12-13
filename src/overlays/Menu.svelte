@@ -13,7 +13,11 @@
      * row's `hint`.
      */
     hint?: string;
-    /** Older form of `keys` as one string ("⌘L"). Still drawn as caps, one per modifier. */
+    /**
+     * Older form of `keys` as one string ("⌘L"). Still drawn as caps, one
+     * per modifier; `keys` wins when both are given.
+     * @deprecated Use `keys` (["⌘", "L"]); `shortcut` goes in 0.14.
+     */
     shortcut?: string;
     /**
      * Makes the item checkable: a tick shows when true (`menuitemcheckbox`).

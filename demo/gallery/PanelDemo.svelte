@@ -4,7 +4,7 @@
 
   let status = $state("progress");
   const items: MenuItem[] = [
-    { label: "Copy link", shortcut: "⌘L", onselect: () => {} },
+    { label: "Copy link", keys: ["⌘", "L"], onselect: () => {} },
     { label: "Delete", danger: true, onselect: () => {} },
   ];
 </script>

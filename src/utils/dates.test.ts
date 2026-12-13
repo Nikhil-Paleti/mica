@@ -4,10 +4,12 @@ import {
   addMinutes,
   addMonths,
   formatDate,
+  formatLength,
   formatTime,
   fromISODate,
   monthGrid,
   parseTime,
+  splitTime,
 } from "./dates";
 
 describe("dates", () => {
@@ -54,5 +56,21 @@ describe("dates", () => {
     expect(formatTime("13:30", false)).toBe("13:30");
     expect(addMinutes("23:50", 15)).toBe("00:05");
     expect(addMinutes("00:05", -15)).toBe("23:50");
+  });
+
+  it("reads strict HH:MM once, for every time helper", () => {
+    expect(splitTime("09:30")).toEqual([9, 30]);
+    expect(splitTime(" 21:30:00 ")).toEqual([21, 30]);
+    expect(splitTime("9am")).toBeNull();
+    expect(splitTime("24:00")).toBeNull();
+    expect(splitTime(undefined)).toBeNull();
+  });
+
+  it("writes a length of time as a clock", () => {
+    expect(formatLength(0)).toBe("0:00");
+    expect(formatLength(42)).toBe("0:42");
+    expect(formatLength(754.4)).toBe("12:34");
+    expect(formatLength(3725)).toBe("1:02:05");
+    expect(formatLength(-5)).toBe("0:00");
   });
 });

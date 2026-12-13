@@ -69,6 +69,19 @@ export function formatDate(
 }
 
 /**
+ * "HH:MM" (or "HH:MM:SS") as [hour, minute], or null for anything else,
+ * e.g. "", "9am" or "25:00". The one strict reader the time helpers and
+ * TimeField share; `parseTime` is the lenient one for what people type.
+ */
+export function splitTime(hhmm: string | undefined): [number, number] | null {
+  const match = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(hhmm?.trim() ?? "");
+  if (!match) return null;
+  const h = Number(match[1]);
+  const m = Number(match[2]);
+  return h > 23 || m > 59 ? null : [h, m];
+}
+
+/**
  * Reads what people type for a time: "9", "930", "9:30", "9.30 pm",
  * "21:30", "12a". Returns "HH:MM" (24-hour) or null.
  */
@@ -99,7 +112,7 @@ export function formatTime(
   hour12 = true,
   locale?: string,
 ): string {
-  const [h, m] = hhmm.split(":").map(Number) as [number, number];
+  const [h, m] = splitTime(hhmm) ?? [0, 0];
   if (locale !== undefined) {
     return dateTimeFormat(locale, {
       hour: hour12 ? "numeric" : "2-digit",
@@ -113,7 +126,19 @@ export function formatTime(
 
 /** Move a time by `minutes`, wrapping around midnight. */
 export function addMinutes(hhmm: string, minutes: number): string {
-  const [h, m] = hhmm.split(":").map(Number) as [number, number];
+  const [h, m] = splitTime(hhmm) ?? [0, 0];
   const total = (((h * 60 + m + minutes) % 1440) + 1440) % 1440;
   return `${pad(Math.floor(total / 60))}:${pad(total % 60)}`;
+}
+
+/**
+ * A length of time on a clock face: 42 → "0:42", 754 → "12:34",
+ * 3725 → "1:02:05". Takes seconds, rounded; below zero reads "0:00".
+ */
+export function formatLength(seconds: number): string {
+  const total = Math.max(0, Math.round(seconds));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
 }

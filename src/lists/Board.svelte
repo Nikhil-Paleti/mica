@@ -525,7 +525,7 @@
     border: var(--mica-line-width) solid var(--mica-line);
     border-radius: var(--mica-radius-lg);
     background: var(--mica-surface);
-    box-shadow: var(--mica-shadow-sm);
+    box-shadow: var(--mica-shadow-mini);
     color: var(--mica-text);
     font: var(--mica-type-body);
     cursor: pointer;
@@ -551,7 +551,7 @@
   /* Picked up from the keyboard with its DragHandle. */
   .card.grabbed {
     border-color: var(--mica-accent);
-    box-shadow: var(--mica-shadow);
+    box-shadow: var(--mica-shadow-popover);
   }
   /* The card's place while it is dragged: a gap that names the column. */
   .slot:global(.ghost) {
