@@ -1,11 +1,10 @@
 <script lang="ts" module>
-  export interface TabItem {
-    /** Stable id for the tab: "overview", "activity". */
-    value: string;
-    label: string;
+  import type { Option } from "../utils/option";
+
+  /** A tab: an `Option` whose `value` is a stable id ("overview"), with a count. */
+  export interface TabItem extends Option<string> {
     /** A count after the label. */
     count?: number;
-    disabled?: boolean;
   }
 </script>
 

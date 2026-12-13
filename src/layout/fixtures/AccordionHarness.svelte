@@ -3,9 +3,10 @@
 
   let { multiple = false }: { multiple?: boolean } = $props();
   const items: AccordionItem[] = [
-    { value: "sync", title: "Sync" },
-    { value: "offline", title: "Offline" },
-    { value: "teams", title: "Teams", disabled: true },
+    { value: "sync", label: "Sync" },
+    { value: "offline", label: "Offline" },
+    { value: "teams", label: "Teams", disabled: true },
+    // The 0.12 name, still read until 0.14.
     { value: "export", title: "Export" },
   ];
   let open = $state<string[]>([]);

@@ -1,12 +1,13 @@
 <script lang="ts" module>
-  export interface ComboboxOption<T> {
-    value: T;
-    label: string;
+  import type { Option } from "../utils/option";
+
+  /**
+   * An `Option<T>` that can also be found by words it doesn't show. A
+   * Combobox draws an option's `label` and `hint`.
+   */
+  export interface ComboboxOption<T> extends Option<T> {
     /** Extra words that also find it, not shown. */
     keywords?: string;
-    /** Shown on the right. */
-    hint?: string;
-    disabled?: boolean;
   }
 </script>
 
@@ -16,14 +17,28 @@
   import { themeHere } from "../utils/floating";
   import Highlight from "../display/Highlight.svelte";
   import Icon from "../icons/Icon.svelte";
+  import Field from "./Field.svelte";
   import { rank } from "../utils/match";
 
   interface Props {
     options: ComboboxOption<T>[];
     /** The chosen value. Bindable. */
     value?: T;
-    /** What it picks ("Project"). Names the field for screen readers. */
+    /** What it picks ("Project"). Names the field; shown above with `showLabel`. */
     label: string;
+    /**
+     * Show the label above the field, styled like a TextField's. Hidden by
+     * default in 0.13 (it still names the field for screen readers). The
+     * plan for 0.14: the label shows by default, like every text-like field,
+     * and `hideLabel` is the way to hide it, so `showLabel` goes.
+     */
+    showLabel?: boolean;
+    /**
+     * Hide the label visually; it still names the field. Wins over
+     * `showLabel`, so `hideLabel={false}` shows it too. Pass it now where the
+     * label should stay hidden once 0.14 shows labels by default.
+     */
+    hideLabel?: boolean;
     placeholder?: string;
     /** Offers "Create “text”" when nothing matches exactly. */
     oncreate?: (text: string) => void;
@@ -42,6 +57,8 @@
     options,
     value = $bindable(),
     label,
+    showLabel = false,
+    hideLabel,
     placeholder = "Search…",
     oncreate,
     createLabel = (text) => `Create “${text}”`,
@@ -53,6 +70,11 @@
     id,
     class: className = "",
   }: Props = $props();
+
+  /** `hideLabel` is the newer prop, so it decides when both are given. */
+  const labelShown = $derived(hideLabel === undefined ? showLabel : !hideLabel);
+  const uid = $props.id();
+  const inputId = $derived(id ?? `${uid}-input`);
 
   /** Value of the "Create" row; options use their index. */
   const CREATE = "create";
@@ -150,112 +172,124 @@
   }
 </script>
 
-<Combobox.Root
-  type="single"
-  loop
-  allowDeselect={false}
-  bind:open
-  {disabled}
-  value={current >= 0 ? String(current) : ""}
-  onValueChange={choose}
->
-  <div
-    bind:this={field}
-    class="mica-combobox combobox {size} {className}"
-    class:disabled
+{#snippet control()}
+  <Combobox.Root
+    type="single"
+    loop
+    allowDeselect={false}
+    bind:open
+    {disabled}
+    value={current >= 0 ? String(current) : ""}
+    onValueChange={choose}
   >
-    {#if selected && icon && !typing}
-      <span class="lead">{@render icon(selected)}</span>
-    {/if}
-    <Combobox.Input aria-label={label} {id}>
-      {#snippet child({ props })}
-        <input
-          {...inputProps(props)}
-          type="text"
-          {placeholder}
-          autocomplete="off"
-          spellcheck="false"
-        />
-      {/snippet}
-    </Combobox.Input>
-    <Icon name="chevron-down" size="sm" class="chevron" />
-  </div>
-  <Combobox.Portal>
-    <Combobox.Content
-      customAnchor={field}
-      align="start"
-      sideOffset={6}
-      collisionPadding={8}
+    <div
+      bind:this={field}
+      class="mica-combobox combobox {size} {className}"
+      class:disabled
     >
-      {#snippet child({ wrapperProps, props })}
-        <div {...wrapperProps} class="layer">
-          <div {...props} class="list" data-theme={theme} aria-label={label}>
-            <Combobox.Viewport>
-              {#snippet child({ props })}
-                <div {...props} class="viewport">
-                  {#each shown as { item: option, match } (option.index)}
-                    <Combobox.Item
-                      value={String(option.index)}
-                      label={option.label}
-                      disabled={option.disabled}
-                    >
-                      {#snippet child({ props, selected: isSelected })}
-                        <div {...props} class="option">
-                          {#if icon}{@render icon(option)}{/if}
-                          <span class="label">
-                            <Highlight
-                              text={option.label}
-                              ranges={match.ranges.filter(
-                                ([start]) => start < option.label.length,
-                              )}
-                            />
-                          </span>
-                          {#if option.hint}
-                            <span class="hint">{option.hint}</span>
-                          {/if}
-                          {#if isSelected}
-                            <Icon name="check" class="check" />
-                          {/if}
-                        </div>
-                      {/snippet}
-                    </Combobox.Item>
-                  {/each}
-                  {#if canCreate}
-                    <Combobox.Item
-                      value={CREATE}
-                      label={createLabel(query.trim())}
-                    >
-                      {#snippet child({ props })}
-                        <div {...props} class="option create">
-                          <svg
-                            width="14"
-                            height="14"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                            stroke-linecap="round"
-                            aria-hidden="true"
-                          >
-                            <path d="M12 5v14M5 12h14" />
-                          </svg>
-                          <span class="label">{createLabel(query.trim())}</span>
-                        </div>
-                      {/snippet}
-                    </Combobox.Item>
-                  {/if}
-                  {#if shown.length === 0 && !canCreate}
-                    <div class="empty">{emptyText}</div>
-                  {/if}
-                </div>
-              {/snippet}
-            </Combobox.Viewport>
+      {#if selected && icon && !typing}
+        <span class="lead">{@render icon(selected)}</span>
+      {/if}
+      <Combobox.Input aria-label={label} id={inputId}>
+        {#snippet child({ props })}
+          <input
+            {...inputProps(props)}
+            type="text"
+            {placeholder}
+            autocomplete="off"
+            spellcheck="false"
+          />
+        {/snippet}
+      </Combobox.Input>
+      <Icon name="chevron-down" size="sm" class="chevron" />
+    </div>
+    <Combobox.Portal>
+      <Combobox.Content
+        customAnchor={field}
+        align="start"
+        sideOffset={6}
+        collisionPadding={8}
+      >
+        {#snippet child({ wrapperProps, props })}
+          <div {...wrapperProps} class="layer">
+            <div {...props} class="list" data-theme={theme} aria-label={label}>
+              <Combobox.Viewport>
+                {#snippet child({ props })}
+                  <div {...props} class="viewport">
+                    {#each shown as { item: option, match } (option.index)}
+                      <Combobox.Item
+                        value={String(option.index)}
+                        label={option.label}
+                        disabled={option.disabled}
+                      >
+                        {#snippet child({ props, selected: isSelected })}
+                          <div {...props} class="option">
+                            {#if icon}{@render icon(option)}{/if}
+                            <span class="label">
+                              <Highlight
+                                text={option.label}
+                                ranges={match.ranges.filter(
+                                  ([start]) => start < option.label.length,
+                                )}
+                              />
+                            </span>
+                            {#if option.hint}
+                              <span class="hint">{option.hint}</span>
+                            {/if}
+                            {#if isSelected}
+                              <Icon name="check" class="check" />
+                            {/if}
+                          </div>
+                        {/snippet}
+                      </Combobox.Item>
+                    {/each}
+                    {#if canCreate}
+                      <Combobox.Item
+                        value={CREATE}
+                        label={createLabel(query.trim())}
+                      >
+                        {#snippet child({ props })}
+                          <div {...props} class="option create">
+                            <svg
+                              width="14"
+                              height="14"
+                              viewBox="0 0 24 24"
+                              fill="none"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              stroke-linecap="round"
+                              aria-hidden="true"
+                            >
+                              <path d="M12 5v14M5 12h14" />
+                            </svg>
+                            <span class="label">
+                              {createLabel(query.trim())}
+                            </span>
+                          </div>
+                        {/snippet}
+                      </Combobox.Item>
+                    {/if}
+                    {#if shown.length === 0 && !canCreate}
+                      <div class="empty">{emptyText}</div>
+                    {/if}
+                  </div>
+                {/snippet}
+              </Combobox.Viewport>
+            </div>
           </div>
-        </div>
-      {/snippet}
-    </Combobox.Content>
-  </Combobox.Portal>
-</Combobox.Root>
+        {/snippet}
+      </Combobox.Content>
+    </Combobox.Portal>
+  </Combobox.Root>
+{/snippet}
+
+{#if labelShown}
+  <Field {label} id={inputId} class="mica-combobox-field">
+    {#snippet children()}{@render control()}{/snippet}
+  </Field>
+{:else}
+  {@render control()}
+{/if}
 
 <style>
   .combobox {

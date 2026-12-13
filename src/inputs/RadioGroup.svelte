@@ -1,11 +1,11 @@
 <script lang="ts" module>
-  export interface RadioOption {
-    value: string;
-    label: string;
-    /** One line under the label. */
-    description?: string;
-    disabled?: boolean;
-  }
+  import type { Option } from "../utils/option";
+
+  /**
+   * @deprecated Use `Option` from mica; `RadioOption` goes in 0.14. A
+   * RadioGroup draws an option's `label` and `description`.
+   */
+  export type RadioOption = Option<string>;
 </script>
 
 <script lang="ts">
@@ -13,7 +13,7 @@
   import { RadioGroup } from "bits-ui";
 
   interface Props {
-    options: RadioOption[];
+    options: Option[];
     /** The chosen value. Bindable. */
     value?: string;
     /** Name of the group. Shown above it unless `hideLabel`. */

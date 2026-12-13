@@ -1,13 +1,13 @@
 <script lang="ts">
-  import { SegmentedControl, type Segment } from "../../src";
+  import { SegmentedControl, type Option } from "../../src";
   import Section from "./Section.svelte";
 
   type View = "list" | "board";
-  const views: Segment<View>[] = [
+  const views: Option<View>[] = [
     { value: "list", label: "List" },
     { value: "board", label: "Board" },
   ];
-  const ranges: Segment<string>[] = [
+  const ranges: Option<string>[] = [
     { value: "day", label: "Day" },
     { value: "week", label: "Week" },
     { value: "month", label: "Month" },

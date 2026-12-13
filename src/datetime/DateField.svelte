@@ -16,8 +16,19 @@
     value?: string;
     /** What the date is ("Due date"). Names the field; shown above with `showLabel`. */
     label: string;
-    /** Show the label above the field, styled like a TextField's. */
+    /**
+     * Show the label above the field, styled like a TextField's. Hidden by
+     * default in 0.13 (it still names the field for screen readers). The
+     * plan for 0.14: the label shows by default, like every text-like field,
+     * and `hideLabel` is the way to hide it, so `showLabel` goes.
+     */
     showLabel?: boolean;
+    /**
+     * Hide the label visually; it still names the field. Wins over
+     * `showLabel`, so `hideLabel={false}` shows it too. Pass it now where the
+     * label should stay hidden once 0.14 shows labels by default.
+     */
+    hideLabel?: boolean;
     placeholder?: string;
     /** First day of the week: 0 Sunday (default), 1 Monday. */
     weekStart?: number;
@@ -40,6 +51,7 @@
     value = $bindable(),
     label,
     showLabel = false,
+    hideLabel,
     placeholder = "No date",
     weekStart = 0,
     shortcuts = true,
@@ -53,6 +65,9 @@
     id,
     class: className = "",
   }: Props = $props();
+
+  /** `hideLabel` is the newer prop, so it decides when both are given. */
+  const labelShown = $derived(hideLabel === undefined ? showLabel : !hideLabel);
 
   const uid = $props.id();
   const triggerId = $derived(id ?? `${uid}-trigger`);
@@ -145,7 +160,7 @@
     id={triggerId}
     type="button"
     class="trigger {size} {className}"
-    class:mica-date-field={!showLabel}
+    class:mica-date-field={!labelShown}
     class:empty={!value}
     class:past
     {disabled}
@@ -172,7 +187,7 @@
 <Popover.Root bind:open>
   <Popover.Trigger {disabled}>
     {#snippet child({ props })}
-      {#if showLabel}
+      {#if labelShown}
         <Field {label} id={triggerId} class="mica-date-field">
           {#snippet children()}{@render button(props)}{/snippet}
         </Field>

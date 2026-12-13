@@ -1,9 +1,26 @@
 <script lang="ts" module>
-  export interface AccordionItem {
+  type Named =
+    | {
+        label: string;
+        /** @deprecated Use `label`; `title` goes in 0.14. */
+        title?: string;
+      }
+    | {
+        /** @deprecated Use `label`; `title` goes in 0.14. */
+        title: string;
+        label?: string;
+      };
+
+  /** One section: its heading text is `label`, like every other item in mica. */
+  export type AccordionItem = Named & {
     /** Stable id: "shipping". */
     value: string;
-    title: string;
     disabled?: boolean;
+  };
+
+  /** The item's heading text: `label`, or the older `title`. */
+  function itemLabel(item: AccordionItem): string {
+    return item.label ?? item.title ?? "";
   }
 </script>
 
@@ -57,7 +74,7 @@
                 <Accordion.Trigger id={titleId(item)}>
                   {#snippet child({ props })}
                     <button {...props} class="trigger">
-                      <span class="title">{item.title}</span>
+                      <span class="title">{itemLabel(item)}</span>
                       <Icon name="chevron-down" class="chevron" />
                     </button>
                   {/snippet}

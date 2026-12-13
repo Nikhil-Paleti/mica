@@ -3,10 +3,10 @@
   import Section from "./Section.svelte";
 
   const items: AccordionItem[] = [
-    { value: "sync", title: "How does sync work?" },
-    { value: "offline", title: "Can I use it offline?" },
-    { value: "export", title: "How do I export my data?" },
-    { value: "teams", title: "Team workspaces (coming soon)", disabled: true },
+    { value: "sync", label: "How does sync work?" },
+    { value: "offline", label: "Can I use it offline?" },
+    { value: "export", label: "How do I export my data?" },
+    { value: "teams", label: "Team workspaces (coming soon)", disabled: true },
   ];
   const answers: Record<string, string> = {
     sync: "Changes save on this device first, then sync in the background whenever you're online.",

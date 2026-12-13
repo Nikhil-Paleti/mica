@@ -9,6 +9,7 @@ export {
   type TextPattern,
 } from "./marks";
 export { match, rank, type Match } from "./match";
+export type { Option } from "./option";
 export {
   addDays,
   addMinutes,

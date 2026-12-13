@@ -1,11 +1,11 @@
 <script lang="ts" module>
-  export interface SelectOption<T> {
-    value: T;
-    label: string;
-    /** Shown on the right, e.g. a shortcut. Typing it picks the option when the list has no search. */
-    hint?: string;
-    disabled?: boolean;
-  }
+  import type { Option } from "../utils/option";
+
+  /**
+   * @deprecated Use `Option<T>` from mica; `SelectOption` goes in 0.14. A
+   * Select draws an option's `label` and `hint`.
+   */
+  export type SelectOption<T> = Option<T>;
 </script>
 
 <script lang="ts" generics="T">
@@ -16,13 +16,24 @@
   import { themeHere } from "../utils/floating";
 
   interface Props {
-    options: SelectOption<T>[];
+    options: Option<T>[];
     /** The chosen value. Bindable. */
     value?: T;
     /** What the select picks ("Status"). Read by screen readers; shown above with `showLabel`. */
     label: string;
-    /** Show the label above the select, styled like a TextField's. */
+    /**
+     * Show the label above the select, styled like a TextField's. Hidden by
+     * default in 0.13 (it still names the select for screen readers). The
+     * plan for 0.14: the label shows by default, like every text-like field,
+     * and `hideLabel` is the way to hide it, so `showLabel` goes.
+     */
     showLabel?: boolean;
+    /**
+     * Hide the label visually; it still names the select. Wins over
+     * `showLabel`, so `hideLabel={false}` shows it too. Pass it now where the
+     * label should stay hidden once 0.14 shows labels by default.
+     */
+    hideLabel?: boolean;
     placeholder?: string;
     /** Adds a filter field at the top of the list. */
     searchable?: boolean;
@@ -32,7 +43,7 @@
     id?: string;
     class?: string;
     /** Leading content for an option, e.g. a status ring. Shown in the list and the trigger. */
-    icon?: Snippet<[SelectOption<T>]>;
+    icon?: Snippet<[Option<T>]>;
     onchange?: (value: T) => void;
   }
 
@@ -41,6 +52,7 @@
     value = $bindable(),
     label,
     showLabel = false,
+    hideLabel,
     placeholder = "Select…",
     searchable = false,
     searchPlaceholder = "Search…",
@@ -51,6 +63,9 @@
     icon,
     onchange,
   }: Props = $props();
+
+  /** `hideLabel` is the newer prop, so it decides when both are given. */
+  const labelShown = $derived(hideLabel === undefined ? showLabel : !hideLabel);
 
   const uid = $props.id();
   const triggerId = $derived(id ?? `${uid}-trigger`);
@@ -227,7 +242,7 @@
   <Icon name="chevron-down" size="sm" class="chevron" />
 {/snippet}
 
-{#snippet row(option: SelectOption<T>, isSelected: boolean)}
+{#snippet row(option: Option<T>, isSelected: boolean)}
   {#if icon}{@render icon(option)}{/if}
   <span class="label">{option.label}</span>
   {#if option.hint}<span class="hint">{option.hint}</span>{/if}
@@ -374,7 +389,7 @@
   {#if searchable}{@render search()}{:else}{@render plain()}{/if}
 {/snippet}
 
-{#if showLabel}
+{#if labelShown}
   <Field {label} id={triggerId} class="mica-select-field">
     {#snippet children()}{@render control()}{/snippet}
   </Field>
