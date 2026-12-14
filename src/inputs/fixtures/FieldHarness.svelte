@@ -1,5 +1,5 @@
 <script lang="ts">
-  import DateField from "../../lib/DateField.svelte";
+  import DateField from "../../datetime/DateField.svelte";
   import Field from "../Field.svelte";
   import SegmentedControl from "../SegmentedControl.svelte";
   import Select from "../Select.svelte";
