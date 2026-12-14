@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../utils/visually-hidden.css";
   import { colorValue } from "../foundations/color";
   import MeterTrack from "./MeterTrack.svelte";
 
@@ -66,7 +67,11 @@
   style:--meter={colorValue(color)}
 >
   <div class="head">
-    <span class="label" id="{uid}-label" class:hidden={size === "sm"}>
+    <span
+      class="label"
+      id="{uid}-label"
+      class:mica-visually-hidden={size === "sm"}
+    >
       {label}
     </span>
     <span class="numbers" aria-hidden="true">
@@ -113,13 +118,6 @@
     font: var(--mica-type-label);
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-  .label.hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
   }
   .numbers {
     display: flex;

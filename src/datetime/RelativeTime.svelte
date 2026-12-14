@@ -14,6 +14,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/visually-hidden.css";
   import Tooltip, {
     type TooltipTriggerProps,
   } from "../overlays/Tooltip.svelte";
@@ -64,7 +65,7 @@
         datetime={date.toISOString()}
       >
         <span aria-hidden="true">{text}</span>
-        <span class="full">{text}, {full}</span>
+        <span class="mica-visually-hidden">{text}, {full}</span>
       </time>
     {/snippet}
   </Tooltip>
@@ -75,14 +76,6 @@
 <style>
   .mica-relative-time {
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .full {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
     white-space: nowrap;
   }
 </style>

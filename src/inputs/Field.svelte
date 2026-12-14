@@ -10,6 +10,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
 
   interface Props {
@@ -87,11 +88,16 @@
   style:--label-width={inline ? labelWidth : undefined}
 >
   {#if mode !== "label"}
-    <span id={labelId} class="label" class:hidden={hideLabel}>
+    <span id={labelId} class="label" class:mica-visually-hidden={hideLabel}>
       {@render text()}
     </span>
   {:else}
-    <label id={labelId} for={id} class="label" class:hidden={hideLabel}>
+    <label
+      id={labelId}
+      for={id}
+      class="label"
+      class:mica-visually-hidden={hideLabel}
+    >
       {@render text()}
     </label>
   {/if}
@@ -128,14 +134,6 @@
   .inline .label {
     overflow: hidden;
     text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .label.hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
     white-space: nowrap;
   }
   .required {

@@ -12,6 +12,7 @@
   import { Command, Popover, Select } from "bits-ui";
   import type { Snippet } from "svelte";
   import Field from "./Field.svelte";
+  import Icon from "../icons/Icon.svelte";
   import { themeHere } from "../utils/floating";
 
   interface Props {
@@ -223,20 +224,7 @@
   <span class="value" class:placeholder={!selected}>
     {selected?.label ?? placeholder}
   </span>
-  <svg
-    class="chevron"
-    width="14"
-    height="14"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
-  >
-    <path d="m6 9 6 6 6-6" />
-  </svg>
+  <Icon name="chevron-down" size="sm" class="chevron" />
 {/snippet}
 
 {#snippet row(option: SelectOption<T>, isSelected: boolean)}
@@ -245,18 +233,7 @@
   {#if option.hint}<span class="hint">{option.hint}</span>{/if}
   <span class="check" aria-hidden="true">
     {#if isSelected}
-      <svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.4"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="m5 12 5 5 9-10" />
-      </svg>
+      <Icon name="check" />
     {/if}
   </span>
 {/snippet}
@@ -463,8 +440,7 @@
   .placeholder {
     color: var(--mica-text-3);
   }
-  .chevron {
-    flex: none;
+  .trigger :global(.chevron) {
     color: var(--mica-text-3);
   }
 

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
   import type {
     HTMLInputAttributes,
@@ -97,7 +98,7 @@
   class="mica-text-field text-field {size} {className}"
   class:invalid={!!error || invalid}
 >
-  <label for={id} class="label" class:hidden={hideLabel}>
+  <label for={id} class="label" class:mica-visually-hidden={hideLabel}>
     {label}{#if rest.required}<span class="required" aria-hidden="true">
         *
       </span>{/if}
@@ -152,14 +153,6 @@
     font: var(--mica-type-label);
     font-size: var(--mica-font-size-sm);
     color: var(--mica-text-2);
-  }
-  .label.hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   .required {
     margin-left: 2px;

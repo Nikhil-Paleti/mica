@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
   import { colorShades } from "../foundations/color";
 
@@ -228,7 +229,7 @@
   >
     {#key pops}{@render ring()}{/key}
     {#if longPressLabel}
-      <span id="{id}-long" class="hint">
+      <span id="{id}-long" class="mica-visually-hidden">
         {longPressLabel}: hold, or Shift+Enter
       </span>
     {/if}
@@ -425,13 +426,5 @@
   .press:disabled {
     opacity: var(--mica-disabled-opacity);
     cursor: not-allowed;
-  }
-  .hint {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 </style>

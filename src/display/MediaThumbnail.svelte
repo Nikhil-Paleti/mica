@@ -10,6 +10,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/visually-hidden.css";
   import Icon from "../icons/Icon.svelte";
   import type { IconName } from "../icons/icons";
 
@@ -79,7 +80,9 @@
     </span>
   {/if}
   {#if length}
-    <span class="duration"><span class="sr">{"Length "}</span>{length}</span>
+    <span class="duration">
+      <span class="mica-visually-hidden">{"Length "}</span>{length}
+    </span>
   {/if}
 </span>
 
@@ -116,13 +119,5 @@
     font: var(--mica-type-caption);
     font-family: var(--mica-font-mono);
     font-variant-numeric: tabular-nums;
-  }
-  .sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
 </style>

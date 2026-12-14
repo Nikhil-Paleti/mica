@@ -29,6 +29,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
   import { colorShades, colorValue } from "../foundations/color";
 
@@ -80,7 +81,7 @@
         {#if item.detail}<span class="detail">{item.detail}</span>{/if}
         <span class="value">{item.valueText ?? format(item.value)}</span>
         {#if budget !== undefined}
-          <span class="hidden">
+          <span class="mica-visually-hidden">
             , budget {format(budget)}{over > 0 ? `, ${format(over)} over` : ""}
           </span>
         {/if}
@@ -223,14 +224,6 @@
   }
   .over .value {
     color: var(--mica-danger-text);
-  }
-  .hidden {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
   }
   .detail + .value {
     margin-left: 0;

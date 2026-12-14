@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import { getColumns, type ListColumn } from "./columns.svelte";
+  import Icon from "../icons/Icon.svelte";
 
   type DataAttributes = {
     [key: `data-${string}`]: string | number | boolean | null | undefined;
@@ -113,9 +114,7 @@
               onclick={() => set(!expanded)}
               onkeydown={keys}
             >
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <path d="M6 4l4 4-4 4" />
-              </svg>
+              <Icon name="chevron-right" size="sm" />
             </button>
           {:else}
             <span class="fold leaf" aria-hidden="true"></span>
@@ -297,17 +296,10 @@
   button.fold:focus-visible {
     outline: var(--mica-focus-outline);
   }
-  .fold svg {
-    width: var(--mica-icon-sm);
-    height: var(--mica-icon-sm);
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: var(--mica-icon-stroke);
+  .fold :global(.mica-icon) {
     transition: transform var(--mica-duration-base) var(--mica-ease);
   }
-  .unfolded svg {
+  .unfolded :global(.mica-icon) {
     transform: rotate(90deg);
   }
   .text {
