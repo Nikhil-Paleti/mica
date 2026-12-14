@@ -269,7 +269,8 @@ export const groups: Group[] = [
   {
     id: "patterns",
     name: "Patterns",
-    about: "Task patterns: status, priority, parent line and timers.",
+    about:
+      "Patterns for tracked items (tasks, issues, requests): status, priority, parent line and timers.",
     entries: [
       e("status-icon", "StatusIcon and PriorityIcon", StatusDemo, [
         "StatusIcon",

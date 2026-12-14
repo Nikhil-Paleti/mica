@@ -8,16 +8,16 @@
     ProgressCount,
     StatusIcon,
     type ListColumn,
-    type Priority,
-    type Status,
+    type ItemPriority,
+    type ItemStatus,
   } from "../../src";
   import Section from "./Section.svelte";
 
   interface Task {
     id: string;
     title: string;
-    status: Status;
-    priority: Priority;
+    status: ItemStatus;
+    priority: ItemPriority;
     label?: string;
     project: string;
     subtasks?: [number, number];

@@ -61,4 +61,15 @@ describe("DurationPicker", () => {
     expect(screen.getByRole("textbox")).toHaveValue("1h 15m");
     expect(screen.queryByRole("radio", { checked: true })).toBeNull();
   });
+
+  it("counts a day as dayMinutes, in the preset and in what is typed", async () => {
+    render(DurationHarness, { props: { value: 30, dayMinutes: 1440 } });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("radio", { name: "1d" }));
+    expect(screen.getByTestId("echo")).toHaveTextContent("1440");
+    const field = screen.getByRole("textbox");
+    await user.clear(field);
+    await user.type(field, "1d 2h{Enter}");
+    expect(screen.getByTestId("echo")).toHaveTextContent("1560");
+  });
 });

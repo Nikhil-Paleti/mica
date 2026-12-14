@@ -5,16 +5,16 @@
     PriorityIcon,
     StatusIcon,
     type BoardColumn,
-    type Priority,
-    type Status,
+    type ItemPriority,
+    type ItemStatus,
   } from "../../src";
   import Section from "./Section.svelte";
 
   interface Card {
     id: string;
     title: string;
-    status: Status;
-    priority: Priority;
+    status: ItemStatus;
+    priority: ItemPriority;
   }
   let cards = $state<Card[]>([
     {
@@ -32,7 +32,7 @@
     },
     { id: "WRK-38", title: "Habit year grid", status: "done", priority: 4 },
   ]);
-  const order: { key: Status; title: string }[] = [
+  const order: { key: ItemStatus; title: string }[] = [
     { key: "todo", title: "Todo" },
     { key: "in_progress", title: "In progress" },
     { key: "in_review", title: "In review" },
@@ -48,7 +48,7 @@
 
   function onmove(card: Card, to: string, index: number) {
     const rest = cards.filter((c) => c.id !== card.id);
-    const moved = { ...card, status: to as Status };
+    const moved = { ...card, status: to as ItemStatus };
     const peers = rest.filter((c) => c.status === to);
     const before = peers[index];
     const at = before ? rest.indexOf(before) : rest.length;
@@ -71,7 +71,7 @@
       label="Issues by status"
     >
       {#snippet columnIcon(column)}<StatusIcon
-          status={column.key as Status}
+          status={column.key as ItemStatus}
           label=""
         />{/snippet}
       {#snippet card(card)}

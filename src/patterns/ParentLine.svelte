@@ -6,6 +6,12 @@
   }
 </script>
 
+<!--
+  "↳ ENG-3 Ship the beta" under an item that has a parent, as a link or
+  button that opens the parent. Use it where a child item shows away from
+  its parent (search results, another group, a filtered list); leave it out
+  where the child sits right under its parent.
+-->
 <script lang="ts">
   import { withLabels } from "../utils/locale";
 

@@ -4,16 +4,19 @@
     StatusIcon,
     priorityNames,
     statusNames,
-    type Priority,
-    type Status,
+    type ItemPriority,
+    type ItemStatus,
   } from "../../src";
   import Section from "./Section.svelte";
 
-  const statuses = Object.keys(statusNames) as Status[];
-  const priorities: Priority[] = [0, 1, 2, 3, 4];
+  const statuses = Object.keys(statusNames) as ItemStatus[];
+  const priorities: ItemPriority[] = [0, 1, 2, 3, 4];
 </script>
 
-<Section title="Status and priority icons">
+<Section
+  title="Status and priority icons"
+  note="A tracked item's status (ItemStatus) and priority (ItemPriority), wherever they show: rows, cards, menus. Pass label=&quot;&quot; when the name is written beside the icon. The older type names Status and Priority still work until 0.14."
+>
   <div class="v3-stack">
     <div class="v3-row">
       {#each statuses as status (status)}

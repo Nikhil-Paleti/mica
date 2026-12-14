@@ -18,6 +18,11 @@
   }
 </script>
 
+<!--
+  The one running timer: what is timed, a ticking clock and a stop button.
+  Show one where people will see it (the top of the sidebar, above a tab
+  bar on phones), never more than one; start timers with TimerToggle.
+-->
 <script lang="ts">
   import { withLabels } from "../utils/locale";
 

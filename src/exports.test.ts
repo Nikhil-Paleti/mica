@@ -56,3 +56,27 @@ describe("group entry points", () => {
     }
   });
 });
+
+describe("mica/icons/extra", () => {
+  it("is a subpath export of its own, outside the groups", async () => {
+    expect(pkg.exports["./icons/extra"]).toEqual({
+      types: "./src/icons/extra/index.ts",
+      svelte: "./src/icons/extra/index.ts",
+      default: "./src/icons/extra/index.ts",
+    });
+    const extra = await import("./icons/extra/index.ts");
+    expect(Object.keys(extra).sort()).toEqual(["extraIconNames", "extraIcons"]);
+    expect(extra.extraIconNames).toContain("dumbbell");
+    expect(extra.extraIconNames).not.toContain("camera");
+  });
+
+  it("keeps the extra icons drawable from mica/icons in 0.13, and addIcons takes them", async () => {
+    const { extraIcons } = await import("./icons/extra/index.ts");
+    const icons = await import("./icons/index.ts");
+    for (const [name, path] of Object.entries(extraIcons)) {
+      expect(icons.iconNames).toContain(name);
+      expect(icons.iconPath(name)).toBe(path);
+    }
+    expect(() => icons.addIcons(extraIcons)).not.toThrow();
+  });
+});
