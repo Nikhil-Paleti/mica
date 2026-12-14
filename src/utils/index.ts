@@ -44,3 +44,4 @@ export {
   withLabels,
   type PluralForms,
 } from "./locale";
+export { motionDuration, motionSafe, reducedMotion } from "./motion.svelte";

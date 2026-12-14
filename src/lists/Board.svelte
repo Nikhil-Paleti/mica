@@ -27,6 +27,7 @@
   import type { Snippet } from "svelte";
   import Sortable from "sortablejs";
   import { formatNumber, withLabels } from "../utils/locale";
+  import { motionDuration } from "../utils/motion.svelte";
 
   interface Props {
     columns: BoardColumn<T>[];
@@ -171,7 +172,7 @@
         forceFallback: true,
         fallbackOnBody: true,
         fallbackTolerance: 4,
-        animation: 160,
+        animation: motionDuration(160),
         easing: "cubic-bezier(0.2, 0, 0, 1)",
         ghostClass: "ghost",
         chosenClass: "chosen",

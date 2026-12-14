@@ -10,6 +10,7 @@
 
 <script lang="ts">
   import { fly } from "svelte/transition";
+  import { motionSafe } from "../utils/motion.svelte";
   import { withLabels } from "../utils/locale";
   import { portal } from "../utils/floating";
   import { dismiss, toasts, type Toast } from "./toast.svelte";
@@ -42,6 +43,8 @@
       labels,
     ),
   );
+
+  const flyIn = motionSafe(fly);
 
   let paused = $state(false);
 
@@ -86,7 +89,7 @@
     <div
       class="toast {item.tone}"
       role={item.tone === "problem" ? "alert" : "status"}
-      transition:fly={{ y: position === "top" ? -8 : 8, duration: 160 }}
+      transition:flyIn={{ y: position === "top" ? -8 : 8, duration: 160 }}
       {@attach () => timed(item)}
     >
       {#if item.tone === "problem"}
