@@ -1,10 +1,17 @@
 <script module lang="ts">
   import type { YearDay } from "./YearGrid.svelte";
+  import type { DayLabels } from "./day-grid.svelte";
   /**
    * How a day went, as in YearGrid, or "off" when nothing was due that day.
    * @deprecated Use `DayLevel` (0 to 1, "rest" or null); `MonthDay` goes in 0.14.
    */
   export type MonthDay = YearDay | "off";
+
+  /** The words a MonthGrid says of its own. Pass any of them in `labels`. */
+  export interface MonthGridLabels extends DayLabels {
+    previousMonth: string;
+    nextMonth: string;
+  }
 </script>
 
 <script lang="ts">
@@ -14,6 +21,7 @@
   import Icon from "../icons/Icon.svelte";
   import {
     cellOf,
+    dayLabels,
     dayName,
     DayNav,
     levelOf,
@@ -22,6 +30,7 @@
     type GridDay,
     type WeekStart,
   } from "./day-grid.svelte";
+  import { withLabels } from "../utils/locale";
 
   interface Props {
     /** What the calendar shows, for screen readers ("Reading"). */
@@ -49,7 +58,16 @@
     describe?: (date: string, state: DayWord) => string;
     /** Called when a day is pressed. With it, days are buttons you move between with the arrow keys. */
     onselect?: (date: string) => void;
+    /** Language for month and weekday names and percents ("de"). Default the browser's. */
     locale?: string;
+    /**
+     * Its words for a day, for another language; each one left out stays
+     * English. `today`: (date) => `Today, ${date}`; `nothing`: "nothing";
+     * `full`: "full"; `rest`: "rest"; `notCounted`: "not counted". A part
+     * is a percent, written in `locale` when it is given. Also
+     * `previousMonth`: "Previous month", `nextMonth`: "Next month".
+     */
+    labels?: Partial<MonthGridLabels>;
     class?: string;
   }
 
@@ -65,8 +83,20 @@
     describe,
     onselect,
     locale,
+    labels,
     class: className = "",
   }: Props = $props();
+
+  const words = $derived(
+    withLabels<MonthGridLabels>(
+      {
+        ...dayLabels,
+        previousMonth: "Previous month",
+        nextMonth: "Next month",
+      },
+      labels,
+    ),
+  );
 
   const shown = $derived(month ?? today);
   const limit = $derived(max === undefined ? today : max || undefined);
@@ -99,6 +129,7 @@
     if (given !== undefined) {
       return dayName(date, given, today, {
         locale,
+        labels: words,
         sayToday: true,
         describeDay,
         describe,
@@ -133,12 +164,12 @@
 >
   <div class="head">
     <span class="title" aria-live="polite">{title}</span>
-    <Button variant="ghost" label="Previous month" onclick={() => go(-1)}>
+    <Button variant="ghost" label={words.previousMonth} onclick={() => go(-1)}>
       {#snippet icon()}<Icon name="chevron-left" />{/snippet}
     </Button>
     <Button
       variant="ghost"
-      label="Next month"
+      label={words.nextMonth}
       disabled={!canNext}
       onclick={() => go(1)}
     >

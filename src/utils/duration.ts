@@ -8,6 +8,19 @@ export interface DurationOptions {
    * read and write days.
    */
   dayMinutes?: number;
+  /**
+   * The unit letters, for another language: `{ day: "T", hour: "Std" }`.
+   * Each one left out stays English ("d", "h", "m"). Reading accepts these
+   * and the English ones.
+   */
+  units?: Partial<DurationUnits>;
+}
+
+/** The short unit after each number in a written length. */
+export interface DurationUnits {
+  day: string;
+  hour: string;
+  minute: string;
 }
 
 const units: Record<string, "d" | "h" | "m"> = {
@@ -34,21 +47,30 @@ const units: Record<string, "d" | "h" | "m"> = {
  */
 export function parseDuration(
   text: string,
-  { dayMinutes }: DurationOptions = {},
+  { dayMinutes, units: own }: DurationOptions = {},
 ): number | null {
   const s = text.trim().toLowerCase();
   if (!s) return null;
   const clock = /^(\d+):([0-5]\d)$/.exec(s);
   if (clock) return Number(clock[1]) * 60 + Number(clock[2]);
   if (/^\d+(\.\d+)?$/.test(s)) return Math.round(Number(s));
-  const part = /(\d+(?:\.\d+)?)\s*([a-z]+)\s*/y;
+  const part = /(\d+(?:\.\d+)?)\s*([^\d\s.,:]+)\s*/uy;
   let total = 0;
   let at = 0;
   while (at < s.length) {
     part.lastIndex = at;
     const match = part.exec(s);
     if (!match) return null;
-    const unit = units[match[2]!];
+    const word = match[2]!;
+    const unit =
+      units[word] ??
+      (own?.day?.toLowerCase() === word
+        ? "d"
+        : own?.hour?.toLowerCase() === word
+          ? "h"
+          : own?.minute?.toLowerCase() === word
+            ? "m"
+            : undefined);
     if (!unit) return null;
     const n = Number(match[1]);
     if (unit === "d") {
@@ -66,20 +88,23 @@ export function parseDuration(
  */
 export function formatDuration(
   minutes: number,
-  { dayMinutes }: DurationOptions = {},
+  { dayMinutes, units: own }: DurationOptions = {},
 ): string {
+  const d = own?.day ?? "d";
+  const h = own?.hour ?? "h";
+  const m = own?.minute ?? "m";
   const sign = minutes < 0 ? "−" : "";
   let rest = Math.round(Math.abs(minutes));
-  if (rest === 0) return "0m";
+  if (rest === 0) return `0${m}`;
   const parts: string[] = [];
   if (dayMinutes && rest >= dayMinutes) {
-    parts.push(`${Math.floor(rest / dayMinutes)}d`);
+    parts.push(`${Math.floor(rest / dayMinutes)}${d}`);
     rest %= dayMinutes;
   }
   if (rest >= 60) {
-    parts.push(`${Math.floor(rest / 60)}h`);
+    parts.push(`${Math.floor(rest / 60)}${h}`);
     rest %= 60;
   }
-  if (rest) parts.push(`${rest}m`);
+  if (rest) parts.push(`${rest}${m}`);
   return sign + parts.join(" ");
 }

@@ -3,6 +3,7 @@
   import { TimeField } from "bits-ui";
   import { addMinutes } from "../utils/dates";
   import Field from "../inputs/Field.svelte";
+  import { dateTimeFormat } from "../utils/locale";
 
   interface Props {
     /** "HH:MM", 24-hour, or undefined. Bindable. */
@@ -22,8 +23,15 @@
      * label should stay hidden once 0.14 shows labels by default.
      */
     hideLabel?: boolean;
-    /** Show 9:30 PM (default) or 21:30. */
+    /**
+     * 12 shows 9:30 PM, 24 shows 21:30. Default: the clock `locale` uses,
+     * or 12 with no locale.
+     */
+    hourCycle?: 12 | 24;
+    /** @deprecated Use `hourCycle` (12 or 24); `hour12` goes in 0.14. */
     hour12?: boolean;
+    /** Language for the parts of the time and AM/PM ("de"). Default English. */
+    locale?: string;
     /** Minutes the arrow keys move the minutes by. */
     step?: number;
     disabled?: boolean;
@@ -42,7 +50,9 @@
     label,
     showLabel = false,
     hideLabel,
-    hour12 = true,
+    hourCycle,
+    hour12,
+    locale,
     step = 15,
     disabled = false,
     required,
@@ -52,6 +62,24 @@
     id,
     class: className = "",
   }: Props = $props();
+
+  /** The clock a locale writes times with: 24 for "de", 12 for "en-US". */
+  const localeCycle = (locale: string): 12 | 24 => {
+    const cycle = dateTimeFormat(locale, { hour: "numeric" }).resolvedOptions()
+      .hourCycle;
+    return cycle === "h11" || cycle === "h12" ? 12 : 24;
+  };
+  /** `hourCycle` is the newer prop, so it decides when both are given. */
+  const cycle = $derived(
+    hourCycle ??
+      (hour12 !== undefined
+        ? hour12
+          ? 12
+          : 24
+        : locale
+          ? localeCycle(locale)
+          : 12),
+  );
 
   /** `hideLabel` is the newer prop, so it decides when both are given. */
   const labelShown = $derived(hideLabel === undefined ? showLabel : !hideLabel);
@@ -102,7 +130,8 @@
     value={time}
     onValueChange={(next) =>
       set(next ? `${pad(next.hour)}:${pad(next.minute)}` : undefined)}
-    hourCycle={hour12 ? 12 : 24}
+    hourCycle={cycle}
+    locale={locale ?? "en"}
     granularity="minute"
     {disabled}
     {required}

@@ -1,5 +1,19 @@
+<script lang="ts" module>
+  /** The words a DateField shows of its own. Pass any of them in `labels`. */
+  export interface DateFieldLabels {
+    today: string;
+    tomorrow: string;
+    nextWeek: string;
+    /** Takes the date away. */
+    clear: string;
+    previousMonth: string;
+    nextMonth: string;
+  }
+</script>
+
 <script lang="ts">
   import { reportOpen } from "../utils/open.svelte";
+  import { withLabels } from "../utils/locale";
   import {
     CalendarDate,
     parseDate,
@@ -40,7 +54,15 @@
     max?: string;
     /** Marks dates before today in the trigger, e.g. an overdue due date. */
     warnPast?: boolean;
+    /** Language for the dates, month names and weekdays ("de"). Default the browser's. */
     locale?: string;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `today`: "Today", `tomorrow`: "Tomorrow", `nextWeek`: "Next week",
+     * `clear`: "Clear", `previousMonth`: "Previous month", `nextMonth`:
+     * "Next month". The empty text is `placeholder`.
+     */
+    labels?: Partial<DateFieldLabels>;
     disabled?: boolean;
     size?: "sm" | "md" | "lg";
     onchange?: (value: string | undefined) => void;
@@ -69,6 +91,7 @@
     max,
     warnPast = false,
     locale,
+    labels,
     disabled = false,
     size = "md",
     onchange,
@@ -79,6 +102,20 @@
   reportOpen(
     () => open,
     () => onopenchange,
+  );
+
+  const words = $derived(
+    withLabels(
+      {
+        today: "Today",
+        tomorrow: "Tomorrow",
+        nextWeek: "Next week",
+        clear: "Clear",
+        previousMonth: "Previous month",
+        nextMonth: "Next month",
+      },
+      labels,
+    ),
   );
 
   /** `hideLabel` is the newer prop, so it decides when both are given. */
@@ -232,12 +269,14 @@
           >
             {#if shortcuts}
               <div class="shortcuts">
-                <button type="button" onclick={() => set(today)}>Today</button>
+                <button type="button" onclick={() => set(today)}>
+                  {words.today}
+                </button>
                 <button type="button" onclick={() => set(addDays(today, 1))}>
-                  Tomorrow
+                  {words.tomorrow}
                 </button>
                 <button type="button" onclick={() => set(addDays(today, 7))}>
-                  Next week
+                  {words.nextWeek}
                 </button>
                 {#if value}
                   <button
@@ -245,7 +284,7 @@
                     class="clear"
                     onclick={() => set(undefined)}
                   >
-                    Clear
+                    {words.clear}
                   </button>
                 {/if}
               </div>
@@ -278,7 +317,7 @@
                           <button
                             {...props}
                             class="nav"
-                            aria-label="Previous month"
+                            aria-label={words.previousMonth}
                           >
                             <Icon name="chevron-left" size="sm" />
                           </button>
@@ -289,7 +328,7 @@
                           <button
                             {...props}
                             class="nav"
-                            aria-label="Next month"
+                            aria-label={words.nextMonth}
                           >
                             <Icon name="chevron-right" size="sm" />
                           </button>

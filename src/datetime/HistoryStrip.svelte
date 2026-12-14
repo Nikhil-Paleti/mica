@@ -3,15 +3,18 @@
   import { addDays, fromISODate, toISODate } from "../utils/dates";
   import {
     cellOf,
+    dayLabels,
     dayName,
     DayNav,
     firstOfWeeks,
     levelOf,
+    type DayLabels,
     type DayLevel,
     type DayWord,
     type GridDay,
     type WeekStart,
   } from "./day-grid.svelte";
+  import { withLabels } from "../utils/locale";
 
   interface Props {
     /** What the strip shows, for screen readers ("Reading, the last 12 weeks"). */
@@ -47,7 +50,15 @@
     /** Called when a day is clicked or Enter/Space is pressed on it. With it,
      * days are buttons you can move between with the arrow keys. */
     onselect?: (date: string, event: MouseEvent | KeyboardEvent) => void;
+    /** Language for month and weekday names and percents ("de"). Default the browser's. */
     locale?: string;
+    /**
+     * Its words for a day, for another language; each one left out stays
+     * English. `today`: (date) => `Today, ${date}`; `nothing`: "nothing";
+     * `full`: "full"; `rest`: "rest"; `notCounted`: "not counted". A part
+     * is a percent, written in `locale` when it is given.
+     */
+    labels?: Partial<DayLabels>;
     class?: string;
   }
 
@@ -65,8 +76,11 @@
     describe,
     onselect,
     locale,
+    labels,
     class: className = "",
   }: Props = $props();
+
+  const words = $derived(withLabels(dayLabels, labels));
 
   const GAP = 2;
   const WEEK_GAP = 6;
@@ -145,6 +159,7 @@
             {@const cell = cellOf(levelOf(given))}
             {@const title = dayName(date, given, today, {
               locale,
+              labels: words,
               sayToday: true,
               describeDay,
               describe,

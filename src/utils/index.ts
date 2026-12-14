@@ -25,6 +25,7 @@ export {
   formatDuration,
   parseDuration,
   type DurationOptions,
+  type DurationUnits,
 } from "./duration";
 export {
   formatInstant,
