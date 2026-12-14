@@ -4,7 +4,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 
 ## 0.14.0
 
-The first public release. mica is now meant for anyone building a Svelte 5 app: it has a licence, a README and docs written for people new to it, a contributing guide and a versioning policy. It still ships as source and installs from a GitHub tag, `npm install github:Nikhil-Paleti/mica#v0.14.0`; it is not on npm. The licence is MIT, pending the maintainer's confirmation.
+The first public release. mica is now meant for anyone building a Svelte 5 app: it has a licence, a README and docs written for people new to it, a contributing guide and a versioning policy. It still ships as source and installs from a GitHub tag, `npm install github:Nikhil-Paleti/mica#v0.14.0`; it is not on npm. The licence is MIT.
 
 - **Breaking.** Every name deprecated in 0.13 is removed: the old props, types, exports and icon setup, the short root classes beside `mica-<name>`, the four short class aliases, `.mica-drag-scope`, the `--column-gap` and `--list-sticky-top` variables and the `--mica-shadow-sm`, `--mica-shadow` and `--mica-shadow-lg` tokens. Upgrade to 0.13 first and move to the new names with [docs/migrating-to-0.13.md](docs/migrating-to-0.13.md), then bump to 0.14 with [docs/migrating-to-0.14.md](docs/migrating-to-0.14.md), which lists every removed name and what to use instead. Nothing else changes look or behaviour.
 - **Breaking.** The activity and hobby icons are no longer built in; add them with `addIcons(extraIcons)` from `mica/icons/extra`.
