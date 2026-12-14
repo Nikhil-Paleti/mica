@@ -107,7 +107,7 @@
 
   /* TreeRow: each level steps in under its parent's fold button. */
   .list-row.mica-tree-row {
-    --step: 22px;
+    --step: var(--mica-tree-indent);
     --start: 10px;
     padding-left: calc(var(--start) + var(--depth) * var(--step));
   }

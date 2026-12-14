@@ -468,7 +468,7 @@
   }
   .column {
     display: flex;
-    flex: 0 0 264px;
+    flex: 0 0 var(--mica-board-column-width);
     flex-direction: column;
     gap: var(--mica-space-2);
     min-height: 120px;

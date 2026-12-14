@@ -299,3 +299,68 @@ describe("fonts", () => {
     expect(tokens).toMatch(/--mica-font-mono:\s*"Geist Mono Variable"/);
   });
 });
+
+describe("component sizes", () => {
+  // Sizes components draw with, at the sizes they had before they were
+  // tokens. A change here is a visual change.
+  const sizes: Record<string, string> = {
+    "--mica-icon-xl": "24px",
+    "--mica-chip-sm": "18px",
+    "--mica-chip-md": "22px",
+    "--mica-dot-sm": "6px",
+    "--mica-dot-md": "8px",
+    "--mica-check-sm": "16px",
+    "--mica-check-md": "20px",
+    "--mica-tile-sm": "28px",
+    "--mica-tile-md": "36px",
+    "--mica-tile-lg": "40px",
+    "--mica-tile-xl": "52px",
+    "--mica-popover-sm": "240px",
+    "--mica-popover-md": "320px",
+    "--mica-menu-min-width": "220px",
+    "--mica-menu-max-height": "420px",
+    "--mica-combobox-min-width": "180px",
+    "--mica-combobox-max-width": "360px",
+    "--mica-combobox-max-height": "280px",
+    "--mica-board-column-width": "264px",
+    "--mica-tree-indent": "22px",
+    "--mica-tab-bar-height": "52px",
+    "--mica-tab-bar-action": "60px",
+  };
+
+  it("defines them at their sizes", () => {
+    for (const [name, value] of Object.entries(sizes)) {
+      const found = new RegExp(`${name}:\\s*([^;]+);`).exec(tokens);
+      expect(found?.[1], name).toBe(value);
+    }
+  });
+
+  it("has the components draw with them", () => {
+    const uses: Record<string, string[]> = {
+      "./display/Badge.svelte": ["--mica-chip-md", "--mica-dot-md"],
+      "./display/Kbd.svelte": ["--mica-chip-sm", "--mica-chip-md"],
+      "./inputs/Checkbox.svelte": ["--mica-check-sm", "--mica-check-md"],
+      "./icons/IconChip.svelte": ["--mica-tile-sm", "--mica-tile-xl"],
+      "./icons/AppMark.svelte": ["--mica-tile-sm", "--mica-tile-lg"],
+      "./overlays/Popover.svelte": ["--mica-popover-sm", "--mica-popover-md"],
+      "./overlays/Menu.svelte": [
+        "--mica-menu-min-width",
+        "--mica-menu-max-height",
+      ],
+      "./inputs/Combobox.svelte": [
+        "--mica-combobox-min-width",
+        "--mica-combobox-max-height",
+      ],
+      "./lists/Board.svelte": ["--mica-board-column-width"],
+      "./navigation/TabBar.svelte": [
+        "--mica-tab-bar-height",
+        "--mica-tab-bar-action",
+      ],
+      "./lists/RowCore.svelte": ["--mica-tree-indent"],
+      "./lists/ColumnRow.svelte": ["--mica-tree-indent"],
+    };
+    for (const [file, names] of Object.entries(uses))
+      for (const name of names)
+        expect(read(file), `${file}: ${name}`).toContain(`var(${name})`);
+  });
+});

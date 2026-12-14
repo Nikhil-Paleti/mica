@@ -76,7 +76,7 @@ describe("AppMark", () => {
     render(AppMark, { props: { name: "slate" } });
     const mark = screen.getByRole("img", { name: "slate" });
     expect(mark.textContent?.trim()).toBe("S");
-    expect(mark.style.getPropertyValue("--size")).toBe("28px");
+    expect(mark.style.getPropertyValue("--size")).toBe("var(--mica-tile-sm)");
   });
 
   it("draws the app's own mark, which wins over icon and src", () => {
@@ -98,7 +98,7 @@ describe("AppMark", () => {
     const el = container.querySelector("[data-app-mark]") as HTMLElement;
     expect(el.querySelector('[data-icon="layers"]')).not.toBeNull();
     expect(el.style.getPropertyValue("--tile")).toBe("var(--mica-label-teal)");
-    expect(el.style.getPropertyValue("--size")).toBe("40px");
+    expect(el.style.getPropertyValue("--size")).toBe("var(--mica-tile-lg)");
     unmount();
     const r = render(AppMark, { props: { name: "site", src: "/mark.png" } });
     expect(r.container.querySelector("img")?.getAttribute("alt")).toBe("");

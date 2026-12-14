@@ -93,7 +93,7 @@
     display: flex;
     flex: 1;
     min-width: 0;
-    padding: 4px;
+    padding: var(--mica-space-1);
     border: var(--mica-line-width) solid var(--mica-glass-line);
     border-radius: var(--mica-radius-full);
     background: var(--mica-glass);
@@ -109,7 +109,7 @@
     justify-content: center;
     gap: 2px;
     min-width: 0;
-    height: 52px;
+    height: var(--mica-tab-bar-height);
     padding: 0 var(--mica-space-1);
     border: 0;
     border-radius: var(--mica-radius-full);
@@ -151,9 +151,9 @@
     position: absolute;
     top: -4px;
     left: 12px;
-    min-width: 16px;
-    height: 16px;
-    padding: 0 4px;
+    min-width: var(--mica-icon-md);
+    height: var(--mica-icon-md);
+    padding: 0 var(--mica-space-1);
     border: 2px solid var(--mica-raised);
     border-radius: var(--mica-radius-full);
     background: var(--mica-danger-solid);
@@ -172,8 +172,8 @@
     flex: none;
   }
   .action :global(button) {
-    width: 60px;
-    height: 60px;
+    width: var(--mica-tab-bar-action);
+    height: var(--mica-tab-bar-action);
     border-radius: 50%;
     box-shadow: var(--mica-shadow);
   }

@@ -428,13 +428,16 @@
   .menu {
     display: flex;
     flex-direction: column;
-    min-width: 220px;
-    max-width: min(320px, calc(100vw - 16px));
+    min-width: var(--mica-menu-min-width);
+    max-width: min(var(--mica-popover-md), calc(100vw - var(--mica-space-4)));
     max-height: min(
-      420px,
+      var(--mica-menu-max-height),
       var(
         --bits-dropdown-menu-content-available-height,
-        var(--bits-context-menu-content-available-height, 420px)
+        var(
+          --bits-context-menu-content-available-height,
+          var(--mica-menu-max-height)
+        )
       )
     );
     overflow-y: auto;
