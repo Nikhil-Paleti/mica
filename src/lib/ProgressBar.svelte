@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Progress } from "bits-ui";
-  import { colorValue } from "./color";
+  import { colorValue } from "../foundations/color";
 
   interface Props {
     /** How much is done, from 0 to `max`. */

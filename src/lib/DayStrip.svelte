@@ -9,8 +9,8 @@
 
 <script lang="ts">
   import Button from "./Button.svelte";
-  import { colorValue } from "./color";
-  import { addDays, fromISODate, toISODate } from "./dates";
+  import { colorValue } from "../foundations/color";
+  import { addDays, fromISODate, toISODate } from "../utils/dates";
   import Icon from "./Icon.svelte";
 
   interface Props {

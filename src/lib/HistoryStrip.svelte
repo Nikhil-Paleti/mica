@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { colorValue } from "./color";
-  import { addDays, fromISODate, toISODate } from "./dates";
+  import { colorValue } from "../foundations/color";
+  import { addDays, fromISODate, toISODate } from "../utils/dates";
   import type { MonthDay } from "./MonthGrid.svelte";
 
   interface Props {

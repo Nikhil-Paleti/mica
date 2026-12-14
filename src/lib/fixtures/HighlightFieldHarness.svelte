@@ -1,6 +1,6 @@
 <script lang="ts">
   import TextField from "../TextField.svelte";
-  import { findMarks } from "../marks";
+  import { findMarks } from "../../utils/marks";
 
   let { multiline = false }: { multiline?: boolean } = $props();
   let value = $state("Ship !high #ui");

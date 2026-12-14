@@ -20,7 +20,7 @@
     formatRelative,
     toInstant,
     type Instant,
-  } from "./relative";
+  } from "../utils/relative";
 
   interface Props {
     /** When it happened (or will): a Date, epoch milliseconds or an ISO string. */

@@ -2,8 +2,8 @@
   import { Dialog } from "bits-ui";
   import type { Snippet } from "svelte";
   import Button from "./Button.svelte";
-  import { themeHere } from "./floating";
-  import { MODAL_ATTR } from "./modal";
+  import { themeHere } from "../utils/floating";
+  import { MODAL_ATTR } from "../utils/modal";
 
   interface Props {
     /** Open or closed. Bind it: the dialog sets it to false when it closes itself. */

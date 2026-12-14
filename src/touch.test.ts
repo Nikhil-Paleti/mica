@@ -18,11 +18,13 @@ describe("text on touch screens", () => {
   });
 
   it("raises every text input in a component to it", () => {
-    const files = readdirSync(join(here, "lib")).filter((f) =>
-      f.endsWith(".svelte"),
-    );
+    // Every component, in whichever group folder it lives.
+    const files = readdirSync(here, {
+      recursive: true,
+      encoding: "utf8",
+    }).filter((f) => f.endsWith(".svelte") && !f.includes("fixtures"));
     const typed = files.filter((file) => {
-      const source = read(`lib/${file}`);
+      const source = read(file);
       // Checkboxes and switches are inputs too, but hold no typed text.
       return (
         /<textarea/.test(source) ||
@@ -31,7 +33,7 @@ describe("text on touch screens", () => {
     });
     expect(typed.length).toBeGreaterThan(3);
     for (const file of typed) {
-      const source = read(`lib/${file}`);
+      const source = read(file);
       expect(source, file).toMatch(/@media \(pointer: coarse\)/);
       expect(source, file).toContain("var(--mica-font-size-touch)");
     }

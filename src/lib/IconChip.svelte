@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import { colorShades } from "./color";
+  import { colorShades } from "../foundations/color";
   import Icon from "./Icon.svelte";
   import type { IconName } from "./icons";
 

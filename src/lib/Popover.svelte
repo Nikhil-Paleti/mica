@@ -6,7 +6,7 @@
 <script lang="ts">
   import { Popover } from "bits-ui";
   import type { Snippet } from "svelte";
-  import { themeHere } from "./floating";
+  import { themeHere } from "../utils/floating";
 
   interface Props {
     /**

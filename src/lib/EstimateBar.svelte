@@ -4,7 +4,7 @@
   estimate. Draws on the same track as CapacityMeter.
 -->
 <script lang="ts">
-  import { colorValue } from "./color";
+  import { colorValue } from "../foundations/color";
   import MeterTrack from "./MeterTrack.svelte";
 
   interface Props {

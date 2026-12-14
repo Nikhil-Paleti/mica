@@ -4,8 +4,8 @@
     HTMLInputAttributes,
     HTMLTextareaAttributes,
   } from "svelte/elements";
-  import { colorValue } from "./color";
-  import { splitMarks, type TextMark } from "./marks";
+  import { colorValue } from "../foundations/color";
+  import { splitMarks, type TextMark } from "../utils/marks";
 
   type Common = {
     /** Visible label above the field. Also names it for screen readers. */

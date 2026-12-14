@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import SheetHarness from "./fixtures/SheetHarness.svelte";
-import { MODAL_ATTR } from "./modal";
+import { MODAL_ATTR } from "../utils/modal";
 
 async function openIt(props = {}) {
   // A modal sheet makes the page behind it ignore the pointer.

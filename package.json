@@ -27,7 +27,7 @@
   ],
   "sideEffects": [
     "**/*.css",
-    "**/lib/modal.ts"
+    "**/utils/modal.ts"
   ],
   "scripts": {
     "dev": "vite demo",

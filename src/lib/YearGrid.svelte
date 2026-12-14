@@ -4,8 +4,8 @@
 </script>
 
 <script lang="ts">
-  import { colorValue } from "./color";
-  import { addDays, fromISODate, toISODate } from "./dates";
+  import { colorValue } from "../foundations/color";
+  import { addDays, fromISODate, toISODate } from "../utils/dates";
 
   interface Props {
     /** What the grid shows, for screen readers ("Reading, the last year"). */

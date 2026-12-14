@@ -2,7 +2,7 @@ import { render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import DialogHarness from "./fixtures/DialogHarness.svelte";
-import { MODAL_ATTR } from "./modal";
+import { MODAL_ATTR } from "../utils/modal";
 
 const cleanups: (() => void)[] = [];
 afterEach(() => cleanups.splice(0).forEach((fn) => fn()));

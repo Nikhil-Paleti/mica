@@ -2,9 +2,9 @@
   import { Dialog } from "bits-ui";
   import type { Snippet } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
-  import { breakpoints } from "./breakpoints";
-  import { themeHere } from "./floating";
-  import { MODAL_ATTR } from "./modal";
+  import { breakpoints } from "../foundations/breakpoints";
+  import { themeHere } from "../utils/floating";
+  import { MODAL_ATTR } from "../utils/modal";
   import Panel from "./Panel.svelte";
 
   interface Props {

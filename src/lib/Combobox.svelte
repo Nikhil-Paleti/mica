@@ -13,9 +13,9 @@
 <script lang="ts" generics="T">
   import { Combobox } from "bits-ui";
   import type { Snippet } from "svelte";
-  import { themeHere } from "./floating";
+  import { themeHere } from "../utils/floating";
   import Highlight from "./Highlight.svelte";
-  import { rank } from "./match";
+  import { rank } from "../utils/match";
 
   interface Props {
     options: ComboboxOption<T>[];

@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
 import CapacityMeter from "./CapacityMeter.svelte";
-import { formatDuration } from "./duration";
+import { formatDuration } from "../utils/duration";
 
 const parts = (container: HTMLElement) =>
   [...container.querySelectorAll(".mica-meter-track i")].map((i) => [

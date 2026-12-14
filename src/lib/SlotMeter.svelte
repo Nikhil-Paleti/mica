@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { colorValue } from "./color";
+  import { colorValue } from "../foundations/color";
 
   interface Props {
     /** How many slots are taken. */
