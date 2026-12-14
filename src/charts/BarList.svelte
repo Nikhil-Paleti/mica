@@ -15,9 +15,11 @@
     /** Quieter words before the value, e.g. what the two parts are ("3h work, 1h personal"). */
     detail?: string;
     /**
-     * A budget for this item, on the same scale as `value`. A tick marks it
-     * on the bar, and the part past it takes the danger color.
+     * A limit for this item (a budget), on the same scale as `value`. A tick
+     * marks it on the bar, and the part past it takes the danger color.
      */
+    limit?: number;
+    /** @deprecated Use `limit`; `budget` goes in 0.14. */
     budget?: number;
     /** Bar color: a label hue, a state or any CSS color. Default the accent. */
     color?: string;
@@ -32,6 +34,7 @@
   import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
   import { colorShades, colorValue } from "../foundations/color";
+  import MeterTrack from "./MeterTrack.svelte";
 
   interface Props {
     items: BarItem[];
@@ -55,26 +58,27 @@
     class: className = "",
   }: Props = $props();
 
+  const limitOf = (item: BarItem) => item.limit ?? item.budget;
   const full = $derived(
     max ??
       Math.max(
         0,
-        ...items.map((item) => Math.max(item.value, item.budget ?? 0)),
+        ...items.map((item) => Math.max(item.value, limitOf(item) ?? 0)),
       ),
   );
-  const pct = (value: number) =>
-    full > 0 ? `${(Math.min(Math.max(value, 0), full) / full) * 100}%` : "0%";
-  const span = (from: number, to: number) =>
-    `${parseFloat(pct(to)) - parseFloat(pct(from))}%`;
 </script>
 
 <ul class="mica-bar-list {className}" aria-label={label}>
   {#each items as item (item.id)}
     {@const solid = Math.min(item.split ?? item.value, item.value)}
-    {@const budget =
-      item.budget === undefined ? undefined : Math.max(0, item.budget)}
+    {@const given = limitOf(item)}
+    {@const budget = given === undefined ? undefined : Math.max(0, given)}
     {@const over = budget === undefined ? 0 : item.value - budget}
-    <li class="item" class:over={over > 0} style:--bar={colorValue(item.color)}>
+    <li
+      class="item"
+      class:over={over > 0}
+      style:--meter={colorValue(item.color)}
+    >
       <div class="head">
         {#if leading}{@render leading(item)}{/if}
         <span class="label">{item.label}</span>
@@ -87,29 +91,14 @@
         {/if}
       </div>
       <span class="bar" aria-hidden="true">
-        <span class="track">
-          <i class="solid" style:width={pct(solid)}></i>
-          {#if item.value > solid}
-            <i class="light" style:width={pct(item.value - solid)}></i>
-          {/if}
-          {#if budget !== undefined && solid > budget}
-            <i
-              class="solid-over"
-              style:left={pct(budget)}
-              style:width={span(budget, solid)}
-            ></i>
-          {/if}
-          {#if budget !== undefined && item.value > Math.max(budget, solid)}
-            <i
-              class="light-over"
-              style:left={pct(Math.max(budget, solid))}
-              style:width={span(Math.max(budget, solid), item.value)}
-            ></i>
-          {/if}
-        </span>
-        {#if budget !== undefined}
-          <b class="budget" style:left={pct(budget)}></b>
-        {/if}
+        <MeterTrack
+          value={solid}
+          planned={item.value}
+          max={full}
+          limit={budget}
+          tick="always"
+          height={8}
+        />
       </span>
       {#if item.note}
         <span
@@ -173,54 +162,7 @@
     font-variant-numeric: tabular-nums;
   }
   .bar {
-    position: relative;
     display: block;
-  }
-  .track {
-    position: relative;
-    display: flex;
-    height: 8px;
-    overflow: hidden;
-    border-radius: var(--mica-radius-full);
-    background: color-mix(in srgb, var(--mica-text) 10%, transparent);
-  }
-  .track i {
-    flex: none;
-    height: 100%;
-  }
-  .solid {
-    background: var(--bar, var(--mica-accent));
-  }
-  .light {
-    background: color-mix(
-      in srgb,
-      var(--bar, var(--mica-accent)) 40%,
-      var(--mica-surface)
-    );
-  }
-  .solid-over,
-  .light-over {
-    position: absolute;
-    top: 0;
-  }
-  .solid-over {
-    background: var(--mica-danger-solid);
-  }
-  .light-over {
-    background: color-mix(
-      in srgb,
-      var(--mica-danger-solid) 40%,
-      var(--mica-surface)
-    );
-  }
-  .budget {
-    position: absolute;
-    top: -3px;
-    bottom: -3px;
-    width: 2px;
-    margin-left: -1px;
-    border-radius: 1px;
-    background: var(--mica-text);
   }
   .over .value {
     color: var(--mica-danger-text);

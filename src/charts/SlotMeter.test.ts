@@ -22,7 +22,7 @@ describe("SlotMeter", () => {
     expect(meter).toHaveTextContent("3 of 4");
   });
 
-  it("draws slots past the cap in warn", () => {
+  it("draws slots past the cap in danger", () => {
     const { container } = render(SlotMeter, {
       props: { value: 5, max: 4, label: "Seats" },
     });

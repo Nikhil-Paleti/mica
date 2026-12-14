@@ -12,7 +12,7 @@
 
 <Section
   title="EstimateBar"
-  note="Time spent against an estimate, small enough for a row. The overrun takes the danger color with a tick at the estimate; with no estimate the bar is an outline. It draws on the same track as CapacityMeter."
+  note="Time spent against an estimate, small enough for a row. The overrun takes the danger color with a tick at the estimate; with no estimate the bar is an outline. It draws on the same meter as CapacityMeter."
 >
   <div class="rows">
     {#each rows as row (row.name)}
@@ -21,7 +21,7 @@
         <EstimateBar
           label="Time on {row.name}"
           value={row.value}
-          estimate={row.estimate}
+          limit={row.estimate}
           color={row.color}
           format={formatDuration}
         />
@@ -29,7 +29,7 @@
     {/each}
     <div class="row">
       <span class="name">Bar alone</span>
-      <EstimateBar label="Time" value={50} estimate={60} text={false} />
+      <EstimateBar label="Time" value={50} limit={60} text={false} />
     </div>
   </div>
 </Section>

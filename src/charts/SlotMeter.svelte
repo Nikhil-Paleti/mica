@@ -29,7 +29,7 @@
 
   const cap = $derived(Math.max(0, Math.round(max)));
   const taken = $derived(Math.max(0, Math.round(value)));
-  /** Past the cap, each slot over it is drawn too, in warn. */
+  /** Past the cap, each slot over it is drawn too, in danger like the other meters. */
   const over = $derived(taken > cap);
   const text = $derived(format(taken, cap));
 </script>
@@ -77,9 +77,9 @@
     background: var(--slot, var(--mica-accent));
   }
   i.extra {
-    background: var(--mica-warn-solid);
+    background: var(--mica-danger-solid);
   }
   .over .count {
-    color: var(--mica-warn-text);
+    color: var(--mica-danger-text);
   }
 </style>

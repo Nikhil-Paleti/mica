@@ -11,6 +11,8 @@
     /** Amount spent so far. */
     value: number;
     /** The estimate. Leave it out when there is none: the bar is an outline and the text gives the amount alone. */
+    limit?: number;
+    /** @deprecated Use `limit`; `estimate` goes in 0.14. */
     estimate?: number;
     /** What it measures, for screen readers ("Time on WRK-12"). */
     label: string;
@@ -25,7 +27,8 @@
 
   let {
     value,
-    estimate,
+    limit,
+    estimate: oldEstimate,
     label,
     color,
     text = true,
@@ -33,6 +36,7 @@
     class: className = "",
   }: Props = $props();
 
+  const estimate = $derived(limit ?? oldEstimate);
   const spent = $derived(Math.max(0, value));
   const over = $derived(estimate === undefined ? 0 : spent - estimate);
   const shown = $derived(
@@ -64,7 +68,12 @@
   style:--meter={colorValue(color)}
 >
   <span class="track">
-    <MeterTrack value={spent} limit={estimate} height={4} />
+    <MeterTrack
+      value={spent}
+      limit={estimate}
+      unset={estimate === undefined}
+      height={4}
+    />
   </span>
   {#if text}<span class="amount" aria-hidden="true">{shown}</span>{/if}
 </span>

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Progress } from "bits-ui";
   import { colorValue } from "../foundations/color";
+  import MeterTrack from "./MeterTrack.svelte";
 
   interface Props {
     /** How much is done, from 0 to `max`. */
@@ -24,7 +25,6 @@
   }: Props = $props();
 
   const clamped = $derived(Math.max(0, Math.min(value, max)));
-  const ratio = $derived(max > 0 ? clamped / max : 0);
   const fill = $derived(colorValue(color));
 </script>
 
@@ -34,31 +34,16 @@
       {...props}
       class="mica-progress-bar bar {size} {className}"
       style:--fill={fill}
+      style:--meter={fill}
     >
-      <span class="fill" style:transform="scaleX({ratio})"></span>
+      <MeterTrack value={clamped} {max} height={size === "sm" ? 4 : 6} />
     </div>
   {/snippet}
 </Progress.Root>
 
 <style>
   .bar {
-    position: relative;
+    display: block;
     width: 100%;
-    height: 6px;
-    overflow: hidden;
-    border-radius: var(--mica-radius-full);
-    background: color-mix(in srgb, var(--mica-text) 10%, transparent);
-    box-shadow: var(--mica-shadow-mini-inset);
-  }
-  .sm {
-    height: 4px;
-  }
-  .fill {
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    background: var(--fill, var(--mica-accent));
-    transform-origin: left;
-    transition: transform var(--mica-duration-base) var(--mica-ease);
   }
 </style>
