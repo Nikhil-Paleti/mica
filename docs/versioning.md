@@ -1,8 +1,14 @@
 # Versioning
 
-mica uses semver with git tags. There is no registry: apps install a tag straight from GitHub.
+mica follows [semantic versioning](https://semver.org) from 0.14.0 on. Releases are git tags on GitHub; mica is not published to the npm registry, and apps install a tag straight from GitHub.
 
-## In an app
+## Install and pin a version
+
+```sh
+npm install github:Nikhil-Paleti/mica#v0.13.0
+```
+
+That writes the tag into your `package.json`:
 
 ```json
 "dependencies": {
@@ -10,35 +16,40 @@ mica uses semver with git tags. There is no registry: apps install a tag straigh
 }
 ```
 
-```ts
-import "mica/tokens.css";
-import "mica/base.css"; // fonts, body, headings, code
-import { Button, Dialog, Menu, Panel, Select, TextField } from "mica";
-```
+Always pin a tag (`#v0.13.0`), never a branch: `main` moves, a tag doesn't. Your lockfile records the exact commit.
 
-To upgrade, change the tag, read the CHANGELOG entries in between, then `npm install`.
+To upgrade, change the tag, read the [CHANGELOG](../CHANGELOG.md) entries in between (and the migration guide for each minor, such as [migrating to 0.13](migrating-to-0.13.md)), then run `npm install`.
 
-The repo is private, so the machine that installs needs GitHub read access: your own git login locally, and in an app's CI a token or deploy key with read access to mica.
+## What a version can change
 
-## What bumps what
+mica is on 0.x, so the rules are those of semver before 1.0:
 
-- **Patch** (0.1.0 → 0.1.1): bug fixes and visual polish that keep every name and prop.
-- **Minor** (0.1.0 → 0.2.0): a new component, token or prop.
-- **Major** (0.x → 1.0, 1.x → 2.0): renaming or removing a token, component or prop, or changing what one means.
+- **Patch** (0.14.0 → 0.14.1) never breaks anything: bug fixes, and visual polish that keeps every name, prop, token and behaviour. Upgrading a patch is always safe.
+- **Minor** (0.14.x → 0.15.0) may break things: new components, props and tokens, and also renames and removals. Every break is marked **Breaking** in the CHANGELOG, and each minor that breaks something has a migration guide in `docs/`.
+- **Major** (1.0 and later): once mica reaches 1.0, only a major may break things, and a minor only adds.
 
-While on 0.x, breaking changes still go in a minor and are marked **Breaking** in the CHANGELOG.
+So pin a minor you've tested, take patches freely, and read the CHANGELOG before moving to the next minor.
 
-Before removing or renaming something, keep the old name working as a deprecated alias for at least one minor release.
+## Deprecations
 
-## Releasing
+Nothing is removed or renamed without warning. When a prop, type, class, CSS variable, token or export gets a new name or goes away:
 
-1. Add the changes under a new version heading in `CHANGELOG.md`.
-2. Set the same version in `package.json`.
-3. Run `./dev.sh verify` (lint, typecheck, tests, build) on the release branch, then merge to main.
-4. Tag main and push the tag:
+1. The minor that changes it keeps the old name working as a deprecated alias: marked `@deprecated` in its JSDoc (or in a comment in the CSS), naming its replacement. For props, both names work and the new one wins.
+2. The next minor removes it.
+
+So a deprecated name lives for exactly one minor before it goes: a name deprecated in 0.13 works through every 0.13.x and is removed in 0.14.0. Each removal is listed in that minor's migration guide.
+
+## How releases are cut
+
+Only the maintainer cuts releases and pushes tags.
+
+1. Changes land on `main` through pull requests, each with a line under `## Unreleased` in `CHANGELOG.md`.
+2. A release pull request turns `## Unreleased` into the version heading with a short summary, sets the same version in `package.json` and `package-lock.json`, updates the pinned tag in the README and this page, and passes `./dev.sh verify`.
+3. Once it is merged, the maintainer tags `main` and pushes the tag:
 
 ```sh
+git checkout main && git pull
 git tag v0.13.0 && git push origin v0.13.0
 ```
 
-Tags are never moved or deleted once an app may pin them.
+Tags are never moved or deleted once pushed, since apps may pin them.
