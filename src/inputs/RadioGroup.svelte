@@ -9,8 +9,8 @@
 </script>
 
 <script lang="ts">
-  import "../utils/visually-hidden.css";
   import { RadioGroup } from "bits-ui";
+  import Field from "./Field.svelte";
 
   interface Props {
     options: Option[];
@@ -19,9 +19,14 @@
     /** Name of the group. Shown above it unless `hideLabel`. */
     label: string;
     hideLabel?: boolean;
+    /** Help under the group. */
+    description?: string;
+    /** Error under the group; marks it invalid. Replaces the description while set. */
+    error?: string;
     orientation?: "vertical" | "horizontal";
     /** Submitted with a form under `name`. */
     name?: string;
+    /** One must be chosen. Adds a red asterisk after the label. */
     required?: boolean;
     disabled?: boolean;
     onchange?: (value: string) => void;
@@ -33,6 +38,8 @@
     value = $bindable(),
     label,
     hideLabel = false,
+    description,
+    error,
     orientation = "vertical",
     name,
     required,
@@ -44,81 +51,80 @@
   const uid = $props.id();
 </script>
 
-<div class="mica-radio-group radio-group {orientation} {className}">
-  <span
-    id="{uid}-label"
-    class="group-label"
-    class:mica-visually-hidden={hideLabel}
-  >
-    {label}
-  </span>
-  <RadioGroup.Root
-    value={value ?? ""}
-    onValueChange={(next) => {
-      value = next;
-      onchange?.(next);
-    }}
-    {orientation}
-    {name}
-    {required}
-    {disabled}
-    loop
-    aria-labelledby="{uid}-label"
-  >
-    {#snippet child({ props })}
-      <div {...props} class="options">
-        {#each options as option (option.value)}
-          <label class="option" class:off={disabled || option.disabled}>
-            <RadioGroup.Item value={option.value} disabled={option.disabled}>
-              {#snippet child({ props })}
-                <button
-                  {...props}
-                  class="dot"
-                  aria-labelledby="{uid}-{option.value}"
-                  aria-describedby={option.description
-                    ? `${uid}-${option.value}-d`
-                    : undefined}
-                  onkeydown={(event) => {
-                    // Arrows choose within the group, not app shortcuts.
-                    if (event.key.startsWith("Arrow")) event.stopPropagation();
-                    (
-                      props.onkeydown as
-                        ((e: KeyboardEvent) => void) | undefined
-                    )?.(event);
-                  }}
-                ></button>
-              {/snippet}
-            </RadioGroup.Item>
-            <span class="text">
-              <span id="{uid}-{option.value}">{option.label}</span>
-              {#if option.description}
-                <span id="{uid}-{option.value}-d" class="description">
-                  {option.description}
-                </span>
-              {/if}
-            </span>
-          </label>
-        {/each}
-      </div>
-    {/snippet}
-  </RadioGroup.Root>
-</div>
+<Field
+  {label}
+  {hideLabel}
+  {description}
+  {error}
+  required={!!required}
+  mode="text"
+  class="mica-radio-group radio-group {orientation} {className}"
+>
+  {#snippet children({ labelId, describedBy })}
+    <RadioGroup.Root
+      value={value ?? ""}
+      onValueChange={(next) => {
+        value = next;
+        onchange?.(next);
+      }}
+      {orientation}
+      {name}
+      {required}
+      {disabled}
+      loop
+      aria-labelledby={labelId}
+      aria-describedby={describedBy}
+      aria-invalid={error ? true : undefined}
+    >
+      {#snippet child({ props })}
+        <div {...props} class="options {orientation}">
+          {#each options as option (option.value)}
+            <label class="option" class:off={disabled || option.disabled}>
+              <RadioGroup.Item value={option.value} disabled={option.disabled}>
+                {#snippet child({ props })}
+                  <button
+                    {...props}
+                    class="dot"
+                    aria-labelledby="{uid}-{option.value}"
+                    aria-describedby={option.description
+                      ? `${uid}-${option.value}-d`
+                      : undefined}
+                    onkeydown={(event) => {
+                      // Arrows choose within the group, not app shortcuts.
+                      if (event.key.startsWith("Arrow"))
+                        event.stopPropagation();
+                      (
+                        props.onkeydown as
+                          ((e: KeyboardEvent) => void) | undefined
+                      )?.(event);
+                    }}
+                  ></button>
+                {/snippet}
+              </RadioGroup.Item>
+              <span class="text">
+                <span id="{uid}-{option.value}">{option.label}</span>
+                {#if option.description}
+                  <span id="{uid}-{option.value}-d" class="description">
+                    {option.description}
+                  </span>
+                {/if}
+              </span>
+            </label>
+          {/each}
+        </div>
+      {/snippet}
+    </RadioGroup.Root>
+  {/snippet}
+</Field>
 
 <style>
-  .radio-group {
-    display: grid;
-    gap: var(--mica-space-2);
-    min-width: 0;
-  }
-  .group-label {
-    color: var(--mica-text);
-    font: var(--mica-type-label);
-  }
   .options {
     display: grid;
+    flex: 1 1 100%;
     gap: var(--mica-space-3);
+    min-width: 0;
   }
-  .horizontal .options {
+  .options.horizontal {
     display: flex;
     flex-wrap: wrap;
     gap: var(--mica-space-3) var(--mica-space-5);
