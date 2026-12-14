@@ -12,6 +12,71 @@
       "svelte": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./foundations": {
+      "types": "./src/foundations/index.ts",
+      "svelte": "./src/foundations/index.ts",
+      "default": "./src/foundations/index.ts"
+    },
+    "./inputs": {
+      "types": "./src/inputs/index.ts",
+      "svelte": "./src/inputs/index.ts",
+      "default": "./src/inputs/index.ts"
+    },
+    "./datetime": {
+      "types": "./src/datetime/index.ts",
+      "svelte": "./src/datetime/index.ts",
+      "default": "./src/datetime/index.ts"
+    },
+    "./overlays": {
+      "types": "./src/overlays/index.ts",
+      "svelte": "./src/overlays/index.ts",
+      "default": "./src/overlays/index.ts"
+    },
+    "./layout": {
+      "types": "./src/layout/index.ts",
+      "svelte": "./src/layout/index.ts",
+      "default": "./src/layout/index.ts"
+    },
+    "./navigation": {
+      "types": "./src/navigation/index.ts",
+      "svelte": "./src/navigation/index.ts",
+      "default": "./src/navigation/index.ts"
+    },
+    "./lists": {
+      "types": "./src/lists/index.ts",
+      "svelte": "./src/lists/index.ts",
+      "default": "./src/lists/index.ts"
+    },
+    "./display": {
+      "types": "./src/display/index.ts",
+      "svelte": "./src/display/index.ts",
+      "default": "./src/display/index.ts"
+    },
+    "./feedback": {
+      "types": "./src/feedback/index.ts",
+      "svelte": "./src/feedback/index.ts",
+      "default": "./src/feedback/index.ts"
+    },
+    "./charts": {
+      "types": "./src/charts/index.ts",
+      "svelte": "./src/charts/index.ts",
+      "default": "./src/charts/index.ts"
+    },
+    "./icons": {
+      "types": "./src/icons/index.ts",
+      "svelte": "./src/icons/index.ts",
+      "default": "./src/icons/index.ts"
+    },
+    "./patterns": {
+      "types": "./src/patterns/index.ts",
+      "svelte": "./src/patterns/index.ts",
+      "default": "./src/patterns/index.ts"
+    },
+    "./utils": {
+      "types": "./src/utils/index.ts",
+      "svelte": "./src/utils/index.ts",
+      "default": "./src/utils/index.ts"
+    },
     "./tokens.css": "./src/tokens.css",
     "./base.css": "./src/base.css",
     "./fonts.css": "./src/fonts.css",
