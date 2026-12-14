@@ -25,13 +25,13 @@ const pressOutside = (user: ReturnType<typeof userEvent.setup>) =>
 describe("Sheet", () => {
   it("opens as a named modal panel with its header, actions and footer", async () => {
     await openIt();
-    const sheet = screen.getByRole("dialog", { name: "WRK-41 Opaque panel" });
+    const sheet = screen.getByRole("dialog", { name: "ENG-41 Opaque panel" });
     expect(sheet).toHaveAttribute("data-state", "open");
     expect(sheet).toHaveAttribute("aria-modal", "true");
     expect(sheet).toHaveAttribute(MODAL_ATTR);
     expect(sheet).toHaveClass("modal");
     expect(
-      screen.getByRole("heading", { name: "WRK-41 Opaque panel" }),
+      screen.getByRole("heading", { name: "ENG-41 Opaque panel" }),
     ).toBeTruthy();
     expect(screen.getByRole("button", { name: "Star" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Save" })).toBeTruthy();

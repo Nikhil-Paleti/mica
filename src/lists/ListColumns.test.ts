@@ -75,12 +75,12 @@ describe("ListColumns and ColumnRow", () => {
     const onparent = vi.fn();
     render(ColumnsHarness, { props: { onparent } });
     const user = userEvent.setup();
-    const fold = screen.getByRole("button", { name: "Subtasks of WRK-50" });
+    const fold = screen.getByRole("button", { name: "Subtasks of ENG-50" });
     expect(fold).toHaveAttribute("aria-expanded", "true");
     const child = screen.getByRole("button", { name: "Child" });
     const cell = child.closest(".cell") as HTMLElement;
     expect(cell.style.getPropertyValue("--depth")).toBe("1");
-    expect(screen.getByRole("button", { name: "In WRK-50" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "In ENG-50" })).toBeTruthy();
     child.focus();
     await user.keyboard("{ArrowLeft}");
     expect(onparent).toHaveBeenCalledOnce();

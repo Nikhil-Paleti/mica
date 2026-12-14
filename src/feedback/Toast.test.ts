@@ -15,10 +15,10 @@ describe("toast", () => {
     render(Toaster);
     const undo = vi.fn();
     flushSync(() =>
-      toast("Moved WRK-12 to Done", { action: { label: "Undo", run: undo } }),
+      toast("Moved ENG-12 to Done", { action: { label: "Undo", run: undo } }),
     );
     const status = screen.getByRole("status");
-    expect(status).toHaveTextContent("Moved WRK-12 to Done");
+    expect(status).toHaveTextContent("Moved ENG-12 to Done");
     await userEvent.setup().click(screen.getByRole("button", { name: "Undo" }));
     expect(undo).toHaveBeenCalledOnce();
     await waitFor(() => expect(screen.queryByRole("status")).toBeNull());

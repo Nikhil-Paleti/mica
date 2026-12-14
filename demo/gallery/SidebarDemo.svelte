@@ -21,7 +21,7 @@
     { label: "My issues", count: 0 },
     { label: "Today", count: 2 },
   ];
-  const projects = ["Website redesign", "slate v1", "Home server"];
+  const projects = ["Website redesign", "Beta launch", "Mobile app"];
 </script>
 
 <Section

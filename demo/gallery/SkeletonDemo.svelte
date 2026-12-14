@@ -20,7 +20,7 @@
         {#if loading}
           <SkeletonRows count={3} leading="media" description end />
         {:else}
-          {#each ["New board firmware is out", "Rover team posts its test drive", "Paper on soft grippers"] as title (title)}
+          {#each ["Version 2.4 is out", "Team update: the new office opens", "Guide to accessible forms"] as title (title)}
             <ListRow>
               {title}
               {#snippet description()}Robotics{/snippet}

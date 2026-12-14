@@ -26,11 +26,11 @@
   </div>
   <div class="stage">
     {#each Array.from({ length: 8 }, (_, i) => i) as i (i)}
-      <div class="row"><code>WRK-{40 + i}</code> A row behind the panel</div>
+      <div class="row"><code>ENG-{40 + i}</code> A row behind the panel</div>
     {/each}
     <Panel
       element="aside"
-      title="WRK-41 Opaque issue panel, no bleed-through from the list behind"
+      title="ENG-41 Opaque issue panel, no bleed-through from the list behind"
       onclose={() => {}}
       style="position: absolute; top: 12px; right: 12px; bottom: 12px; width: min(420px, calc(100% - 24px));"
     >

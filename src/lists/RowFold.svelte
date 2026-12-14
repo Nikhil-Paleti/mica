@@ -8,7 +8,7 @@
   interface Props {
     /** Whether the children show; undefined for a row with none. */
     expanded?: boolean;
-    /** The button's name ("Sub-tasks of WRK-4"). */
+    /** The button's name ("Sub-tasks of ENG-4"). */
     label: string;
     ontoggle: () => void;
     onkeydown?: (event: KeyboardEvent) => void;

@@ -21,7 +21,7 @@
   </div>
   <Dialog
     bind:open={editing}
-    title="Edit WRK-41"
+    title="Edit ENG-41"
     description="Changes save when you press Save."
   >
     <div class="v3-stack">
@@ -55,7 +55,7 @@
     bind:open={confirming}
     alert
     size="sm"
-    title="Delete WRK-41?"
+    title="Delete ENG-41?"
     description="It moves to the trash for 30 days."
   >
     {#snippet footer()}
@@ -64,7 +64,7 @@
         variant="danger"
         onclick={() => {
           confirming = false;
-          last = "Deleted WRK-41";
+          last = "Deleted ENG-41";
         }}
       >
         Delete

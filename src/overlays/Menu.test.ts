@@ -136,12 +136,12 @@ describe("Menu", () => {
       props: {
         items: [
           {
-            label: "Reinforcement learning",
+            label: "Research",
             hint: "−2h",
             keys: ["P"],
             onselect: () => {},
           },
-          { label: "Kernels", onselect: () => {} },
+          { label: "Documentation", onselect: () => {} },
         ],
       },
     });
@@ -149,13 +149,15 @@ describe("Menu", () => {
       .setup()
       .click(screen.getByRole("button", { name: "Actions" }));
     const item = await screen.findByRole("menuitem", {
-      name: /Reinforcement learning\s*−2h/,
+      name: /Research\s*−2h/,
     });
     const hint = item.querySelector(".hint")!;
     expect(hint).toHaveTextContent("−2h");
     expect(hint.nextElementSibling).toHaveClass("shortcut");
     expect(
-      screen.getByRole("menuitem", { name: "Kernels" }).querySelector(".hint"),
+      screen
+        .getByRole("menuitem", { name: "Documentation" })
+        .querySelector(".hint"),
     ).toBeNull();
   });
 

@@ -15,36 +15,36 @@
   }
   const tasks: Task[] = [
     {
-      id: "WRK-4",
-      title: "Profile the decoder kernel",
+      id: "ENG-4",
+      title: "Draft the onboarding guide",
       status: "in_progress",
       kids: [
         {
-          id: "WRK-5",
-          title: "Capture an Nsight Compute trace",
+          id: "ENG-5",
+          title: "Collect questions from new starters",
           status: "done",
         },
         {
-          id: "WRK-6",
-          title: "Fix shared-memory bank conflicts",
+          id: "ENG-6",
+          title: "Fix the broken links in the setup steps",
           status: "in_progress",
         },
-        { id: "WRK-7", title: "Write up the speedup numbers", status: "todo" },
+        { id: "ENG-7", title: "Write release notes", status: "todo" },
       ],
     },
     {
-      id: "WRK-8",
-      title: "RBS rollout checklist",
+      id: "ENG-8",
+      title: "Release checklist",
       status: "todo",
       kids: [
-        { id: "WRK-9", title: "Get sign-off from infra", status: "todo" },
-        { id: "WRK-10", title: "Dry run on staging", status: "backlog" },
+        { id: "ENG-9", title: "Get sign-off from infra", status: "todo" },
+        { id: "ENG-10", title: "Dry run on staging", status: "backlog" },
       ],
     },
-    { id: "WRK-11", title: "Review the batching PR", status: "todo" },
+    { id: "ENG-11", title: "Review the search PR", status: "todo" },
   ];
-  let open = $state<Record<string, boolean>>({ "WRK-4": true, "WRK-8": false });
-  let selected = $state("WRK-6");
+  let open = $state<Record<string, boolean>>({ "ENG-4": true, "ENG-8": false });
+  let selected = $state("ENG-6");
 
   function focusRow(id: string) {
     document.querySelector<HTMLElement>(`#tree-${id} .open`)?.focus();

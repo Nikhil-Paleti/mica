@@ -21,7 +21,7 @@
     <NavItem label="In progress" count={0} onclick={() => onpick?.("prog")} />
   </NavSection>
   <NavSection title="Projects">
-    <NavItem label="slate v1" href="#slate" hint="G" />
+    <NavItem label="Beta launch" href="#beta" hint="G" />
   </NavSection>
 </Sidebar>
 <p>open {open}</p>

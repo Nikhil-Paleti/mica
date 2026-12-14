@@ -5,11 +5,11 @@
   let since = $state<number | undefined>(Date.now() - 754_000);
 
   const rows = [
-    { tag: "WRK-41", title: "Opaque issue panel" },
-    { tag: "WRK-42", title: "Board drag on touch" },
-    { tag: "PER-7", title: "Renew passport" },
+    { tag: "ENG-41", title: "Opaque issue panel" },
+    { tag: "ENG-42", title: "Board drag on touch screens" },
+    { tag: "OPS-7", title: "Renew the domain" },
   ];
-  let timing = $state<string | null>("WRK-41");
+  let timing = $state<string | null>("ENG-41");
 </script>
 
 <Section title="TimerBar">
@@ -17,7 +17,7 @@
     {#if since}
       <TimerBar
         {since}
-        tag="WRK-41"
+        tag="ENG-41"
         title="Opaque issue panel"
         onopen={() => {}}
         onstop={() => (since = undefined)}

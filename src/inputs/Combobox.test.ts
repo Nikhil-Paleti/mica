@@ -22,13 +22,13 @@ describe("Combobox", () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     const box = screen.getByRole("combobox");
     await user.click(box);
-    await user.keyboard("tes");
+    await user.keyboard("web");
     const options = screen.getAllByRole("option");
-    expect(options[0]).toHaveTextContent("tessera");
-    expect(options[0]!.querySelector("mark")).toHaveTextContent("tes");
+    expect(options[0]).toHaveTextContent("Website");
+    expect(options[0]!.querySelector("mark")).toHaveTextContent("Web");
     await user.keyboard("{Enter}");
-    expect(screen.getByText("value tessera")).toBeTruthy();
-    expect(box).toHaveValue("tessera");
+    expect(screen.getByText("value Website")).toBeTruthy();
+    expect(box).toHaveValue("Website");
     await waitFor(() => expect(box).toHaveAttribute("aria-expanded", "false"));
   });
 
@@ -40,7 +40,7 @@ describe("Combobox", () => {
     expect(screen.getAllByRole("option")).toHaveLength(1);
     await user.keyboard("{Escape}");
     await user.keyboard("{ArrowDown}{ArrowUp}{Enter}");
-    expect(screen.getByText("value tessera")).toBeTruthy();
+    expect(screen.getByText("value Website")).toBeTruthy();
   });
 
   it("offers to create what was typed", async () => {

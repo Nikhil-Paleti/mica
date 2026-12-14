@@ -9,7 +9,7 @@
     { pattern: /@[\w-]+/, color: "blue", kind: "project" },
     { pattern: /\b(today|tomorrow|mon|tue|wed|thu|fri)\b/i, color: "green" },
   ];
-  let title = $state("Fix sheet scroll !high #ui @slate tomorrow");
+  let title = $state("Fix sheet scroll !high #ui @store tomorrow");
   let notes = $state("Ask #design about it on fri.\nThen ship @mica 0.4");
 </script>
 

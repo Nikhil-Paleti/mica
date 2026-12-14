@@ -12,7 +12,7 @@
   > & {
     /** Whether this thing's timer runs. */
     running: boolean;
-    /** Accessible name, the same whether it runs or not: "Timer for WRK-12". */
+    /** Accessible name, the same whether it runs or not: "Timer for ENG-12". */
     label: string;
     /** Called with the state a press asks for: true to start, false to stop. */
     onchange?: (running: boolean) => void;

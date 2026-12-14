@@ -4,12 +4,12 @@
 
   let options = $state<ComboboxOption<string>[]>([
     { value: "website", label: "Website redesign" },
-    { value: "slate", label: "slate v1", keywords: "tasks tracker" },
+    { value: "beta", label: "Beta launch", keywords: "tasks tracker" },
     { value: "mica", label: "mica", keywords: "design styles" },
-    { value: "server", label: "Home server" },
+    { value: "server", label: "Mobile app" },
     { value: "garden", label: "Garden", disabled: true },
   ]);
-  let project = $state<string | undefined>("slate");
+  let project = $state<string | undefined>("beta");
 </script>
 
 <Section

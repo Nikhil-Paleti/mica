@@ -3,9 +3,13 @@
   import Section from "./Section.svelte";
 
   let kids = $state([
-    { id: "WRK-5", title: "Capture an Nsight Compute trace", done: true },
-    { id: "WRK-6", title: "Fix shared-memory bank conflicts", done: false },
-    { id: "WRK-7", title: "Write up the speedup numbers", done: false },
+    { id: "ENG-5", title: "Collect questions from new starters", done: true },
+    {
+      id: "ENG-6",
+      title: "Fix the broken links in the setup steps",
+      done: false,
+    },
+    { id: "ENG-7", title: "Write release notes", done: false },
   ]);
   let open = $state(true);
   const done = $derived(kids.filter((kid) => kid.done).length);
@@ -17,13 +21,13 @@
 >
   <article class="card">
     <div class="top">
-      <span class="id">WRK-4</span><PriorityIcon priority={2} />
+      <span class="id">ENG-4</span><PriorityIcon priority={2} />
     </div>
-    <div class="title">Profile the decoder kernel</div>
+    <div class="title">Draft the onboarding guide</div>
     <CardDisclosure
       {done}
       total={kids.length}
-      label="Sub-tasks of WRK-4"
+      label="Sub-tasks of ENG-4"
       bind:open
     >
       {#each kids as kid (kid.id)}

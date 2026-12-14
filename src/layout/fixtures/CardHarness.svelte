@@ -16,8 +16,8 @@
   } = $props();
 </script>
 
-<Card label="Kernels" {onclick} {href} {selected} {color} data-id="kernels">
-  <h3>Kernels</h3>
+<Card label="Documentation" {onclick} {href} {selected} {color} data-id="docs">
+  <h3>Documentation</h3>
   <p>Faster inference at work.</p>
   <button type="button" onclick={onstep}>Tick next step</button>
 </Card>

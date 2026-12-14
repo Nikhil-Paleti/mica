@@ -10,17 +10,17 @@
 
   const items = [
     {
-      title: "Rover team posts its test drive",
+      title: "Team update: the new office opens",
       src: picture(200),
       length: 754,
     },
-    { title: "Paper on soft grippers", src: picture(30) },
+    { title: "Guide to accessible forms", src: picture(30) },
     {
-      title: "Camera module teardown",
+      title: "Video: a tour of the new editor",
       src: "/missing.jpg",
       fallback: picture(280),
     },
-    { title: "Weekly parts roundup", src: null },
+    { title: "Weekly product roundup", src: null },
   ];
 </script>
 

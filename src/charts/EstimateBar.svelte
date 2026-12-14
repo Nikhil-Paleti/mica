@@ -29,7 +29,7 @@
     limit?: number;
     /** @deprecated Use `limit`; `estimate` goes in 0.14. */
     estimate?: number;
-    /** What it measures, for screen readers ("Time on WRK-12"). */
+    /** What it measures, for screen readers ("Time on ENG-12"). */
     label: string;
     /** Color of the amount spent: a label hue, a state or any CSS color. Default the accent. */
     color?: string;

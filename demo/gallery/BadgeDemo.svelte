@@ -28,7 +28,7 @@
       {/each}
     </div>
     <div class="v3-row">
-      <Badge variant="outline" size="sm" mono>WRK</Badge>
+      <Badge variant="outline" size="sm" mono>ENG</Badge>
       <Badge variant="outline" size="sm" mono>PER</Badge>
       <Badge variant="soft" color="blue" size="sm" mono>v0.9.0</Badge>
       <Badge variant="outline" mono>API-212</Badge>

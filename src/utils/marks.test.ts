@@ -3,7 +3,7 @@ import { findMarks, splitMarks, tidyMarks } from "./marks";
 
 describe("marks", () => {
   it("finds every match of each pattern, in text order", () => {
-    const marks = findMarks("Fix menus !high #ui @slate #bug", [
+    const marks = findMarks("Fix menus !high #ui @store #bug", [
       { pattern: /#\w+/, color: "purple", kind: "label" },
       { pattern: /!\w+/, color: "red", kind: "priority" },
     ]);

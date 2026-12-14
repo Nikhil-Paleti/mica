@@ -12,14 +12,14 @@
     { value: "canceled", label: "Canceled", disabled: true },
   ];
   const projects: Option<string>[] = [
-    "slate v1",
+    "Beta launch",
     "mica",
-    "tessera",
-    "Home server",
+    "Website",
+    "Mobile app",
     "Website",
     "Garage",
     "Travel video",
-    "Split keyboard",
+    "Office move",
   ].map((name) => ({ value: name, label: name }));
 
   let status = $state("progress");

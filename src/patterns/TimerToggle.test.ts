@@ -7,9 +7,9 @@ describe("TimerToggle", () => {
   it("is a toggle button that keeps its name and asks for the other state", async () => {
     const onchange = vi.fn();
     const { rerender } = render(TimerToggle, {
-      props: { running: false, label: "Timer for WRK-12", onchange },
+      props: { running: false, label: "Timer for ENG-12", onchange },
     });
-    const button = screen.getByRole("button", { name: "Timer for WRK-12" });
+    const button = screen.getByRole("button", { name: "Timer for ENG-12" });
     expect(button.getAttribute("aria-pressed")).toBe("false");
     expect(button.getAttribute("title")).toBe("Start timer");
 
@@ -17,7 +17,7 @@ describe("TimerToggle", () => {
     await user.click(button);
     expect(onchange).toHaveBeenLastCalledWith(true);
 
-    await rerender({ running: true, label: "Timer for WRK-12", onchange });
+    await rerender({ running: true, label: "Timer for ENG-12", onchange });
     expect(button.getAttribute("aria-pressed")).toBe("true");
     expect(button.getAttribute("title")).toBe("Stop timer");
     await user.click(button);

@@ -13,7 +13,7 @@
     depth?: number;
     /** Whether its children show. Leave out for a row with no children. Bindable. */
     expanded?: boolean;
-    /** The fold button's name ("Sub-tasks of WRK-4"). */
+    /** The fold button's name ("Sub-tasks of ENG-4"). */
     toggleLabel?: string;
     /** Left arrow on a row that is already folded: move focus to its parent. */
     onparent?: () => void;

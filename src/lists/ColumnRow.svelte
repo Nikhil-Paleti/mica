@@ -33,7 +33,7 @@
     depth?: number;
     /** In a tree: whether its children show, with a fold button before the main text. Leave out for a row with no children. Bindable. */
     expanded?: boolean;
-    /** The fold button's name ("Subtasks of WRK-4"). */
+    /** The fold button's name ("Subtasks of ENG-4"). */
     toggleLabel?: string;
     /** Called when the row folds or unfolds. */
     ontoggle?: (expanded: boolean) => void;

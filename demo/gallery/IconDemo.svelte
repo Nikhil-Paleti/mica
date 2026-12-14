@@ -44,8 +44,8 @@
         </svg>
       {/snippet}
     </AppMark>
-    <AppMark name="slate" size="lg" icon="checklist" />
-    <AppMark name="tessera" size="lg" color="teal" />
+    <AppMark name="Tasks" size="lg" icon="checklist" />
+    <AppMark name="Teams" size="lg" color="teal" />
     <AppMark name="garden" size="lg" icon="leaf" color="green" />
     <AppMark name="mica" size="lg" bare icon="layers" />
     <AppMark name="photos" size="lg" src={logo} color="gray" />

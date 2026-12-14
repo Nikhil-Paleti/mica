@@ -6,7 +6,7 @@ import TreeHarness from "./fixtures/TreeHarness.svelte";
 describe("TreeRow", () => {
   it("folds and unfolds with its button", async () => {
     render(TreeHarness);
-    const fold = screen.getByRole("button", { name: "Sub-tasks of WRK-4" });
+    const fold = screen.getByRole("button", { name: "Sub-tasks of ENG-4" });
     expect(fold).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByText("Capture a trace")).toBeTruthy();
     await userEvent.setup().click(fold);
@@ -34,7 +34,7 @@ describe("TreeRow", () => {
     child.focus();
     await user.keyboard("{ArrowLeft}");
     const parent = screen.getByRole("button", {
-      name: "Profile the decoder kernel",
+      name: "Draft the onboarding guide",
     });
     expect(parent).toHaveFocus();
     await user.keyboard("{ArrowLeft}");
@@ -42,6 +42,6 @@ describe("TreeRow", () => {
     await user.keyboard("{ArrowRight}");
     expect(screen.getByText("Capture a trace")).toBeTruthy();
     await user.keyboard("{Enter}");
-    expect(onopen).toHaveBeenCalledWith("WRK-4");
+    expect(onopen).toHaveBeenCalledWith("ENG-4");
   });
 });

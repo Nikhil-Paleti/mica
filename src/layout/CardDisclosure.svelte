@@ -9,7 +9,7 @@
     done: number;
     /** How many there are. */
     total: number;
-    /** What the sub-items are, for screen readers ("Sub-tasks of WRK-4"). */
+    /** What the sub-items are, for screen readers ("Sub-tasks of ENG-4"). */
     label: string;
     /** Whether the list shows. Bindable. */
     open?: boolean;

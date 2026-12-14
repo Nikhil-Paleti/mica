@@ -6,7 +6,7 @@
   let { open = $bindable(false) }: { open?: boolean } = $props();
   let items = $state([
     { title: "Capture a trace", done: true },
-    { title: "Fix bank conflicts", done: false },
+    { title: "Fix broken links", done: false },
     { title: "Write up the numbers", done: false },
   ]);
   const done = $derived(items.filter((item) => item.done).length);
@@ -15,7 +15,7 @@
 <CardDisclosure
   {done}
   total={items.length}
-  label="Sub-tasks of WRK-4"
+  label="Sub-tasks of ENG-4"
   bind:open
 >
   {#each items as item (item.title)}

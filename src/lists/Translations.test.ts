@@ -196,18 +196,18 @@ describe("labels and locale", () => {
     expect(screen.getByRole("img", { name: "Dringend" })).toBeTruthy();
 
     render(ParentLine, {
-      tag: "PER-3",
+      tag: "OPS-3",
       title: "Umzug",
       labels: {
         name: (tag: string, title: string) => `Teil von ${tag}, ${title}`,
       },
     });
-    expect(screen.getByTitle("Teil von PER-3, Umzug")).toBeTruthy();
+    expect(screen.getByTitle("Teil von OPS-3, Umzug")).toBeTruthy();
 
     render(TimerBar, {
       since: Date.now(),
       title: "Umzug",
-      tag: "PER-3",
+      tag: "OPS-3",
       onstop: () => {},
       labels: {
         running: (tag?: string) => `Timer läuft für ${tag}`,
@@ -215,7 +215,7 @@ describe("labels and locale", () => {
       },
     });
     expect(
-      screen.getByRole("group", { name: "Timer läuft für PER-3" }),
+      screen.getByRole("group", { name: "Timer läuft für OPS-3" }),
     ).toBeTruthy();
     expect(screen.getByRole("button", { name: "Timer anhalten" })).toBeTruthy();
 
