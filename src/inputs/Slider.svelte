@@ -110,7 +110,7 @@
   {disabled}
 >
   {#snippet child({ props, thumbItems })}
-    <span {...props} class="mica-slider slider {size} {className}">
+    <span {...props} class="mica-slider {size} {className}">
       <span class="track">
         <Slider.Range>
           {#snippet child({ props })}<span {...props} class="range"
@@ -139,7 +139,7 @@
 </Slider.Root>
 
 <style>
-  .slider {
+  .mica-slider {
     position: relative;
     display: flex;
     align-items: center;
@@ -196,11 +196,11 @@
     outline: var(--mica-focus-outline);
     outline-offset: var(--mica-focus-offset);
   }
-  .slider[data-disabled] {
+  .mica-slider[data-disabled] {
     opacity: var(--mica-disabled-opacity);
     cursor: not-allowed;
   }
-  .slider[data-disabled] .thumb {
+  .mica-slider[data-disabled] .thumb {
     cursor: not-allowed;
     transform: none;
   }

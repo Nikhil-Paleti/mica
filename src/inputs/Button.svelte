@@ -45,7 +45,7 @@
 
   const iconOnly = $derived(!children);
   const classes = $derived(
-    `mica-button button ${variant} ${size} ${className}`.trim() +
+    `mica-button ${variant} ${size} ${className}`.trim() +
       (iconOnly ? " icon-only" : ""),
   );
 </script>
@@ -84,7 +84,7 @@
 {/if}
 
 <style>
-  .button {
+  .mica-button {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -161,19 +161,19 @@
   .danger:hover:not(:disabled, [aria-busy]) {
     background: var(--mica-danger);
   }
-  .button:active:not(:disabled, [aria-busy]) {
+  .mica-button:active:not(:disabled, [aria-busy]) {
     transform: translateY(0.5px);
   }
 
-  .button:focus-visible {
+  .mica-button:focus-visible {
     outline: var(--mica-focus-outline);
     outline-offset: var(--mica-focus-offset);
   }
-  .button:disabled {
+  .mica-button:disabled {
     opacity: var(--mica-disabled-opacity);
     cursor: not-allowed;
   }
-  .button[aria-busy] {
+  .mica-button[aria-busy] {
     opacity: 1;
     cursor: progress;
   }

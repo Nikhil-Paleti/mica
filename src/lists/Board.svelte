@@ -390,7 +390,7 @@
 
 <div
   bind:this={board}
-  class="mica-board board {className}"
+  class="mica-board {className}"
   class:dragging={dragging !== null}
   role="group"
   aria-label={label}
@@ -445,7 +445,7 @@
 </div>
 
 <style>
-  .board {
+  .mica-board {
     display: flex;
     flex: 1;
     align-items: flex-start;

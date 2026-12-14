@@ -38,15 +38,15 @@
     label: string;
     /**
      * Show the label above the field, styled like a TextField's. Hidden by
-     * default in 0.13 (it still names the field for screen readers). The
-     * plan for 0.14: the label shows by default, like every text-like field,
+     * default for now (it still names the field for screen readers). The
+     * plan for a later release: the label shows by default, like every text-like field,
      * and `hideLabel` is the way to hide it, so `showLabel` goes.
      */
     showLabel?: boolean;
     /**
      * Hide the label visually; it still names the field. Wins over
      * `showLabel`, so `hideLabel={false}` shows it too. Pass it now where the
-     * label should stay hidden once 0.14 shows labels by default.
+     * label should stay hidden once labels show by default.
      */
     hideLabel?: boolean;
     placeholder?: string;
@@ -217,7 +217,7 @@
   >
     <div
       bind:this={field}
-      class="mica-combobox combobox {size} {className}"
+      class="mica-combobox {size} {className}"
       class:disabled
     >
       {#if selected && icon && !typing}
@@ -325,7 +325,7 @@
 {/if}
 
 <style>
-  .combobox {
+  .mica-combobox {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -354,10 +354,10 @@
     border-radius: var(--mica-radius-lg);
     font-size: var(--mica-font-size-lg);
   }
-  .combobox:hover:not(.disabled) {
+  .mica-combobox:hover:not(.disabled) {
     border-color: var(--mica-line-hover);
   }
-  .combobox:focus-within {
+  .mica-combobox:focus-within {
     border-color: var(--mica-line-hover);
     box-shadow: var(--mica-focus-field);
   }
@@ -386,7 +386,7 @@
   input:disabled {
     cursor: not-allowed;
   }
-  .combobox :global(.chevron) {
+  .mica-combobox :global(.chevron) {
     color: var(--mica-text-3);
     pointer-events: none;
   }

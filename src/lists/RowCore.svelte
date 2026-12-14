@@ -2,8 +2,8 @@
   Internal: the row element ListRow (and so TreeRow) and ColumnRow share. It
   draws the <li> with its height, divider, hover, selected and current fill,
   the current bar and, for tree rows, the indent and the guide line. The
-  caller passes its own root classes (mica-list-row list-row or
-  mica-column-row column-row, the size, the app's class) and draws what is
+  caller passes its own root classes (mica-list-row or
+  mica-column-row, the size, the app's class) and draws what is
   inside. Not exported from mica.
 -->
 <script lang="ts">
@@ -14,7 +14,7 @@
   };
 
   type Props = DataAttributes & {
-    /** The root classes: list-row or column-row, the size and the app's class. Tree rows add mica-tree-row (and mica-tree-child below the top) with --depth in `style`. */
+    /** The root classes: mica-list-row or mica-column-row, the size and the app's class. Tree rows add mica-tree-row (and mica-tree-child below the top) with --depth in `style`. */
     class: string;
     children: Snippet;
     selected?: boolean;
@@ -22,7 +22,7 @@
     muted?: boolean;
     /** It opens: a link or button covers it. */
     interactive?: boolean;
-    /** A column-row's grid template. */
+    /** A ColumnRow's grid template. */
     columns?: string;
     style?: string;
     id?: string;
@@ -89,31 +89,31 @@
   }
 
   /* ListRow: leading, text and end in a line. */
-  .list-row {
+  .mica-list-row {
     display: flex;
     gap: var(--mica-space-3);
   }
-  .list-row.sm {
+  .mica-list-row.sm {
     gap: 10px;
     padding: 0 var(--mica-space-3);
   }
 
   /* ColumnRow: one cell per column, on its ListColumns' grid. */
-  .column-row {
+  .mica-column-row {
     display: grid;
     grid-template-columns: var(--row-columns);
-    column-gap: var(--mica-column-gap, var(--column-gap, var(--mica-space-3)));
+    column-gap: var(--mica-column-gap, var(--mica-space-3));
   }
 
   /* TreeRow: each level steps in under its parent's fold button. */
-  .list-row.mica-tree-row {
+  .mica-list-row.mica-tree-row {
     --step: var(--mica-tree-indent);
     --start: 10px;
     padding-left: calc(var(--start) + var(--depth) * var(--step));
   }
   /* The guide: a line down from the parent's fold button, with an elbow
      into this row. Top-level rows have none. */
-  .list-row.mica-tree-child::after {
+  .mica-list-row.mica-tree-child::after {
     content: "";
     position: absolute;
     top: 0;

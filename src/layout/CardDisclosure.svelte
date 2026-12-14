@@ -30,7 +30,7 @@
   }: Props = $props();
 </script>
 
-<div class="mica-card-disclosure disclosure {className}" data-no-drag>
+<div class="mica-card-disclosure {className}" data-no-drag>
   {#if children}
     <Collapsible.Root bind:open onOpenChange={(next) => ontoggle?.(next)}>
       <Collapsible.Trigger>
@@ -79,7 +79,7 @@
 </div>
 
 <style>
-  .disclosure {
+  .mica-card-disclosure {
     position: relative;
     z-index: 1;
     display: flex;
@@ -122,7 +122,7 @@
     list-style: none;
   }
   /* Rows inside a card: no dividers, tight padding, rounded hover. */
-  .items :global(li.list-row) {
+  .items :global(li.mica-list-row) {
     min-height: var(--mica-row);
     margin: 0 -6px;
     padding: 0 6px;
@@ -130,7 +130,7 @@
     border-bottom: 0;
     border-radius: var(--mica-radius-sm);
   }
-  .items :global(li.list-row .main) {
+  .items :global(li.mica-list-row .main) {
     padding: 4px 0;
   }
 </style>

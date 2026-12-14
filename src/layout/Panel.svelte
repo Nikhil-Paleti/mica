@@ -56,7 +56,7 @@
 
 <svelte:element
   this={element}
-  class="mica-panel panel {className}"
+  class="mica-panel {className}"
   class:flush
   class:tinted={!!shades}
   style:--tint={shades?.soft}
@@ -113,7 +113,7 @@
 </svelte:element>
 
 <style>
-  .panel {
+  .mica-panel {
     display: flex;
     flex-direction: column;
     min-width: 0;
@@ -125,11 +125,11 @@
     background: var(--mica-surface);
     color: var(--mica-text);
   }
-  .panel.tinted {
+  .mica-panel.tinted {
     border-color: color-mix(in srgb, var(--tint-fill) 35%, transparent);
     background: linear-gradient(var(--tint), var(--tint)), var(--mica-surface);
   }
-  .panel.flush {
+  .mica-panel.flush {
     border-width: 0 0 0 1px;
     border-radius: 0;
   }

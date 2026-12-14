@@ -371,7 +371,7 @@
         <div {...wrapperProps} class="layer">
           <div
             {...props}
-            class="mica-menu menu"
+            class="mica-menu"
             data-theme={theme}
             onkeydown={(event) => {
               (props.onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(
@@ -415,7 +415,7 @@
   .layer {
     z-index: var(--mica-z-popover) !important;
   }
-  .menu {
+  .mica-menu {
     display: flex;
     flex-direction: column;
     min-width: var(--mica-menu-min-width);
@@ -446,10 +446,10 @@
     );
     outline: none;
   }
-  .menu[data-state="open"] {
+  .mica-menu[data-state="open"] {
     animation: enter var(--mica-duration-base) var(--mica-ease);
   }
-  .menu[data-state="closed"] {
+  .mica-menu[data-state="closed"] {
     animation: leave var(--mica-duration-fast) var(--mica-ease-in);
   }
   .item {

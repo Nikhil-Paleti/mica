@@ -203,13 +203,7 @@
   }
 </script>
 
-<Dialog
-  bind:open
-  title={label}
-  headerless
-  glass
-  class="mica-command-palette mica-palette"
->
+<Dialog bind:open title={label} headerless glass class="mica-command-palette">
   <Cmd.Root shouldFilter={false} loop bind:value={current} {label}>
     {#snippet child({ props })}
       <div {...props} class="palette">
@@ -351,10 +345,10 @@
 </Dialog>
 
 <style>
-  :global(.mica-dialog.mica-palette) {
+  :global(.mica-dialog.mica-command-palette) {
     max-width: 600px;
   }
-  :global(.mica-dialog.mica-palette .body) {
+  :global(.mica-dialog.mica-command-palette .body) {
     padding: 0;
   }
   .palette {

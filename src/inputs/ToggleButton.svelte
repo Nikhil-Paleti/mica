@@ -39,7 +39,7 @@
       type="button"
       {...rest}
       {...props}
-      class="mica-toggle-button toggle {size} {className}"
+      class="mica-toggle-button {size} {className}"
       class:icon-only={!children}
       aria-label={label}
       onclick={(event) => {
@@ -56,7 +56,7 @@
 </Toggle.Root>
 
 <style>
-  .toggle {
+  .mica-toggle-button {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -91,22 +91,22 @@
   .icon-only.sm {
     width: var(--mica-control-sm);
   }
-  .toggle:hover:not(:disabled) {
+  .mica-toggle-button:hover:not(:disabled) {
     background: var(--mica-hover);
     color: var(--mica-text);
   }
-  .toggle[data-state="on"] {
+  .mica-toggle-button[data-state="on"] {
     background: var(--mica-muted);
     color: var(--mica-text);
   }
-  .toggle:active:not(:disabled) {
+  .mica-toggle-button:active:not(:disabled) {
     transform: scale(var(--mica-press-scale));
   }
-  .toggle:focus-visible {
+  .mica-toggle-button:focus-visible {
     outline: var(--mica-focus-outline);
     outline-offset: var(--mica-focus-offset);
   }
-  .toggle:disabled {
+  .mica-toggle-button:disabled {
     opacity: var(--mica-disabled-opacity);
     cursor: not-allowed;
   }

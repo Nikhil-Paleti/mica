@@ -25,15 +25,15 @@
     label: string;
     /**
      * Show the label above the select, styled like a TextField's. Hidden by
-     * default in 0.13 (it still names the select for screen readers). The
-     * plan for 0.14: the label shows by default, like every text-like field,
+     * default for now (it still names the select for screen readers). The
+     * plan for a later release: the label shows by default, like every text-like field,
      * and `hideLabel` is the way to hide it, so `showLabel` goes.
      */
     showLabel?: boolean;
     /**
      * Hide the label visually; it still names the select. Wins over
      * `showLabel`, so `hideLabel={false}` shows it too. Pass it now where the
-     * label should stay hidden once 0.14 shows labels by default.
+     * label should stay hidden once labels show by default.
      */
     hideLabel?: boolean;
     placeholder?: string;
@@ -287,10 +287,7 @@
   >
     <Select.Trigger>
       {#snippet child({ props })}
-        <button
-          {...triggerProps(props)}
-          class="mica-select trigger {size} {className}"
-        >
+        <button {...triggerProps(props)} class="mica-select {size} {className}">
           {@render face()}
         </button>
       {/snippet}
@@ -331,10 +328,7 @@
   <Popover.Root bind:open>
     <Popover.Trigger {disabled}>
       {#snippet child({ props })}
-        <button
-          {...triggerProps(props)}
-          class="mica-select trigger {size} {className}"
-        >
+        <button {...triggerProps(props)} class="mica-select {size} {className}">
           {@render face()}
         </button>
       {/snippet}
@@ -421,7 +415,7 @@
 {/if}
 
 <style>
-  .trigger {
+  .mica-select {
     display: inline-flex;
     align-items: center;
     gap: var(--mica-space-2);
@@ -440,30 +434,30 @@
       border-color var(--mica-duration-fast) var(--mica-ease),
       box-shadow var(--mica-duration-fast) var(--mica-ease);
   }
-  .trigger.sm {
+  .mica-select.sm {
     height: var(--mica-control-sm);
     padding: 0 var(--mica-space-2);
     border-radius: var(--mica-radius-sm);
     font-size: var(--mica-font-size-sm);
   }
-  .trigger.lg {
+  .mica-select.lg {
     height: var(--mica-control-lg);
     padding: 0 var(--mica-space-3);
     border-radius: var(--mica-radius-lg);
     font-size: var(--mica-font-size-lg);
   }
-  .trigger:hover:not(:disabled) {
+  .mica-select:hover:not(:disabled) {
     border-color: var(--mica-line-hover);
   }
-  .trigger[data-state="open"] {
+  .mica-select[data-state="open"] {
     border-color: var(--mica-line-hover);
     box-shadow: var(--mica-focus-field);
   }
-  .trigger:focus-visible {
+  .mica-select:focus-visible {
     outline: var(--mica-focus-outline);
     outline-offset: var(--mica-focus-offset);
   }
-  .trigger:disabled {
+  .mica-select:disabled {
     opacity: var(--mica-disabled-opacity);
     cursor: not-allowed;
   }
@@ -478,7 +472,7 @@
   .placeholder {
     color: var(--mica-text-3);
   }
-  .trigger :global(.chevron) {
+  .mica-select :global(.chevron) {
     color: var(--mica-text-3);
   }
 

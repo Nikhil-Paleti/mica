@@ -98,7 +98,7 @@
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <aside
   bind:this={aside}
-  class="mica-sidebar sidebar {className}"
+  class="mica-sidebar {className}"
   class:overlay
   class:open
   aria-label={label}
@@ -114,7 +114,7 @@
 </aside>
 
 <style>
-  .sidebar {
+  .mica-sidebar {
     display: flex;
     flex: none;
     flex-direction: column;

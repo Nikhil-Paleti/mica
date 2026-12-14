@@ -40,7 +40,7 @@ describe("HistoryStrip", () => {
     const box = HTMLElement.prototype.getBoundingClientRect;
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
       function (this: HTMLElement) {
-        return this.classList.contains("mica-history")
+        return this.classList.contains("mica-history-strip")
           ? new DOMRect(0, 0, 360, 16)
           : box.call(this);
       },

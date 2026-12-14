@@ -75,7 +75,7 @@
     aria-label={label}
   >
     {#snippet child({ props })}
-      <div {...props} class="mica-toggle-group toggle-group {size} {className}">
+      <div {...props} class="mica-toggle-group {size} {className}">
         {@render buttons()}
       </div>
     {/snippet}
@@ -90,7 +90,7 @@
     aria-label={label}
   >
     {#snippet child({ props })}
-      <div {...props} class="mica-toggle-group toggle-group {size} {className}">
+      <div {...props} class="mica-toggle-group {size} {className}">
         {@render buttons()}
       </div>
     {/snippet}
@@ -98,7 +98,7 @@
 {/if}
 
 <style>
-  .toggle-group {
+  .mica-toggle-group {
     display: inline-flex;
     justify-self: start;
     width: fit-content;

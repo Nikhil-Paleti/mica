@@ -85,7 +85,7 @@
         <div {...wrapperProps} class="layer">
           <div
             {...props}
-            class="mica-popover popover {width} {className}"
+            class="mica-popover {width} {className}"
             aria-label={label}
             data-theme={theme}
             onkeydown={(event) => {
@@ -107,7 +107,7 @@
   .layer {
     z-index: var(--mica-z-popover) !important;
   }
-  .popover {
+  .mica-popover {
     max-width: calc(100vw - var(--mica-space-4));
     max-height: var(--bits-popover-content-available-height);
     overflow-y: auto;
@@ -127,10 +127,10 @@
   .md {
     width: var(--mica-popover-md);
   }
-  .popover[data-state="open"] {
+  .mica-popover[data-state="open"] {
     animation: enter var(--mica-duration-base) var(--mica-ease);
   }
-  .popover[data-state="closed"] {
+  .mica-popover[data-state="closed"] {
     animation: leave var(--mica-duration-fast) var(--mica-ease-in);
   }
   @keyframes enter {

@@ -95,7 +95,7 @@
 {#if multiple}
   <Accordion.Root type="multiple" value={open} onValueChange={set}>
     {#snippet child({ props })}
-      <div {...props} class="mica-accordion accordion {className}">
+      <div {...props} class="mica-accordion {className}">
         {@render rows()}
       </div>
     {/snippet}
@@ -107,7 +107,7 @@
     onValueChange={(value) => set(value ? [value] : [])}
   >
     {#snippet child({ props })}
-      <div {...props} class="mica-accordion accordion {className}">
+      <div {...props} class="mica-accordion {className}">
         {@render rows()}
       </div>
     {/snippet}
@@ -115,7 +115,7 @@
 {/if}
 
 <style>
-  .accordion {
+  .mica-accordion {
     display: grid;
     min-width: 0;
   }

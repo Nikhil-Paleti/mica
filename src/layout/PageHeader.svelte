@@ -56,7 +56,7 @@
   const words = $derived(withLabels({ breadcrumb: "Breadcrumb" }, labels));
 </script>
 
-<header class="mica-page-header page-header {className}" class:sticky>
+<header class="mica-page-header {className}" class:sticky>
   <div class="bar">
     <div class="heading">
       {#if breadcrumb.length}
@@ -100,7 +100,7 @@
 </header>
 
 <style>
-  .page-header {
+  .mica-page-header {
     border-bottom: var(--mica-line-width) solid var(--mica-line);
     background: var(--mica-bg);
   }

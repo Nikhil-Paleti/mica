@@ -64,7 +64,7 @@
 </script>
 
 <svg
-  class="mica-status-icon status {status} {className}"
+  class="mica-status-icon {status} {className}"
   width={size}
   height={size}
   viewBox="0 0 14 14"
@@ -91,7 +91,7 @@
 </svg>
 
 <style>
-  .status {
+  .mica-status-icon {
     flex: none;
     --tone: var(--mica-text-3);
   }

@@ -66,7 +66,7 @@
 </script>
 
 <!-- Sticks to the top of the scrolling list, over the rows, taking no room. -->
-<div class="mica-new-items-pill mica-new-items {className}" role="status">
+<div class="mica-new-items-pill {className}" role="status">
   {#if count > 0}
     <button type="button" class="pill" {onclick}>
       <Icon name="arrow-up" size="sm" />
@@ -76,7 +76,7 @@
 </div>
 
 <style>
-  .mica-new-items {
+  .mica-new-items-pill {
     position: sticky;
     top: var(--mica-space-2);
     z-index: var(--mica-z-sticky);

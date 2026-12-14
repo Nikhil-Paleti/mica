@@ -66,7 +66,7 @@
             <div
               {...props}
               role="tooltip"
-              class="mica-tooltip tooltip {className}"
+              class="mica-tooltip {className}"
               data-theme={theme}
             >
               {#if typeof content === "string"}{content}{:else}{@render content()}{/if}
@@ -82,7 +82,7 @@
   .layer {
     z-index: var(--mica-z-popover) !important;
   }
-  .tooltip {
+  .mica-tooltip {
     max-width: min(280px, calc(100vw - 16px));
     padding: 6px var(--mica-space-3);
     border: var(--mica-line-width) solid var(--mica-line);
@@ -94,11 +94,11 @@
     font-weight: var(--mica-weight-medium);
     transform-origin: var(--bits-tooltip-content-transform-origin);
   }
-  .tooltip[data-state="delayed-open"],
-  .tooltip[data-state="instant-open"] {
+  .mica-tooltip[data-state="delayed-open"],
+  .mica-tooltip[data-state="instant-open"] {
     animation: enter var(--mica-duration-fast) var(--mica-ease);
   }
-  .tooltip[data-state="closed"] {
+  .mica-tooltip[data-state="closed"] {
     animation: leave var(--mica-duration-fast) var(--mica-ease-in);
   }
   @keyframes enter {

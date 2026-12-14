@@ -49,7 +49,7 @@
 <button
   type="button"
   {...rest}
-  class="mica-timer-toggle timer-toggle {size} {className}"
+  class="mica-timer-toggle {size} {className}"
   class:running
   class:reveal
   aria-label={label}
@@ -76,7 +76,7 @@
 </button>
 
 <style>
-  .timer-toggle {
+  .mica-timer-toggle {
     display: inline-grid;
     flex: none;
     place-items: center;
@@ -104,7 +104,7 @@
   svg {
     fill: currentColor;
   }
-  .timer-toggle:hover {
+  .mica-timer-toggle:hover {
     background: var(--mica-ok-soft);
     color: var(--mica-ok-text);
   }
@@ -116,7 +116,7 @@
     background: var(--mica-ok-solid);
     color: var(--mica-on-ok);
   }
-  .timer-toggle:focus-visible {
+  .mica-timer-toggle:focus-visible {
     outline: var(--mica-focus-outline);
     outline-offset: 2px;
   }
@@ -137,10 +137,10 @@
   /* Touch screens: the press area grows to 40px around the button, which
      looks the same, so a thumb can hit it in a list row. */
   @media (pointer: coarse) {
-    .timer-toggle {
+    .mica-timer-toggle {
       position: relative;
     }
-    .timer-toggle::before {
+    .mica-timer-toggle::before {
       content: "";
       position: absolute;
       inset: min(0px, calc((100% - var(--mica-control-md)) / 2));

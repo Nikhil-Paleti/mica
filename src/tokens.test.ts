@@ -217,9 +217,9 @@ describe("elevation", () => {
       expect([...defined]).toContain(name);
   });
 
-  it("keeps the older shadow names working until 0.14, unused by components", () => {
+  it("no longer has the older shadow names, and no component uses them", () => {
     const older = ["--mica-shadow-sm", "--mica-shadow", "--mica-shadow-lg"];
-    for (const name of older) expect([...defined]).toContain(name);
+    for (const name of older) expect([...defined]).not.toContain(name);
     const files = readdirSync(dirname(fileURLToPath(import.meta.url)), {
       recursive: true,
       encoding: "utf8",

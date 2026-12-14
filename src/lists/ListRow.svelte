@@ -72,7 +72,7 @@
   {...data}
   {id}
   {style}
-  class="mica-list-row list-row {size} {className}"
+  class="mica-list-row {size} {className}"
   {selected}
   current={bar}
   {muted}

@@ -42,10 +42,7 @@
   }: Props = $props();
 </script>
 
-<label
-  class="mica-checkbox checkbox {shape} {size} {className}"
-  class:bare={!children}
->
+<label class="mica-checkbox {shape} {size} {className}" class:bare={!children}>
   <Checkbox.Root
     bind:checked
     bind:indeterminate
@@ -65,7 +62,7 @@
 </label>
 
 <style>
-  .checkbox {
+  .mica-checkbox {
     position: relative;
     display: inline-flex;
     align-items: flex-start;
@@ -93,7 +90,7 @@
       transform var(--mica-duration-fast) var(--mica-ease);
   }
   /* Line the box up with the first line of text. */
-  .checkbox:not(.bare) .box {
+  .mica-checkbox:not(.bare) .box {
     margin-top: 0;
   }
   .round .box {
@@ -119,7 +116,7 @@
       opacity var(--mica-duration-fast) var(--mica-ease),
       transform var(--mica-duration-fast) var(--mica-ease-out);
   }
-  .checkbox:hover .box:not(:disabled, .on) {
+  .mica-checkbox:hover .box:not(:disabled, .on) {
     border-color: var(--mica-line-hover);
   }
   .box:active:not(:disabled) {
@@ -137,7 +134,7 @@
     outline: var(--mica-focus-outline);
     outline-offset: var(--mica-focus-offset);
   }
-  .checkbox:has(.box:disabled) {
+  .mica-checkbox:has(.box:disabled) {
     opacity: var(--mica-disabled-opacity);
     cursor: not-allowed;
   }

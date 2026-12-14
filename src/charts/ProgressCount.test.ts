@@ -11,7 +11,7 @@ describe("ProgressCount", () => {
     expect(bar).toHaveAttribute("aria-valuenow", "1");
     expect(bar).toHaveAttribute("aria-valuemax", "3");
     expect(screen.getByText("1/3")).toBeTruthy();
-    expect(container.querySelector(".progress-count")).not.toHaveClass(
+    expect(container.querySelector(".mica-progress-count")).not.toHaveClass(
       "finished",
     );
   });
@@ -21,10 +21,12 @@ describe("ProgressCount", () => {
       props: { value: 3, max: 3, label: "Sub-tasks", format: "long" },
     });
     expect(screen.getByText("3 of 3 done")).toBeTruthy();
-    expect(container.querySelector(".progress-count")).toHaveClass("finished");
+    expect(container.querySelector(".mica-progress-count")).toHaveClass(
+      "finished",
+    );
     expect(
       container
-        .querySelector<HTMLElement>(".bar")!
+        .querySelector<HTMLElement>(".mica-progress-bar")!
         .style.getPropertyValue("--fill"),
     ).toBe("var(--mica-ok-solid)");
   });

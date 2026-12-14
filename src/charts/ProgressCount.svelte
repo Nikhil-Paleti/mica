@@ -63,7 +63,7 @@
 </script>
 
 <span
-  class="mica-progress-count progress-count {className}"
+  class="mica-progress-count {className}"
   class:fill={width === "fill"}
   class:finished
   title={long}
@@ -80,21 +80,21 @@
 </span>
 
 <style>
-  .progress-count {
+  .mica-progress-count {
     display: inline-flex;
     flex: none;
     align-items: center;
     gap: 6px;
     min-width: 0;
   }
-  .progress-count > :global(.bar) {
+  .mica-progress-count > :global(.mica-progress-bar) {
     width: var(--bar);
   }
   .fill {
     display: flex;
     flex: 1;
   }
-  .fill > :global(.bar) {
+  .fill > :global(.mica-progress-bar) {
     flex: 1;
     width: auto;
   }

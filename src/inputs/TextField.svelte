@@ -98,7 +98,7 @@
   {error}
   required={!!rest.required}
   id={givenId ?? undefined}
-  class="mica-text-field text-field {size} {className}{bad ? ' invalid' : ''}"
+  class="mica-text-field {size} {className}{bad ? ' invalid' : ''}"
 >
   {#snippet children({ id, describedBy })}
     <div class="box {size}" class:multiline class:invalid={bad}>

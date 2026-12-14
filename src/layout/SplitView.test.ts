@@ -23,7 +23,7 @@ describe("SplitView and SidePanel beside the content", () => {
     const panel = screen.getByRole("complementary", {
       name: "ENG-41 Opaque panel",
     });
-    expect(panel.closest(".mica-split")).toHaveClass("open");
+    expect(panel.closest(".mica-split-view")).toHaveClass("open");
     expect(screen.getByRole("button", { name: "Open" })).toBeTruthy();
     await waitFor(() =>
       expect(screen.getByRole("textbox", { name: "Title" })).toHaveFocus(),
@@ -57,7 +57,7 @@ describe("SplitView and SidePanel beside the content", () => {
     const box = HTMLElement.prototype.getBoundingClientRect;
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
       function (this: HTMLElement) {
-        return this.classList.contains("mica-split")
+        return this.classList.contains("mica-split-view")
           ? new DOMRect(0, 0, 1600, 900)
           : box.call(this);
       },

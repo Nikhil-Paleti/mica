@@ -75,7 +75,7 @@
 </script>
 
 <div
-  class="mica-timer-bar timer {size} {className}"
+  class="mica-timer-bar {size} {className}"
   role="group"
   aria-label={words.running(tag)}
 >
@@ -106,7 +106,7 @@
 </div>
 
 <style>
-  .timer {
+  .mica-timer-bar {
     display: flex;
     align-items: center;
     gap: var(--mica-space-2);

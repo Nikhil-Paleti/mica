@@ -12,15 +12,15 @@
     label: string;
     /**
      * Show the label above the control, styled like a TextField's. Hidden by
-     * default in 0.13 (it still names the control for screen readers). The
-     * plan for 0.14: the label shows by default, like every text-like field,
+     * default for now (it still names the control for screen readers). The
+     * plan for a later release: the label shows by default, like every text-like field,
      * and `hideLabel` is the way to hide it, so `showLabel` goes.
      */
     showLabel?: boolean;
     /**
      * Hide the label visually; it still names the control. Wins over
      * `showLabel`, so `hideLabel={false}` shows it too. Pass it now where the
-     * label should stay hidden once 0.14 shows labels by default.
+     * label should stay hidden once labels show by default.
      */
     hideLabel?: boolean;
     size?: "sm" | "md";
@@ -98,7 +98,7 @@
     {#snippet child({ props })}
       <div
         {...props}
-        class="mica-segmented-control segmented {size} {className}"
+        class="mica-segmented-control {size} {className}"
         class:fill
       >
         {#each options as option, index (index)}
@@ -138,7 +138,7 @@
 {/if}
 
 <style>
-  .segmented {
+  .mica-segmented-control {
     display: inline-flex;
     gap: 2px;
     max-width: 100%;

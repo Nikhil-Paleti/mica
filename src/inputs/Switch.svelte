@@ -40,7 +40,7 @@
   const uid = $props.id();
 </script>
 
-<label class="mica-switch switch {size} {className}">
+<label class="mica-switch {size} {className}">
   {#if children}
     <span class="text">
       <span id="{uid}-label" class="label">{@render children()}</span>
@@ -76,7 +76,7 @@
 </label>
 
 <style>
-  .switch {
+  .mica-switch {
     position: relative;
     display: inline-flex;
     align-items: center;
@@ -129,7 +129,7 @@
   .sm {
     font: var(--mica-type-small);
   }
-  .switch:hover .track:not(:disabled, [data-state="checked"]) {
+  .mica-switch:hover .track:not(:disabled, [data-state="checked"]) {
     background: color-mix(in srgb, var(--mica-text) 18%, transparent);
   }
   .track[data-state="checked"] {
@@ -147,7 +147,7 @@
     outline: var(--mica-focus-outline);
     outline-offset: var(--mica-focus-offset);
   }
-  .switch:has(.track:disabled) {
+  .mica-switch:has(.track:disabled) {
     opacity: var(--mica-disabled-opacity);
     cursor: not-allowed;
   }

@@ -63,7 +63,7 @@
   {#snippet child({ props })}
     <section
       {...props}
-      class="mica-list-group list-group {className}"
+      class="mica-list-group {className}"
       aria-labelledby="{uid}-title"
     >
       <header class="head" class:sticky>
@@ -107,7 +107,7 @@
   /* Below a ListColumns header when there is one. */
   .sticky {
     position: sticky;
-    top: var(--mica-list-sticky-top, var(--list-sticky-top, 0));
+    top: var(--mica-list-sticky-top, 0);
     z-index: 2;
   }
   .toggle {

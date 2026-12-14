@@ -22,8 +22,7 @@
     /**
      * Only show on hover or focus of the nearest `.mica-reveal-scope` ancestor
      * (a row, a card), the same scope `TimerToggle` uses. Always shown on touch
-     * screens. `.mica-drag-scope` still works as an older name for the scope
-     * until 0.14.
+     * screens.
      */
     reveal?: boolean;
     /**
@@ -147,7 +146,7 @@
   type="button"
   {...rest}
   bind:this={button}
-  class="mica-drag-handle drag-handle {className}"
+  class="mica-drag-handle {className}"
   class:reveal
   class:grabbed
   data-drag-handle=""
@@ -170,7 +169,7 @@
 </button>
 
 <style>
-  .drag-handle {
+  .mica-drag-handle {
     position: relative;
     display: inline-grid;
     flex: none;
@@ -185,14 +184,14 @@
     cursor: grab;
     touch-action: none;
   }
-  .drag-handle:hover {
+  .mica-drag-handle:hover {
     background: var(--mica-hover);
     color: var(--mica-text-2);
   }
-  .drag-handle:active {
+  .mica-drag-handle:active {
     cursor: grabbing;
   }
-  .drag-handle:focus-visible {
+  .mica-drag-handle:focus-visible {
     outline: var(--mica-focus-outline);
     outline-offset: 0;
   }
@@ -210,8 +209,6 @@
   }
   :global(.mica-reveal-scope:hover) .reveal,
   :global(.mica-reveal-scope:focus-within) .reveal,
-  /* Deprecated: `.mica-drag-scope` is the 0.12 name of the scope; 0.14 drops it. */
-  :global(.mica-drag-scope:hover) .reveal,
   .reveal:focus-visible,
   .reveal.grabbed {
     opacity: 1;

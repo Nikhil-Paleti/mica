@@ -9,8 +9,7 @@
     children: Snippet;
     /**
      * Space between columns, any CSS length. Default `--mica-space-3`. Sets
-     * `--mica-column-gap`, which apps can also set themselves (the older
-     * `--column-gap` is still read until 0.14).
+     * `--mica-column-gap`, which apps can also set themselves.
      */
     gap?: string;
     /** Show the row of column names above the rows. */
@@ -97,7 +96,7 @@
   .head {
     display: grid;
     grid-template-columns: var(--columns);
-    column-gap: var(--mica-column-gap, var(--column-gap, var(--mica-space-3)));
+    column-gap: var(--mica-column-gap, var(--mica-space-3));
     align-items: center;
     height: var(--mica-row-sm);
     padding: 0 var(--mica-space-4);
