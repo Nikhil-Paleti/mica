@@ -5,7 +5,7 @@
     addDays,
     fromISODate,
     toISODate,
-    type MonthDay,
+    type DayLevel,
   } from "../../src";
   import Section from "./Section.svelte";
 
@@ -15,21 +15,21 @@
     { name: "Read 20 minutes", icon: "book", color: "blue", weekdays: false },
     { name: "Journal", icon: "pen", color: "purple", weekdays: true },
   ] as const;
-  const log = $state<Record<string, Record<string, MonthDay>>>({});
+  const log = $state<Record<string, Record<string, DayLevel>>>({});
   habits.forEach((habit, h) => {
     log[habit.name] = {};
     for (let i = 0; i < 371; i++) {
       const n = (i * 7919 + h * 31) % 10;
       log[habit.name]![addDays(today, -i)] =
-        n < 6 ? "done" : n < 7 ? "some" : n < 8 ? "skipped" : "empty";
+        n < 6 ? 1 : n < 7 ? 0.5 : n < 8 ? "rest" : 0;
     }
   });
-  function dayOf(habit: (typeof habits)[number], date: string): MonthDay {
+  function dayOf(habit: (typeof habits)[number], date: string): DayLevel {
     const weekday = fromISODate(date)!.getDay();
-    if (habit.weekdays && (weekday === 0 || weekday === 6)) return "off";
-    return log[habit.name]![date] ?? "empty";
+    if (habit.weekdays && (weekday === 0 || weekday === 6)) return null;
+    return log[habit.name]![date] ?? 0;
   }
-  const cycle: MonthDay[] = ["empty", "some", "done", "skipped"];
+  const cycle: DayLevel[] = [0, 0.5, 1, "rest"];
 </script>
 
 <Section
@@ -38,7 +38,7 @@
 >
   <div class="rows">
     <span></span>
-    <HistoryStrip label="Months" day={() => "empty"} {today} show="months" />
+    <HistoryStrip label="Months" day={() => 0} {today} show="months" />
     {#each habits as habit (habit.name)}
       <span class="name">
         <IconChip icon={habit.icon} color={habit.color} size="sm" />
@@ -50,7 +50,7 @@
         {today}
         color={habit.color}
         onselect={(date) => {
-          const now = log[habit.name]![date] ?? "empty";
+          const now = log[habit.name]![date] ?? 0;
           log[habit.name]![date] =
             cycle[(cycle.indexOf(now) + 1) % cycle.length]!;
         }}

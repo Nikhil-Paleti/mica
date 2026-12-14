@@ -1,21 +1,36 @@
 <script lang="ts">
   import { colorValue } from "../foundations/color";
   import { addDays, fromISODate, toISODate } from "../utils/dates";
-  import type { MonthDay } from "./MonthGrid.svelte";
+  import {
+    cellOf,
+    dayName,
+    DayNav,
+    firstOfWeeks,
+    levelOf,
+    type DayLevel,
+    type DayWord,
+    type GridDay,
+    type WeekStart,
+  } from "./day-grid.svelte";
 
   interface Props {
     /** What the strip shows, for screen readers ("Reading, the last 12 weeks"). */
     label: string;
-    /** How each day went: as in `MonthGrid`, with `off` for a day nothing was due. Days after `today` are left blank. */
-    day: (date: string) => MonthDay;
+    /**
+     * Each day's level: 0 (nothing) to 1 (all of it), "rest" for a day left
+     * out on purpose, null for a day that doesn't count. Days after `today`
+     * are left blank. The old words ("empty", "some", "done", "skipped",
+     * "off") still work until 0.14.
+     */
+    day: (date: string) => DayLevel | DayWord;
     /** The last day, "YYYY-MM-DD". Default: today. */
     today?: string;
     /** Number of weeks. Left out, the strip takes the width it is given and fits as many weeks as it can, up to `maxWeeks`. */
     weeks?: number;
     /** The most weeks to fit when `weeks` is left out. */
     maxWeeks?: number;
-    /** 0 starts weeks on Sunday, 1 on Monday. */
-    weekStart?: 0 | 1;
+    /** The day weeks start on: 0 Sunday, 1 Monday, up to 6 Saturday. */
+    weekStart?: WeekStart;
     /** Day size in pixels. */
     cell?: number;
     /** Fill for done days: a label hue name, a state or any CSS color. Default accent. */
@@ -25,8 +40,10 @@
      * where a month starts, for a column header above strips of the same width.
      */
     show?: "days" | "months";
-    /** Each day's name for screen readers and the hover tooltip. */
-    describe?: (date: string, state: MonthDay) => string;
+    /** Each day's name for screen readers and the hover tooltip. Default the date and its level ("Today, Mon, Dec 7: 50%"). */
+    describeDay?: (day: GridDay) => string;
+    /** @deprecated Use `describeDay`, which gets the day's level; `describe` goes in 0.14. */
+    describe?: (date: string, state: DayWord) => string;
     /** Called when a day is clicked or Enter/Space is pressed on it. With it,
      * days are buttons you can move between with the arrow keys. */
     onselect?: (date: string, event: MouseEvent | KeyboardEvent) => void;
@@ -44,6 +61,7 @@
     cell = 10,
     color,
     show = "days",
+    describeDay,
     describe,
     onselect,
     locale,
@@ -52,13 +70,6 @@
 
   const GAP = 2;
   const WEEK_GAP = 6;
-  const words: Record<MonthDay, string> = {
-    empty: "not done",
-    some: "partly done",
-    done: "done",
-    skipped: "skipped",
-    off: "nothing due",
-  };
 
   let width = $state(0);
   const weekWidth = $derived(7 * cell + 6 * GAP);
@@ -74,10 +85,7 @@
   );
 
   /** The first day shown: the start of the week `count - 1` weeks before today's. */
-  const first = $derived.by(() => {
-    const lead = (fromISODate(today)!.getDay() - weekStart + 7) % 7;
-    return addDays(today, -lead - 7 * (count - 1));
-  });
+  const first = $derived(firstOfWeeks(today, count, weekStart));
 
   const rows = $derived(
     Array.from({ length: count }, (_, w) =>
@@ -102,43 +110,12 @@
     }),
   );
 
-  function name(date: string, state: MonthDay) {
-    if (describe) return describe(date, state);
-    const when = fromISODate(date)!.toLocaleDateString(locale, {
-      weekday: "short",
-      month: "short",
-      day: "numeric",
-    });
-    return `${date === today ? "Today, " : ""}${when}: ${words[state]}`;
-  }
-
-  let focused = $state<string | undefined>();
-  const current = $derived(
-    focused && focused >= first && focused <= today ? focused : today,
-  );
   let strip = $state<HTMLElement>();
-
-  function move(to: string) {
-    const next = to < first ? first : to > today ? today : to;
-    focused = next;
-    queueMicrotask(() =>
-      strip?.querySelector<HTMLElement>(`[data-date="${next}"]`)?.focus(),
-    );
-  }
-
-  function onkeydown(event: KeyboardEvent) {
-    const steps: Record<string, number> = {
-      ArrowLeft: -1,
-      ArrowRight: 1,
-      ArrowUp: -7,
-      ArrowDown: 7,
-    };
-    if (event.key in steps) move(addDays(current, steps[event.key]!));
-    else if (event.key === "Home") move(first);
-    else if (event.key === "End") move(today);
-    else return;
-    event.preventDefault();
-  }
+  const nav = new DayNav({
+    range: () => [first, today],
+    home: () => today,
+    root: () => strip,
+  });
 </script>
 
 <div
@@ -164,27 +141,35 @@
       <div class="week">
         {#each week as date, d (d)}
           {#if date}
-            {@const state = day(date)}
-            {@const title = name(date, state)}
+            {@const given = day(date)}
+            {@const cell = cellOf(levelOf(given))}
+            {@const title = dayName(date, given, today, {
+              locale,
+              sayToday: true,
+              describeDay,
+              describe,
+            })}
             {#if onselect}
               <button
                 type="button"
-                class="cell {state}"
+                class="cell {cell.kind}"
                 class:today={date === today}
+                style:--level={cell.level}
                 data-date={date}
-                tabindex={date === current ? 0 : -1}
+                tabindex={date === nav.current ? 0 : -1}
                 aria-label={title}
                 {title}
-                {onkeydown}
+                onkeydown={(event) => nav.keydown(event, date)}
                 onclick={(event) => {
-                  focused = date;
+                  nav.focused = date;
                   onselect(date, event);
                 }}
               ></button>
             {:else}
               <span
-                class="cell {state}"
+                class="cell {cell.kind}"
                 class:today={date === today}
+                style:--level={cell.level}
                 role="img"
                 aria-label={title}
                 {title}
@@ -251,10 +236,11 @@
     background: none;
     box-shadow: inset 0 0 0 var(--mica-line-width) var(--mica-line);
   }
+  /* A partial day deepens with its level: 40% at half. */
   .cell.some {
     background: color-mix(
       in srgb,
-      var(--done, var(--mica-accent)) 40%,
+      var(--done, var(--mica-accent)) calc(20% + var(--level, 0.5) * 40%),
       transparent
     );
   }
