@@ -3,9 +3,11 @@
   // by side. URL: ?g=<group> shows one group, ?c=<id> one entry,
   // ?theme=light|dark one theme, ?w=phone panes 375px wide. Overlays (menus,
   // dialogs) open in the page's theme, which follows the one chosen here, or
-  // the system for "Both".
-  import { SegmentedControl, TextField } from "../src";
+  // the system for "Both". The search box in the sidebar filters by name, and
+  // the home page has the install line and a card per group.
+  import { Button, Icon, SegmentedControl, TextField } from "../src";
   import ComponentDocs from "./docs/ComponentDocs.svelte";
+  import CopyButton from "./docs/CopyButton.svelte";
   import Pane from "./gallery/Pane.svelte";
   import { groups, type Entry, type Group } from "./gallery/registry";
   import logo from "../src/logo/favicon.svg";
@@ -59,8 +61,22 @@
   const shown = $derived(
     themes === "both" ? (["light", "dark"] as const) : ([themes] as const),
   );
-  const matches = (entry: Entry) =>
-    entry.name.toLowerCase().includes(query.trim().toLowerCase());
+  const version = __MICA_VERSION__;
+  const repo = "https://github.com/Nikhil-Paleti/mica";
+  const install = `npm install github:Nikhil-Paleti/mica#v${version}`;
+  const setup = [
+    'import "mica/tokens.css";',
+    'import "mica/base.css";',
+    'import { Button, TextField } from "mica";',
+  ].join("\n");
+
+  /** An entry matches by its own name or any component it shows. */
+  const matches = (entry: Entry) => {
+    const q = query.trim().toLowerCase();
+    return [entry.name, ...entry.components].some((n) =>
+      n.toLowerCase().includes(q),
+    );
+  };
   const filtered = $derived(
     groups
       .map((g) => ({ ...g, entries: g.entries.filter(matches) }))
@@ -93,15 +109,8 @@
       <img src={logo} alt="" width="20" height="20" />
       mica <span>docs</span>
     </a>
+    <span class="version">v{version}</span>
     <div class="controls">
-      <TextField
-        label="Filter"
-        hideLabel
-        type="search"
-        size="sm"
-        placeholder="Filter components"
-        bind:value={query}
-      />
       <SegmentedControl
         label="Themes"
         size="sm"
@@ -121,30 +130,50 @@
           { value: "phone", label: "Phone" },
         ]}
       />
+      <Button variant="ghost" size="sm" href={repo}>
+        {#snippet icon()}<Icon name="external" size="sm" />{/snippet}
+        GitHub
+      </Button>
     </div>
   </header>
 
-  <nav aria-label="Components">
-    {#each filtered as g (g.id)}
-      <a
-        class="group-link"
-        href={url({ g: g.id })}
-        aria-current={!only && group === g.id ? "page" : undefined}
-        onclick={(event) => go(event, { g: g.id })}
+  <aside>
+    <div class="search">
+      <TextField
+        label="Search components"
+        hideLabel
+        type="search"
+        size="sm"
+        placeholder="Search components"
+        bind:value={query}
       >
-        {g.name}
-      </a>
-      {#each g.entries as e (e.id)}
+        {#snippet icon()}<Icon name="search" size="sm" />{/snippet}
+      </TextField>
+    </div>
+    <nav aria-label="Components">
+      {#each filtered as g (g.id)}
         <a
-          href={url({ c: e.id })}
-          aria-current={only === e.id ? "page" : undefined}
-          onclick={(event) => go(event, { c: e.id })}
+          class="group-link"
+          href={url({ g: g.id })}
+          aria-current={!only && group === g.id ? "page" : undefined}
+          onclick={(event) => go(event, { g: g.id })}
         >
-          {e.name}
+          {g.name}
         </a>
+        {#each g.entries as e (e.id)}
+          <a
+            href={url({ c: e.id })}
+            aria-current={only === e.id ? "page" : undefined}
+            onclick={(event) => go(event, { c: e.id })}
+          >
+            {e.name}
+          </a>
+        {/each}
+      {:else}
+        <p class="none">No matches</p>
       {/each}
-    {/each}
-  </nav>
+    </nav>
+  </aside>
 
   <main id="top">
     {#if visible.length}
@@ -190,10 +219,35 @@
       <div class="heading">
         <h1>mica</h1>
         <p>
-          Design tokens and Svelte 5 components, in twelve groups. Import from
-          <code>mica</code>, or from one group, as in <code>mica/inputs</code>.
+          A design system for Svelte 5 apps: CSS design tokens, guidelines and
+          more than seventy components built on Bits UI. Quiet and dense, with
+          neutral grays, one monochrome accent and Geist type, in light and
+          dark.
         </p>
       </div>
+      <section class="start" aria-labelledby="install">
+        <h2 id="install">Install</h2>
+        <p>From a GitHub tag; mica is not on the npm registry.</p>
+        <div class="snippet">
+          <pre><code>{install}</code></pre>
+          <div class="copy">
+            <CopyButton text={install} label="Copy install command" />
+          </div>
+        </div>
+        <p>Then import the CSS once and use any component.</p>
+        <div class="snippet">
+          <pre><code>{setup}</code></pre>
+          <div class="copy">
+            <CopyButton text={setup} label="Copy imports" />
+          </div>
+        </div>
+        <p class="links">
+          <a href={repo}>GitHub</a>
+          <a href="{repo}/blob/main/docs/guidelines.md">Guidelines</a>
+          <a href="{repo}/blob/main/CHANGELOG.md">Changelog</a>
+        </p>
+      </section>
+      <h2 class="groups">Components</h2>
       <div class="cards">
         {#each groups as g (g.id)}
           <a
@@ -203,6 +257,7 @@
           >
             <strong>{g.name}</strong>
             <span>{g.about}</span>
+            <code>mica/{g.id}</code>
             <span class="count">
               {g.entries.length}
               {g.entries.length === 1 ? "page" : "pages"}
@@ -252,21 +307,40 @@
     color: var(--mica-text-3);
     font-weight: var(--mica-weight-regular);
   }
+  .version {
+    margin-right: auto;
+    color: var(--mica-text-3);
+    font: var(--mica-type-small);
+    font-family: var(--mica-font-mono);
+  }
   .controls {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--mica-space-2);
   }
-  nav {
+  aside {
     position: sticky;
     top: 57px;
     align-self: start;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
     max-height: calc(100dvh - 57px);
-    overflow-y: auto;
-    padding: var(--mica-space-4) var(--mica-space-3);
     border-right: 1px solid var(--mica-line);
+  }
+  .search {
+    padding: var(--mica-space-3) var(--mica-space-3) 0;
+  }
+  nav {
+    display: grid;
+    align-content: start;
+    overflow-y: auto;
+    padding: var(--mica-space-3);
+  }
+  nav .none {
+    padding: 5px var(--mica-space-2);
+    font-size: var(--mica-font-size-sm);
   }
   nav .group-link {
     margin-top: var(--mica-space-3);
@@ -336,6 +410,51 @@
     background: var(--mica-bg-subtle);
     color: var(--mica-text-2);
   }
+  h2 {
+    margin: 0;
+    font: var(--mica-type-h3);
+  }
+  .start {
+    display: grid;
+    gap: var(--mica-space-2);
+    max-width: var(--mica-content-width);
+  }
+  .start p {
+    margin: 0;
+    color: var(--mica-text-2);
+  }
+  .snippet {
+    display: flex;
+    align-items: flex-start;
+    min-width: 0;
+    border: 1px solid var(--mica-line);
+    border-radius: var(--mica-radius-lg);
+    background: var(--mica-bg-subtle);
+  }
+  .copy {
+    flex: none;
+    padding: var(--mica-space-1);
+  }
+  pre {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: var(--mica-space-3) var(--mica-space-4);
+    overflow-x: auto;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    font: var(--mica-type-small);
+    font-family: var(--mica-font-mono);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--mica-space-4);
+  }
+  .groups {
+    margin-top: var(--mica-space-3);
+  }
   .cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -358,6 +477,10 @@
     color: var(--mica-text);
     font-weight: var(--mica-weight-semibold);
   }
+  .card code {
+    justify-self: start;
+    color: var(--mica-text-3);
+  }
   .count {
     color: var(--mica-text-3);
   }
@@ -379,6 +502,13 @@
   @media (max-width: 800px) {
     .page {
       grid-template-columns: minmax(0, 1fr);
+    }
+    aside {
+      position: static;
+      border-right: 0;
+    }
+    .search {
+      padding: var(--mica-space-3) var(--mica-space-3) 0;
     }
     nav {
       display: none;

@@ -1,11 +1,13 @@
 <script lang="ts">
   // Usage and props for one component, under its demo on the docs site.
   import docs from "virtual:mica-props";
+  import CopyButton from "./CopyButton.svelte";
   import { usage } from "./usage";
 
   let { name, heading = true }: { name: string; heading?: boolean } = $props();
 
   const doc = $derived(docs.find((d) => d.name === name));
+  const snippet = $derived(doc ? usage(doc) : "");
   const rest = $derived(
     doc?.rest.map((type) =>
       type.startsWith("HTML")
@@ -20,7 +22,10 @@
     {#if heading}<h2>{name}</h2>{/if}
 
     <h3>Usage</h3>
-    <pre><code>{usage(doc)}</code></pre>
+    <div class="snippet">
+      <pre><code>{snippet}</code></pre>
+      <div class="copy"><CopyButton text={snippet} label="Copy usage" /></div>
+    </div>
 
     <h3>Props</h3>
     {#if doc.props.length}
@@ -76,13 +81,27 @@
     color: var(--mica-text-3);
     font: var(--mica-type-label);
   }
-  pre {
-    margin: 0;
-    padding: var(--mica-space-3) var(--mica-space-4);
-    overflow-x: auto;
+  .snippet {
+    display: flex;
+    align-items: flex-start;
+    min-width: 0;
     border: 1px solid var(--mica-line);
     border-radius: var(--mica-radius-lg);
     background: var(--mica-bg-subtle);
+  }
+  .copy {
+    flex: none;
+    padding: var(--mica-space-1);
+  }
+  pre {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: var(--mica-space-3) var(--mica-space-4);
+    overflow-x: auto;
+    border: 0;
+    border-radius: 0;
+    background: none;
     font: var(--mica-type-small);
     font-family: var(--mica-font-mono);
   }

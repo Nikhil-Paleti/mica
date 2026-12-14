@@ -1,11 +1,18 @@
+import { readFileSync } from "node:fs";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vite";
 import { micaProps } from "./docs/plugin.ts";
+
+// mica's version, read from package.json when the site builds or serves.
+const { version } = JSON.parse(
+  readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+) as { version: string };
 
 // The docs site, with every mica component: ./dev.sh serves it.
 export default defineConfig({
   plugins: [svelte({ configFile: "../svelte.config.js" }), micaProps()],
   base: "./",
+  define: { __MICA_VERSION__: JSON.stringify(version) },
   // ./dev.sh sets MICA_POLL when the repo sits on a Windows drive under WSL,
   // where file change events don't reach the container.
   server: process.env.MICA_POLL
