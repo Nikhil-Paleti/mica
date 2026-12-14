@@ -43,8 +43,8 @@
   import { Command as Cmd } from "bits-ui";
   import type { Snippet } from "svelte";
   import Dialog from "./Dialog.svelte";
-  import Highlight from "./Highlight.svelte";
-  import Kbd from "./Kbd.svelte";
+  import Highlight from "../lib/Highlight.svelte";
+  import Kbd from "../lib/Kbd.svelte";
   import { rank, type Match } from "../utils/match";
 
   interface Props {

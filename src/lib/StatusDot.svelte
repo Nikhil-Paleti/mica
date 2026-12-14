@@ -4,7 +4,9 @@
 </script>
 
 <script lang="ts">
-  import Tooltip, { type TooltipTriggerProps } from "./Tooltip.svelte";
+  import Tooltip, {
+    type TooltipTriggerProps,
+  } from "../overlays/Tooltip.svelte";
 
   interface Props {
     /** ok green, busy pulsing blue, warn amber, error red, off gray. */
