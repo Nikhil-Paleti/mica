@@ -112,13 +112,16 @@
     ),
   );
 
-  const apple = isApple();
-  const modKey = apple ? "⌘" : "Ctrl";
-  const symbols: Record<CommandAction["modifier"], string> = {
-    mod: modKey,
+  // Read after mount, so the server and the first render in the browser agree.
+  let apple = $state(false);
+  $effect(() => {
+    apple = isApple();
+  });
+  const symbols: Record<CommandAction["modifier"], string> = $derived({
+    mod: apple ? "⌘" : "Ctrl",
     alt: apple ? "⌥" : "Alt",
     shift: "⇧",
-  };
+  });
 
   interface Row {
     command: Command;

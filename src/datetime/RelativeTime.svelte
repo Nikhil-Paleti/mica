@@ -28,7 +28,7 @@
   interface Props {
     /** When it happened (or will): a Date, epoch milliseconds or an ISO string. */
     value: Instant;
-    /** The time to count from. Leave it out to follow the clock, updated every 30 seconds. */
+    /** The time to count from. Leave it out to follow the clock, updated every 30 seconds. Pass it when rendering on the server, where the clock and time zone are the server's. */
     now?: Instant;
     /**
      * Language for the time ("de": "vor 5 m"), dates past a week and the full

@@ -31,7 +31,7 @@
     label: string;
     /** The chosen day, "YYYY-MM-DD". Bindable. Default: today. */
     value?: string;
-    /** Today, "YYYY-MM-DD". Default: the real today. */
+    /** Today, "YYYY-MM-DD". Default: the real today. Pass it when rendering on the server, where the clock and time zone are the server's. */
     today?: string;
     /** Days after this can't be chosen, "YYYY-MM-DD". Default: today. Pass "" for no limit. */
     max?: string;
