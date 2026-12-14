@@ -1,7 +1,8 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import ListRow from "./ListRow.svelte";
-  import Icon from "../icons/Icon.svelte";
+  import RowFold from "./RowFold.svelte";
+  import { treeKey } from "./row";
 
   type Props = {
     [key: `data-${string}`]: string | number | boolean | null | undefined;
@@ -49,32 +50,18 @@
   }
 
   function onkeydown(event: KeyboardEvent) {
-    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)
-      return;
-    if (event.key === "ArrowRight" && expanded === false) set(true);
-    else if (event.key === "ArrowLeft" && expanded === true) set(false);
-    else if (event.key === "ArrowLeft" && depth > 0 && onparent) onparent();
-    else return;
-    event.preventDefault();
+    treeKey(event, { expanded, depth, set, onparent });
   }
 </script>
 
 {#snippet lead()}
-  {#if expanded !== undefined}
-    <button
-      type="button"
-      class="mica-tree-fold"
-      class:unfolded={expanded}
-      aria-expanded={expanded}
-      aria-label={toggleLabel}
-      onclick={() => set(!expanded)}
-      {onkeydown}
-    >
-      <Icon name="chevron-right" size="sm" />
-    </button>
-  {:else}
-    <span class="mica-tree-fold leaf" aria-hidden="true"></span>
-  {/if}
+  <RowFold
+    {expanded}
+    label={toggleLabel}
+    ontoggle={() => set(!expanded)}
+    {onkeydown}
+    tight
+  />
   {@render leading?.()}
 {/snippet}
 
@@ -87,53 +74,3 @@
 >
   {@render children()}
 </ListRow>
-
-<style>
-  /* The row is ListRow's element, so these reach into it by class. */
-  :global(li.list-row.mica-tree-row) {
-    --step: 22px;
-    --start: 10px;
-    padding-left: calc(var(--start) + var(--depth) * var(--step));
-  }
-  /* The guide: a line down from the parent's fold button, with an elbow
-     into this row. Top-level rows have none. */
-  :global(li.list-row.mica-tree-child)::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(var(--start) + (var(--depth) - 1) * var(--step) + 9.5px);
-    width: 12px;
-    border-left: var(--mica-line-width) solid var(--mica-line-strong);
-    background: linear-gradient(
-        var(--mica-line-strong),
-        var(--mica-line-strong)
-      )
-      left 50% / 100% var(--mica-line-width) no-repeat;
-    pointer-events: none;
-  }
-  .mica-tree-fold {
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    width: 20px;
-    height: 20px;
-    margin-right: calc(-1 * var(--mica-space-1));
-    padding: 0;
-    border: 0;
-    border-radius: var(--mica-radius-xs);
-    background: none;
-    color: var(--mica-text-3);
-    cursor: pointer;
-  }
-  button.mica-tree-fold:hover {
-    background: var(--mica-hover);
-    color: var(--mica-text);
-  }
-  .mica-tree-fold :global(.mica-icon) {
-    transition: transform var(--mica-duration-base) var(--mica-ease);
-  }
-  .unfolded :global(.mica-icon) {
-    transform: rotate(90deg);
-  }
-</style>
