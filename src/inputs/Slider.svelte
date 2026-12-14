@@ -1,5 +1,16 @@
+<script lang="ts" module>
+  /** The words a Slider says of its own. Pass any of them in `labels`. */
+  export interface SliderLabels {
+    /** Name of a range's low thumb, from the slider's label. */
+    minimum: (label: string) => string;
+    /** Name of a range's high thumb, from the slider's label. */
+    maximum: (label: string) => string;
+  }
+</script>
+
 <script lang="ts">
   import { Slider } from "bits-ui";
+  import { formatNumber, withLabels } from "../utils/locale";
 
   interface Props {
     /** One number, or two for a range ([low, high]). Bindable. */
@@ -11,6 +22,14 @@
     label: string;
     /** Spoken value, e.g. (v) => `${v}%`. Default: the number. */
     format?: (value: number) => string;
+    /** Language the number is said in when there's no `format` ("de"). */
+    locale?: string;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `minimum`: (label) => `${label} minimum`; `maximum`: (label) =>
+     * `${label} maximum`.
+     */
+    labels?: Partial<SliderLabels>;
     disabled?: boolean;
     size?: "sm" | "md";
     /** Called while dragging. */
@@ -27,6 +46,8 @@
     step = 1,
     label,
     format,
+    locale,
+    labels,
     disabled = false,
     size = "md",
     onchange,
@@ -44,8 +65,23 @@
   function commit(next: number[]) {
     oncommit?.(range ? [next[0]!, next[1]!] : next[0]!);
   }
+  const words = $derived(
+    withLabels<SliderLabels>(
+      {
+        minimum: (label) => `${label} minimum`,
+        maximum: (label) => `${label} maximum`,
+      },
+      labels,
+    ),
+  );
   const thumbLabel = (index: number) =>
-    range ? `${label} ${index === 0 ? "minimum" : "maximum"}` : label;
+    range ? words[index === 0 ? "minimum" : "maximum"](label) : label;
+  const valueText = (value: number) =>
+    format
+      ? format(value)
+      : locale === undefined
+        ? undefined
+        : formatNumber(value, locale);
 
   function onkeydown(
     event: KeyboardEvent,
@@ -88,7 +124,7 @@
               {...props}
               class="thumb"
               aria-label={thumbLabel(index)}
-              aria-valuetext={format?.(values[index] ?? 0)}
+              aria-valuetext={valueText(values[index] ?? 0)}
               onkeydown={(event) =>
                 onkeydown(
                   event,

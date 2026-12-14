@@ -32,3 +32,14 @@ export {
   toInstant,
   type Instant,
 } from "./relative";
+export {
+  dateTimeFormat,
+  formatNumber,
+  listFormat,
+  numberFormat,
+  plural,
+  pluralRules,
+  relativeTimeFormat,
+  withLabels,
+  type PluralForms,
+} from "./locale";

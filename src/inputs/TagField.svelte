@@ -1,5 +1,18 @@
+<script lang="ts" module>
+  /** The words a TagField says of its own. Pass any of them in `labels`. */
+  export interface TagFieldLabels {
+    /** Said when values are added. */
+    added: (values: string[]) => string;
+    /** Said when a value is removed. */
+    removed: (value: string) => string;
+    /** Name of a tag's remove button. */
+    remove: (value: string) => string;
+  }
+</script>
+
 <script lang="ts">
   import "../utils/visually-hidden.css";
+  import { withLabels } from "../utils/locale";
   import { tick } from "svelte";
   import Badge, { type BadgeColor } from "../display/Badge.svelte";
   import Field from "./Field.svelte";
@@ -26,6 +39,12 @@
     mono?: boolean;
     size?: "sm" | "md" | "lg";
     disabled?: boolean;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `added`: (values) => `Added ${values.join(", ")}`; `removed`: (value) =>
+     * `Removed ${value}`; `remove`: (value) => `Remove ${value}`.
+     */
+    labels?: Partial<TagFieldLabels>;
     class?: string;
   }
 
@@ -42,8 +61,20 @@
     mono = false,
     size = "md",
     disabled = false,
+    labels,
     class: className = "",
   }: Props = $props();
+
+  const words = $derived(
+    withLabels<TagFieldLabels>(
+      {
+        added: (values) => `Added ${values.join(", ")}`,
+        removed: (value) => `Removed ${value}`,
+        remove: (value) => `Remove ${value}`,
+      },
+      labels,
+    ),
+  );
 
   let draft = $state("");
   let input = $state<HTMLInputElement | null>(null);
@@ -69,7 +100,7 @@
     }
     if (added.length) {
       set(next);
-      said = `Added ${added.join(", ")}`;
+      said = words.added(added);
     }
   }
 
@@ -83,7 +114,7 @@
     const value = values[index];
     if (value === undefined) return;
     set(values.filter((_, i) => i !== index));
-    said = `Removed ${value}`;
+    said = words.removed(value);
     await tick();
     // Focus the tag before it, or the field when none is left before it.
     const buttons = list?.querySelectorAll<HTMLButtonElement>("button");
@@ -159,7 +190,7 @@
                 {color}
                 {mono}
                 size={size === "sm" ? "sm" : "md"}
-                removeLabel="Remove {value}"
+                removeLabel={words.remove(value)}
                 onremove={disabled ? undefined : () => remove(index)}
               >
                 {value}

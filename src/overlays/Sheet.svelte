@@ -1,5 +1,14 @@
+<script lang="ts" module>
+  /** The words a Sheet says of its own. Pass any of them in `labels`. */
+  export interface SheetLabels {
+    /** Name of the close button. */
+    close: string;
+  }
+</script>
+
 <script lang="ts">
   import { reportOpen } from "../utils/open.svelte";
+  import { withLabels } from "../utils/locale";
   import type { Snippet } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
   import { breakpoints } from "../foundations/breakpoints";
@@ -40,6 +49,12 @@
     ref?: HTMLElement | null;
     /** Called after the sheet closes, however it closed. */
     onclose?: () => void;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `close`: "Close".
+     */
+    labels?: Partial<SheetLabels>;
+    /** @deprecated Use `labels.close`; `closeLabel` goes in 0.14. */
     closeLabel?: string;
     class?: string;
     /** Called with the new state each time the sheet opens or closes. */
@@ -61,9 +76,13 @@
     fullscreenBelow = breakpoints.sm,
     ref = $bindable(null),
     onclose,
-    closeLabel = "Close",
+    labels,
+    closeLabel,
     class: className = "",
   }: Props = $props();
+
+  /** `labels` is the newer prop, so its words win over `closeLabel`. */
+  const words = $derived(withLabels({ close: closeLabel ?? "Close" }, labels));
 
   reportOpen(
     () => open,
@@ -104,7 +123,7 @@
         {actions}
         {footer}
         {padded}
-        {closeLabel}
+        closeLabel={words.close}
         label={title ? undefined : label}
         onclose={hide}
         element="div"
