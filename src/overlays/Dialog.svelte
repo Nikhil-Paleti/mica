@@ -4,8 +4,7 @@
   import { Dialog } from "bits-ui";
   import type { Snippet } from "svelte";
   import Button from "../inputs/Button.svelte";
-  import { themeHere } from "../utils/floating";
-  import { MODAL_ATTR } from "../utils/modal";
+  import ModalCore from "./ModalCore.svelte";
 
   interface Props {
     /** Open or closed. Bind it: the dialog sets it to false when it closes itself. */
@@ -66,134 +65,64 @@
 
   const where = $derived(placement ?? (headerless ? "top" : "center"));
 
-  let content: HTMLElement | null = $state(null);
-  /** Theme of the section it opened from, kept while it is open. */
-  let theme: string | undefined = $state();
-  $effect.pre(() => {
-    if (open) theme = themeHere();
-  });
-
   function hide() {
     open = false;
   }
-
-  // mica's modal guard (modal.ts) keeps keys pressed in the dialog from the
-  // app's shortcuts on document, and so from Bits UI's Escape listener there
-  // too; the dialog closes itself on Escape instead.
-  function onKey(event: KeyboardEvent) {
-    if (event.key === "Escape") {
-      event.preventDefault();
-      hide();
-    }
-  }
-
-  /** Focus starts on the field marked autofocus, otherwise the dialog. */
-  function onOpenAutoFocus(event: Event) {
-    event.preventDefault();
-    const first = content?.querySelector<HTMLElement>("[autofocus]");
-    (first ?? content)?.focus();
-  }
 </script>
 
-<Dialog.Root
-  bind:open
-  onOpenChangeComplete={(isOpen) => {
-    if (!isOpen) onclose?.();
-  }}
->
-  <Dialog.Portal>
-    <Dialog.Overlay>
-      {#snippet child({ props })}
-        <div {...props} class="scrim" data-theme={theme}></div>
-      {/snippet}
-    </Dialog.Overlay>
-    <Dialog.Content
-      bind:ref={content}
-      escapeKeydownBehavior="ignore"
-      interactOutsideBehavior={alert ? "ignore" : "close"}
-      {onOpenAutoFocus}
+<ModalCore bind:open {onclose} outside={alert ? "ignore" : "close"}>
+  {#snippet surface({ props })}
+    <div
+      {...props}
+      class="mica-dialog {size} {where} {className}"
+      class:headerless
+      class:glass
+      role={alert ? "alertdialog" : "dialog"}
     >
-      {#snippet child({ props })}
-        <div
-          {...props}
-          {...{ [MODAL_ATTR]: "" }}
-          class="mica-dialog {size} {where} {className}"
-          data-theme={theme}
-          class:headerless
-          class:glass
-          role={alert ? "alertdialog" : "dialog"}
-          tabindex="-1"
-          onkeydown={(event) => {
-            (props.onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(
-              event,
-            );
-            onKey(event);
-          }}
-        >
-          <div class="content">
-            <header class="head" class:mica-visually-hidden={headerless}>
-              <div class="heading">
-                <Dialog.Title>
-                  {#snippet child({ props })}
-                    <h2 {...props} class="title">{title}</h2>
-                  {/snippet}
-                </Dialog.Title>
-                {#if description}
-                  <Dialog.Description>
-                    {#snippet child({ props })}
-                      <p {...props} class="description">{description}</p>
-                    {/snippet}
-                  </Dialog.Description>
-                {/if}
-              </div>
-              {#if !alert && !headerless}
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  label={closeLabel}
-                  onclick={hide}
-                >
-                  {#snippet icon()}
-                    <svg
-                      viewBox="0 0 24 24"
-                      fill="none"
-                      stroke="currentColor"
-                      stroke-width="2"
-                      stroke-linecap="round"
-                    >
-                      <path d="M6 6l12 12M18 6 6 18" />
-                    </svg>
-                  {/snippet}
-                </Button>
-              {/if}
-            </header>
-            {#if children}
-              <div class="body">{@render children()}</div>
-            {/if}
-            {#if footer}
-              <footer class="foot">{@render footer()}</footer>
+      <div class="content">
+        <header class="head" class:mica-visually-hidden={headerless}>
+          <div class="heading">
+            <Dialog.Title>
+              {#snippet child({ props })}
+                <h2 {...props} class="title">{title}</h2>
+              {/snippet}
+            </Dialog.Title>
+            {#if description}
+              <Dialog.Description>
+                {#snippet child({ props })}
+                  <p {...props} class="description">{description}</p>
+                {/snippet}
+              </Dialog.Description>
             {/if}
           </div>
-        </div>
-      {/snippet}
-    </Dialog.Content>
-  </Dialog.Portal>
-</Dialog.Root>
+          {#if !alert && !headerless}
+            <Button variant="ghost" size="sm" label={closeLabel} onclick={hide}>
+              {#snippet icon()}
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                >
+                  <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              {/snippet}
+            </Button>
+          {/if}
+        </header>
+        {#if children}
+          <div class="body">{@render children()}</div>
+        {/if}
+        {#if footer}
+          <footer class="foot">{@render footer()}</footer>
+        {/if}
+      </div>
+    </div>
+  {/snippet}
+</ModalCore>
 
 <style>
-  .scrim {
-    position: fixed;
-    inset: 0;
-    z-index: var(--mica-z-dialog);
-    background: var(--mica-scrim);
-  }
-  .scrim[data-state="open"] {
-    animation: fade var(--mica-duration-slow) var(--mica-ease-out);
-  }
-  .scrim[data-state="closed"] {
-    animation: fade var(--mica-duration-base) var(--mica-ease-in) reverse;
-  }
-
   .mica-dialog {
     position: fixed;
     inset: 0;
@@ -298,11 +227,6 @@
     to {
       opacity: 0;
       transform: scale(var(--mica-enter-scale));
-    }
-  }
-  @keyframes fade {
-    from {
-      opacity: 0;
     }
   }
 </style>

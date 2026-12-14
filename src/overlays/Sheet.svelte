@@ -1,11 +1,9 @@
 <script lang="ts">
   import { reportOpen } from "../utils/open.svelte";
-  import { Dialog } from "bits-ui";
   import type { Snippet } from "svelte";
   import { MediaQuery } from "svelte/reactivity";
   import { breakpoints } from "../foundations/breakpoints";
-  import { themeHere } from "../utils/floating";
-  import { MODAL_ATTR } from "../utils/modal";
+  import ModalCore from "./ModalCore.svelte";
   import Panel from "../layout/Panel.svelte";
 
   interface Props {
@@ -75,111 +73,50 @@
   const phone = $derived(
     new MediaQuery(`(width < ${fullscreenBelow}px)`, false),
   );
-  /** Theme of the section it opened from, kept while it is open. */
-  let theme: string | undefined = $state();
-  $effect.pre(() => {
-    if (open) theme = themeHere();
-  });
-
   function hide() {
     open = false;
   }
-
-  // mica's modal guard keeps keys pressed in a modal sheet from the app's
-  // shortcuts on document, and so from Bits UI's Escape listener there too;
-  // the sheet closes itself on Escape instead.
-  function onKey(event: KeyboardEvent) {
-    if (event.key === "Escape" && !event.defaultPrevented) {
-      event.preventDefault();
-      hide();
-    }
-  }
-
-  /** Focus starts on the field marked autofocus, otherwise the sheet. */
-  function onOpenAutoFocus(event: Event) {
-    event.preventDefault();
-    const first = ref?.querySelector<HTMLElement>("[autofocus]");
-    (first ?? ref)?.focus();
-  }
 </script>
 
-<Dialog.Root
+<ModalCore
   bind:open
-  onOpenChangeComplete={(isOpen) => {
-    if (!isOpen) onclose?.();
-  }}
+  bind:ref
+  {modal}
+  {onclose}
+  outside={modal ? "close" : "ignore"}
+  leaveHandledEscape
 >
-  <Dialog.Portal>
-    {#if modal}
-      <Dialog.Overlay>
-        {#snippet child({ props })}
-          <div {...props} class="scrim" data-theme={theme}></div>
-        {/snippet}
-      </Dialog.Overlay>
-    {/if}
-    <Dialog.Content
-      bind:ref
-      escapeKeydownBehavior="ignore"
-      interactOutsideBehavior={modal ? "close" : "ignore"}
-      trapFocus={modal}
-      preventScroll={modal}
-      {onOpenAutoFocus}
+  {#snippet surface({ props })}
+    <div
+      {...props}
+      class="mica-sheet {className}"
+      class:modal
+      class:full={phone.current}
+      aria-modal={modal ? "true" : undefined}
+      aria-label={title ?? label}
+      aria-labelledby={undefined}
+      aria-describedby={undefined}
+      style:--width={width}
     >
-      {#snippet child({ props })}
-        <div
-          {...props}
-          {...modal ? { [MODAL_ATTR]: "" } : {}}
-          class="mica-sheet {className}"
-          class:modal
-          class:full={phone.current}
-          aria-modal={modal ? "true" : undefined}
-          aria-label={title ?? label}
-          aria-labelledby={undefined}
-          aria-describedby={undefined}
-          data-theme={theme}
-          tabindex="-1"
-          style:--width={width}
-          onkeydown={(event) => {
-            (props.onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(
-              event,
-            );
-            onKey(event);
-          }}
-        >
-          <Panel
-            {title}
-            {header}
-            {actions}
-            {footer}
-            {padded}
-            {closeLabel}
-            label={title ? undefined : label}
-            onclose={hide}
-            element="div"
-            class="mica-sheet-panel"
-          >
-            {@render children()}
-          </Panel>
-        </div>
-      {/snippet}
-    </Dialog.Content>
-  </Dialog.Portal>
-</Dialog.Root>
+      <Panel
+        {title}
+        {header}
+        {actions}
+        {footer}
+        {padded}
+        {closeLabel}
+        label={title ? undefined : label}
+        onclose={hide}
+        element="div"
+        class="mica-sheet-panel"
+      >
+        {@render children()}
+      </Panel>
+    </div>
+  {/snippet}
+</ModalCore>
 
 <style>
-  .scrim {
-    position: fixed;
-    inset: 0;
-    z-index: var(--mica-z-dialog);
-    background: var(--mica-scrim);
-  }
-  .scrim[data-state="open"] {
-    animation: fade var(--mica-duration-slow) var(--mica-ease-out);
-  }
-  .scrim[data-state="closed"] {
-    animation: fade var(--mica-duration-base) var(--mica-ease-in) reverse;
-  }
-
   /* Wide screens: a full-height panel on the right that slides in. */
   .mica-sheet {
     position: fixed;
@@ -255,11 +192,6 @@
   @keyframes slide-down {
     to {
       transform: translateY(32px);
-      opacity: 0;
-    }
-  }
-  @keyframes fade {
-    from {
       opacity: 0;
     }
   }

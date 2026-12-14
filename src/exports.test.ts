@@ -6,6 +6,12 @@ import * as root from "./index";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(join(here, "../package.json"), "utf8"));
+/** Shared pieces drawn inside other components, not public. */
+const internal = new Set([
+  "MeterTrack.svelte", // the track inside the meters
+  "ModalCore.svelte", // the layer under Dialog and Sheet
+]);
+
 const groups = Object.keys(pkg.exports)
   .filter((key) => /^\.\/[a-z]+$/.test(key))
   .map((key) => key.slice(2));
@@ -41,8 +47,7 @@ describe("group entry points", () => {
         file.endsWith(".svelte"),
       );
       for (const file of components) {
-        // MeterTrack is the shared track drawn inside the meters, not public.
-        if (file === "MeterTrack.svelte") continue;
+        if (internal.has(file)) continue;
         expect(index, `${group}/${file}`).toContain(`"./${file}"`);
       }
     }
