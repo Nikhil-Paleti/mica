@@ -108,17 +108,17 @@ export { default as Sidebar } from "./navigation/Sidebar.svelte";
 export { default as NavSection } from "./navigation/NavSection.svelte";
 export { default as NavItem } from "./navigation/NavItem.svelte";
 export { default as TabBar, type Tab } from "./navigation/TabBar.svelte";
-export { default as ListRow } from "./lib/ListRow.svelte";
-export { default as ListGroup } from "./lib/ListGroup.svelte";
-export { default as ListColumns } from "./lib/ListColumns.svelte";
-export { default as ColumnRow } from "./lib/ColumnRow.svelte";
-export type { ListColumn } from "./lib/columns.svelte";
+export { default as ListRow } from "./lists/ListRow.svelte";
+export { default as ListGroup } from "./lists/ListGroup.svelte";
+export { default as ListColumns } from "./lists/ListColumns.svelte";
+export { default as ColumnRow } from "./lists/ColumnRow.svelte";
+export type { ListColumn } from "./lists/columns.svelte";
 export {
   default as Board,
   type BoardColumn,
   type CardState,
-} from "./lib/Board.svelte";
-export { default as DragHandle } from "./lib/DragHandle.svelte";
+} from "./lists/Board.svelte";
+export { default as DragHandle } from "./lists/DragHandle.svelte";
 export {
   dismiss,
   toast,
@@ -190,5 +190,5 @@ export { default as SlotMeter } from "./lib/SlotMeter.svelte";
 export { default as CapacityMeter } from "./lib/CapacityMeter.svelte";
 export { default as EstimateBar } from "./lib/EstimateBar.svelte";
 export { default as ParentLine } from "./lib/ParentLine.svelte";
-export { default as TreeRow } from "./lib/TreeRow.svelte";
+export { default as TreeRow } from "./lists/TreeRow.svelte";
 export { default as CardDisclosure } from "./layout/CardDisclosure.svelte";

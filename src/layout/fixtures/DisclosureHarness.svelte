@@ -1,7 +1,7 @@
 <script lang="ts">
   import CardDisclosure from "../CardDisclosure.svelte";
   import Checkbox from "../../inputs/Checkbox.svelte";
-  import ListRow from "../../lib/ListRow.svelte";
+  import ListRow from "../../lists/ListRow.svelte";
 
   let { open = $bindable(false) }: { open?: boolean } = $props();
   let items = $state([
