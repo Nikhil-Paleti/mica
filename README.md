@@ -50,4 +50,12 @@ The gallery shows each component in every state, light and dark side by side. It
 
 `MICA_PORT=5180 ./dev.sh` serves on another port.
 
+### On Windows
+
+Run `./dev.sh` from a WSL 2 terminal, with Docker Desktop's WSL integration turned on (or Docker Engine installed inside WSL). Then open http://localhost:5173 in your Windows browser.
+
+- Clone into your WSL home (`~/`), not a Windows drive (`/mnt/c/...`). It is much faster there. On a Windows drive it still works, and `./dev.sh` turns on polling so edits reload.
+- The repo checks out with LF line endings everywhere (see `.gitattributes`), so `./dev.sh` runs even if Git on Windows converts line endings elsewhere.
+- If the Windows browser can't reach localhost, run `MICA_HOST=0.0.0.0 ./dev.sh`. That also lets other machines on your network open it, so use it only on a network you trust.
+
 mica ships source, not a build. Components use only the TypeScript that Svelte 5 strips on its own, so any Svelte 5 + Vite app can compile them without extra setup.
