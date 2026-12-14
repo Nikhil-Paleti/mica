@@ -98,7 +98,7 @@ git clone https://github.com/Nikhil-Paleti/mica.git && cd mica
 ./dev.sh
 ```
 
-Then open http://localhost:5173. It works on macOS, Linux and Windows (from a WSL 2 terminal, with Docker Desktop's WSL integration turned on).
+Then open http://localhost:5173. It works on macOS, Linux and Windows (from a WSL 2 terminal, with Docker Desktop's WSL integration turned on). See [CONTRIBUTING.md](CONTRIBUTING.md) for the other commands and for working on mica itself.
 
 ## Docs
 
