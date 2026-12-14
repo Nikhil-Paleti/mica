@@ -2,6 +2,19 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.14.0
+
+The first public release. mica is now meant for anyone building a Svelte 5 app: it has a licence, a README and docs written for people new to it, a contributing guide and a versioning policy. It still ships as source and installs from a GitHub tag, `npm install github:Nikhil-Paleti/mica#v0.14.0`; it is not on npm. The licence is MIT.
+
+- **Breaking.** Every name deprecated in 0.13 is removed: the old props, types, exports and icon setup, the short root classes beside `mica-<name>`, the four short class aliases, `.mica-drag-scope`, the `--column-gap` and `--list-sticky-top` variables and the `--mica-shadow-sm`, `--mica-shadow` and `--mica-shadow-lg` tokens. Upgrade to 0.13 first and move to the new names with [docs/migrating-to-0.13.md](docs/migrating-to-0.13.md), then bump to 0.14 with [docs/migrating-to-0.14.md](docs/migrating-to-0.14.md), which lists every removed name and what to use instead. Nothing else changes look or behaviour.
+- **Breaking.** The activity and hobby icons are no longer built in; add them with `addIcons(extraIcons)` from `mica/icons/extra`.
+- **Licence.** `LICENSE` (MIT) and `THIRD_PARTY_NOTICES.md` for the Geist fonts (SIL Open Font License 1.1) and the runtime dependencies. `package.json` has the licence, description, keywords, repository, homepage and issues link; the package is still named `mica` and stays private, so it can't be published by mistake.
+- **README.** Rewritten for someone new: what mica is, how to install it from a tag, the CSS to import, a first component, the twelve groups and their imports, labels and locale, theming and the docs site.
+- **Contributing.** `CONTRIBUTING.md` with every `./dev.sh` command, setup on macOS, Linux and WSL, where things live and what a pull request needs, plus issue templates for bugs and ideas and a pull request template.
+- **Docs site.** Shows the version, links to GitHub, has a component search in the sidebar, an install snippet on the home page and copy buttons on every usage snippet.
+- **Versioning.** [docs/versioning.md](docs/versioning.md) is the policy from now on: semver, breaking changes only in a minor while mica is 0.x and always with a migration guide, deprecations that live exactly one minor, pin a tag and never a branch, and releases cut by the maintainer with a tag.
+- Labels on Select, Combobox, DateField, TimeField and SegmentedControl stay hidden by default; showing them by default is left for a later release.
+
 ## 0.13.0
 
 A cleanup before the public release: one name for each idea, every word translatable, sizes on tokens, and accessibility and server rendering checked by tests. Nothing breaks: every renamed prop, type, class, CSS variable, token and export still works as a deprecated alias until 0.14. Every rename, deprecation, visual and behaviour change is listed by group in [docs/migrating-to-0.13.md](docs/migrating-to-0.13.md).
