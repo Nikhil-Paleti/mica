@@ -10,8 +10,8 @@
 </script>
 
 <script lang="ts">
-  import Icon from "../lib/Icon.svelte";
-  import type { IconName } from "../lib/icons";
+  import Icon from "../icons/Icon.svelte";
+  import type { IconName } from "../icons/icons";
 
   interface Props {
     /** The picture. Leave it out, or let it fail, and the fallback shows. */

@@ -51,16 +51,16 @@ export {
   default as Tooltip,
   type TooltipTriggerProps,
 } from "./overlays/Tooltip.svelte";
-export { default as Icon } from "./lib/Icon.svelte";
-export { default as AppMark } from "./lib/AppMark.svelte";
-export { default as IconChip } from "./lib/IconChip.svelte";
+export { default as Icon } from "./icons/Icon.svelte";
+export { default as AppMark } from "./icons/AppMark.svelte";
+export { default as IconChip } from "./icons/IconChip.svelte";
 export {
   addIcons,
   iconNames,
   iconPath,
   type BuiltinIcon,
   type IconName,
-} from "./lib/icons";
+} from "./icons/icons";
 export {
   appAccent,
   colorShades,
@@ -72,8 +72,8 @@ export {
   type StateTone,
 } from "./foundations/color";
 export { default as Badge, type BadgeColor } from "./display/Badge.svelte";
-export { default as ProgressBar } from "./lib/ProgressBar.svelte";
-export { default as ProgressRing } from "./lib/ProgressRing.svelte";
+export { default as ProgressBar } from "./charts/ProgressBar.svelte";
+export { default as ProgressRing } from "./charts/ProgressRing.svelte";
 export { default as Checkbox } from "./inputs/Checkbox.svelte";
 export { default as Switch } from "./inputs/Switch.svelte";
 export { default as ToggleButton } from "./inputs/ToggleButton.svelte";
@@ -89,12 +89,12 @@ export {
   default as StatusIcon,
   statusNames,
   type Status,
-} from "./lib/StatusIcon.svelte";
+} from "./patterns/StatusIcon.svelte";
 export {
   default as PriorityIcon,
   priorityNames,
   type Priority,
-} from "./lib/PriorityIcon.svelte";
+} from "./patterns/PriorityIcon.svelte";
 export { default as EmptyState } from "./feedback/EmptyState.svelte";
 export {
   default as StatusDot,
@@ -180,15 +180,15 @@ export {
   type MonthDay,
 } from "./datetime/MonthGrid.svelte";
 export { default as HistoryStrip } from "./datetime/HistoryStrip.svelte";
-export { default as WeekdayBars } from "./lib/WeekdayBars.svelte";
-export { default as BarList, type BarItem } from "./lib/BarList.svelte";
-export { default as Sparkbars } from "./lib/Sparkbars.svelte";
-export { default as TimerBar, formatClock } from "./lib/TimerBar.svelte";
-export { default as TimerToggle } from "./lib/TimerToggle.svelte";
-export { default as ProgressCount } from "./lib/ProgressCount.svelte";
-export { default as SlotMeter } from "./lib/SlotMeter.svelte";
-export { default as CapacityMeter } from "./lib/CapacityMeter.svelte";
-export { default as EstimateBar } from "./lib/EstimateBar.svelte";
-export { default as ParentLine } from "./lib/ParentLine.svelte";
+export { default as WeekdayBars } from "./charts/WeekdayBars.svelte";
+export { default as BarList, type BarItem } from "./charts/BarList.svelte";
+export { default as Sparkbars } from "./charts/Sparkbars.svelte";
+export { default as TimerBar, formatClock } from "./patterns/TimerBar.svelte";
+export { default as TimerToggle } from "./patterns/TimerToggle.svelte";
+export { default as ProgressCount } from "./charts/ProgressCount.svelte";
+export { default as SlotMeter } from "./charts/SlotMeter.svelte";
+export { default as CapacityMeter } from "./charts/CapacityMeter.svelte";
+export { default as EstimateBar } from "./charts/EstimateBar.svelte";
+export { default as ParentLine } from "./patterns/ParentLine.svelte";
 export { default as TreeRow } from "./lists/TreeRow.svelte";
 export { default as CardDisclosure } from "./layout/CardDisclosure.svelte";
