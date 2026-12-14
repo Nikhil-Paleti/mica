@@ -1,6 +1,6 @@
 {
   "name": "mica",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Shared design tokens, guidelines and Svelte components for building apps",
   "private": true,
   "type": "module",

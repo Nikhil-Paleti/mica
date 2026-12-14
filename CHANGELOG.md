@@ -2,6 +2,21 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.13.0
+
+A cleanup before the public release: one name for each idea, every word translatable, sizes on tokens, and accessibility and server rendering checked by tests. Nothing breaks: every renamed prop, type, class, CSS variable, token and export still works as a deprecated alias until 0.14. Every rename, deprecation, visual and behaviour change is listed by group in [docs/migrating-to-0.13.md](docs/migrating-to-0.13.md).
+
+- **Names.** One `Option<T>` type for Select, Combobox, RadioGroup, SegmentedControl, ToggleGroup, Tabs and TabBar (`SelectOption`, `Segment`, `RadioOption` and `ToggleItem` are aliases). One set of meter names, `value`, `planned`, `max` and `limit` (ProgressCount `done`/`total`, EstimateBar `estimate` and BarList `budget` are aliases). Accordion items take `label`, fields take `hideLabel`, Menu items take `keys`, patterns types are `ItemStatus` and `ItemPriority`, and the older shadow tokens point at `--mica-shadow-mini` and `--mica-shadow-popover`.
+- **Classes.** Every component has a public `mica-<name>` root class; the old bare classes stay beside it until 0.14. `.mica-reveal-scope` reveals both DragHandle and TimerToggle; list CSS variables are `--mica-column-gap` and `--mica-list-sticky-top`.
+- **Labels and locale.** Every built-in English word can be replaced through a `labels` prop, merged over English, and numbers, dates and plurals follow `locale`. Older one-off word props (`emptyText`, `closeLabel`, `dismissLabel` and others) are aliases. New helpers in `mica/utils`: `withLabels`, `plural` and cached Intl formatters.
+- **Calendars.** YearGrid, HistoryStrip and MonthGrid take a day level (0 to 1, `"rest"` or `null`) and `describeDay`; the old habit words and `describe` still work. `weekStart` takes any day.
+- **Sizes and look.** Row heights, chips, checks, tiles, popovers and more come from tokens (`--mica-row-sm` and about twenty others). Visible changes: list rows are 40px at `md` and 32px at `sm` (were 38px and 40px), chevrons and checks are drawn with `Icon` at 1.5px, RadioGroup's label uses the field label style, SlotMeter's overflow uses danger, BarList and ProgressBar share one meter track, IconChip `lg` draws a 24px icon.
+- **Overlays.** `bind:open` and `onopenchange` on every overlay-like control; an open Menu lets Cmd, Ctrl and Alt chords through to the app. Dialog and Sheet share one modal core.
+- **Accessibility.** Keyboard dragging on Board cards, one nav landmark in Sidebar with a focus trap as an overlay, hidden data tables behind Sparkbars and WeekdayBars, Kbd and ProgressRing names, RadioGroup ids that survive any value, and `selected` rows no longer claim `aria-current`. Script motion follows reduced motion (`reducedMotion`, `motionDuration`, `motionSafe`).
+- **Server rendering.** Every component renders with `svelte/server`, checked by a test; CommandPalette reads the platform after mount.
+- **Icons.** Activity and hobby icons moved to `mica/icons/extra` (add them with `addIcons(extraIcons)`); they stay built in until 0.14.
+- **Housekeeping.** `step`, `edge`, `typeahead` and TimerBar's `formatClock` are deprecated, app-specific examples are gone from docs and tests, and every exported component has its own test and a demo that draws it.
+
 ## 0.12.0
 
 The components are grouped into twelve folders, each importable on its own, and the gallery is now a docs site grouped the same way, with usage and props for every component. Nothing an app imports from `mica` changes: every name is still there.
