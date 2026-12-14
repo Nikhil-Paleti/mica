@@ -12,17 +12,30 @@
 </script>
 
 <script lang="ts">
+  import { withLabels } from "../utils/locale";
+
   interface Props {
     priority: Priority;
     /** Name read by screen readers. Defaults to the priority name; pass "" when it's written next to it. */
     label?: string;
+    /**
+     * The priority names, for another language; each one left out stays
+     * English (`priorityNames`): `{ 1: "Dringend" }`.
+     */
+    labels?: Partial<Record<Priority, string>>;
     size?: number;
     class?: string;
   }
 
-  let { priority, label, size = 14, class: className = "" }: Props = $props();
+  let {
+    priority,
+    label,
+    labels,
+    size = 14,
+    class: className = "",
+  }: Props = $props();
 
-  const name = $derived(label ?? priorityNames[priority]);
+  const name = $derived(label ?? withLabels(priorityNames, labels)[priority]);
   const filled = $derived(
     ({ 0: 0, 1: 3, 2: 3, 3: 2, 4: 1 } as const)[priority],
   );

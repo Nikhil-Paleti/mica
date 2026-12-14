@@ -1,4 +1,14 @@
+<script lang="ts" module>
+  /** The words a ParentLine says of its own. Pass any of them in `labels`. */
+  export interface ParentLineLabels {
+    /** Its spoken name, given the parent's tag and title. */
+    name: (tag: string, title: string) => string;
+  }
+</script>
+
 <script lang="ts">
+  import { withLabels } from "../utils/locale";
+
   interface Props {
     /** The parent's short id ("PER-3"). */
     tag: string;
@@ -10,6 +20,11 @@
     onclick?: (event: MouseEvent) => void;
     /** Longest it may grow, in px. */
     maxWidth?: number;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `name`: (tag, title) => `Sub-task of ${tag}, ${title}`.
+     */
+    labels?: Partial<ParentLineLabels>;
     class?: string;
   }
 
@@ -19,10 +34,17 @@
     href,
     onclick,
     maxWidth = 240,
+    labels,
     class: className = "",
   }: Props = $props();
 
-  const name = $derived(`Sub-task of ${tag}, ${title}`);
+  const words = $derived(
+    withLabels<ParentLineLabels>(
+      { name: (tag, title) => `Sub-task of ${tag}, ${title}` },
+      labels,
+    ),
+  );
+  const name = $derived(words.name(tag, title));
 </script>
 
 {#snippet line()}

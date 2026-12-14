@@ -9,6 +9,13 @@ export {
   priorityNames,
   type Priority,
 } from "./PriorityIcon.svelte";
-export { default as TimerBar, formatClock } from "./TimerBar.svelte";
+export {
+  default as TimerBar,
+  formatClock,
+  type TimerBarLabels,
+} from "./TimerBar.svelte";
 export { default as TimerToggle } from "./TimerToggle.svelte";
-export { default as ParentLine } from "./ParentLine.svelte";
+export {
+  default as ParentLine,
+  type ParentLineLabels,
+} from "./ParentLine.svelte";

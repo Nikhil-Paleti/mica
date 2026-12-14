@@ -3,8 +3,23 @@
   the estimate the overrun takes the danger color, with a tick at the
   estimate. Draws on the same track as CapacityMeter.
 -->
+<script lang="ts" module>
+  /**
+   * The words an EstimateBar says of its own, given amounts as `format`
+   * writes them. Pass any of them in `labels`.
+   */
+  export interface EstimateBarLabels {
+    /** Said with an estimate. */
+    spent: (spent: string, limit: string) => string;
+    /** Said with no estimate. */
+    unset: (spent: string) => string;
+    over: (over: string) => string;
+  }
+</script>
+
 <script lang="ts">
   import { colorValue } from "../foundations/color";
+  import { formatNumber, withLabels } from "../utils/locale";
   import MeterTrack from "./MeterTrack.svelte";
 
   interface Props {
@@ -20,8 +35,16 @@
     color?: string;
     /** Write the amounts beside the bar ("1h 10m / 2h"). Default true. */
     text?: boolean;
-    /** How an amount is written. Default as is; `formatDuration` for minutes. */
+    /** How an amount is written. Default as is, or in `locale`; `formatDuration` for minutes. */
     format?: (amount: number) => string;
+    /** Language the amounts are written in when there's no `format` ("de"). */
+    locale?: string;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `spent`: (spent, limit) => "1h spent of 2h estimated"; `unset`: (spent)
+     * => "1h spent, no estimate"; `over`: (over) => "10m over".
+     */
+    labels?: Partial<EstimateBarLabels>;
     class?: string;
   }
 
@@ -32,10 +55,25 @@
     label,
     color,
     text = true,
-    format = (amount) => String(amount),
+    format: ownFormat,
+    locale,
+    labels,
     class: className = "",
   }: Props = $props();
 
+  const format = $derived(
+    ownFormat ?? ((amount: number) => formatNumber(amount, locale)),
+  );
+  const words = $derived(
+    withLabels<EstimateBarLabels>(
+      {
+        spent: (spent, limit) => `${spent} spent of ${limit} estimated`,
+        unset: (spent) => `${spent} spent, no estimate`,
+        over: (over) => `${over} over`,
+      },
+      labels,
+    ),
+  );
   const estimate = $derived(limit ?? oldEstimate);
   const spent = $derived(Math.max(0, value));
   const over = $derived(estimate === undefined ? 0 : spent - estimate);
@@ -46,10 +84,10 @@
   );
   const spoken = $derived(
     estimate === undefined
-      ? `${format(spent)} spent, no estimate`
+      ? words.unset(format(spent))
       : [
-          `${format(spent)} spent of ${format(estimate)} estimated`,
-          over > 0 ? `${format(over)} over` : "",
+          words.spent(format(spent), format(estimate)),
+          over > 0 ? words.over(format(over)) : "",
         ]
           .filter(Boolean)
           .join(", "),

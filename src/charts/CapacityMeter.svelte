@@ -1,5 +1,25 @@
+<script lang="ts" module>
+  /**
+   * The words a CapacityMeter shows and says of its own, given amounts as
+   * `format` writes them. Pass any of them in `labels`.
+   */
+  export interface CapacityMeterLabels {
+    /** Shown and said when there is no limit. */
+    unset: string;
+    /** The amount shown against the limit. */
+    amount: (used: string, limit: string) => string;
+    /** The amount said against the limit. */
+    used: (used: string, limit: string) => string;
+    /** The amount said with no limit, given `unset`. */
+    usedUnset: (used: string, unset: string) => string;
+    planned: (planned: string) => string;
+    over: (over: string) => string;
+  }
+</script>
+
 <script lang="ts">
   import "../utils/visually-hidden.css";
+  import { formatNumber, withLabels } from "../utils/locale";
   import { colorValue } from "../foundations/color";
   import MeterTrack from "./MeterTrack.svelte";
 
@@ -16,9 +36,19 @@
     color?: string;
     /** md (default): label and numbers above the bar. sm: one line, for a sidebar or a phone. */
     size?: "sm" | "md";
-    /** How an amount is written. Default as is; `formatDuration` for minutes. */
+    /** How an amount is written. Default as is, or in `locale`; `formatDuration` for minutes. */
     format?: (amount: number) => string;
-    /** Words for no limit. */
+    /** Language the amounts are written in when there's no `format` ("de"). */
+    locale?: string;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `unset`: "No limit set"; `amount`: (used, limit) => "3 of 5"; `used`:
+     * (used, limit) => "3 used of 5"; `usedUnset`: (used, unset) => "3 used,
+     * no limit set"; `planned`: (planned) => "4 planned"; `over`: (over) =>
+     * "1 over".
+     */
+    labels?: Partial<CapacityMeterLabels>;
+    /** @deprecated Use `labels.unset`; `unsetText` goes in 0.14. */
     unsetText?: string;
     class?: string;
   }
@@ -30,10 +60,30 @@
     label,
     color,
     size = "md",
-    format = (amount) => String(amount),
-    unsetText = "No limit set",
+    format: ownFormat,
+    locale,
+    labels,
+    unsetText,
     class: className = "",
   }: Props = $props();
+
+  const format = $derived(
+    ownFormat ?? ((amount: number) => formatNumber(amount, locale)),
+  );
+  /** `labels` is the newer prop, so its words win over `unsetText`. */
+  const words = $derived(
+    withLabels<CapacityMeterLabels>(
+      {
+        unset: unsetText ?? "No limit set",
+        amount: (used, limit) => `${used} of ${limit}`,
+        used: (used, limit) => `${used} used of ${limit}`,
+        usedUnset: (used, unset) => `${used} used, ${unset.toLowerCase()}`,
+        planned: (planned) => `${planned} planned`,
+        over: (over) => `${over} over`,
+      },
+      labels,
+    ),
+  );
 
   const uid = $props.id();
   const used = $derived(Math.max(0, value));
@@ -44,17 +94,17 @@
   const amount = $derived(
     limit === undefined
       ? used > 0
-        ? `${format(used)} · ${unsetText}`
-        : unsetText
-      : `${format(used)} of ${format(limit)}`,
+        ? `${format(used)} · ${words.unset}`
+        : words.unset
+      : words.amount(format(used), format(limit)),
   );
   const spoken = $derived(
     [
       limit === undefined
-        ? `${format(used)} used, ${unsetText.toLowerCase()}`
-        : `${format(used)} used of ${format(limit)}`,
-      hasPlan ? `${format(total)} planned` : "",
-      over > 0 ? `${format(over)} over` : "",
+        ? words.usedUnset(format(used), words.unset)
+        : words.used(format(used), format(limit)),
+      hasPlan ? words.planned(format(total)) : "",
+      over > 0 ? words.over(format(over)) : "",
     ]
       .filter(Boolean)
       .join(", "),
@@ -77,9 +127,9 @@
     <span class="numbers" aria-hidden="true">
       <span class="amount">{amount}</span>
       {#if hasPlan && size === "md"}
-        <span class="planned">{format(total)} planned</span>
+        <span class="planned">{words.planned(format(total))}</span>
       {/if}
-      {#if over > 0}<span class="excess">{format(over)} over</span>{/if}
+      {#if over > 0}<span class="excess">{words.over(format(over))}</span>{/if}
     </span>
   </div>
   <div

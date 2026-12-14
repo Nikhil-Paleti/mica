@@ -7,6 +7,7 @@ export type { ListColumn } from "./columns.svelte";
 export {
   default as Board,
   type BoardColumn,
+  type BoardLabels,
   type CardState,
 } from "./Board.svelte";
 export { default as DragHandle } from "./DragHandle.svelte";

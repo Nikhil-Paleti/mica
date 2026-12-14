@@ -3,6 +3,7 @@
   import type { Snippet } from "svelte";
   import { slide } from "svelte/transition";
   import Icon from "../icons/Icon.svelte";
+  import { formatNumber } from "../utils/locale";
 
   interface Props {
     /** The group's name: "In progress", "Today". */
@@ -21,6 +22,8 @@
     collapsed?: boolean;
     /** Header stays at the top while its rows scroll. */
     sticky?: boolean;
+    /** Language the count is written in ("de": 1.234). */
+    locale?: string;
     class?: string;
   }
 
@@ -33,6 +36,7 @@
     collapsible = true,
     collapsed = $bindable(false),
     sticky = false,
+    locale,
     class: className = "",
   }: Props = $props();
 
@@ -44,7 +48,9 @@
       {@render icon()}
     </span>{/if}
   <span id="{uid}-title" class="title">{title}</span>
-  {#if count !== undefined}<span class="count">{count}</span>{/if}
+  {#if count !== undefined}<span class="count">
+      {formatNumber(count, locale)}
+    </span>{/if}
 {/snippet}
 
 <Collapsible.Root

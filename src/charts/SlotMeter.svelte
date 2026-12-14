@@ -1,5 +1,6 @@
 <script lang="ts">
   import { colorValue } from "../foundations/color";
+  import { formatNumber } from "../utils/locale";
 
   interface Props {
     /** How many slots are taken. */
@@ -12,8 +13,10 @@
     color?: string;
     /** Write the count beside the bars. Default true. */
     count?: boolean;
-    /** The count's words. Default "3 of 4". */
+    /** The count's words, for another language too. Default "3 of 4". */
     format?: (value: number, max: number) => string;
+    /** Language the default count's numbers are written in ("de"). */
+    locale?: string;
     class?: string;
   }
 
@@ -23,7 +26,8 @@
     label,
     color,
     count = true,
-    format = (value, max) => `${value} of ${max}`,
+    format,
+    locale,
     class: className = "",
   }: Props = $props();
 
@@ -31,7 +35,11 @@
   const taken = $derived(Math.max(0, Math.round(value)));
   /** Past the cap, each slot over it is drawn too, in danger like the other meters. */
   const over = $derived(taken > cap);
-  const text = $derived(format(taken, cap));
+  const text = $derived(
+    format
+      ? format(taken, cap)
+      : `${formatNumber(taken, locale)} of ${formatNumber(cap, locale)}`,
+  );
 </script>
 
 <span

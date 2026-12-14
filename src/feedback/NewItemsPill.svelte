@@ -1,21 +1,66 @@
+<script lang="ts" module>
+  import type { PluralForms } from "../utils/locale";
+
+  /**
+   * The pill's text, given the count as written ("3", "99+"): a form for
+   * each plural form the language needs, `other` for the rest.
+   */
+  export type NewItemsPillLabels = PluralForms<(count: string) => string>;
+</script>
+
 <script lang="ts">
   import Icon from "../icons/Icon.svelte";
+  import { formatNumber, plural, withLabels } from "../utils/locale";
 
   interface Props {
     /** How many new items wait above. Nothing shows at 0. */
     count: number;
-    /** What they are, to read "3 new posts". Leave it out for "3 new". */
+    /**
+     * What they are, to read "3 new posts". Leave it out for "3 new". It
+     * reads the same for one ("1 new posts"): give `labels` to say one
+     * properly.
+     */
     noun?: string;
+    /** Language the count is written in and its plural chosen by ("de"). */
+    locale?: string;
+    /**
+     * The text in each plural form, to say one properly or for another
+     * language, e.g. `{ one: (n) => n + " new post", other: (n) => n + " new
+     * posts" }`. Forms left out use `other`, which by default is the count,
+     * "new" and `noun`.
+     */
+    labels?: Partial<NewItemsPillLabels>;
     /** Show them: put them in the list and scroll to the top. */
     onclick: () => void;
     class?: string;
   }
 
-  let { count, noun, onclick, class: className = "" }: Props = $props();
+  let {
+    count,
+    noun,
+    locale,
+    labels,
+    onclick,
+    class: className = "",
+  }: Props = $props();
 
+  const words = $derived(
+    withLabels<NewItemsPillLabels>(
+      { other: (count) => `${count} new${noun ? ` ${noun}` : ""}` },
+      labels,
+    ),
+  );
   const text = $derived(
     count > 0
-      ? `${count > 99 ? "99+" : count} new${noun ? ` ${noun}` : ""}`
+      ? plural(
+          count,
+          words,
+          locale,
+        )(
+          count > 99
+            ? `${formatNumber(99, locale)}+`
+            : formatNumber(count, locale),
+        )
       : "",
   );
 </script>

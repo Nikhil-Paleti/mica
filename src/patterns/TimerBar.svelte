@@ -8,9 +8,19 @@
     const pad = (n: number) => String(n).padStart(2, "0");
     return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
   }
+
+  /** The words a TimerBar says of its own. Pass any of them in `labels`. */
+  export interface TimerBarLabels {
+    /** Name of the bar, given the tag when there is one. */
+    running: (tag?: string) => string;
+    /** Name of the stop button. */
+    stop: string;
+  }
 </script>
 
 <script lang="ts">
+  import { withLabels } from "../utils/locale";
+
   interface Props {
     /** When the timer started, in ms since the epoch (Date.now()). */
     since: number;
@@ -23,6 +33,13 @@
     /** Opens what is being timed. Without it the title is plain text. */
     onopen?: () => void;
     onstop: () => void;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `running`: (tag) => "Timer running on WRK-12" ("Timer running" with no
+     * tag); `stop`: "Stop timer".
+     */
+    labels?: Partial<TimerBarLabels>;
+    /** @deprecated Use `labels.stop`; `stopLabel` goes in 0.14. */
     stopLabel?: string;
     size?: "sm" | "md";
     class?: string;
@@ -35,10 +52,22 @@
     offset = 0,
     onopen,
     onstop,
-    stopLabel = "Stop timer",
+    labels,
+    stopLabel,
     size = "sm",
     class: className = "",
   }: Props = $props();
+
+  /** `labels` is the newer prop, so its words win over `stopLabel`. */
+  const words = $derived(
+    withLabels<TimerBarLabels>(
+      {
+        running: (tag) => `Timer running${tag ? ` on ${tag}` : ""}`,
+        stop: stopLabel ?? "Stop timer",
+      },
+      labels,
+    ),
+  );
 
   let now = $state(Date.now());
   $effect(() => {
@@ -53,7 +82,7 @@
 <div
   class="mica-timer-bar timer {size} {className}"
   role="group"
-  aria-label="Timer running{tag ? ` on ${tag}` : ''}"
+  aria-label={words.running(tag)}
 >
   <span class="live" aria-hidden="true"></span>
   {#if onopen}
@@ -71,8 +100,8 @@
   <button
     type="button"
     class="stop"
-    aria-label={stopLabel}
-    title={stopLabel}
+    aria-label={words.stop}
+    title={words.stop}
     onclick={onstop}
   >
     <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">

@@ -13,12 +13,19 @@
 </script>
 
 <script lang="ts">
+  import { withLabels } from "../utils/locale";
+
   interface Props {
     status: Status;
     /** How far along an in-progress item is, 0 to 1. Default a half. */
     progress?: number;
     /** Name read by screen readers. Defaults to the status name; pass "" when the name is written next to it. */
     label?: string;
+    /**
+     * The status names, for another language; each one left out stays
+     * English (`statusNames`): `{ done: "Erledigt" }`.
+     */
+    labels?: Partial<Record<Status, string>>;
     /** Diameter in px. Default 14. */
     size?: number;
     class?: string;
@@ -28,11 +35,12 @@
     status,
     progress = 0.5,
     label,
+    labels,
     size = 14,
     class: className = "",
   }: Props = $props();
 
-  const name = $derived(label ?? statusNames[status]);
+  const name = $derived(label ?? withLabels(statusNames, labels)[status]);
   const share = $derived(Math.max(0, Math.min(progress, 1)));
   // A pie slice from 12 o'clock, inside a 14-unit box.
   const slice = $derived.by(() => {

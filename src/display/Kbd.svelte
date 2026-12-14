@@ -1,4 +1,16 @@
+<script lang="ts" module>
+  /** The words a Kbd shows and says of its own. Pass any of them in `labels`. */
+  export interface KbdLabels {
+    /** Between the steps of a sequence, shown and said. */
+    then: string;
+    /** Spoken names of symbol keys ("⌘": "Command"), merged over the English ones. */
+    keys: Record<string, string>;
+  }
+</script>
+
 <script lang="ts">
+  import { withLabels } from "../utils/locale";
+
   interface Props {
     /**
      * Keys in order. Each one is drawn as its own cap: ["⌘", "K"].
@@ -9,6 +21,13 @@
     /** solid (default) for hints in menus and buttons, outline on plain pages. */
     variant?: "solid" | "outline";
     size?: "sm" | "md";
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `then`: "then"; `keys`: spoken names of symbols, e.g. `{ "⌘": "Befehl",
+     * "↵": "Eingabe" }` (Command, Shift, Option, Control, Enter, Backspace,
+     * Escape, Up, Down, Left, Right).
+     */
+    labels?: Partial<KbdLabels>;
     class?: string;
   }
 
@@ -16,6 +35,7 @@
     keys,
     variant = "solid",
     size = "sm",
+    labels,
     class: className = "",
   }: Props = $props();
 
@@ -25,7 +45,7 @@
       return keys.map((step) => (Array.isArray(step) ? step : [step]));
     return [keys as string[]];
   });
-  const spoken: Record<string, string> = {
+  const english: Record<string, string> = {
     "⌘": "Command",
     "⇧": "Shift",
     "⌥": "Option",
@@ -38,16 +58,23 @@
     "←": "Left",
     "→": "Right",
   };
+  const words = $derived(
+    withLabels(
+      { then: "then", keys: { ...english, ...labels?.keys } },
+      labels && { then: labels.then },
+    ),
+  );
+  const spoken = $derived(words.keys);
 </script>
 
 <kbd
   class="mica-kbd kbd {variant} {size} {className}"
   aria-label={steps
     .map((step) => step.map((key) => spoken[key] ?? key).join(" "))
-    .join(" then ")}
+    .join(` ${words.then} `)}
 >
   {#each steps as step, s (s)}
-    {#if s > 0}<span class="then" aria-hidden="true">then</span>{/if}
+    {#if s > 0}<span class="then" aria-hidden="true">{words.then}</span>{/if}
     {#each step as key, index (index)}
       <span class="cap" aria-hidden="true">{key}</span>
     {/each}

@@ -7,12 +7,19 @@
     const s = String(total % 60).padStart(2, "0");
     return h ? `${h}:${String(m).padStart(2, "0")}:${s}` : `${m}:${s}`;
   }
+
+  /** The words a MediaThumbnail says of its own. Pass any of them in `labels`. */
+  export interface MediaThumbnailLabels {
+    /** Said before the duration, which follows with a space. */
+    length: string;
+  }
 </script>
 
 <script lang="ts">
   import "../utils/visually-hidden.css";
   import Icon from "../icons/Icon.svelte";
   import type { IconName } from "../icons/icons";
+  import { withLabels } from "../utils/locale";
 
   interface Props {
     /** The picture. Leave it out, or let it fail, and the fallback shows. */
@@ -29,6 +36,11 @@
     fallbackSrc?: string | null;
     /** The icon shown when there is no picture at all. */
     fallbackIcon?: IconName;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `length`: "Length".
+     */
+    labels?: Partial<MediaThumbnailLabels>;
     class?: string;
   }
 
@@ -40,8 +52,11 @@
     duration,
     fallbackSrc,
     fallbackIcon = "camera",
+    labels,
     class: className = "",
   }: Props = $props();
+
+  const words = $derived(withLabels({ length: "Length" }, labels));
 
   /** The pictures to try, in order; each one that fails moves to the next. */
   const sources = $derived([src, fallbackSrc].filter((s): s is string => !!s));
@@ -81,7 +96,7 @@
   {/if}
   {#if length}
     <span class="duration">
-      <span class="mica-visually-hidden">{"Length "}</span>{length}
+      <span class="mica-visually-hidden">{`${words.length} `}</span>{length}
     </span>
   {/if}
 </span>

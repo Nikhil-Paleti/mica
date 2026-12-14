@@ -28,6 +28,16 @@
     /** Color of the note's words: a state or a hue name. Default gray. */
     noteColor?: string;
   }
+
+  /**
+   * The words a BarList says of its own, given amounts as `format` writes
+   * them. Pass any of them in `labels`.
+   */
+  export interface BarListLabels {
+    /** An item's limit. */
+    limit: (limit: string) => string;
+    over: (over: string) => string;
+  }
 </script>
 
 <script lang="ts">
@@ -35,6 +45,7 @@
   import type { Snippet } from "svelte";
   import { colorShades, colorValue } from "../foundations/color";
   import MeterTrack from "./MeterTrack.svelte";
+  import { formatNumber, withLabels } from "../utils/locale";
 
   interface Props {
     items: BarItem[];
@@ -42,8 +53,15 @@
     label: string;
     /** The value of a full bar. Default the largest value. */
     max?: number;
-    /** How a value is written. Default as is. */
+    /** How a value is written. Default as is, or in `locale`. */
     format?: (value: number) => string;
+    /** Language the values are written in when there's no `format` ("de"). */
+    locale?: string;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `limit`: (limit) => "budget 5h"; `over`: (over) => "1h over".
+     */
+    labels?: Partial<BarListLabels>;
     /** Before each label, e.g. a small IconChip. */
     leading?: Snippet<[BarItem]>;
     class?: string;
@@ -53,11 +71,25 @@
     items,
     label,
     max,
-    format = (value) => String(value),
+    format: ownFormat,
+    locale,
+    labels,
     leading,
     class: className = "",
   }: Props = $props();
 
+  const format = $derived(
+    ownFormat ?? ((value: number) => formatNumber(value, locale)),
+  );
+  const words = $derived(
+    withLabels<BarListLabels>(
+      {
+        limit: (limit) => `budget ${limit}`,
+        over: (over) => `${over} over`,
+      },
+      labels,
+    ),
+  );
   const limitOf = (item: BarItem) => item.limit ?? item.budget;
   const full = $derived(
     max ??
@@ -86,7 +118,9 @@
         <span class="value">{item.valueText ?? format(item.value)}</span>
         {#if budget !== undefined}
           <span class="mica-visually-hidden">
-            , budget {format(budget)}{over > 0 ? `, ${format(over)} over` : ""}
+            , {words.limit(format(budget))}{over > 0
+              ? `, ${words.over(format(over))}`
+              : ""}
           </span>
         {/if}
       </div>
