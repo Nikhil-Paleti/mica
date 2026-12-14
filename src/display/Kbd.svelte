@@ -67,8 +67,11 @@
   const spoken = $derived(words.keys);
 </script>
 
+<!-- role="img" so the spoken name is read: a bare <kbd> has no role, and
+     screen readers skip an aria-label there (the caps are hidden from them). -->
 <kbd
   class="mica-kbd kbd {variant} {size} {className}"
+  role="img"
   aria-label={steps
     .map((step) => step.map((key) => spoken[key] ?? key).join(" "))
     .join(` ${words.then} `)}

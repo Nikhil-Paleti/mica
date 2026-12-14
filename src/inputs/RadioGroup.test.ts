@@ -33,3 +33,24 @@ describe("RadioGroup", () => {
     expect(onkey).not.toHaveBeenCalled();
   });
 });
+
+describe("RadioGroup ids", () => {
+  it("names radios whose values hold spaces and symbols", async () => {
+    const { default: RadioGroup } = await import("./RadioGroup.svelte");
+    render(RadioGroup, {
+      props: {
+        label: "Size",
+        options: [
+          { value: "a b", label: "Small", description: "Fits one" },
+          { value: 'c"#d', label: "Large", description: "Fits many" },
+        ],
+      },
+    });
+    const small = screen.getByRole("radio", { name: "Small" });
+    expect(small).toHaveAccessibleDescription("Fits one");
+    const large = screen.getByRole("radio", { name: "Large" });
+    expect(large).toHaveAccessibleDescription("Fits many");
+    for (const radio of [small, large])
+      expect(radio.getAttribute("aria-labelledby")).not.toMatch(/[\s"#]/);
+  });
+});

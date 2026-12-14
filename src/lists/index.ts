@@ -10,5 +10,9 @@ export {
   type BoardLabels,
   type CardState,
 } from "./Board.svelte";
-export { default as DragHandle } from "./DragHandle.svelte";
+export {
+  default as DragHandle,
+  type DragHandleLabels,
+  type DragDirection,
+} from "./DragHandle.svelte";
 export { default as TreeRow } from "./TreeRow.svelte";

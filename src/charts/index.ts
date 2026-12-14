@@ -1,6 +1,9 @@
 // mica/charts: Progress, meters and small bar charts.
 export { default as ProgressBar } from "./ProgressBar.svelte";
-export { default as ProgressRing } from "./ProgressRing.svelte";
+export {
+  default as ProgressRing,
+  type ProgressRingLabels,
+} from "./ProgressRing.svelte";
 export {
   default as WeekdayBars,
   type WeekdayBarsLabels,

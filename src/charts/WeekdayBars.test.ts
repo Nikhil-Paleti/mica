@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/svelte";
+import { render, screen, within } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
 import WeekdayBars from "./WeekdayBars.svelte";
 
@@ -10,9 +10,14 @@ describe("WeekdayBars", () => {
     render(WeekdayBars, {
       props: { label: "Reading by weekday", values, color: "blue" },
     });
-    const group = screen.getByRole("group", { name: "Reading by weekday" });
-    const days = [...group.querySelectorAll(".day")];
-    expect(days.map((day) => day.getAttribute("aria-label"))).toEqual([
+    const table = screen.getByRole("table", { name: "Reading by weekday" });
+    const rows = within(table)
+      .getAllByRole("row")
+      .map((row) =>
+        [...row.children].map((cell) => cell.textContent?.trim()).join(": "),
+      );
+    expect(rows).toEqual([
+      "Day: Value",
       "Monday: 86%",
       "Tuesday: 50%",
       "Wednesday: 100%",
@@ -21,6 +26,12 @@ describe("WeekdayBars", () => {
       "Saturday: 12%",
       "Sunday: nothing due",
     ]);
+    expect(table).toHaveClass("mica-visually-hidden");
+    const group = table.parentElement!;
+    const days = [...group.querySelectorAll(".day")];
+    expect(
+      days.every((day) => day.getAttribute("aria-hidden") === "true"),
+    ).toBe(true);
     const fills = days.map(
       (day) => (day.querySelector(".fill") as HTMLElement).style.height,
     );
@@ -45,7 +56,8 @@ describe("WeekdayBars", () => {
         format: (value: number) => `${value * 10} of 10`,
       },
     });
-    const first = screen.getAllByRole("img")[0]!;
-    expect(first).toHaveAttribute("aria-label", "Sunday: 1 of 10");
+    const first = screen.getAllByRole("row")[1]!;
+    expect(within(first).getByRole("rowheader")).toHaveTextContent("Sunday");
+    expect(within(first).getByRole("cell")).toHaveTextContent("1 of 10");
   });
 });

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import { provideNav } from "./nav-context";
 
   interface Props {
     /** Top: the space switch and the one global "New" (see patterns). */
@@ -10,6 +11,11 @@
     footer?: Snippet;
     /** Name of the landmark. */
     label?: string;
+    /**
+     * Name of the nav landmark that holds the header, sections and footer.
+     * NavSections inside are named groups in it. Default `label`.
+     */
+    navLabel?: string;
     /**
      * Slides over the page with a scrim instead of sitting beside it. Use it
      * below the `md` breakpoint; bind `open` to show and hide it.
@@ -25,6 +31,7 @@
     children,
     footer,
     label = "Sidebar",
+    navLabel,
     overlay = false,
     open = $bindable(false),
     class: className = "",
@@ -41,10 +48,41 @@
     };
   });
 
+  provideNav();
+
+  const tabbable =
+    'a[href], button:not(:disabled), input:not(:disabled):not([type="hidden"]), select:not(:disabled), textarea:not(:disabled), summary, [contenteditable="true"], [tabindex]:not([tabindex="-1"])';
+
+  /** Tab and Shift+Tab wrap inside the open overlay, as in a Dialog or Sheet. */
+  function trapTab(event: KeyboardEvent) {
+    if (!aside) return;
+    const stops = [...aside.querySelectorAll<HTMLElement>(tabbable)].filter(
+      (el) => !el.closest("[inert]") && !el.hidden,
+    );
+    if (stops.length === 0) {
+      event.preventDefault();
+      aside.focus();
+      return;
+    }
+    const first = stops[0]!;
+    const last = stops[stops.length - 1]!;
+    const here = document.activeElement;
+    if (event.shiftKey && (here === first || here === aside)) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (here === last || here === aside)) {
+      event.preventDefault();
+      first.focus();
+    }
+  }
+
   function onKey(event: KeyboardEvent) {
-    if (overlay && open && event.key === "Escape") {
+    if (!overlay || !open) return;
+    if (event.key === "Escape") {
       event.stopPropagation();
       open = false;
+    } else if (event.key === "Tab") {
+      trapTab(event);
     }
   }
 </script>
@@ -55,7 +93,8 @@
   <div class="scrim" onclick={() => (open = false)}></div>
 {/if}
 <!-- As an overlay the sidebar takes focus itself (tabindex -1, never in the
-     tab order) and catches Escape from anything inside it. -->
+     tab order), keeps Tab inside while open, catches Escape from anything
+     inside it and gives focus back where it was when it closes. -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <aside
   bind:this={aside}
@@ -67,9 +106,11 @@
   inert={overlay && !open}
   onkeydown={onKey}
 >
-  {#if header}<div class="header">{@render header()}</div>{/if}
-  <div class="body">{@render children()}</div>
-  {#if footer}<div class="footer">{@render footer()}</div>{/if}
+  <nav class="nav" aria-label={navLabel ?? label}>
+    {#if header}<div class="header">{@render header()}</div>{/if}
+    <div class="body">{@render children()}</div>
+    {#if footer}<div class="footer">{@render footer()}</div>{/if}
+  </nav>
 </aside>
 
 <style>
@@ -106,6 +147,12 @@
     transition:
       transform var(--mica-duration-slow) var(--mica-ease-out),
       visibility 0s;
+  }
+  .nav {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
   }
   .scrim {
     position: fixed;

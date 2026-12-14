@@ -78,16 +78,17 @@
     >
       {#snippet child({ props })}
         <div {...props} class="options {orientation}">
-          {#each options as option (option.value)}
+          {#each options as option, index (option.value)}
+            <!-- Ids go by place, not value: a value may hold spaces or symbols. -->
             <label class="option" class:off={disabled || option.disabled}>
               <RadioGroup.Item value={option.value} disabled={option.disabled}>
                 {#snippet child({ props })}
                   <button
                     {...props}
                     class="dot"
-                    aria-labelledby="{uid}-{option.value}"
+                    aria-labelledby="{uid}-{index}"
                     aria-describedby={option.description
-                      ? `${uid}-${option.value}-d`
+                      ? `${uid}-${index}-d`
                       : undefined}
                     onkeydown={(event) => {
                       // Arrows choose within the group, not app shortcuts.
@@ -102,9 +103,9 @@
                 {/snippet}
               </RadioGroup.Item>
               <span class="text">
-                <span id="{uid}-{option.value}">{option.label}</span>
+                <span id="{uid}-{index}">{option.label}</span>
                 {#if option.description}
-                  <span id="{uid}-{option.value}-d" class="description">
+                  <span id="{uid}-{index}-d" class="description">
                     {option.description}
                   </span>
                 {/if}
