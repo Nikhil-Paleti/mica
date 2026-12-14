@@ -9,6 +9,14 @@
     /** Extra words that also find it, not shown. */
     keywords?: string;
   }
+
+  /** The words a Combobox shows of its own. Pass any of them in `labels`. */
+  export interface ComboboxLabels {
+    /** Shown when nothing matches and nothing can be created. */
+    empty: string;
+    /** The row that creates what was typed. */
+    create: (text: string) => string;
+  }
 </script>
 
 <script lang="ts" generics="T">
@@ -20,6 +28,7 @@
   import Icon from "../icons/Icon.svelte";
   import Field from "./Field.svelte";
   import { rank } from "../utils/match";
+  import { withLabels } from "../utils/locale";
 
   interface Props {
     options: ComboboxOption<T>[];
@@ -43,7 +52,14 @@
     placeholder?: string;
     /** Offers "Create “text”" when nothing matches exactly. */
     oncreate?: (text: string) => void;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `empty`: "No matches"; `create`: (text) => `Create “${text}”`.
+     */
+    labels?: Partial<ComboboxLabels>;
+    /** @deprecated Use `labels.create`; `createLabel` goes in 0.14. */
     createLabel?: (text: string) => string;
+    /** @deprecated Use `labels.empty`; `emptyText` goes in 0.14. */
     emptyText?: string;
     disabled?: boolean;
     size?: "sm" | "md" | "lg";
@@ -71,8 +87,9 @@
     hideLabel,
     placeholder = "Search…",
     oncreate,
-    createLabel = (text) => `Create “${text}”`,
-    emptyText = "No matches",
+    labels,
+    createLabel,
+    emptyText,
     disabled = false,
     size = "md",
     icon,
@@ -84,6 +101,17 @@
   reportOpen(
     () => open,
     () => onopenchange,
+  );
+
+  /** `labels` is the newer prop, so its words win over the old ones. */
+  const words = $derived(
+    withLabels(
+      {
+        empty: emptyText ?? "No matches",
+        create: createLabel ?? ((text: string) => `Create “${text}”`),
+      },
+      labels,
+    ),
   );
 
   /** `hideLabel` is the newer prop, so it decides when both are given. */
@@ -258,7 +286,7 @@
                     {#if canCreate}
                       <Combobox.Item
                         value={CREATE}
-                        label={createLabel(query.trim())}
+                        label={words.create(query.trim())}
                       >
                         {#snippet child({ props })}
                           <div {...props} class="option create">
@@ -275,14 +303,14 @@
                               <path d="M12 5v14M5 12h14" />
                             </svg>
                             <span class="label">
-                              {createLabel(query.trim())}
+                              {words.create(query.trim())}
                             </span>
                           </div>
                         {/snippet}
                       </Combobox.Item>
                     {/if}
                     {#if shown.length === 0 && !canCreate}
-                      <div class="empty">{emptyText}</div>
+                      <div class="empty">{words.empty}</div>
                     {/if}
                   </div>
                 {/snippet}

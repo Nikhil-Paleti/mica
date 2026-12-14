@@ -8,7 +8,7 @@ export {
   type ToastAction,
   type ToastOptions,
 } from "./toast.svelte";
-export { default as Toaster } from "./Toaster.svelte";
+export { default as Toaster, type ToasterLabels } from "./Toaster.svelte";
 export { default as NewItemsPill } from "./NewItemsPill.svelte";
 export { default as Skeleton } from "./Skeleton.svelte";
 export { default as SkeletonRows } from "./SkeletonRows.svelte";

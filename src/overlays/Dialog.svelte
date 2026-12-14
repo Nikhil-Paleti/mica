@@ -1,5 +1,14 @@
+<script lang="ts" module>
+  /** The words a Dialog says of its own. Pass any of them in `labels`. */
+  export interface DialogLabels {
+    /** Name of the close button. */
+    close: string;
+  }
+</script>
+
 <script lang="ts">
   import { reportOpen } from "../utils/open.svelte";
+  import { withLabels } from "../utils/locale";
   import "../utils/visually-hidden.css";
   import { Dialog } from "bits-ui";
   import type { Snippet } from "svelte";
@@ -25,6 +34,12 @@
     alert?: boolean;
     /** Called after the dialog closes, however it closed. */
     onclose?: () => void;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `close`: "Close".
+     */
+    labels?: Partial<DialogLabels>;
+    /** @deprecated Use `labels.close`; `closeLabel` goes in 0.14. */
     closeLabel?: string;
     /**
      * No visible header or close button, for quick-add and the command
@@ -51,12 +66,16 @@
     size = "md",
     alert = false,
     onclose,
-    closeLabel = "Close",
+    labels,
+    closeLabel,
     headerless = false,
     placement,
     glass = false,
     class: className = "",
   }: Props = $props();
+
+  /** `labels` is the newer prop, so its words win over `closeLabel`. */
+  const words = $derived(withLabels({ close: closeLabel ?? "Close" }, labels));
 
   reportOpen(
     () => open,
@@ -96,7 +115,12 @@
             {/if}
           </div>
           {#if !alert && !headerless}
-            <Button variant="ghost" size="sm" label={closeLabel} onclick={hide}>
+            <Button
+              variant="ghost"
+              size="sm"
+              label={words.close}
+              onclick={hide}
+            >
               {#snippet icon()}
                 <svg
                   viewBox="0 0 24 24"

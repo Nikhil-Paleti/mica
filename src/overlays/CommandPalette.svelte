@@ -29,6 +29,16 @@
     enterLabel?: string;
   }
 
+  /** The words a CommandPalette shows of its own. Pass any of them in `labels`. */
+  export interface CommandPaletteLabels {
+    /** Shown when nothing matches. */
+    empty: string;
+    /** Hint for Enter when the command has no `enterLabel`. */
+    run: string;
+    /** Hint for Escape. */
+    close: string;
+  }
+
   /** True on Apple devices, where `mod` means ⌘. */
   export function isApple(): boolean {
     if (typeof navigator === "undefined") return false;
@@ -46,6 +56,7 @@
   import Highlight from "../display/Highlight.svelte";
   import Kbd from "../display/Kbd.svelte";
   import { rank, type Match } from "../utils/match";
+  import { withLabels } from "../utils/locale";
 
   interface Props {
     /** Bindable. The app opens it on Cmd+K. */
@@ -54,6 +65,12 @@
     /** What's typed. Bindable, so the app can add results for it (e.g. matching tasks). */
     query?: string;
     placeholder?: string;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `empty`: "No results"; `run`: "Run"; `close`: "Close".
+     */
+    labels?: Partial<CommandPaletteLabels>;
+    /** @deprecated Use `labels.empty`; `emptyText` goes in 0.14. */
     emptyText?: string;
     /** Name read by screen readers. */
     label?: string;
@@ -76,7 +93,8 @@
     commands,
     query = $bindable(""),
     placeholder = "Type a command or search…",
-    emptyText = "No results",
+    labels,
+    emptyText,
     label = "Command palette",
     icon,
     groups = [],
@@ -85,6 +103,14 @@
     hints = false,
     footer,
   }: Props = $props();
+
+  /** `labels` is the newer prop, so its words win over `emptyText`. */
+  const words = $derived(
+    withLabels(
+      { empty: emptyText ?? "No results", run: "Run", close: "Close" },
+      labels,
+    ),
+  );
 
   const apple = isApple();
   const modKey = apple ? "⌘" : "Ctrl";
@@ -298,7 +324,7 @@
                         {/snippet}
                       </Cmd.Group>
                     {:else}
-                      <div class="empty">{emptyText}</div>
+                      <div class="empty">{words.empty}</div>
                     {/each}
                   </div>
                 {/snippet}
@@ -312,7 +338,7 @@
           <div class="footer hints" aria-hidden="true">
             {#if highlighted}
               <span class="hint">
-                <Kbd keys="↵" />{highlighted.enterLabel ?? "Run"}
+                <Kbd keys="↵" />{highlighted.enterLabel ?? words.run}
               </span>
               {#each highlighted.actions ?? [] as action (action.modifier)}
                 <span class="hint">
@@ -320,7 +346,7 @@
                 </span>
               {/each}
             {/if}
-            <span class="hint end"><Kbd keys="esc" />Close</span>
+            <span class="hint end"><Kbd keys="esc" />{words.close}</span>
           </div>
         {/if}
       </div>

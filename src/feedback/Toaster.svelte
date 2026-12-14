@@ -1,5 +1,16 @@
+<script lang="ts" module>
+  /** The words a Toaster says of its own. Pass any of them in `labels`. */
+  export interface ToasterLabels {
+    /** Name of each toast's close button. */
+    dismiss: string;
+    /** Name of the region the toasts appear in. */
+    region: string;
+  }
+</script>
+
 <script lang="ts">
   import { fly } from "svelte/transition";
+  import { withLabels } from "../utils/locale";
   import { portal } from "../utils/floating";
   import { dismiss, toasts, type Toast } from "./toast.svelte";
 
@@ -8,14 +19,29 @@
     position?: "bottom" | "bottom-end" | "top";
     /** Extra space from the edge, e.g. a tab bar's height. */
     offset?: number;
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `dismiss`: "Dismiss"; `region`: "Notifications".
+     */
+    labels?: Partial<ToasterLabels>;
+    /** @deprecated Use `labels.dismiss`; `dismissLabel` goes in 0.14. */
     dismissLabel?: string;
   }
 
   let {
     position = "bottom",
     offset = 0,
-    dismissLabel = "Dismiss",
+    labels,
+    dismissLabel,
   }: Props = $props();
+
+  /** `labels` is the newer prop, so its words win over `dismissLabel`. */
+  const words = $derived(
+    withLabels(
+      { dismiss: dismissLabel ?? "Dismiss", region: "Notifications" },
+      labels,
+    ),
+  );
 
   let paused = $state(false);
 
@@ -49,7 +75,7 @@
 <section
   class="mica-toaster toaster {position}"
   style:--offset="{offset}px"
-  aria-label="Notifications"
+  aria-label={words.region}
   {@attach portal}
   onpointerenter={() => (paused = true)}
   onpointerleave={() => (paused = false)}
@@ -85,7 +111,7 @@
       <button
         type="button"
         class="close"
-        aria-label={dismissLabel}
+        aria-label={words.dismiss}
         onclick={() => dismiss(item.id)}
       >
         <svg
