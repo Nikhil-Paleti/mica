@@ -46,7 +46,7 @@ Everything runs in Docker through one script; nothing is installed on your machi
 ./dev.sh help     # the other commands (lint, check, test, build, format, npm, shell)
 ```
 
-The docs site groups the components as `src/` does, in twelve groups. Each group has a page with all its components live, light and dark side by side, and each component has its own page. The bar switches to one theme or to 375px phone panes, and the URL keeps the choice: `?g=inputs` shows a group, `?c=select&theme=dark&w=phone` only Select, dark, at phone width. New components get a demo in `demo/gallery/` and a line in its group in `demo/gallery/registry.ts`; a test fails until they do.
+The docs site groups the components as `src/` does, in twelve groups. Each group has a page with all its components live, light and dark side by side, and each component has its own page with a usage snippet and a table of its props, read from the component's own `Props` type and JSDoc. The bar switches to one theme or to 375px phone panes, and the URL keeps the choice: `?g=inputs` shows a group, `?c=select&theme=dark&w=phone` only Select, dark, at phone width. New components get a demo in `demo/gallery/` and a line in its group in `demo/gallery/registry.ts`; a test fails until they do.
 
 `MICA_PORT=5180 ./dev.sh` serves on another port.
 
