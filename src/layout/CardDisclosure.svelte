@@ -29,7 +29,7 @@
   }: Props = $props();
 </script>
 
-<div class="disclosure {className}" data-no-drag>
+<div class="mica-card-disclosure disclosure {className}" data-no-drag>
   {#if children}
     <Collapsible.Root bind:open onOpenChange={(next) => ontoggle?.(next)}>
       <Collapsible.Trigger>

@@ -248,7 +248,7 @@
 
 <div
   bind:this={board}
-  class="board {className}"
+  class="mica-board board {className}"
   class:dragging={dragging !== null}
   role="group"
   aria-label={label}

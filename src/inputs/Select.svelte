@@ -272,7 +272,10 @@
   >
     <Select.Trigger>
       {#snippet child({ props })}
-        <button {...triggerProps(props)} class="trigger {size} {className}">
+        <button
+          {...triggerProps(props)}
+          class="mica-select trigger {size} {className}"
+        >
           {@render face()}
         </button>
       {/snippet}
@@ -313,7 +316,10 @@
   <Popover.Root bind:open>
     <Popover.Trigger {disabled}>
       {#snippet child({ props })}
-        <button {...triggerProps(props)} class="trigger {size} {className}">
+        <button
+          {...triggerProps(props)}
+          class="mica-select trigger {size} {className}"
+        >
           {@render face()}
         </button>
       {/snippet}

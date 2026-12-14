@@ -89,7 +89,12 @@
 >
   <TimeField.Input {name}>
     {#snippet child({ props, segments })}
-      <div {...props} {id} aria-label={label} class="time {size} {className}">
+      <div
+        {...props}
+        {id}
+        aria-label={label}
+        class="mica-time-field time {size} {className}"
+      >
         <svg
           width="14"
           height="14"

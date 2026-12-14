@@ -93,7 +93,10 @@
   });
 </script>
 
-<div class="text-field {size} {className}" class:invalid={!!error || invalid}>
+<div
+  class="mica-text-field text-field {size} {className}"
+  class:invalid={!!error || invalid}
+>
   <label for={id} class="label" class:hidden={hideLabel}>
     {label}{#if rest.required}<span class="required" aria-hidden="true">
         *

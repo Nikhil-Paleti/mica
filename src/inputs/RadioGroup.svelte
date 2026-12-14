@@ -43,7 +43,7 @@
   const uid = $props.id();
 </script>
 
-<div class="radio-group {orientation} {className}">
+<div class="mica-radio-group radio-group {orientation} {className}">
   <span id="{uid}-label" class="group-label" class:hidden={hideLabel}>
     {label}
   </span>

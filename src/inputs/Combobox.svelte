@@ -158,7 +158,11 @@
   value={current >= 0 ? String(current) : ""}
   onValueChange={choose}
 >
-  <div bind:this={field} class="combobox {size} {className}" class:disabled>
+  <div
+    bind:this={field}
+    class="mica-combobox combobox {size} {className}"
+    class:disabled
+  >
     {#if selected && icon && !typing}
       <span class="lead">{@render icon(selected)}</span>
     {/if}

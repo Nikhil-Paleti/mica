@@ -35,7 +35,7 @@
 
 {#if href !== undefined}
   <a
-    class="parent-line open {className}"
+    class="mica-parent-line parent-line open {className}"
     {href}
     {onclick}
     aria-label={name}
@@ -47,7 +47,7 @@
 {:else if onclick}
   <button
     type="button"
-    class="parent-line open {className}"
+    class="mica-parent-line parent-line open {className}"
     {onclick}
     aria-label={name}
     title={name}
@@ -57,7 +57,7 @@
   </button>
 {:else}
   <span
-    class="parent-line {className}"
+    class="mica-parent-line parent-line {className}"
     role="note"
     aria-label={name}
     title={name}

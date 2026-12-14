@@ -74,7 +74,7 @@
   {disabled}
 >
   {#snippet child({ props, thumbItems })}
-    <span {...props} class="slider {size} {className}">
+    <span {...props} class="mica-slider slider {size} {className}">
       <span class="track">
         <Slider.Range>
           {#snippet child({ props })}<span {...props} class="range"

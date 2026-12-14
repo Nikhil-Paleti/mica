@@ -40,7 +40,7 @@
   const uid = $props.id();
 </script>
 
-<label class="switch {size} {className}">
+<label class="mica-switch switch {size} {className}">
   {#if children}
     <span class="text">
       <span id="{uid}-label" class="label">{@render children()}</span>

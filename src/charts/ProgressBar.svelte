@@ -30,7 +30,11 @@
 
 <Progress.Root value={clamped} {max} aria-label={label}>
   {#snippet child({ props })}
-    <div {...props} class="bar {size} {className}" style:--fill={fill}>
+    <div
+      {...props}
+      class="mica-progress-bar bar {size} {className}"
+      style:--fill={fill}
+    >
       <span class="fill" style:transform="scaleX({ratio})"></span>
     </div>
   {/snippet}

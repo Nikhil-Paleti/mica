@@ -41,7 +41,10 @@
   }: Props = $props();
 </script>
 
-<label class="checkbox {shape} {size} {className}" class:bare={!children}>
+<label
+  class="mica-checkbox checkbox {shape} {size} {className}"
+  class:bare={!children}
+>
   <Checkbox.Root
     bind:checked
     bind:indeterminate

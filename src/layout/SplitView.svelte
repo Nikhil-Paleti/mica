@@ -88,7 +88,7 @@
 </script>
 
 <div
-  class="mica-split {className}"
+  class="mica-split-view mica-split {className}"
   class:docked={split.docked}
   class:open
   style:--panel="{shown}px"

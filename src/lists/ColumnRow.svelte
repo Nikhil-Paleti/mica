@@ -92,7 +92,7 @@
   {...data}
   {id}
   {style}
-  class="column-row {size} {className}"
+  class="mica-column-row column-row {size} {className}"
   class:selected
   class:current
   class:muted
@@ -163,7 +163,7 @@
     position: relative;
     display: grid;
     grid-template-columns: var(--row-columns);
-    column-gap: var(--column-gap, var(--mica-space-3));
+    column-gap: var(--mica-column-gap, var(--column-gap, var(--mica-space-3)));
     align-items: center;
     min-height: var(--mica-row);
     padding: 0 var(--mica-space-4);

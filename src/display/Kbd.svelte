@@ -41,7 +41,7 @@
 </script>
 
 <kbd
-  class="kbd {variant} {size} {className}"
+  class="mica-kbd kbd {variant} {size} {className}"
   aria-label={steps
     .map((step) => step.map((key) => spoken[key] ?? key).join(" "))
     .join(" then ")}

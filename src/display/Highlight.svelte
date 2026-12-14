@@ -20,7 +20,7 @@
   });
 </script>
 
-{#each parts as part, index (index)}{#if part.hit}<mark>
+{#each parts as part, index (index)}{#if part.hit}<mark class="mica-highlight">
       {part.text}
     </mark>{:else}{part.text}{/if}{/each}
 

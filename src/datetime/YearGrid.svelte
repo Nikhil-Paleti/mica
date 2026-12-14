@@ -122,7 +122,7 @@
 
 <div
   bind:this={grid}
-  class="year {className}"
+  class="mica-year-grid year {className}"
   role="group"
   aria-label={label}
   style:--cell="{cell}px"

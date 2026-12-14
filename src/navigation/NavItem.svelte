@@ -42,7 +42,7 @@
   {#if end}{@render end()}{/if}
 {/snippet}
 
-<li class="nav-item {className}">
+<li class="mica-nav-item nav-item {className}">
   {#if href !== undefined}
     <a
       class="item"

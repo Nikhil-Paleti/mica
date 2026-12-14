@@ -53,7 +53,7 @@
 
 <svelte:element
   this={element}
-  class="panel {className}"
+  class="mica-panel panel {className}"
   class:flush
   class:tinted={!!shades}
   style:--tint={shades?.soft}

@@ -90,7 +90,11 @@
     aria-labelledby={labelledBy}
   >
     {#snippet child({ props })}
-      <div {...props} class="segmented {size} {className}" class:fill>
+      <div
+        {...props}
+        class="mica-segmented-control segmented {size} {className}"
+        class:fill
+      >
         {#each options as option, index (index)}
           <RadioGroup.Item value={String(index)} disabled={option.disabled}>
             {#snippet child({ props })}

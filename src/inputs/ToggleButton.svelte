@@ -39,7 +39,7 @@
       type="button"
       {...rest}
       {...props}
-      class="toggle {size} {className}"
+      class="mica-toggle-button toggle {size} {className}"
       class:icon-only={!children}
       aria-label={label}
       onclick={(event) => {

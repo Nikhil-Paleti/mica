@@ -76,7 +76,7 @@
         <div {...wrapperProps} class="layer">
           <div
             {...props}
-            class="popover {width} {className}"
+            class="mica-popover popover {width} {className}"
             aria-label={label}
             data-theme={theme}
             onkeydown={(event) => {

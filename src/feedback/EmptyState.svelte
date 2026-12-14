@@ -25,7 +25,7 @@
   }: Props = $props();
 </script>
 
-<div class="empty {variant} {className}">
+<div class="mica-empty-state empty {variant} {className}">
   {#if icon}<span class="icon" aria-hidden="true">{@render icon()}</span>{/if}
   <p class="title">{title}</p>
   {#if description}<p class="description">{description}</p>{/if}

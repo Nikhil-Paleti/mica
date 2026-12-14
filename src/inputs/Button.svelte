@@ -45,7 +45,7 @@
 
   const iconOnly = $derived(!children);
   const classes = $derived(
-    `button ${variant} ${size} ${className}`.trim() +
+    `mica-button button ${variant} ${size} ${className}`.trim() +
       (iconOnly ? " icon-only" : ""),
   );
 </script>

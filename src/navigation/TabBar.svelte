@@ -44,7 +44,7 @@
   }
 </script>
 
-<div class="tab-bar {className}" class:floating>
+<div class="mica-tab-bar tab-bar {className}" class:floating>
   <nav class="tabs" aria-label={label}>
     {#each tabs as tab, index (index)}
       {@const selected = Object.is(tab.value, value)}
