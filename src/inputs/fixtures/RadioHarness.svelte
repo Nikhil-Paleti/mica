@@ -1,8 +1,9 @@
 <script lang="ts">
-  import RadioGroup, { type RadioOption } from "../RadioGroup.svelte";
+  import RadioGroup from "../RadioGroup.svelte";
+  import type { Option } from "../../utils/option";
 
   let { onkey }: { onkey?: (key: string) => void } = $props();
-  const options: RadioOption[] = [
+  const options: Option[] = [
     { value: "free", label: "Free", description: "One space" },
     { value: "pro", label: "Pro" },
     { value: "team", label: "Team", disabled: true },

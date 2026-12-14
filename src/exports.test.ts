@@ -70,13 +70,15 @@ describe("mica/icons/extra", () => {
     expect(extra.extraIconNames).not.toContain("camera");
   });
 
-  it("keeps the extra icons drawable from mica/icons in 0.13, and addIcons takes them", async () => {
+  it("keeps the extra icons out of mica/icons until addIcons adds them", async () => {
     const { extraIcons } = await import("./icons/extra/index.ts");
     const icons = await import("./icons/index.ts");
-    for (const [name, path] of Object.entries(extraIcons)) {
-      expect(icons.iconNames).toContain(name);
-      expect(icons.iconPath(name)).toBe(path);
+    for (const name of Object.keys(extraIcons)) {
+      expect(icons.iconNames).not.toContain(name);
     }
     expect(() => icons.addIcons(extraIcons)).not.toThrow();
+    for (const [name, path] of Object.entries(extraIcons)) {
+      expect(icons.iconPath(name)).toBe(path);
+    }
   });
 });

@@ -70,8 +70,6 @@
      * `empty`: "No results"; `run`: "Run"; `close`: "Close".
      */
     labels?: Partial<CommandPaletteLabels>;
-    /** @deprecated Use `labels.empty`; `emptyText` goes in 0.14. */
-    emptyText?: string;
     /** Name read by screen readers. */
     label?: string;
     /** Leading icon for a command. */
@@ -94,7 +92,6 @@
     query = $bindable(""),
     placeholder = "Type a command or search…",
     labels,
-    emptyText,
     label = "Command palette",
     icon,
     groups = [],
@@ -104,12 +101,8 @@
     footer,
   }: Props = $props();
 
-  /** `labels` is the newer prop, so its words win over `emptyText`. */
   const words = $derived(
-    withLabels(
-      { empty: emptyText ?? "No results", run: "Run", close: "Close" },
-      labels,
-    ),
+    withLabels({ empty: "No results", run: "Run", close: "Close" }, labels),
   );
 
   // Read after mount, so the server and the first render in the browser agree.

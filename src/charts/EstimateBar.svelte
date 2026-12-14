@@ -27,8 +27,6 @@
     value: number;
     /** The estimate. Leave it out when there is none: the bar is an outline and the text gives the amount alone. */
     limit?: number;
-    /** @deprecated Use `limit`; `estimate` goes in 0.14. */
-    estimate?: number;
     /** What it measures, for screen readers ("Time on ENG-12"). */
     label: string;
     /** Color of the amount spent: a label hue, a state or any CSS color. Default the accent. */
@@ -51,7 +49,6 @@
   let {
     value,
     limit,
-    estimate: oldEstimate,
     label,
     color,
     text = true,
@@ -74,7 +71,7 @@
       labels,
     ),
   );
-  const estimate = $derived(limit ?? oldEstimate);
+  const estimate = $derived(limit);
   const spent = $derived(Math.max(0, value));
   const over = $derived(estimate === undefined ? 0 : spent - estimate);
   const shown = $derived(

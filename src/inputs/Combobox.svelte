@@ -57,10 +57,6 @@
      * `empty`: "No matches"; `create`: (text) => `Create “${text}”`.
      */
     labels?: Partial<ComboboxLabels>;
-    /** @deprecated Use `labels.create`; `createLabel` goes in 0.14. */
-    createLabel?: (text: string) => string;
-    /** @deprecated Use `labels.empty`; `emptyText` goes in 0.14. */
-    emptyText?: string;
     disabled?: boolean;
     size?: "sm" | "md" | "lg";
     /** Leading content for an option, e.g. a color dot. */
@@ -88,8 +84,6 @@
     placeholder = "Search…",
     oncreate,
     labels,
-    createLabel,
-    emptyText,
     disabled = false,
     size = "md",
     icon,
@@ -103,12 +97,11 @@
     () => onopenchange,
   );
 
-  /** `labels` is the newer prop, so its words win over the old ones. */
   const words = $derived(
     withLabels(
       {
-        empty: emptyText ?? "No matches",
-        create: createLabel ?? ((text: string) => `Create “${text}”`),
+        empty: "No matches",
+        create: (text: string) => `Create “${text}”`,
       },
       labels,
     ),

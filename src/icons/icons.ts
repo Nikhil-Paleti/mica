@@ -2,8 +2,6 @@
 // 1.5px line (--mica-icon-stroke) at every size. Each icon is SVG path data.
 // Apps add their own glyphs with addIcons(); Icon draws both the same way.
 
-import { extraIcons } from "./extra";
-
 const builtin = {
   // Actions
   plus: "M12 5v14M5 12h14",
@@ -97,11 +95,6 @@ const builtin = {
   camera:
     "M4 8.5A1.5 1.5 0 0 1 5.5 7H8l1.5-2.5h5L16 7h2.5A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5ZM15.5 13a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0Z",
 
-  // Deprecated here: the activity and hobby icons live in mica/icons/extra.
-  // They stay built in for 0.13 so nothing breaks; 0.14 drops them from
-  // this set, and apps add them with addIcons(extraIcons).
-  ...extraIcons,
-
   // State
   "in-progress":
     "M20.5 12a8.5 8.5 0 1 1-17 0 8.5 8.5 0 0 1 17 0ZM12 7.5a4.5 4.5 0 0 1 0 9Z",
@@ -124,8 +117,7 @@ export const iconNames = Object.keys(builtin) as BuiltinIcon[];
  */
 export function addIcons(icons: Record<string, string>): void {
   for (const [name, path] of Object.entries(icons)) {
-    // Adding a built-in icon's own path is a no-op, so addIcons(extraIcons)
-    // works now and once 0.14 takes the extra icons out of the built-in set.
+    // Adding a built-in icon's own path is a no-op.
     if (name in builtin && builtin[name as BuiltinIcon] === path) continue;
     if (name in builtin) {
       throw new Error(`mica: "${name}" is a built-in icon; pick another name`);

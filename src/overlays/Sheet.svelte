@@ -54,8 +54,6 @@
      * `close`: "Close".
      */
     labels?: Partial<SheetLabels>;
-    /** @deprecated Use `labels.close`; `closeLabel` goes in 0.14. */
-    closeLabel?: string;
     class?: string;
     /** Called with the new state each time the sheet opens or closes. */
     onopenchange?: (open: boolean) => void;
@@ -77,12 +75,10 @@
     ref = $bindable(null),
     onclose,
     labels,
-    closeLabel,
     class: className = "",
   }: Props = $props();
 
-  /** `labels` is the newer prop, so its words win over `closeLabel`. */
-  const words = $derived(withLabels({ close: closeLabel ?? "Close" }, labels));
+  const words = $derived(withLabels({ close: "Close" }, labels));
 
   reportOpen(
     () => open,

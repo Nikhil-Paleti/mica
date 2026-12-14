@@ -1,6 +1,10 @@
 <script lang="ts">
-  import { BarList, IconChip, type BarItem } from "../../src";
+  import { addIcons, BarList, IconChip, type BarItem } from "../../src";
+  import { extraIcons } from "../../src/icons/extra";
   import Section from "./Section.svelte";
+
+  // The activity icons used below come from mica/icons/extra.
+  addIcons(extraIcons);
 
   const time = (m: number) =>
     m < 60 ? `${m}m` : `${Math.floor(m / 60)}h${m % 60 ? ` ${m % 60}m` : ""}`;

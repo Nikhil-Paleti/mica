@@ -141,7 +141,7 @@
     {width}
     {fullscreenBelow}
     {onclose}
-    {closeLabel}
+    labels={{ close: closeLabel }}
     class={className}
   >
     {@render children()}

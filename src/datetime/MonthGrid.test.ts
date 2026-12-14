@@ -1,9 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { describe, expect, it, vi } from "vitest";
-import MonthGrid, { type MonthDay } from "./MonthGrid.svelte";
+import MonthGrid from "./MonthGrid.svelte";
+import type { DayLevel } from "./day-grid.svelte";
 
-const day = (date: string): MonthDay =>
-  date === "2026-12-01" ? "done" : date === "2026-12-02" ? "skipped" : "empty";
+const day = (date: string): DayLevel =>
+  date === "2026-12-01" ? 1 : date === "2026-12-02" ? "rest" : 0;
 
 describe("MonthGrid", () => {
   it("names each day with how it went and fades days after today", () => {
@@ -12,12 +13,12 @@ describe("MonthGrid", () => {
     });
     expect(screen.getByText("December 2026")).toBeTruthy();
     expect(screen.getByRole("group", { name: "Reading, December 2026" }));
-    expect(screen.getByRole("img", { name: "Tue, Dec 1: done" })).toHaveClass(
+    expect(screen.getByRole("img", { name: "Tue, Dec 1: full" })).toHaveClass(
       "done",
     );
-    expect(screen.getByRole("img", { name: "Wed, Dec 2: skipped" }));
+    expect(screen.getByRole("img", { name: "Wed, Dec 2: rest" }));
     expect(
-      screen.getByRole("img", { name: "Today, Mon, Dec 7: not done" }),
+      screen.getByRole("img", { name: "Today, Mon, Dec 7: nothing" }),
     ).toHaveClass("today");
     expect(screen.getByRole("img", { name: "Tue, Dec 8" })).toHaveClass(
       "future",

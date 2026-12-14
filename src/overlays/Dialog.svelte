@@ -39,8 +39,6 @@
      * `close`: "Close".
      */
     labels?: Partial<DialogLabels>;
-    /** @deprecated Use `labels.close`; `closeLabel` goes in 0.14. */
-    closeLabel?: string;
     /**
      * No visible header or close button, for quick-add and the command
      * palette. The title still names the dialog for screen readers, and
@@ -67,15 +65,13 @@
     alert = false,
     onclose,
     labels,
-    closeLabel,
     headerless = false,
     placement,
     glass = false,
     class: className = "",
   }: Props = $props();
 
-  /** `labels` is the newer prop, so its words win over `closeLabel`. */
-  const words = $derived(withLabels({ close: closeLabel ?? "Close" }, labels));
+  const words = $derived(withLabels({ close: "Close" }, labels));
 
   reportOpen(
     () => open,

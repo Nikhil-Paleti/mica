@@ -48,8 +48,6 @@
      * "1 over".
      */
     labels?: Partial<CapacityMeterLabels>;
-    /** @deprecated Use `labels.unset`; `unsetText` goes in 0.14. */
-    unsetText?: string;
     class?: string;
   }
 
@@ -63,18 +61,16 @@
     format: ownFormat,
     locale,
     labels,
-    unsetText,
     class: className = "",
   }: Props = $props();
 
   const format = $derived(
     ownFormat ?? ((amount: number) => formatNumber(amount, locale)),
   );
-  /** `labels` is the newer prop, so its words win over `unsetText`. */
   const words = $derived(
     withLabels<CapacityMeterLabels>(
       {
-        unset: unsetText ?? "No limit set",
+        unset: "No limit set",
         amount: (used, limit) => `${used} of ${limit}`,
         used: (used, limit) => `${used} used of ${limit}`,
         usedUnset: (used, unset) => `${used} used, ${unset.toLowerCase()}`,

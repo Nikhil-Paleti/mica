@@ -15,7 +15,7 @@
 
 <Section
   title="Status and priority icons"
-  note="A tracked item's status (ItemStatus) and priority (ItemPriority), wherever they show: rows, cards, menus. Pass label=&quot;&quot; when the name is written beside the icon. The older type names Status and Priority still work until 0.14."
+  note="A tracked item's status (ItemStatus) and priority (ItemPriority), wherever they show: rows, cards, menus. Pass label=&quot;&quot; when the name is written beside the icon."
 >
   <div class="v3-stack">
     <div class="v3-row">

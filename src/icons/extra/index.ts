@@ -6,9 +6,7 @@
 //   import { extraIcons } from "mica/icons/extra";
 //   addIcons(extraIcons);
 //
-// Then draw them with Icon like any other: <Icon name="dumbbell" />. In 0.13
-// they are also still built in (deprecated), so Icon draws them without
-// this; 0.14 takes them out of the built-in set.
+// Then draw them with Icon like any other: <Icon name="dumbbell" />.
 
 /** Path data for each extra icon, on the same 24px stroke grid as mica's. */
 export const extraIcons = {

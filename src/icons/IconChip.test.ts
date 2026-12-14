@@ -6,7 +6,7 @@ import IconChip from "./IconChip.svelte";
 describe("IconChip", () => {
   it("is decoration with an icon tinted by a hue", () => {
     const { container } = render(IconChip, {
-      props: { icon: "book", color: "purple" },
+      props: { icon: "star", color: "purple" },
     });
     const chip = container.querySelector(".mica-icon-chip") as HTMLElement;
     expect(chip).toHaveAttribute("aria-hidden", "true");
@@ -16,7 +16,7 @@ describe("IconChip", () => {
     expect(chip.style.getPropertyValue("--chip-text")).toBe(
       "var(--mica-label-purple-text)",
     );
-    expect(chip.querySelector("[data-icon='book']")).not.toBeNull();
+    expect(chip.querySelector("[data-icon='star']")).not.toBeNull();
   });
 
   it("is a named image with a label and draws children without an icon", () => {

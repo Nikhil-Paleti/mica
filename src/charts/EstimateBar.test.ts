@@ -14,7 +14,7 @@ describe("EstimateBar", () => {
     const { container } = render(EstimateBar, {
       props: {
         value: 30,
-        estimate: 120,
+        limit: 120,
         label: "Time on ENG-12",
         format: formatDuration,
       },
@@ -35,7 +35,7 @@ describe("EstimateBar", () => {
     const { container } = render(EstimateBar, {
       props: {
         value: 150,
-        estimate: 120,
+        limit: 120,
         label: "Time",
         format: formatDuration,
       },
@@ -67,7 +67,7 @@ describe("EstimateBar", () => {
 
   it("can leave the text out", () => {
     const { container } = render(EstimateBar, {
-      props: { value: 45, estimate: 60, label: "Time", text: false },
+      props: { value: 45, limit: 60, label: "Time", text: false },
     });
     expect(container.querySelector(".amount")).toBeNull();
   });

@@ -5,10 +5,8 @@
   import Section from "./Section.svelte";
 
   addIcons({ leaf: "M5 19c0-8 5-14 14-14 0 9-6 14-14 14ZM5 19l7-7" });
-  // How an app adds the extra icons; in 0.13 they are also still built in.
+  // How an app adds the extra icons.
   addIcons(extraIcons);
-  const extra = new Set<string>(extraIconNames);
-  const main = iconNames.filter((name) => !extra.has(name));
 </script>
 
 <Section
@@ -16,7 +14,7 @@
   note="One stroke set on a 24px grid, drawn in currentColor. Apps add their own glyphs with addIcons() (leaf below is added by this page). AppMark is the slot for an app's own mark, with an icon, an image or the first letter as fallbacks. The last image doesn't load, so its letter shows."
 >
   <div class="grid">
-    {#each [...main, "leaf"] as name (name)}
+    {#each [...iconNames, "leaf"] as name (name)}
       <div class="cell" title={name}>
         <Icon {name} size="lg" />
         <small>{name}</small>

@@ -15,10 +15,6 @@
     value?: number;
     /** How many there are. */
     max?: number;
-    /** @deprecated Use `value`; `done` goes in 0.14. */
-    done?: number;
-    /** @deprecated Use `max`; `total` goes in 0.14. */
-    total?: number;
     /** What is being counted, for screen readers ("Sub-tasks of ENG-4"). */
     label: string;
     /** short: "1/3" next to a row. long: "1 of 3 done" on a card or panel. */
@@ -38,8 +34,6 @@
   let {
     value,
     max,
-    done: oldDone,
-    total: oldTotal,
     label,
     format = "short",
     width = 36,
@@ -55,8 +49,8 @@
     ),
   );
 
-  const done = $derived(value ?? oldDone ?? 0);
-  const total = $derived(max ?? oldTotal ?? 0);
+  const done = $derived(value ?? 0);
+  const total = $derived(max ?? 0);
   const finished = $derived(total > 0 && done >= total);
   const long = $derived(
     words.done(formatNumber(done, locale), formatNumber(total, locale)),

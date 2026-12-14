@@ -66,8 +66,6 @@
     labels?: Partial<BoardLabels>;
     /** Language the column counts are written in ("de"). */
     locale?: string;
-    /** @deprecated Use `labels.drop`, which gets the column's title; `dropText` goes in 0.14. */
-    dropText?: (column: BoardColumn<T>) => string;
     /** Name of the board. */
     label?: string;
     class?: string;
@@ -85,7 +83,6 @@
     empty,
     labels,
     locale,
-    dropText,
     label = "Board",
     class: className = "",
   }: Props = $props();
@@ -238,11 +235,7 @@
 
   const dropTexts = $derived(
     Object.fromEntries(
-      columns.map((column) => [
-        column.key,
-        // `labels` is the newer prop, so its words win over `dropText`.
-        labels?.drop || !dropText ? words.drop(column.title) : dropText(column),
-      ]),
+      columns.map((column) => [column.key, words.drop(column.title)]),
     ),
   );
 

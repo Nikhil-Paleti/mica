@@ -1,6 +1,10 @@
 <script lang="ts">
-  import { IconChip, type IconName } from "../../src";
+  import { addIcons, IconChip, type IconName } from "../../src";
+  import { extraIcons } from "../../src/icons/extra";
   import Section from "./Section.svelte";
+
+  // The activity icons used below come from mica/icons/extra.
+  addIcons(extraIcons);
 
   const rows: { icon: IconName; color: string; name: string }[] = [
     { icon: "book", color: "purple", name: "Read 20 pages" },

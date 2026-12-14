@@ -72,8 +72,8 @@
         {#snippet end()}
           {#if task.kids}
             <ProgressCount
-              done={task.kids.filter((k) => k.status === "done").length}
-              total={task.kids.length}
+              value={task.kids.filter((k) => k.status === "done").length}
+              max={task.kids.length}
               label="Sub-tasks of {task.id}"
             />
           {/if}

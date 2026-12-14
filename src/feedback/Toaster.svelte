@@ -25,23 +25,12 @@
      * `dismiss`: "Dismiss"; `region`: "Notifications".
      */
     labels?: Partial<ToasterLabels>;
-    /** @deprecated Use `labels.dismiss`; `dismissLabel` goes in 0.14. */
-    dismissLabel?: string;
   }
 
-  let {
-    position = "bottom",
-    offset = 0,
-    labels,
-    dismissLabel,
-  }: Props = $props();
+  let { position = "bottom", offset = 0, labels }: Props = $props();
 
-  /** `labels` is the newer prop, so its words win over `dismissLabel`. */
   const words = $derived(
-    withLabels(
-      { dismiss: dismissLabel ?? "Dismiss", region: "Notifications" },
-      labels,
-    ),
+    withLabels({ dismiss: "Dismiss", region: "Notifications" }, labels),
   );
 
   const flyIn = motionSafe(fly);

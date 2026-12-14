@@ -1,16 +1,6 @@
 <script module lang="ts">
   import { formatLength } from "../utils/dates";
 
-  /**
-   * 42000 → "0:42", 3725000 → "1:02:05". Takes milliseconds, counting whole
-   * seconds only.
-   * @deprecated Use `formatLength(Math.floor(ms / 1000))` from mica; it is
-   * the same clock and takes seconds. `formatClock` goes in 0.14.
-   */
-  export function formatClock(ms: number): string {
-    return formatLength(Math.floor(ms / 1000));
-  }
-
   /** The words a TimerBar says of its own. Pass any of them in `labels`. */
   export interface TimerBarLabels {
     /** Name of the bar, given the tag when there is one. */
@@ -46,8 +36,6 @@
      * tag); `stop`: "Stop timer".
      */
     labels?: Partial<TimerBarLabels>;
-    /** @deprecated Use `labels.stop`; `stopLabel` goes in 0.14. */
-    stopLabel?: string;
     size?: "sm" | "md";
     class?: string;
   }
@@ -60,17 +48,15 @@
     onopen,
     onstop,
     labels,
-    stopLabel,
     size = "sm",
     class: className = "",
   }: Props = $props();
 
-  /** `labels` is the newer prop, so its words win over `stopLabel`. */
   const words = $derived(
     withLabels<TimerBarLabels>(
       {
         running: (tag) => `Timer running${tag ? ` on ${tag}` : ""}`,
-        stop: stopLabel ?? "Stop timer",
+        stop: "Stop timer",
       },
       labels,
     ),

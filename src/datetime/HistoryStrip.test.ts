@@ -1,18 +1,18 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import HistoryStrip from "./HistoryStrip.svelte";
-import type { MonthDay } from "./MonthGrid.svelte";
+import type { DayLevel } from "./day-grid.svelte";
 
 // Tuesday, Dec 8 2026. Weeks start on Monday, so the last week is Dec 7-13.
 const today = "2026-12-08";
-const day = (date: string): MonthDay =>
+const day = (date: string): DayLevel =>
   date === "2026-12-07"
-    ? "done"
+    ? 1
     : date === "2026-12-06"
-      ? "off"
+      ? null
       : date === "2026-12-05"
-        ? "some"
-        : "empty";
+        ? 0.5
+        : 0;
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -24,14 +24,14 @@ describe("HistoryStrip", () => {
     const strip = screen.getByRole("group", { name: "Reading" });
     expect(strip.querySelectorAll(".week")).toHaveLength(2);
     expect(strip.querySelectorAll(".cell.blank")).toHaveLength(5);
-    expect(screen.getByRole("img", { name: "Mon, Nov 30: not done" }));
-    expect(screen.getByRole("img", { name: "Mon, Dec 7: done" })).toHaveClass(
+    expect(screen.getByRole("img", { name: "Mon, Nov 30: nothing" }));
+    expect(screen.getByRole("img", { name: "Mon, Dec 7: full" })).toHaveClass(
       "done",
     );
-    expect(screen.getByRole("img", { name: "Sun, Dec 6: nothing due" }));
-    expect(screen.getByRole("img", { name: "Sat, Dec 5: partly done" }));
+    expect(screen.getByRole("img", { name: "Sun, Dec 6: not counted" }));
+    expect(screen.getByRole("img", { name: "Sat, Dec 5: 50%" }));
     expect(
-      screen.getByRole("img", { name: "Today, Tue, Dec 8: not done" }),
+      screen.getByRole("img", { name: "Today, Tue, Dec 8: nothing" }),
     ).toHaveClass("today");
   });
 
@@ -68,7 +68,7 @@ describe("HistoryStrip", () => {
       props: { label: "Reading", day, today, weeks: 2, onselect },
     });
     const todayButton = screen.getByRole("button", {
-      name: "Today, Tue, Dec 8: not done",
+      name: "Today, Tue, Dec 8: nothing",
     });
     expect(todayButton).toHaveAttribute("tabindex", "0");
     await fireEvent.click(todayButton);
@@ -77,12 +77,12 @@ describe("HistoryStrip", () => {
     await fireEvent.keyDown(todayButton, { key: "ArrowLeft" });
     await new Promise((resolve) => setTimeout(resolve));
     expect(
-      screen.getByRole("button", { name: "Mon, Dec 7: done" }),
+      screen.getByRole("button", { name: "Mon, Dec 7: full" }),
     ).toHaveFocus();
     await fireEvent.keyDown(document.activeElement!, { key: "Home" });
     await new Promise((resolve) => setTimeout(resolve));
     expect(
-      screen.getByRole("button", { name: "Mon, Nov 30: not done" }),
+      screen.getByRole("button", { name: "Mon, Nov 30: nothing" }),
     ).toHaveFocus();
   });
 });
