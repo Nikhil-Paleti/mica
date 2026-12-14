@@ -5,7 +5,7 @@
   import { breakpoints } from "../foundations/breakpoints";
   import { themeHere } from "../utils/floating";
   import { MODAL_ATTR } from "../utils/modal";
-  import Panel from "../lib/Panel.svelte";
+  import Panel from "../layout/Panel.svelte";
 
   interface Props {
     /** Open or closed. Bind it: the sheet sets it to false when it closes itself. */
