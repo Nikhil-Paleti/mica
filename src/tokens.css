@@ -197,7 +197,7 @@
   /* Elevation, bits-ui.com's flat, offset shadows.
      mini: buttons and controls. mini-inset: wells (switch track, tab list).
      card: cards lifted off the page. kbd: key caps. popover: menus, selects,
-     popovers, dialogs. sm, the default and lg are the older names. */
+     popovers, dialogs. */
   --mica-shadow-mini: 0 1px 0 1px light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 30%));
   --mica-shadow-mini-inset: inset 0 1px 0 0
     light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 50%));
@@ -206,6 +206,9 @@
     light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 7%));
   --mica-shadow-popover: 0 7px 12px 3px
     light-dark(rgb(24 24 27 / 10%), rgb(0 0 0 / 30%));
+  /* Deprecated, older names; they go in 0.14. --mica-shadow-sm is
+     --mica-shadow-mini; --mica-shadow and --mica-shadow-lg are
+     --mica-shadow-popover. No mica component uses them. */
   --mica-shadow-sm: var(--mica-shadow-mini);
   --mica-shadow: var(--mica-shadow-popover);
   --mica-shadow-lg: var(--mica-shadow-popover);

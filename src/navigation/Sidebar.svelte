@@ -134,7 +134,7 @@
     left: 0;
     z-index: var(--mica-z-sidebar);
     max-width: calc(100vw - 48px);
-    box-shadow: var(--mica-shadow-lg);
+    box-shadow: var(--mica-shadow-popover);
     transform: translateX(-100%);
     visibility: hidden;
     transition:

@@ -85,7 +85,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 
 - Page, panels and floating layers are solid, so nothing bleeds through.
 - Floating layers (menus, selects, popovers, the command palette, toasts) are solid `--mica-raised` with a `--mica-line` border and `--mica-shadow-popover`. The `--mica-glass*` tokens point at the same solid values; an app can set them back to a see-through color and a blur.
-- Shadows are short and flat, offset downwards: `--mica-shadow-mini` under buttons and controls, `--mica-shadow-mini-inset` in wells (a switch track, a tab list), `--mica-shadow-card` under cards, `--mica-shadow-kbd` under key caps, `--mica-shadow-popover` under floating layers and dialogs. `--mica-shadow-sm`, `--mica-shadow` and `--mica-shadow-lg` are the older names for mini, popover and popover.
+- Shadows are short and flat, offset downwards: `--mica-shadow-mini` under buttons and controls, `--mica-shadow-mini-inset` in wells (a switch track, a tab list), `--mica-shadow-card` under cards, `--mica-shadow-kbd` under key caps, `--mica-shadow-popover` under floating layers and dialogs. `--mica-shadow-sm`, `--mica-shadow` and `--mica-shadow-lg` are deprecated older names for mini, popover and popover; they go in 0.14.
 - Lines are `--mica-line-width` (1px). `--mica-line-width-strong` (2px) marks a selected or dragged item, never decoration.
 - Dialogs sit on `--mica-scrim` with a solid `--mica-raised` surface.
 - Floating layers render at the top level (fixed position) so a parent's overflow can't clip them.

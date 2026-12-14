@@ -204,15 +204,31 @@ describe("label colors", () => {
 });
 
 describe("elevation", () => {
-  it("has three shadow steps and two line widths", () => {
+  it("has its shadow steps and two line widths", () => {
     for (const name of [
-      "--mica-shadow-sm",
-      "--mica-shadow",
-      "--mica-shadow-lg",
+      "--mica-shadow-mini",
+      "--mica-shadow-mini-inset",
+      "--mica-shadow-card",
+      "--mica-shadow-kbd",
+      "--mica-shadow-popover",
       "--mica-line-width",
       "--mica-line-width-strong",
     ])
       expect([...defined]).toContain(name);
+  });
+
+  it("keeps the older shadow names working until 0.14, unused by components", () => {
+    const older = ["--mica-shadow-sm", "--mica-shadow", "--mica-shadow-lg"];
+    for (const name of older) expect([...defined]).toContain(name);
+    const files = readdirSync(dirname(fileURLToPath(import.meta.url)), {
+      recursive: true,
+      encoding: "utf8",
+    }).filter((file) => file.endsWith(".svelte"));
+    for (const file of files) {
+      for (const name of used(read(`./${file}`))) {
+        expect(older, `${file}: ${name}`).not.toContain(name);
+      }
+    }
   });
 });
 

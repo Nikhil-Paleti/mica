@@ -4,15 +4,15 @@
 
   let last = $state("Nothing yet");
   const items: MenuItem[] = [
-    { label: "Open", shortcut: "↵", onselect: () => (last = "Open") },
+    { label: "Open", keys: "↵", onselect: () => (last = "Open") },
     {
       label: "Copy link",
-      shortcut: "⌘L",
+      keys: ["⌘", "L"],
       onselect: () => (last = "Copy link"),
     },
     {
       label: "Duplicate",
-      shortcut: "⌘D",
+      keys: ["⌘", "D"],
       onselect: () => (last = "Duplicate"),
     },
     {
@@ -24,13 +24,13 @@
     { separator: true },
     {
       label: "Move to project",
-      shortcut: "⇧M",
+      keys: ["⇧", "M"],
       onselect: () => (last = "Move"),
     },
     { separator: true },
     {
       label: "Delete",
-      shortcut: "⌘⌫",
+      keys: ["⌘", "⌫"],
       danger: true,
       onselect: () => (last = "Delete"),
     },

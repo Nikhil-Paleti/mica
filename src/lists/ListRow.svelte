@@ -16,12 +16,18 @@
     onclick?: (event: MouseEvent) => void;
     /** Keys pressed while the row's link or button has focus. */
     onkeydown?: (event: KeyboardEvent) => void;
-    /** The row the keyboard is on, or one of several picked: a soft accent fill. */
+    /**
+     * The row the keyboard is on, or one of several picked: a soft accent
+     * fill. It says nothing to screen readers about the row being open; that
+     * is `current`. With `current` left out, a selected row still draws the
+     * bar on the left, as it has since 0.4, so it looks the same; pass
+     * `current={false}` for the fill alone.
+     */
     selected?: boolean;
     /**
      * The row that is open now (in a side panel, or the page you're on):
-     * a bar on the left and `aria-current`. Left out, `selected` still marks the
-     * row current as it did before 0.4 (deprecated: pass `current`).
+     * a bar on the left and `aria-current`. Only `current` sets
+     * `aria-current`; `selected` no longer does.
      */
     current?: boolean;
     /** Before the text: a checkbox, status icon or key. Controls here stay pressable. */
@@ -58,7 +64,8 @@
     ...data
   }: Props = $props();
 
-  const isCurrent = $derived(current ?? selected);
+  /** The bar keeps today's look for a selected row; aria-current is `current` alone. */
+  const bar = $derived(current ?? selected);
 </script>
 
 <RowCore
@@ -67,13 +74,13 @@
   {style}
   class="mica-list-row list-row {size} {className}"
   {selected}
-  current={isCurrent}
+  current={bar}
   {muted}
   interactive={href !== undefined || !!onclick}
 >
   {#if leading}<span class="leading">{@render leading()}</span>{/if}
   <span class="main">
-    <RowOpen {href} {onclick} {onkeydown} current={isCurrent} {muted}>
+    <RowOpen {href} {onclick} {onkeydown} current={current === true} {muted}>
       {@render children()}
     </RowOpen>
     {#if description}<span class="description">

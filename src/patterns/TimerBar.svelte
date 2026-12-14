@@ -1,12 +1,14 @@
 <script module lang="ts">
-  /** 42 → "0:42", 3725 → "1:02:05". Takes milliseconds. */
+  import { formatLength } from "../utils/dates";
+
+  /**
+   * 42000 → "0:42", 3725000 → "1:02:05". Takes milliseconds, counting whole
+   * seconds only.
+   * @deprecated Use `formatLength(Math.floor(ms / 1000))` from mica; it is
+   * the same clock and takes seconds. `formatClock` goes in 0.14.
+   */
   export function formatClock(ms: number): string {
-    const total = Math.max(0, Math.floor(ms / 1000));
-    const h = Math.floor(total / 3600);
-    const m = Math.floor((total % 3600) / 60);
-    const s = total % 60;
-    const pad = (n: number) => String(n).padStart(2, "0");
-    return h ? `${h}:${pad(m)}:${pad(s)}` : `${m}:${pad(s)}`;
+    return formatLength(Math.floor(ms / 1000));
   }
 
   /** The words a TimerBar says of its own. Pass any of them in `labels`. */
@@ -81,7 +83,9 @@
     return () => clearInterval(tick);
   });
 
-  const clock = $derived(formatClock(now - since + offset));
+  const clock = $derived(
+    formatLength(Math.floor((now - since + offset) / 1000)),
+  );
 </script>
 
 <div

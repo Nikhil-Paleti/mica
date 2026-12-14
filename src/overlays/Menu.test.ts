@@ -13,8 +13,8 @@ function setup() {
     remove: vi.fn(),
   };
   const items = [
-    { label: "Open", shortcut: "↵", onselect: calls.open },
-    { label: "Copy link", shortcut: "⌘L", onselect: calls.copy },
+    { label: "Open", keys: "↵", onselect: calls.open },
+    { label: "Copy link", keys: ["⌘", "L"], onselect: calls.copy },
     { label: "Archive", disabled: true, onselect: calls.archive },
     { separator: true as const },
     { label: "Delete", danger: true, onselect: calls.remove },

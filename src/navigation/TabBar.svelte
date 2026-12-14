@@ -99,7 +99,7 @@
     background: var(--mica-glass);
     -webkit-backdrop-filter: var(--mica-glass-filter);
     backdrop-filter: var(--mica-glass-filter);
-    box-shadow: var(--mica-shadow);
+    box-shadow: var(--mica-shadow-popover);
   }
   .tab {
     display: flex;
@@ -175,6 +175,6 @@
     width: var(--mica-tab-bar-action);
     height: var(--mica-tab-bar-action);
     border-radius: 50%;
-    box-shadow: var(--mica-shadow);
+    box-shadow: var(--mica-shadow-popover);
   }
 </style>
