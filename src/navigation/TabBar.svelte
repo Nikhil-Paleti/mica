@@ -1,7 +1,8 @@
 <script lang="ts" module>
-  export interface Tab<T> {
-    value: T;
-    label: string;
+  import type { Option } from "../utils/option";
+
+  /** A tab: an `Option<T>` with a dot or number on its icon. */
+  export interface Tab<T> extends Option<T> {
     /** A dot or number on the icon. */
     badge?: number | boolean;
   }

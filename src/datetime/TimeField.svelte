@@ -2,12 +2,26 @@
   import { Time } from "@internationalized/date";
   import { TimeField } from "bits-ui";
   import { addMinutes } from "../utils/dates";
+  import Field from "../inputs/Field.svelte";
 
   interface Props {
     /** "HH:MM", 24-hour, or undefined. Bindable. */
     value?: string;
-    /** What the time is ("Start"). Names the field. */
+    /** What the time is ("Start"). Names the field; shown above with `showLabel`. */
     label: string;
+    /**
+     * Show the label above the field, styled like a TextField's. Hidden by
+     * default in 0.13 (it still names the field for screen readers). The
+     * plan for 0.14: the label shows by default, like every text-like field,
+     * and `hideLabel` is the way to hide it, so `showLabel` goes.
+     */
+    showLabel?: boolean;
+    /**
+     * Hide the label visually; it still names the field. Wins over
+     * `showLabel`, so `hideLabel={false}` shows it too. Pass it now where the
+     * label should stay hidden once 0.14 shows labels by default.
+     */
+    hideLabel?: boolean;
     /** Show 9:30 PM (default) or 21:30. */
     hour12?: boolean;
     /** Minutes the arrow keys move the minutes by. */
@@ -26,6 +40,8 @@
   let {
     value = $bindable(),
     label,
+    showLabel = false,
+    hideLabel,
     hour12 = true,
     step = 15,
     disabled = false,
@@ -36,6 +52,9 @@
     id,
     class: className = "",
   }: Props = $props();
+
+  /** `hideLabel` is the newer prop, so it decides when both are given. */
+  const labelShown = $derived(hideLabel === undefined ? showLabel : !hideLabel);
 
   const pad = (n: number) => String(n).padStart(2, "0");
   const toTime = (hhmm: string | undefined) => {
@@ -78,61 +97,71 @@
   }
 </script>
 
-<TimeField.Root
-  value={time}
-  onValueChange={(next) =>
-    set(next ? `${pad(next.hour)}:${pad(next.minute)}` : undefined)}
-  hourCycle={hour12 ? 12 : 24}
-  granularity="minute"
-  {disabled}
-  {required}
->
-  <TimeField.Input {name}>
-    {#snippet child({ props, segments })}
-      <div
-        {...props}
-        {id}
-        aria-label={label}
-        class="mica-time-field time {size} {className}"
-      >
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
+{#snippet control()}
+  <TimeField.Root
+    value={time}
+    onValueChange={(next) =>
+      set(next ? `${pad(next.hour)}:${pad(next.minute)}` : undefined)}
+    hourCycle={hour12 ? 12 : 24}
+    granularity="minute"
+    {disabled}
+    {required}
+  >
+    <TimeField.Input {name}>
+      {#snippet child({ props, segments })}
+        <div
+          {...props}
+          {id}
+          aria-label={label}
+          class="mica-time-field time {size} {className}"
         >
-          <circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" />
-        </svg>
-        <span class="segments">
-          {#each segments as { part, value: text }, index (index)}
-            <TimeField.Segment {part}>
-              {#snippet child({ props })}
-                <span
-                  {...props}
-                  class="segment {part}"
-                  onkeydown={(event) =>
-                    onSegmentKey(
-                      event,
-                      part,
-                      props.onkeydown as
-                        ((e: KeyboardEvent) => void) | undefined,
-                    )}
-                >
-                  {text}
-                </span>
-              {/snippet}
-            </TimeField.Segment>
-          {/each}
-        </span>
-      </div>
-    {/snippet}
-  </TimeField.Input>
-</TimeField.Root>
+          <svg
+            width="14"
+            height="14"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" />
+          </svg>
+          <span class="segments">
+            {#each segments as { part, value: text }, index (index)}
+              <TimeField.Segment {part}>
+                {#snippet child({ props })}
+                  <span
+                    {...props}
+                    class="segment {part}"
+                    onkeydown={(event) =>
+                      onSegmentKey(
+                        event,
+                        part,
+                        props.onkeydown as
+                          ((e: KeyboardEvent) => void) | undefined,
+                      )}
+                  >
+                    {text}
+                  </span>
+                {/snippet}
+              </TimeField.Segment>
+            {/each}
+          </span>
+        </div>
+      {/snippet}
+    </TimeField.Input>
+  </TimeField.Root>
+{/snippet}
+
+{#if labelShown}
+  <Field {label} mode="text" class="mica-time-field-label">
+    {#snippet children()}{@render control()}{/snippet}
+  </Field>
+{:else}
+  {@render control()}
+{/if}
 
 <style>
   .time {

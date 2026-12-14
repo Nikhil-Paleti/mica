@@ -1,11 +1,11 @@
 <script lang="ts" module>
-  export interface Segment<T> {
-    value: T;
-    label: string;
-    /** Key hint shown after the label, e.g. "1". Display only. */
-    hint?: string;
-    disabled?: boolean;
-  }
+  import type { Option } from "../utils/option";
+
+  /**
+   * @deprecated Use `Option<T>` from mica; `Segment` goes in 0.14. A
+   * SegmentedControl draws an option's `label` and `hint`.
+   */
+  export type Segment<T> = Option<T>;
 </script>
 
 <script lang="ts" generics="T">
@@ -14,18 +14,29 @@
   import Field from "./Field.svelte";
 
   interface Props {
-    options: Segment<T>[];
+    options: Option<T>[];
     /** The chosen value. Bindable. */
     value?: T;
     /** What it chooses ("Space"). Read by screen readers; shown above with `showLabel`. */
     label: string;
-    /** Show the label above the control, styled like a TextField's. */
+    /**
+     * Show the label above the control, styled like a TextField's. Hidden by
+     * default in 0.13 (it still names the control for screen readers). The
+     * plan for 0.14: the label shows by default, like every text-like field,
+     * and `hideLabel` is the way to hide it, so `showLabel` goes.
+     */
     showLabel?: boolean;
+    /**
+     * Hide the label visually; it still names the control. Wins over
+     * `showLabel`, so `hideLabel={false}` shows it too. Pass it now where the
+     * label should stay hidden once 0.14 shows labels by default.
+     */
+    hideLabel?: boolean;
     size?: "sm" | "md";
     /** Segments share the width equally (sidebars), instead of fitting their text. */
     fill?: boolean;
     /** Leading content for a segment, e.g. an icon. */
-    icon?: Snippet<[Segment<T>]>;
+    icon?: Snippet<[Option<T>]>;
     /** Show only the icon; the label becomes the segment's name. */
     iconOnly?: boolean;
     onchange?: (value: T) => void;
@@ -37,6 +48,7 @@
     value = $bindable(),
     label,
     showLabel = false,
+    hideLabel,
     size = "md",
     fill = false,
     icon,
@@ -44,6 +56,9 @@
     onchange,
     class: className = "",
   }: Props = $props();
+
+  /** `hideLabel` is the newer prop, so it decides when both are given. */
+  const labelShown = $derived(hideLabel === undefined ? showLabel : !hideLabel);
 
   const current = $derived(options.findIndex((o) => Object.is(o.value, value)));
 
@@ -123,7 +138,7 @@
   </RadioGroup.Root>
 {/snippet}
 
-{#if showLabel}
+{#if labelShown}
   <Field {label} mode="text" class="mica-segmented-field">
     {#snippet children({ labelId })}{@render control(labelId)}{/snippet}
   </Field>

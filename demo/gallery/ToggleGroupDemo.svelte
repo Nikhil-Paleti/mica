@@ -1,22 +1,16 @@
 <script lang="ts">
-  import { ToggleGroup, type ToggleItem } from "../../src";
+  import { ToggleGroup, type Option } from "../../src";
   import Section from "./Section.svelte";
 
-  const views: ToggleItem[] = [
+  const views: Option[] = [
     { value: "list", label: "List", icon: "list" },
     { value: "board", label: "Board", icon: "board" },
     { value: "calendar", label: "Calendar", icon: "calendar" },
   ];
-  const days: ToggleItem[] = [
-    "Mon",
-    "Tue",
-    "Wed",
-    "Thu",
-    "Fri",
-    "Sat",
-    "Sun",
-  ].map((day) => ({ value: day.toLowerCase(), label: day }));
-  const marks: ToggleItem[] = [
+  const days: Option[] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map(
+    (day) => ({ value: day.toLowerCase(), label: day }),
+  );
+  const marks: Option[] = [
     { value: "star", label: "Starred", icon: "star" },
     { value: "flag", label: "Flagged", icon: "flag" },
     { value: "archive", label: "Archived", icon: "archive", disabled: true },

@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { RadioGroup, type RadioOption } from "../../src";
+  import { RadioGroup, type Option } from "../../src";
   import Section from "./Section.svelte";
 
-  const plans: RadioOption[] = [
+  const plans: Option[] = [
     {
       value: "free",
       label: "Free",
@@ -20,7 +20,7 @@
       disabled: true,
     },
   ];
-  const sizes: RadioOption[] = [
+  const sizes: Option[] = [
     { value: "s", label: "Small" },
     { value: "m", label: "Medium" },
     { value: "l", label: "Large" },

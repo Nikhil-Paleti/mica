@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { Select, type SelectOption } from "../../src";
+  import { Select, type Option } from "../../src";
   import Section from "./Section.svelte";
   import StatusRing from "./StatusRing.svelte";
 
-  const statuses: SelectOption<string>[] = [
+  const statuses: Option<string>[] = [
     { value: "backlog", label: "Backlog", hint: "1" },
     { value: "todo", label: "Todo", hint: "2" },
     { value: "progress", label: "In progress", hint: "3" },
@@ -11,7 +11,7 @@
     { value: "done", label: "Done", hint: "5" },
     { value: "canceled", label: "Canceled", disabled: true },
   ];
-  const projects: SelectOption<string>[] = [
+  const projects: Option<string>[] = [
     "slate v1",
     "mica",
     "tessera",

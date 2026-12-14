@@ -1,13 +1,11 @@
 <script lang="ts" module>
-  import type { IconName } from "../icons/icons";
+  import type { Option } from "../utils/option";
 
-  export interface ToggleItem {
-    value: string;
-    /** Visible text, or with `icon` and `iconOnly`, the accessible name. */
-    label: string;
-    icon?: IconName;
-    disabled?: boolean;
-  }
+  /**
+   * @deprecated Use `Option` from mica; `ToggleItem` goes in 0.14. A
+   * ToggleGroup draws an item's `icon` and `label`.
+   */
+  export type ToggleItem = Option<string>;
 </script>
 
 <script lang="ts">
@@ -15,7 +13,7 @@
   import Icon from "../icons/Icon.svelte";
 
   interface Props {
-    items: ToggleItem[];
+    items: Option[];
     /**
      * Pressed item: a string (one at a time; "" when none), or an array
      * to let several be pressed. Bindable.
