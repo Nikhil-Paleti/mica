@@ -102,7 +102,7 @@
     display: flex;
     align-items: center;
     gap: var(--mica-space-2);
-    height: 34px;
+    height: var(--mica-row-sm);
     padding: 0 var(--mica-space-3) 0 var(--mica-space-2);
     border-bottom: var(--mica-line-width) solid var(--mica-line);
     background: var(--mica-bg-subtle);

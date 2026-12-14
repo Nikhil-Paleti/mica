@@ -165,14 +165,14 @@
     grid-template-columns: var(--row-columns);
     column-gap: var(--column-gap, var(--mica-space-3));
     align-items: center;
-    min-height: 38px;
+    min-height: var(--mica-row);
     padding: 0 var(--mica-space-4);
     border-bottom: var(--mica-line-width) solid var(--mica-line);
     color: var(--mica-text);
     font: var(--mica-type-body);
   }
   .sm {
-    min-height: 32px;
+    min-height: var(--mica-row-sm);
   }
   .interactive:hover {
     background: var(--mica-hover);

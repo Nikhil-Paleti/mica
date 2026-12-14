@@ -54,14 +54,14 @@
     display: flex;
     align-items: center;
     gap: var(--mica-space-3);
-    min-height: 38px;
+    min-height: var(--mica-row);
     padding: 0 var(--mica-space-4);
     border-bottom: var(--mica-line-width) solid var(--mica-line);
     font: var(--mica-type-body);
   }
   .sm .row {
     gap: 10px;
-    min-height: var(--mica-row);
+    min-height: var(--mica-row-sm);
     padding: 0 var(--mica-space-3);
   }
   .main {
