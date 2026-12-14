@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { reportOpen } from "../utils/open.svelte";
   import "../utils/visually-hidden.css";
   import { Dialog } from "bits-ui";
   import type { Snippet } from "svelte";
@@ -37,9 +38,12 @@
     /** Glass surface, for floating tools like the command palette. */
     glass?: boolean;
     class?: string;
+    /** Called with the new state each time the dialog opens or closes. */
+    onopenchange?: (open: boolean) => void;
   }
 
   let {
+    onopenchange,
     open = $bindable(false),
     title,
     description,
@@ -54,6 +58,11 @@
     glass = false,
     class: className = "",
   }: Props = $props();
+
+  reportOpen(
+    () => open,
+    () => onopenchange,
+  );
 
   const where = $derived(placement ?? (headerless ? "top" : "center"));
 

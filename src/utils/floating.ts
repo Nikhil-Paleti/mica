@@ -33,11 +33,23 @@ export function containKeys(handler: (event: KeyboardEvent) => void) {
   return (node: HTMLElement): (() => void) => {
     const listener = (event: KeyboardEvent) => {
       handler(event);
-      if (!event.metaKey && !event.ctrlKey && !event.altKey) {
-        event.stopPropagation();
-      }
+      keepKey(event);
     };
     node.addEventListener("keydown", listener);
     return () => node.removeEventListener("keydown", listener);
   };
+}
+
+/**
+ * The rule `containKeys` applies, for a layer's own `onkeydown`: keep the key
+ * from reaching the app's shortcuts on document or window, unless it is a
+ * chord with Cmd, Ctrl or Alt. mica's layers call it from their handler
+ * rather than attach `containKeys`, because a native listener that stops a
+ * key would also hide it from Svelte's delegated handlers, Bits UI's among
+ * them.
+ */
+export function keepKey(event: KeyboardEvent): void {
+  if (!event.metaKey && !event.ctrlKey && !event.altKey) {
+    event.stopPropagation();
+  }
 }

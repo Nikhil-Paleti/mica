@@ -12,9 +12,10 @@
 </script>
 
 <script lang="ts" generics="T">
+  import { reportOpen } from "../utils/open.svelte";
   import { Combobox } from "bits-ui";
   import type { Snippet } from "svelte";
-  import { themeHere } from "../utils/floating";
+  import { keepKey, themeHere } from "../utils/floating";
   import Highlight from "../display/Highlight.svelte";
   import Icon from "../icons/Icon.svelte";
   import Field from "./Field.svelte";
@@ -51,9 +52,18 @@
     onchange?: (value: T) => void;
     id?: string;
     class?: string;
+    /**
+     * Whether the list is open. Bindable: `bind:open` follows it, and
+     * setting it opens or closes the list from the app.
+     */
+    open?: boolean;
+    /** Called with the new state each time the list opens or closes. */
+    onopenchange?: (open: boolean) => void;
   }
 
   let {
+    open = $bindable(false),
+    onopenchange,
     options,
     value = $bindable(),
     label,
@@ -71,6 +81,11 @@
     class: className = "",
   }: Props = $props();
 
+  reportOpen(
+    () => open,
+    () => onopenchange,
+  );
+
   /** `hideLabel` is the newer prop, so it decides when both are given. */
   const labelShown = $derived(hideLabel === undefined ? showLabel : !hideLabel);
   const uid = $props.id();
@@ -79,7 +94,6 @@
   /** Value of the "Create" row; options use their index. */
   const CREATE = "create";
 
-  let open = $state(false);
   let query = $state("");
   /** True once something was typed since it opened: then the list filters. */
   let typing = $state(false);
@@ -162,9 +176,7 @@
           open = false;
         } else onkeydown?.(event);
         // A text field's keys are its own, not the app's shortcuts.
-        if (!event.metaKey && !event.ctrlKey && !event.altKey) {
-          event.stopPropagation();
-        }
+        keepKey(event);
       },
       onfocus: show,
       onclick: show,

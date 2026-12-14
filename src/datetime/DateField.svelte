@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { reportOpen } from "../utils/open.svelte";
   import {
     CalendarDate,
     parseDate,
@@ -8,7 +9,7 @@
   import { tick } from "svelte";
   import Field from "../inputs/Field.svelte";
   import Icon from "../icons/Icon.svelte";
-  import { themeHere } from "../utils/floating";
+  import { keepKey, themeHere } from "../utils/floating";
   import { addDays, formatDate, fromISODate, toISODate } from "../utils/dates";
 
   interface Props {
@@ -45,9 +46,18 @@
     onchange?: (value: string | undefined) => void;
     id?: string;
     class?: string;
+    /**
+     * Whether the calendar is open. Bindable: `bind:open` follows it, and
+     * setting it opens or closes the calendar from the app.
+     */
+    open?: boolean;
+    /** Called with the new state each time the calendar opens or closes. */
+    onopenchange?: (open: boolean) => void;
   }
 
   let {
+    open = $bindable(false),
+    onopenchange,
     value = $bindable(),
     label,
     showLabel = false,
@@ -66,12 +76,16 @@
     class: className = "",
   }: Props = $props();
 
+  reportOpen(
+    () => open,
+    () => onopenchange,
+  );
+
   /** `hideLabel` is the newer prop, so it decides when both are given. */
   const labelShown = $derived(hideLabel === undefined ? showLabel : !hideLabel);
 
   const uid = $props.id();
   const triggerId = $derived(id ?? `${uid}-trigger`);
-  let open = $state(false);
   /** Theme of the section it opened from, kept while it is open. */
   let theme: string | undefined = $state();
 
@@ -148,9 +162,7 @@
       event.preventDefault();
       open = false;
     }
-    if (!event.metaKey && !event.ctrlKey && !event.altKey) {
-      event.stopPropagation();
-    }
+    keepKey(event);
   }
 </script>
 

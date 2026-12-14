@@ -97,6 +97,21 @@ describe("open layers keep their keys", () => {
     expect(onWindow).not.toHaveBeenCalled();
   });
 
+  it("Menu: shortcut chords with Cmd, Ctrl or Alt still reach the app", async () => {
+    const user = userEvent.setup();
+    render(MenuHarness, {
+      props: { items: [{ label: "Duplicate", onselect: () => {} }] },
+    });
+    await user.click(screen.getByRole("button"));
+    const menu = await screen.findByRole("menu");
+    await waitFor(() =>
+      expect(menu).toContainElement(document.activeElement as HTMLElement),
+    );
+    const { onWindow } = listen();
+    await user.keyboard("{Meta>}k{/Meta}{Control>}k{/Control}");
+    expect(onWindow).toHaveBeenCalledTimes(4);
+  });
+
   it("Menu: arrow keys that open it from the trigger stay inside", async () => {
     const user = userEvent.setup();
     render(MenuHarness, {
