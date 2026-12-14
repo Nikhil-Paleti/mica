@@ -37,3 +37,18 @@ describe("TimeField with a malformed value", () => {
     );
   });
 });
+
+describe("TimeField", () => {
+  it("submits its time under name and can be disabled", () => {
+    const { container } = render(TimeField, {
+      props: { label: "Start", value: "21:30", name: "start", disabled: true },
+    });
+    const input = container.querySelector<HTMLInputElement>(
+      'input[name="start"]',
+    );
+    expect(input?.value).toMatch(/^21:30/);
+    const group = screen.getByRole("group", { name: "Start" });
+    for (const part of within(group).getAllByRole("spinbutton"))
+      expect(part).toHaveAttribute("aria-disabled", "true");
+  });
+});

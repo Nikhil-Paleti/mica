@@ -68,6 +68,9 @@ describe("TextField highlight", () => {
     const mirror = container.querySelector(".mirror") as HTMLElement;
     expect(mirror.getAttribute("aria-hidden")).toBe("true");
     expect(mirror.textContent).toBe("Ship !high #ui");
+    // One span holds every run, so the flex mirror keeps the spaces between marks.
+    expect(mirror.childNodes).toHaveLength(1);
+    expect(mirror.firstElementChild).toHaveClass("runs");
     const priority = mirror.querySelector('[data-kind="priority"]');
     expect(priority?.textContent).toBe("!high");
     expect((priority as HTMLElement).style.getPropertyValue("--hue")).toBe(

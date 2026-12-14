@@ -107,12 +107,13 @@
         </span>{/if}
       <div class="ink" class:marked={!!runs}>
         {#if runs}
+          <!-- One span holds the runs: as flex items of their own, the spaces between marks would be dropped. -->
           <!-- prettier-ignore -->
-          <div class="mirror" bind:this={mirror} aria-hidden="true">{#each runs as run, index (index)}{#if run.mark}<span
+          <div class="mirror" bind:this={mirror} aria-hidden="true"><span class="runs">{#each runs as run, index (index)}{#if run.mark}<span
                   class="mark"
                   data-kind={run.mark.kind}
                   style:--hue={colorValue(run.mark.color)}>{run.text}</span
-                >{:else}{run.text}{/if}{/each}{multiline ? "\u200b" : ""}</div>
+                >{:else}{run.text}{/if}{/each}{multiline ? "\u200b" : ""}</span></div>
         {/if}
         {#if multiline}
           <textarea

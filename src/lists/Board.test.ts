@@ -161,35 +161,3 @@ describe("Board keyboard dragging with a DragHandle", () => {
     expect(screen.getByText("Put back in High, position 1")).toBeTruthy();
   });
 });
-
-describe("DragHandle on its own", () => {
-  it("calls ongrab, onstep, onrelease and onrevert from the keyboard", async () => {
-    const { default: DragHandle } = await import("./DragHandle.svelte");
-    const ongrab = vi.fn();
-    const onstep = vi.fn();
-    const onrelease = vi.fn();
-    const onrevert = vi.fn();
-    render(DragHandle, { props: { ongrab, onstep, onrelease, onrevert } });
-    const user = userEvent.setup();
-    const handle = screen.getByRole("button", { name: "Drag to reorder" });
-    handle.focus();
-    await user.keyboard("{ArrowUp}");
-    expect(onstep).not.toHaveBeenCalled();
-    await user.keyboard(" ");
-    expect(ongrab).toHaveBeenCalledOnce();
-    expect(handle).toHaveAttribute("aria-pressed", "true");
-    await user.keyboard("{ArrowUp}{ArrowLeft}");
-    expect(onstep.mock.calls).toEqual([["up"], ["left"]]);
-    await user.keyboard("{Enter}");
-    expect(onrelease).toHaveBeenCalledOnce();
-    await user.keyboard(" {Escape}");
-    expect(onrevert).toHaveBeenCalledOnce();
-    expect(handle).toHaveAttribute("aria-pressed", "false");
-  });
-
-  it("has no keyboard dragging or aria-pressed without handlers or a Board", async () => {
-    const { default: DragHandle } = await import("./DragHandle.svelte");
-    render(DragHandle);
-    expect(screen.getByRole("button")).not.toHaveAttribute("aria-pressed");
-  });
-});

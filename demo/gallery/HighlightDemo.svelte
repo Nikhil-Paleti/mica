@@ -1,5 +1,11 @@
 <script lang="ts">
-  import { findMarks, TextField, type TextPattern } from "../../src";
+  import {
+    findMarks,
+    Highlight,
+    rank,
+    TextField,
+    type TextPattern,
+  } from "../../src";
   import Section from "./Section.svelte";
 
   // The app decides what to mark; this is one app's syntax.
@@ -11,6 +17,17 @@
   ];
   let title = $state("Fix sheet scroll !high #ui @store tomorrow");
   let notes = $state("Ask #design about it on fri.\nThen ship @mica 0.4");
+
+  // Highlight marks the letters a search matched, from match() or rank().
+  const pages = [
+    "Open settings",
+    "Keyboard shortcuts",
+    "Release notes",
+    "Team members",
+    "Billing and plans",
+  ];
+  let query = $state("set");
+  const found = $derived(rank(pages, query, (page) => page));
 </script>
 
 <Section
@@ -31,3 +48,30 @@
     />
   </div>
 </Section>
+
+<Section
+  title="Highlight: search matches"
+  note="Highlight marks the letters a search matched in a line of text. Give it the ranges match() or rank() return; the command palette and the combobox draw their matches with it."
+>
+  <div class="v3-stack">
+    <TextField label="Search pages" bind:value={query} />
+    <ul class="results">
+      {#each found as { item, match } (item)}
+        <li><Highlight text={item} ranges={match.ranges} /></li>
+      {:else}
+        <li class="v3-muted">No pages match</li>
+      {/each}
+    </ul>
+  </div>
+</Section>
+
+<style>
+  .results {
+    display: grid;
+    gap: var(--mica-space-1);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font: var(--mica-type-body);
+  }
+</style>
