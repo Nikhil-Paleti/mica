@@ -5,7 +5,7 @@
 </script>
 
 <script lang="ts">
-  import Button from "./Button.svelte";
+  import Button from "../inputs/Button.svelte";
   import { colorShades } from "../foundations/color";
   import {
     addDays,

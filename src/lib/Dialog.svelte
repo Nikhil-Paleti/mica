@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Dialog } from "bits-ui";
   import type { Snippet } from "svelte";
-  import Button from "./Button.svelte";
+  import Button from "../inputs/Button.svelte";
   import { themeHere } from "../utils/floating";
   import { MODAL_ATTR } from "../utils/modal";
 

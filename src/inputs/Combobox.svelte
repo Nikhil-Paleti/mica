@@ -14,7 +14,7 @@
   import { Combobox } from "bits-ui";
   import type { Snippet } from "svelte";
   import { themeHere } from "../utils/floating";
-  import Highlight from "./Highlight.svelte";
+  import Highlight from "../lib/Highlight.svelte";
   import { rank } from "../utils/match";
 
   interface Props {

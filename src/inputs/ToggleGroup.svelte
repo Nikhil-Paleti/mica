@@ -1,5 +1,5 @@
 <script lang="ts" module>
-  import type { IconName } from "./icons";
+  import type { IconName } from "../lib/icons";
 
   export interface ToggleItem {
     value: string;
@@ -12,7 +12,7 @@
 
 <script lang="ts">
   import { ToggleGroup } from "bits-ui";
-  import Icon from "./Icon.svelte";
+  import Icon from "../lib/Icon.svelte";
 
   interface Props {
     items: ToggleItem[];

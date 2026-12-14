@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Button from "../Button.svelte";
+  import Button from "../../inputs/Button.svelte";
   import Menu from "../Menu.svelte";
 
   let { onselect }: { onselect: () => void } = $props();

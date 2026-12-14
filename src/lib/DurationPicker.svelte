@@ -1,8 +1,8 @@
 <script lang="ts">
   import { formatDuration, parseDuration } from "../utils/duration";
-  import Field from "./Field.svelte";
-  import TextField from "./TextField.svelte";
-  import ToggleGroup from "./ToggleGroup.svelte";
+  import Field from "../inputs/Field.svelte";
+  import TextField from "../inputs/TextField.svelte";
+  import ToggleGroup from "../inputs/ToggleGroup.svelte";
 
   interface Props {
     /** The length in minutes, or undefined when none is set. Bindable. */

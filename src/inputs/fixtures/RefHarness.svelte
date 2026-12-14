@@ -1,5 +1,5 @@
 <script lang="ts">
-  import Sheet from "../Sheet.svelte";
+  import Sheet from "../../lib/Sheet.svelte";
   import TextField from "../TextField.svelte";
 
   let field: HTMLInputElement | HTMLTextAreaElement | null = $state(null);
