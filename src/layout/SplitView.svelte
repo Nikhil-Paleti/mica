@@ -1,10 +1,14 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import { MediaQuery } from "svelte/reactivity";
   import { breakpoints } from "../foundations/breakpoints";
   import { SplitState, setSplit } from "./split.svelte";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children"
+  > {
     /** The content: a list, a board, a page. */
     children: Snippet;
     /**
@@ -37,6 +41,7 @@
     dockFrom = breakpoints.xl,
     resizeLabel = "Resize panel",
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const wide = $derived(new MediaQuery(`(min-width: ${dockFrom}px)`, false));
@@ -88,18 +93,19 @@
 </script>
 
 <div
+  {...rest}
   class="mica-split-view {className}"
   class:docked={split.docked}
   class:open
   style:--panel="{shown}px"
   bind:clientWidth={total}
 >
-  <div class="content">{@render children()}</div>
+  <div class="mica-split-view-content">{@render children()}</div>
   {#if open}
     <!-- A focusable separator is a control (a splitter), which Svelte doesn't know. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
     <div
-      class="handle"
+      class="mica-split-view-handle"
       role="separator"
       tabindex="0"
       aria-label={resizeLabel}
@@ -115,70 +121,72 @@
       {onkeydown}
     ></div>
   {/if}
-  <div id="{uid}-side" class="side">{@render panel?.()}</div>
+  <div id="{uid}-side" class="mica-split-view-side">{@render panel?.()}</div>
 </div>
 
 <style>
-  .mica-split-view {
-    position: relative;
-    display: grid;
-    flex: 1;
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr);
-    min-width: 0;
-    min-height: 0;
-    height: 100%;
-  }
-  .mica-split-view.open {
-    grid-template-columns: minmax(0, 1fr) 0 var(--panel);
-  }
-  /* A row, as in most app shells: content with flex 1 fills the width. */
-  .content {
-    display: flex;
-    min-width: 0;
-    min-height: 0;
-  }
-  /* Below the docking width the panel is a Sheet, drawn over the page. */
-  .side {
-    display: contents;
-  }
-  .docked .side {
-    display: none;
-  }
-  .docked.open .side {
-    display: flex;
-    min-width: 0;
-    min-height: 0;
-  }
-  /* A wider hit area than the line it sits on. */
-  .handle {
-    position: relative;
-    z-index: 2;
-    width: 0;
-    cursor: col-resize;
-    outline: none;
-    touch-action: none;
-  }
-  .handle::before {
-    content: "";
-    position: absolute;
-    inset: 0 -4px;
-  }
-  .handle::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: -1px;
-    width: var(--mica-line-width-strong);
-    background: transparent;
-    transition: background var(--mica-duration-base) var(--mica-ease-out);
-  }
-  .handle:hover::after,
-  .handle:active::after {
-    background: var(--mica-line-strong);
-  }
-  .handle:focus-visible::after {
-    background: var(--mica-text);
+  @layer mica {
+    .mica-split-view {
+      position: relative;
+      display: grid;
+      flex: 1;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr);
+      min-width: 0;
+      min-height: 0;
+      height: 100%;
+    }
+    .mica-split-view.open {
+      grid-template-columns: minmax(0, 1fr) 0 var(--panel);
+    }
+    /* A row, as in most app shells: content with flex 1 fills the width. */
+    .mica-split-view-content {
+      display: flex;
+      min-width: 0;
+      min-height: 0;
+    }
+    /* Below the docking width the panel is a Sheet, drawn over the page. */
+    .mica-split-view-side {
+      display: contents;
+    }
+    .docked .mica-split-view-side {
+      display: none;
+    }
+    .docked.open .mica-split-view-side {
+      display: flex;
+      min-width: 0;
+      min-height: 0;
+    }
+    /* A wider hit area than the line it sits on. */
+    .mica-split-view-handle {
+      position: relative;
+      z-index: 2;
+      width: 0;
+      cursor: col-resize;
+      outline: none;
+      touch-action: none;
+    }
+    .mica-split-view-handle::before {
+      content: "";
+      position: absolute;
+      inset: 0 -4px;
+    }
+    .mica-split-view-handle::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: -1px;
+      width: var(--mica-line-width-strong);
+      background: transparent;
+      transition: background var(--mica-duration-base) var(--mica-ease-out);
+    }
+    .mica-split-view-handle:hover::after,
+    .mica-split-view-handle:active::after {
+      background: var(--mica-line-strong);
+    }
+    .mica-split-view-handle:focus-visible::after {
+      background: var(--mica-text);
+    }
   }
 </style>

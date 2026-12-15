@@ -1,12 +1,12 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import { colorShades } from "../foundations/color";
 
-  type DataAttributes = {
-    [key: `data-${string}`]: string | number | boolean | null | undefined;
-  };
-
-  type Props = DataAttributes & {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLElement>,
+    "class" | "children" | "onclick" | "onkeydown" | "color"
+  > {
     /** What's on the card. Buttons, links and fields in it stay pressable on their own. */
     children: Snippet;
     /** Opens the card as a link: a press anywhere on it follows the link. */
@@ -26,9 +26,7 @@
     /** li in a list of cards, article for a card that stands on its own. */
     element?: "div" | "li" | "article";
     class?: string;
-    style?: string;
-    id?: string;
-  };
+  }
 
   let {
     children,
@@ -41,9 +39,7 @@
     size = "md",
     element = "div",
     class: className = "",
-    style,
-    id,
-    ...data
+    ...rest
   }: Props = $props();
 
   const interactive = $derived(href !== undefined || !!onclick);
@@ -52,9 +48,7 @@
 
 <svelte:element
   this={element}
-  {...data}
-  {id}
-  {style}
+  {...rest}
   class="mica-card {size} {className}"
   class:interactive
   class:selected
@@ -63,7 +57,7 @@
 >
   {#if href !== undefined}
     <a
-      class="open"
+      class="mica-card-open"
       {href}
       {onclick}
       {onkeydown}
@@ -73,7 +67,7 @@
   {:else if onclick}
     <button
       type="button"
-      class="open"
+      class="mica-card-open"
       {onclick}
       {onkeydown}
       aria-label={label}
@@ -84,78 +78,83 @@
 </svelte:element>
 
 <style>
-  .mica-card {
-    --ring: var(--card-ring, var(--mica-app-accent));
-    --wash: var(--card-wash, var(--mica-app-accent-soft));
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    gap: var(--mica-space-3);
-    min-width: 0;
-    padding: var(--mica-space-4);
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-xl);
-    background: var(--mica-surface);
-    box-shadow: var(--mica-shadow-mini);
-    color: var(--mica-text);
-    font: var(--mica-type-body);
-    text-align: left;
-    list-style: none;
-    transition:
-      border-color var(--mica-duration-fast) var(--mica-ease),
-      box-shadow var(--mica-duration-fast) var(--mica-ease);
-  }
-  .sm {
-    gap: 10px;
-    padding: var(--mica-space-3);
-  }
-  /* Lift: a stronger line and the deeper card shadow. */
-  .interactive:hover {
-    border-color: var(--mica-line-strong);
-    box-shadow: var(--mica-shadow-card);
-  }
-  .interactive:has(> .open:active) {
-    box-shadow: var(--mica-shadow-mini);
-    transform: translateY(0.5px);
-  }
-  .selected,
-  .selected.interactive:hover {
-    border-color: var(--ring);
-    background: linear-gradient(var(--wash), var(--wash)), var(--mica-surface);
-    box-shadow:
-      0 0 0 1px var(--ring),
-      var(--mica-shadow-card);
-  }
-  /* The link or button covers the whole card, under what's drawn on it;
-     controls on the card sit above it and keep their own presses. */
-  .open {
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    padding: 0;
-    border: 0;
-    border-radius: inherit;
-    background: none;
-    cursor: pointer;
-    outline: none;
-  }
-  .open:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: var(--mica-focus-offset);
-  }
-  .mica-card
-    :global(
-      :is(a, button, input, select, textarea, label, [tabindex]):not(.open)
-    ) {
-    position: relative;
-    z-index: 2;
-  }
-  @media (prefers-reduced-motion: reduce) {
+  @layer mica {
     .mica-card {
-      transition: none;
+      --ring: var(--card-ring, var(--mica-app-accent));
+      --wash: var(--card-wash, var(--mica-app-accent-soft));
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--mica-space-3);
+      min-width: 0;
+      padding: var(--mica-space-4);
+      border: var(--mica-line-width) solid var(--mica-line);
+      border-radius: var(--mica-radius-xl);
+      background: var(--mica-surface);
+      box-shadow: var(--mica-shadow-mini);
+      color: var(--mica-text);
+      font: var(--mica-type-body);
+      text-align: left;
+      list-style: none;
+      transition:
+        border-color var(--mica-duration-fast) var(--mica-ease),
+        box-shadow var(--mica-duration-fast) var(--mica-ease);
     }
-    .interactive:has(> .open:active) {
-      transform: none;
+    .sm {
+      gap: 10px;
+      padding: var(--mica-space-3);
+    }
+    /* Lift: a stronger line and the deeper card shadow. */
+    .interactive:hover {
+      border-color: var(--mica-line-strong);
+      box-shadow: var(--mica-shadow-card);
+    }
+    .interactive:has(> .mica-card-open:active) {
+      box-shadow: var(--mica-shadow-mini);
+      transform: translateY(0.5px);
+    }
+    .selected,
+    .selected.interactive:hover {
+      border-color: var(--ring);
+      background:
+        linear-gradient(var(--wash), var(--wash)), var(--mica-surface);
+      box-shadow:
+        0 0 0 1px var(--ring),
+        var(--mica-shadow-card);
+    }
+    /* The link or button covers the whole card, under what's drawn on it;
+       controls on the card sit above it and keep their own presses. */
+    .mica-card-open {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      padding: 0;
+      border: 0;
+      border-radius: inherit;
+      background: none;
+      cursor: pointer;
+      outline: none;
+    }
+    .mica-card-open:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: var(--mica-focus-offset);
+    }
+    .mica-card
+      :global(
+        :is(a, button, input, select, textarea, label, [tabindex]):not(
+          .mica-card-open
+        )
+      ) {
+      position: relative;
+      z-index: 2;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mica-card {
+        transition: none;
+      }
+      .interactive:has(> .mica-card-open:active) {
+        transform: none;
+      }
     }
   }
 </style>

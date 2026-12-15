@@ -1,10 +1,14 @@
 <script lang="ts">
   import { Collapsible } from "bits-ui";
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import ProgressCount from "../charts/ProgressCount.svelte";
   import Icon from "../icons/Icon.svelte";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "ontoggle"
+  > {
     /** How many sub-items are done. */
     done: number;
     /** How many there are. */
@@ -27,17 +31,18 @@
     children,
     ontoggle,
     class: className = "",
+    ...rest
   }: Props = $props();
 </script>
 
-<div class="mica-card-disclosure {className}" data-no-drag>
+<div {...rest} class="mica-card-disclosure {className}" data-no-drag>
   {#if children}
     <Collapsible.Root bind:open onOpenChange={(next) => ontoggle?.(next)}>
       <Collapsible.Trigger>
         {#snippet child({ props })}
           <button
             {...props}
-            class="bar"
+            class="mica-card-disclosure-bar"
             aria-label="{label}: {done} of {total} done"
           >
             <ProgressCount
@@ -50,7 +55,9 @@
             <Icon
               name="chevron-right"
               size="sm"
-              class={open ? "chevron open" : "chevron"}
+              class={open
+                ? "mica-card-disclosure-chevron open"
+                : "mica-card-disclosure-chevron"}
             />
           </button>
         {/snippet}
@@ -58,7 +65,11 @@
       <Collapsible.Content>
         {#snippet child({ props, open: shown })}
           {#if shown}
-            <ul {...props} class="items" aria-label={label}>
+            <ul
+              {...props}
+              class="mica-card-disclosure-items"
+              aria-label={label}
+            >
               {@render children()}
             </ul>
           {/if}
@@ -66,7 +77,7 @@
       </Collapsible.Content>
     </Collapsible.Root>
   {:else}
-    <div class="bar">
+    <div class="mica-card-disclosure-bar">
       <ProgressCount
         value={done}
         max={total}
@@ -79,58 +90,60 @@
 </div>
 
 <style>
-  .mica-card-disclosure {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-  }
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: var(--mica-space-2);
-    width: calc(100% + 2 * 6px);
-    margin: 0 -6px;
-    padding: var(--mica-space-1) 6px;
-    border: 0;
-    border-radius: var(--mica-radius-sm);
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-  }
-  button.bar {
-    cursor: pointer;
-  }
-  button.bar:hover {
-    background: var(--mica-hover);
-  }
-  .bar :global(.chevron) {
-    color: var(--mica-text-3);
-    transition: transform var(--mica-duration-base) var(--mica-ease);
-  }
-  .bar :global(.chevron.open) {
-    transform: rotate(90deg);
-  }
-  .items {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    margin: var(--mica-space-1) 0 0;
-    padding: 6px 0 0;
-    border-top: var(--mica-line-width) solid var(--mica-line);
-    list-style: none;
-  }
-  /* Rows inside a card: no dividers, tight padding, rounded hover. */
-  .items :global(li.mica-list-row) {
-    min-height: var(--mica-row);
-    margin: 0 -6px;
-    padding: 0 6px;
-    gap: var(--mica-space-2);
-    border-bottom: 0;
-    border-radius: var(--mica-radius-sm);
-  }
-  .items :global(li.mica-list-row .main) {
-    padding: 4px 0;
+  @layer mica {
+    .mica-card-disclosure {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .mica-card-disclosure-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--mica-space-2);
+      width: calc(100% + 2 * 6px);
+      margin: 0 -6px;
+      padding: var(--mica-space-1) 6px;
+      border: 0;
+      border-radius: var(--mica-radius-sm);
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+    }
+    button.mica-card-disclosure-bar {
+      cursor: pointer;
+    }
+    button.mica-card-disclosure-bar:hover {
+      background: var(--mica-hover);
+    }
+    .mica-card-disclosure-bar :global(.mica-card-disclosure-chevron) {
+      color: var(--mica-text-3);
+      transition: transform var(--mica-duration-base) var(--mica-ease);
+    }
+    .mica-card-disclosure-bar :global(.mica-card-disclosure-chevron.open) {
+      transform: rotate(90deg);
+    }
+    .mica-card-disclosure-items {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin: var(--mica-space-1) 0 0;
+      padding: 6px 0 0;
+      border-top: var(--mica-line-width) solid var(--mica-line);
+      list-style: none;
+    }
+    /* Rows inside a card: no dividers, tight padding, rounded hover. */
+    .mica-card-disclosure-items :global(li.mica-list-row) {
+      min-height: var(--mica-row);
+      margin: 0 -6px;
+      padding: 0 6px;
+      gap: var(--mica-space-2);
+      border-bottom: 0;
+      border-radius: var(--mica-radius-sm);
+    }
+    .mica-card-disclosure-items :global(li.mica-list-row .main) {
+      padding: 4px 0;
+    }
   }
 </style>

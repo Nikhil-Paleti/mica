@@ -1,10 +1,14 @@
 <script lang="ts">
   import { untrack, type Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import Panel from "./Panel.svelte";
   import Sheet from "../overlays/Sheet.svelte";
   import { getSplit } from "./split.svelte";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "title" | "onclose"
+  > {
     /** Open or closed. Bind it: the panel sets it to false when it closes itself. */
     open?: boolean;
     /** Heading; also names the panel for screen readers. */
@@ -53,6 +57,7 @@
     onclose,
     closeLabel = "Close",
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const split = getSplit();
@@ -104,10 +109,14 @@
     <!-- Escape anywhere in the panel closes it, as in a Sheet. -->
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
+      {...rest}
       bind:this={ref}
       class="mica-side-panel {className}"
       tabindex="-1"
-      {onkeydown}
+      onkeydown={(event) => {
+        rest.onkeydown?.(event);
+        onkeydown(event);
+      }}
       {@attach focusIn}
     >
       <Panel
@@ -129,6 +138,7 @@
   {/if}
 {:else}
   <Sheet
+    {...rest}
     bind:open
     bind:ref
     {title}
@@ -149,15 +159,17 @@
 {/if}
 
 <style>
-  .mica-side-panel {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-    min-height: 0;
-    outline: none;
-  }
-  .mica-side-panel :global(.mica-side-panel-panel) {
-    flex: 1;
-    background: var(--mica-raised);
+  @layer mica {
+    .mica-side-panel {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      min-height: 0;
+      outline: none;
+    }
+    .mica-side-panel :global(.mica-side-panel-panel) {
+      flex: 1;
+      background: var(--mica-raised);
+    }
   }
 </style>

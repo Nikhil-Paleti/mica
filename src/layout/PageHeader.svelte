@@ -15,10 +15,11 @@
 
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import Icon from "../icons/Icon.svelte";
   import { withLabels } from "../utils/locale";
 
-  interface Props {
+  interface Props extends Omit<HTMLAttributes<HTMLElement>, "class" | "title"> {
     /** The page's name. Truncates before anything overlaps. */
     title: string;
     /** Where the page sits: ["Projects", "Beta launch"]. The title is added as the current page. */
@@ -51,14 +52,15 @@
     sticky = false,
     labels,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const words = $derived(withLabels({ breadcrumb: "Breadcrumb" }, labels));
 </script>
 
-<header class="mica-page-header {className}" class:sticky>
-  <div class="bar">
-    <div class="heading">
+<header {...rest} class="mica-page-header {className}" class:sticky>
+  <div class="mica-page-header-bar">
+    <div class="mica-page-header-heading">
       {#if breadcrumb.length}
         <nav aria-label={words.breadcrumb}>
           <ol>
@@ -73,150 +75,160 @@
                 {:else}
                   <span>{crumb.label}</span>
                 {/if}
-                <Icon name="chevron-right" size="sm" class="sep" />
+                <Icon
+                  name="chevron-right"
+                  size="sm"
+                  class="mica-page-header-sep"
+                />
               </li>
             {/each}
-            <li aria-current="page" class="current">
-              {#if icon}<span class="icon" aria-hidden="true">
+            <li aria-current="page" class="mica-page-header-current">
+              {#if icon}<span class="mica-page-header-icon" aria-hidden="true">
                   {@render icon()}
                 </span>{/if}
-              <h1 class="title">{title}</h1>
+              <h1 class="mica-page-header-title">{title}</h1>
             </li>
           </ol>
         </nav>
       {:else}
-        <div class="current">
-          {#if icon}<span class="icon" aria-hidden="true">
+        <div class="mica-page-header-current">
+          {#if icon}<span class="mica-page-header-icon" aria-hidden="true">
               {@render icon()}
             </span>{/if}
-          <h1 class="title">{title}</h1>
+          <h1 class="mica-page-header-title">{title}</h1>
         </div>
       {/if}
-      {#if description}<p class="description">{description}</p>{/if}
+      {#if description}<p class="mica-page-header-description">
+          {description}
+        </p>{/if}
     </div>
-    {#if actions}<div class="actions">{@render actions()}</div>{/if}
+    {#if actions}<div class="mica-page-header-actions">
+        {@render actions()}
+      </div>{/if}
   </div>
-  {#if below}<div class="below">{@render below()}</div>{/if}
+  {#if below}<div class="mica-page-header-below">{@render below()}</div>{/if}
 </header>
 
 <style>
-  .mica-page-header {
-    border-bottom: var(--mica-line-width) solid var(--mica-line);
-    background: var(--mica-bg);
-  }
-  .sticky {
-    position: sticky;
-    top: 0;
-    z-index: var(--mica-z-sticky);
-  }
-  .bar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--mica-space-2) var(--mica-space-4);
-    min-height: var(--mica-header-height);
-    padding: var(--mica-space-2) var(--mica-space-4);
-  }
-  .heading {
-    flex: 1 1 200px;
-    min-width: 0;
-  }
-  ol {
-    display: flex;
-    align-items: center;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  li {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 2px;
-    min-width: 0;
-    color: var(--mica-text-2);
-    font: var(--mica-type-label);
-  }
-  li a,
-  li button {
-    padding: 2px var(--mica-space-1);
-    border: 0;
-    border-radius: var(--mica-radius-xs);
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-decoration: none;
-    cursor: pointer;
-  }
-  li span:not(.icon) {
-    padding: 2px var(--mica-space-1);
-  }
-  li a:hover,
-  li button:hover {
-    background: var(--mica-hover);
-    color: var(--mica-text);
-  }
-  li a:focus-visible,
-  li button:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: 0;
-  }
-  li:first-child :is(a, button, span:not(.icon)) {
-    margin-left: calc(-1 * var(--mica-space-1));
-  }
-  li :global(.sep) {
-    color: var(--mica-text-3);
-  }
-  .current {
-    display: flex;
-    flex: 1 1 auto;
-    align-items: center;
-    gap: var(--mica-space-2);
-    min-width: 0;
-  }
-  li.current {
-    padding-left: var(--mica-space-1);
-  }
-  .title {
-    min-width: 0;
-    margin: 0;
-    overflow: hidden;
-    color: var(--mica-text);
-    font: var(--mica-type-label);
-    font-weight: var(--mica-weight-semibold);
-    letter-spacing: var(--mica-tracking-normal);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .icon {
-    display: inline-flex;
-    flex: none;
-    width: var(--mica-icon-md);
-    height: var(--mica-icon-md);
-  }
-  .icon :global(svg) {
-    width: 100%;
-    height: 100%;
-  }
-  .description {
-    margin: 2px 0 0;
-    overflow: hidden;
-    color: var(--mica-text-2);
-    font: var(--mica-type-small);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: flex-end;
-    gap: var(--mica-space-2);
-    margin-left: auto;
-  }
-  .below {
-    padding: 0 var(--mica-space-4) var(--mica-space-2);
+  @layer mica {
+    .mica-page-header {
+      border-bottom: var(--mica-line-width) solid var(--mica-line);
+      background: var(--mica-bg);
+    }
+    .sticky {
+      position: sticky;
+      top: 0;
+      z-index: var(--mica-z-sticky);
+    }
+    .mica-page-header-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--mica-space-2) var(--mica-space-4);
+      min-height: var(--mica-header-height);
+      padding: var(--mica-space-2) var(--mica-space-4);
+    }
+    .mica-page-header-heading {
+      flex: 1 1 200px;
+      min-width: 0;
+    }
+    ol {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    li {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: 2px;
+      min-width: 0;
+      color: var(--mica-text-2);
+      font: var(--mica-type-label);
+    }
+    li a,
+    li button {
+      padding: 2px var(--mica-space-1);
+      border: 0;
+      border-radius: var(--mica-radius-xs);
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    li span:not(.mica-page-header-icon) {
+      padding: 2px var(--mica-space-1);
+    }
+    li a:hover,
+    li button:hover {
+      background: var(--mica-hover);
+      color: var(--mica-text);
+    }
+    li a:focus-visible,
+    li button:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: 0;
+    }
+    li:first-child :is(a, button, span:not(.mica-page-header-icon)) {
+      margin-left: calc(-1 * var(--mica-space-1));
+    }
+    li :global(.mica-page-header-sep) {
+      color: var(--mica-text-3);
+    }
+    .mica-page-header-current {
+      display: flex;
+      flex: 1 1 auto;
+      align-items: center;
+      gap: var(--mica-space-2);
+      min-width: 0;
+    }
+    li.mica-page-header-current {
+      padding-left: var(--mica-space-1);
+    }
+    .mica-page-header-title {
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      color: var(--mica-text);
+      font: var(--mica-type-label);
+      font-weight: var(--mica-weight-semibold);
+      letter-spacing: var(--mica-tracking-normal);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mica-page-header-icon {
+      display: inline-flex;
+      flex: none;
+      width: var(--mica-icon-md);
+      height: var(--mica-icon-md);
+    }
+    .mica-page-header-icon :global(svg) {
+      width: 100%;
+      height: 100%;
+    }
+    .mica-page-header-description {
+      margin: 2px 0 0;
+      overflow: hidden;
+      color: var(--mica-text-2);
+      font: var(--mica-type-small);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mica-page-header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--mica-space-2);
+      margin-left: auto;
+    }
+    .mica-page-header-below {
+      padding: 0 var(--mica-space-4) var(--mica-space-2);
+    }
   }
 </style>
