@@ -61,6 +61,12 @@
     labels?: Partial<SwitcherLabels>;
     /** Called with the new value when another item is picked. */
     onchange?: (value: T) => void;
+    /**
+     * block (default): fills its width, for the top of a Sidebar. title:
+     * as wide as its text, in heading type, for an app or page header, such
+     * as on a phone where the sidebar is hidden.
+     */
+    variant?: "block" | "title";
     /** Whether the menu is open. Bindable. */
     open?: boolean;
     /** Called with the new state each time the menu opens or closes. */
@@ -75,6 +81,7 @@
     heading,
     actions = [],
     labels,
+    variant = "block",
     onchange,
     open = $bindable(false),
     onopenchange,
@@ -129,7 +136,7 @@
     <button
       {...props}
       type="button"
-      class="mica-switcher {className}"
+      class="mica-switcher {variant} {className}"
       aria-label="{label}: {current?.label ?? words.empty}"
     >
       {#if current}
@@ -165,6 +172,11 @@
     text-align: left;
     cursor: pointer;
     transition: background-color var(--mica-duration-fast) var(--mica-ease);
+  }
+  .title {
+    width: auto;
+    max-width: 100%;
+    font: var(--mica-type-h4);
   }
   .mica-switcher:hover {
     background: var(--mica-hover);
