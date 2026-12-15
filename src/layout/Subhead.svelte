@@ -1,7 +1,11 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "title"
+  > {
     /** The section's name, sentence case: "Due this week". */
     title: string;
     /** A count after the title. */
@@ -19,42 +23,47 @@
     actions,
     level = 2,
     class: className = "",
+    ...rest
   }: Props = $props();
 </script>
 
-<div class="mica-subhead {className}">
-  <svelte:element this={`h${level}`} class="title">
-    {title}{#if count !== undefined}<span class="count">{count}</span>{/if}
+<div {...rest} class="mica-subhead {className}">
+  <svelte:element this={`h${level}`} class="mica-subhead-title">
+    {title}{#if count !== undefined}<span class="mica-subhead-count">
+        {count}
+      </span>{/if}
   </svelte:element>
-  {#if actions}<div class="actions">{@render actions()}</div>{/if}
+  {#if actions}<div class="mica-subhead-actions">{@render actions()}</div>{/if}
 </div>
 
 <style>
-  .mica-subhead {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--mica-space-3);
-    min-height: var(--mica-control-sm);
-  }
-  .title {
-    display: flex;
-    align-items: baseline;
-    gap: var(--mica-space-2);
-    min-width: 0;
-    margin: 0;
-    color: var(--mica-text-2);
-    font: var(--mica-type-label);
-    font-size: var(--mica-font-size-sm);
-    letter-spacing: var(--mica-tracking-normal);
-  }
-  .count {
-    color: var(--mica-text-3);
-    font-weight: var(--mica-weight-regular);
-    font-variant-numeric: tabular-nums;
-  }
-  .actions {
-    display: flex;
-    gap: var(--mica-space-1);
+  @layer mica {
+    .mica-subhead {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--mica-space-3);
+      min-height: var(--mica-control-sm);
+    }
+    .mica-subhead-title {
+      display: flex;
+      align-items: baseline;
+      gap: var(--mica-space-2);
+      min-width: 0;
+      margin: 0;
+      color: var(--mica-text-2);
+      font: var(--mica-type-label);
+      font-size: var(--mica-font-size-sm);
+      letter-spacing: var(--mica-tracking-normal);
+    }
+    .mica-subhead-count {
+      color: var(--mica-text-3);
+      font-weight: var(--mica-weight-regular);
+      font-variant-numeric: tabular-nums;
+    }
+    .mica-subhead-actions {
+      display: flex;
+      gap: var(--mica-space-1);
+    }
   }
 </style>
