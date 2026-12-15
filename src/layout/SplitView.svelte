@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { MediaQuery } from "svelte/reactivity";
   import { breakpoints } from "../foundations/breakpoints";
   import { SplitState, setSplit } from "./split.svelte";
@@ -28,7 +28,9 @@
     dockFrom?: number;
     /** Name of the handle between content and panel, for screen readers. */
     resizeLabel?: string;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -40,7 +42,8 @@
     minContent = 400,
     dockFrom = breakpoints.xl,
     resizeLabel = "Resize panel",
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -94,7 +97,8 @@
 
 <div
   {...rest}
-  class="mica-split-view {className}"
+  bind:this={ref}
+  class={["mica-split-view", className]}
   class:docked={split.docked}
   class:open
   style:--panel="{shown}px"

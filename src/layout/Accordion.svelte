@@ -12,7 +12,7 @@
 <script lang="ts">
   import { Accordion } from "bits-ui";
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { slide } from "svelte/transition";
   import { motionSafe } from "../utils/motion.svelte";
   import Icon from "../icons/Icon.svelte";
@@ -34,7 +34,9 @@
     /** Heading level of the item titles, to fit the page's outline. */
     level?: 2 | 3 | 4 | 5 | 6;
     onchange?: (open: string[]) => void;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -44,7 +46,8 @@
     open = $bindable([]),
     level = 3,
     onchange,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -105,12 +108,13 @@
 {#if multiple}
   <Accordion.Root
     {...rest as Accordion.RootProps}
+    bind:ref
     type="multiple"
     value={open}
     onValueChange={set}
   >
     {#snippet child({ props })}
-      <div {...props} class="mica-accordion {className}">
+      <div {...props} class={["mica-accordion", className]}>
         {@render rows()}
       </div>
     {/snippet}
@@ -118,12 +122,13 @@
 {:else}
   <Accordion.Root
     {...rest as Accordion.RootProps}
+    bind:ref
     type="single"
     value={open[0] ?? ""}
     onValueChange={(value) => set(value ? [value] : [])}
   >
     {#snippet child({ props })}
-      <div {...props} class="mica-accordion {className}">
+      <div {...props} class={["mica-accordion", className]}>
         {@render rows()}
       </div>
     {/snippet}

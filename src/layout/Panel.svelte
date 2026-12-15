@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { colorShades } from "../foundations/color";
 
   interface Props extends Omit<
@@ -30,7 +30,9 @@
     padded?: boolean;
     /** Tints the panel to call it out: a label hue, a state (ok, warn, danger, info) or any CSS color. A soft wash and a line in the color; text stays normal. */
     color?: string;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -47,7 +49,8 @@
     flush = false,
     padded = true,
     color,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -65,7 +68,8 @@
 <svelte:element
   this={element}
   {...rest}
-  class="mica-panel {className}"
+  bind:this={ref}
+  class={["mica-panel", className]}
   class:flush
   class:tinted={!!shades}
   style:--tint={shades?.soft}
