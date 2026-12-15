@@ -119,7 +119,7 @@
   ],
   "scripts": {
     "dev": "vite demo",
-    "build": "vite build demo",
+    "build": "vite build demo && vite build demo --ssr prerender.ts --outDir .ssr --emptyOutDir && node scripts/prerender.mjs",
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "lint": "prettier --check .",
     "format": "prettier --write .",
