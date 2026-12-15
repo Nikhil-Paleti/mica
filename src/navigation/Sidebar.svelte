@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { provideNav } from "./nav-context";
 
   interface Props extends Omit<
@@ -27,7 +27,9 @@
     overlay?: boolean;
     /** Bindable. Only used with `overlay`. */
     open?: boolean;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -38,16 +40,15 @@
     navLabel,
     overlay = false,
     open = $bindable(false),
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
-
-  let aside: HTMLElement | undefined = $state();
 
   $effect(() => {
     if (!overlay || !open) return;
     const before = document.activeElement as HTMLElement | null;
-    aside?.focus();
+    ref?.focus();
     return () => {
       if (before?.isConnected) before.focus();
     };
@@ -60,22 +61,22 @@
 
   /** Tab and Shift+Tab wrap inside the open overlay, as in a Dialog or Sheet. */
   function trapTab(event: KeyboardEvent) {
-    if (!aside) return;
-    const stops = [...aside.querySelectorAll<HTMLElement>(tabbable)].filter(
+    if (!ref) return;
+    const stops = [...ref.querySelectorAll<HTMLElement>(tabbable)].filter(
       (el) => !el.closest("[inert]") && !el.hidden,
     );
     if (stops.length === 0) {
       event.preventDefault();
-      aside.focus();
+      ref.focus();
       return;
     }
     const first = stops[0]!;
     const last = stops[stops.length - 1]!;
     const here = document.activeElement;
-    if (event.shiftKey && (here === first || here === aside)) {
+    if (event.shiftKey && (here === first || here === ref)) {
       event.preventDefault();
       last.focus();
-    } else if (!event.shiftKey && (here === last || here === aside)) {
+    } else if (!event.shiftKey && (here === last || here === ref)) {
       event.preventDefault();
       first.focus();
     }
@@ -103,8 +104,8 @@
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <aside
   {...rest}
-  bind:this={aside}
-  class="mica-sidebar {className}"
+  bind:this={ref}
+  class={["mica-sidebar", className]}
   class:overlay
   class:open
   aria-label={label}

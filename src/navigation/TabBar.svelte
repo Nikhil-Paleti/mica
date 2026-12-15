@@ -16,7 +16,7 @@
 -->
 <script lang="ts" generics="T">
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
 
   interface Props extends Omit<
     HTMLAttributes<HTMLDivElement>,
@@ -34,7 +34,9 @@
     /** Floats above the page bottom (default). Off: sits in the layout. */
     floating?: boolean;
     onchange?: (value: T) => void;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -45,7 +47,8 @@
     action,
     floating = true,
     onchange,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -56,7 +59,12 @@
   }
 </script>
 
-<div {...rest} class="mica-tab-bar {className}" class:floating>
+<div
+  {...rest}
+  bind:this={ref}
+  class={["mica-tab-bar", className]}
+  class:floating
+>
   <nav class="mica-tab-bar-tabs" aria-label={label}>
     {#each tabs as tab, index (index)}
       {@const selected = Object.is(tab.value, value)}

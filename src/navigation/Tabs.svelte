@@ -11,7 +11,7 @@
 <script lang="ts">
   import { Tabs } from "bits-ui";
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
 
   interface Props extends Omit<
     HTMLAttributes<HTMLDivElement>,
@@ -29,7 +29,9 @@
     /** Arrow keys move focus only; Enter or Space switches (default: arrows switch). */
     manual?: boolean;
     onchange?: (value: string) => void;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -40,7 +42,8 @@
     width = "fit",
     manual = false,
     onchange,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -49,6 +52,7 @@
 
 <Tabs.Root
   {...rest as Tabs.RootProps}
+  bind:ref
   value={current}
   onValueChange={(next) => {
     value = next;
@@ -58,7 +62,7 @@
   loop
 >
   {#snippet child({ props })}
-    <div {...props} class="mica-tabs {className}">
+    <div {...props} class={["mica-tabs", className]}>
       <Tabs.List aria-label={label}>
         {#snippet child({ props })}
           <div {...props} class="mica-tabs-list" class:fill={width === "fill"}>

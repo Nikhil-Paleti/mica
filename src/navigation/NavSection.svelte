@@ -5,7 +5,7 @@
 -->
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { insideNav } from "./nav-context";
 
   interface Props extends Omit<
@@ -19,7 +19,9 @@
     /** A small action on the caption's right, e.g. a ghost "+" button. */
     action?: Snippet;
     children: Snippet;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -27,7 +29,8 @@
     label,
     action,
     children,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
   const uid = $props.id();
@@ -42,7 +45,8 @@
 <svelte:element
   this={grouped ? "div" : "nav"}
   {...rest}
-  class="mica-nav-section {className}"
+  bind:this={ref}
+  class={["mica-nav-section", className]}
   role={grouped ? "group" : undefined}
   aria-labelledby={labelledby}
   aria-label={title ? undefined : label}
