@@ -7,9 +7,13 @@
   import { reportOpen } from "../utils/open.svelte";
   import { Popover } from "bits-ui";
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import { keepKey, themeHere } from "../utils/floating";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children"
+  > {
     /**
      * The button that opens it. Spread the props onto it:
      * `{#snippet trigger(props)}<button {...props}>…</button>{/snippet}`
@@ -40,6 +44,7 @@
     open = $bindable(false),
     width = "md",
     class: className = "",
+    ...rest
   }: Props = $props();
 
   reportOpen(
@@ -75,6 +80,7 @@
   </Popover.Trigger>
   <Popover.Portal>
     <Popover.Content
+      {...rest as Popover.ContentProps}
       {side}
       {align}
       sideOffset={6}
@@ -82,11 +88,11 @@
       escapeKeydownBehavior="ignore"
     >
       {#snippet child({ wrapperProps, props })}
-        <div {...wrapperProps} class="layer">
+        <div {...wrapperProps} class="mica-popover-layer">
           <div
             {...props}
             class="mica-popover {width} {className}"
-            aria-label={label}
+            aria-label={label ?? rest["aria-label"]}
             data-theme={theme}
             onkeydown={(event) => {
               (props.onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(
@@ -104,45 +110,47 @@
 </Popover.Root>
 
 <style>
-  .layer {
-    z-index: var(--mica-z-popover) !important;
-  }
-  .mica-popover {
-    max-width: calc(100vw - var(--mica-space-4));
-    max-height: var(--bits-popover-content-available-height);
-    overflow-y: auto;
-    padding: var(--mica-space-4);
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-2xl);
-    background: var(--mica-raised);
-    box-shadow: var(--mica-shadow-popover);
-    color: var(--mica-text);
-    font: var(--mica-type-body);
-    transform-origin: var(--bits-popover-content-transform-origin);
-    outline: none;
-  }
-  .sm {
-    width: var(--mica-popover-sm);
-  }
-  .md {
-    width: var(--mica-popover-md);
-  }
-  .mica-popover[data-state="open"] {
-    animation: enter var(--mica-duration-base) var(--mica-ease);
-  }
-  .mica-popover[data-state="closed"] {
-    animation: leave var(--mica-duration-fast) var(--mica-ease-in);
-  }
-  @keyframes enter {
-    from {
-      opacity: 0;
-      transform: scale(var(--mica-enter-scale));
+  @layer mica {
+    .mica-popover-layer {
+      z-index: var(--mica-z-popover) !important;
     }
-  }
-  @keyframes leave {
-    to {
-      opacity: 0;
-      transform: scale(var(--mica-enter-scale));
+    .mica-popover {
+      max-width: calc(100vw - var(--mica-space-4));
+      max-height: var(--bits-popover-content-available-height);
+      overflow-y: auto;
+      padding: var(--mica-space-4);
+      border: var(--mica-line-width) solid var(--mica-line);
+      border-radius: var(--mica-radius-2xl);
+      background: var(--mica-raised);
+      box-shadow: var(--mica-shadow-popover);
+      color: var(--mica-text);
+      font: var(--mica-type-body);
+      transform-origin: var(--bits-popover-content-transform-origin);
+      outline: none;
+    }
+    .sm {
+      width: var(--mica-popover-sm);
+    }
+    .md {
+      width: var(--mica-popover-md);
+    }
+    .mica-popover[data-state="open"] {
+      animation: enter var(--mica-duration-base) var(--mica-ease);
+    }
+    .mica-popover[data-state="closed"] {
+      animation: leave var(--mica-duration-fast) var(--mica-ease-in);
+    }
+    @keyframes enter {
+      from {
+        opacity: 0;
+        transform: scale(var(--mica-enter-scale));
+      }
+    }
+    @keyframes leave {
+      to {
+        opacity: 0;
+        transform: scale(var(--mica-enter-scale));
+      }
     }
   }
 </style>

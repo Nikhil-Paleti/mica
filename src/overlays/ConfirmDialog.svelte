@@ -9,10 +9,14 @@
 <script lang="ts">
   import { withLabels } from "../utils/locale";
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import Button from "../inputs/Button.svelte";
   import Dialog from "./Dialog.svelte";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "title" | "onclose" | "onsubmit"
+  > {
     /** Open or closed. Bind it: the dialog closes itself on Cancel, Escape and after `onconfirm`. */
     open?: boolean;
     /** The question, naming the thing: "Delete Garden?". */
@@ -59,6 +63,7 @@
     onopenchange,
     labels,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const words = $derived(withLabels({ cancel: "Cancel" }, labels));
@@ -85,6 +90,7 @@
 </script>
 
 <Dialog
+  {...rest}
   bind:open
   alert
   size="sm"

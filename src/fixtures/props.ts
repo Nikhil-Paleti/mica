@@ -99,7 +99,7 @@ export const props: Record<string, Record<string, unknown>> = {
     open: true,
   },
   Popover: { trigger: snippet, children: snippet, open: true },
-  Tooltip: { content: "Tip", trigger: snippet },
+  Tooltip: { content: "Tip", trigger: snippet, open: true },
   CommandPalette: {
     commands: [{ id: "a", label: "New task", run: () => {} }],
     open: true,

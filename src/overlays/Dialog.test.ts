@@ -101,7 +101,7 @@ describe("Dialog", () => {
     const onsubmit = vi.fn();
     const { user } = await openIt({ onsubmit });
     expect(
-      screen.getByRole("dialog").querySelector("form.content"),
+      screen.getByRole("dialog").querySelector("form.mica-dialog-content"),
     ).not.toBeNull();
     await user.click(screen.getByRole("textbox", { name: "Reason" }));
     await user.keyboard("dup{Enter}");

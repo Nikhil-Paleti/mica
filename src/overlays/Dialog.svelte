@@ -12,10 +12,14 @@
   import "../utils/visually-hidden.css";
   import { Dialog } from "bits-ui";
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import Button from "../inputs/Button.svelte";
   import ModalCore from "./ModalCore.svelte";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "title" | "onsubmit" | "onclose"
+  > {
     /** Open or closed. Bind it: the dialog sets it to false when it closes itself. */
     open?: boolean;
     /** Heading; also names the dialog for screen readers. */
@@ -77,6 +81,7 @@
     placement,
     glass = false,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const words = $derived(withLabels({ close: "Close" }, labels));
@@ -98,7 +103,7 @@
   }
 </script>
 
-<ModalCore bind:open {onclose} outside={alert ? "ignore" : "close"}>
+<ModalCore {...rest} bind:open {onclose} outside={alert ? "ignore" : "close"}>
   {#snippet surface({ props })}
     <div
       {...props}
@@ -109,20 +114,25 @@
     >
       <svelte:element
         this={onsubmit ? "form" : "div"}
-        class="content"
+        class="mica-dialog-content"
         onsubmit={onsubmit ? submit : undefined}
       >
-        <header class="head" class:mica-visually-hidden={headerless}>
-          <div class="heading">
+        <header
+          class="mica-dialog-head"
+          class:mica-visually-hidden={headerless}
+        >
+          <div class="mica-dialog-heading">
             <Dialog.Title>
               {#snippet child({ props })}
-                <h2 {...props} class="title">{title}</h2>
+                <h2 {...props} class="mica-dialog-title">{title}</h2>
               {/snippet}
             </Dialog.Title>
             {#if description}
               <Dialog.Description>
                 {#snippet child({ props })}
-                  <p {...props} class="description">{description}</p>
+                  <p {...props} class="mica-dialog-description">
+                    {description}
+                  </p>
                 {/snippet}
               </Dialog.Description>
             {/if}
@@ -149,10 +159,10 @@
           {/if}
         </header>
         {#if children}
-          <div class="body">{@render children()}</div>
+          <div class="mica-dialog-body">{@render children()}</div>
         {/if}
         {#if footer}
-          <footer class="foot">{@render footer()}</footer>
+          <footer class="mica-dialog-foot">{@render footer()}</footer>
         {/if}
       </svelte:element>
     </div>
@@ -160,111 +170,113 @@
 </ModalCore>
 
 <style>
-  .mica-dialog {
-    position: fixed;
-    inset: 0;
-    z-index: var(--mica-z-dialog);
-    width: calc(100vw - 2 * var(--mica-space-4));
-    height: fit-content;
-    max-width: var(--mica-dialog-md);
-    max-height: calc(100dvh - 2 * var(--mica-space-8));
-    margin: auto;
-    padding: 0;
-    overflow: hidden;
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-3xl);
-    background: var(--mica-raised);
-    box-shadow: var(--mica-shadow-popover);
-    color: var(--mica-text);
-    font: var(--mica-type-body);
-  }
-  .mica-dialog.sm {
-    max-width: var(--mica-dialog-sm);
-  }
-  .mica-dialog.lg {
-    max-width: var(--mica-dialog-lg);
-  }
-  .mica-dialog:focus {
-    outline: none;
-  }
-  .mica-dialog {
-    display: flex;
-  }
-  .mica-dialog[data-state="open"] {
-    animation: arrive var(--mica-duration-slow) var(--mica-ease-out);
-  }
-  .mica-dialog[data-state="closed"] {
-    animation: leave var(--mica-duration-base) var(--mica-ease-in);
-  }
-
-  .mica-dialog.top {
-    margin-top: min(14vh, 120px);
-  }
-  .mica-dialog.glass {
-    border-color: var(--mica-glass-line);
-    background: var(--mica-glass);
-    -webkit-backdrop-filter: var(--mica-glass-filter);
-    backdrop-filter: var(--mica-glass-filter);
-  }
-  .headerless .body {
-    padding: var(--mica-space-4) var(--mica-space-5);
-  }
-
-  .content {
-    display: flex;
-    margin: 0;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-    min-height: 0;
-  }
-  .head {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--mica-space-3);
-    padding: var(--mica-space-5) var(--mica-space-4) var(--mica-space-2)
-      var(--mica-space-5);
-  }
-  .heading {
-    flex: 1;
-    min-width: 0;
-    padding-top: 2px;
-  }
-  .title {
-    margin: 0;
-    font: var(--mica-type-h3);
-    letter-spacing: var(--mica-tracking-tight);
-    overflow-wrap: anywhere;
-  }
-  .description {
-    margin: var(--mica-space-1) 0 0;
-    font: var(--mica-type-small);
-    color: var(--mica-text-2);
-  }
-  .body {
-    flex: 1;
-    min-height: 0;
-    overflow: auto;
-    padding: var(--mica-space-3) var(--mica-space-5) var(--mica-space-5);
-  }
-  .foot {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: flex-end;
-    gap: var(--mica-space-2);
-    padding: var(--mica-space-2) var(--mica-space-5) var(--mica-space-5);
-  }
-
-  @keyframes arrive {
-    from {
-      opacity: 0;
-      transform: scale(var(--mica-enter-scale));
+  @layer mica {
+    .mica-dialog {
+      position: fixed;
+      inset: 0;
+      z-index: var(--mica-z-dialog);
+      width: calc(100vw - 2 * var(--mica-space-4));
+      height: fit-content;
+      max-width: var(--mica-dialog-md);
+      max-height: calc(100dvh - 2 * var(--mica-space-8));
+      margin: auto;
+      padding: 0;
+      overflow: hidden;
+      border: var(--mica-line-width) solid var(--mica-line);
+      border-radius: var(--mica-radius-3xl);
+      background: var(--mica-raised);
+      box-shadow: var(--mica-shadow-popover);
+      color: var(--mica-text);
+      font: var(--mica-type-body);
     }
-  }
-  @keyframes leave {
-    to {
-      opacity: 0;
-      transform: scale(var(--mica-enter-scale));
+    .mica-dialog.sm {
+      max-width: var(--mica-dialog-sm);
+    }
+    .mica-dialog.lg {
+      max-width: var(--mica-dialog-lg);
+    }
+    .mica-dialog:focus {
+      outline: none;
+    }
+    .mica-dialog {
+      display: flex;
+    }
+    .mica-dialog[data-state="open"] {
+      animation: arrive var(--mica-duration-slow) var(--mica-ease-out);
+    }
+    .mica-dialog[data-state="closed"] {
+      animation: leave var(--mica-duration-base) var(--mica-ease-in);
+    }
+
+    .mica-dialog.top {
+      margin-top: min(14vh, 120px);
+    }
+    .mica-dialog.glass {
+      border-color: var(--mica-glass-line);
+      background: var(--mica-glass);
+      -webkit-backdrop-filter: var(--mica-glass-filter);
+      backdrop-filter: var(--mica-glass-filter);
+    }
+    .headerless .mica-dialog-body {
+      padding: var(--mica-space-4) var(--mica-space-5);
+    }
+
+    .mica-dialog-content {
+      display: flex;
+      margin: 0;
+      flex: 1;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+    .mica-dialog-head {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--mica-space-3);
+      padding: var(--mica-space-5) var(--mica-space-4) var(--mica-space-2)
+        var(--mica-space-5);
+    }
+    .mica-dialog-heading {
+      flex: 1;
+      min-width: 0;
+      padding-top: 2px;
+    }
+    .mica-dialog-title {
+      margin: 0;
+      font: var(--mica-type-h3);
+      letter-spacing: var(--mica-tracking-tight);
+      overflow-wrap: anywhere;
+    }
+    .mica-dialog-description {
+      margin: var(--mica-space-1) 0 0;
+      font: var(--mica-type-small);
+      color: var(--mica-text-2);
+    }
+    .mica-dialog-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: var(--mica-space-3) var(--mica-space-5) var(--mica-space-5);
+    }
+    .mica-dialog-foot {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: var(--mica-space-2);
+      padding: var(--mica-space-2) var(--mica-space-5) var(--mica-space-5);
+    }
+
+    @keyframes arrive {
+      from {
+        opacity: 0;
+        transform: scale(var(--mica-enter-scale));
+      }
+    }
+    @keyframes leave {
+      to {
+        opacity: 0;
+        transform: scale(var(--mica-enter-scale));
+      }
     }
   }
 </style>
