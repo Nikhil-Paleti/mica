@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLAttributes } from "svelte/elements";
   import Button from "../inputs/Button.svelte";
   import { colorShades } from "../foundations/color";
   import { addMonths, fromISODate, monthGrid, toISODate } from "../utils/dates";
@@ -25,7 +26,10 @@
   } from "./day-grid.svelte";
   import { withLabels } from "../utils/locale";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "color" | "onselect"
+  > {
     /** What the calendar shows, for screen readers ("Reading"). */
     label: string;
     /**
@@ -74,6 +78,7 @@
     locale,
     labels,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const words = $derived(
@@ -146,12 +151,13 @@
 </script>
 
 <div
+  {...rest}
   class="mica-month-grid {className}"
   style:--done={shades?.fill}
   style:--on-done={shades?.on}
 >
-  <div class="head">
-    <span class="title" aria-live="polite">{title}</span>
+  <div class="mica-month-grid-head">
+    <span class="mica-month-grid-title" aria-live="polite">{title}</span>
     <Button variant="ghost" label={words.previousMonth} onclick={() => go(-1)}>
       {#snippet icon()}<Icon name="chevron-left" />{/snippet}
     </Button>
@@ -165,17 +171,19 @@
     </Button>
   </div>
   <div
-    class="cells"
+    class="mica-month-grid-cells"
     role="group"
     aria-label="{label}, {title}"
     bind:this={grid}
   >
     {#each weekdays as w, i (i)}
-      <abbr class="weekday" title={w.long} aria-hidden="true">{w.short}</abbr>
+      <abbr class="mica-month-grid-weekday" title={w.long} aria-hidden="true">
+        {w.short}
+      </abbr>
     {/each}
     {#each weeks.flat() as date (date)}
       {#if !inMonth(date)}
-        <span class="cell blank"></span>
+        <span class="mica-month-grid-cell blank"></span>
       {:else}
         {@const future = later(date)}
         {@const given = future ? undefined : day(date)}
@@ -185,7 +193,7 @@
         {#if onselect}
           <button
             type="button"
-            class="cell {cell?.kind ?? 'future'}"
+            class="mica-month-grid-cell {cell?.kind ?? 'future'}"
             class:today={date === today}
             style:--level={cell?.level}
             data-date={date}
@@ -203,7 +211,7 @@
           </button>
         {:else}
           <span
-            class="cell {cell?.kind ?? 'future'}"
+            class="mica-month-grid-cell {cell?.kind ?? 'future'}"
             class:today={date === today}
             style:--level={cell?.level}
             data-date={date}
@@ -220,104 +228,106 @@
 </div>
 
 <style>
-  .mica-month-grid {
-    display: flex;
-    flex-direction: column;
-    gap: var(--mica-space-2);
-    min-width: 0;
-  }
-  .head {
-    display: flex;
-    align-items: center;
-    gap: var(--mica-space-1);
-  }
-  .title {
-    flex: 1;
-    min-width: 0;
-    font: var(--mica-type-label);
-  }
-  .cells {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: var(--mica-space-1);
-    justify-items: center;
-  }
-  .weekday {
-    padding-bottom: 2px;
-    color: var(--mica-text-3);
-    font: var(--mica-weight-medium) var(--mica-font-size-xs) / 1
-      var(--mica-font-sans);
-    text-decoration: none;
-  }
-  .cell {
-    display: grid;
-    place-items: center;
-    width: min(40px, 100%);
-    aspect-ratio: 1;
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: var(--mica-gray-3);
-    color: var(--mica-text-2);
-    font: var(--mica-weight-medium) var(--mica-font-size-sm) / 1
-      var(--mica-font-sans);
-    font-variant-numeric: tabular-nums;
-  }
-  .cell.blank {
-    background: none;
-  }
-  button.cell {
-    cursor: pointer;
-    transition: background var(--mica-duration-fast) var(--mica-ease);
-  }
-  button.cell:hover:not(:disabled) {
-    outline: var(--mica-line-width) solid var(--mica-line-strong);
-    outline-offset: 1px;
-  }
-  button.cell:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: var(--mica-focus-offset);
-  }
-  /* A partial day deepens with its level: 30% at half. */
-  .cell.some {
-    background: color-mix(
-      in srgb,
-      var(--done, var(--mica-accent)) calc(15% + var(--level, 0.5) * 30%),
-      transparent
-    );
-    color: var(--mica-text);
-  }
-  .cell.done {
-    background: var(--done, var(--mica-accent));
-    color: var(--on-done, var(--mica-on-accent));
-    font-weight: var(--mica-weight-semibold);
-  }
-  .cell.skipped {
-    background: repeating-linear-gradient(
-      -45deg,
-      var(--mica-gray-6) 0 1px,
-      var(--mica-gray-3) 1px 5px
-    );
-  }
-  .cell.off {
-    background: none;
-    color: var(--mica-text-3);
-  }
-  /* A day inside the grid only greys its text, as a disabled list item
+  @layer mica {
+    .mica-month-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--mica-space-2);
+      min-width: 0;
+    }
+    .mica-month-grid-head {
+      display: flex;
+      align-items: center;
+      gap: var(--mica-space-1);
+    }
+    .mica-month-grid-title {
+      flex: 1;
+      min-width: 0;
+      font: var(--mica-type-label);
+    }
+    .mica-month-grid-cells {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: var(--mica-space-1);
+      justify-items: center;
+    }
+    .mica-month-grid-weekday {
+      padding-bottom: 2px;
+      color: var(--mica-text-3);
+      font: var(--mica-weight-medium) var(--mica-font-size-xs) / 1
+        var(--mica-font-sans);
+      text-decoration: none;
+    }
+    .mica-month-grid-cell {
+      display: grid;
+      place-items: center;
+      width: min(40px, 100%);
+      aspect-ratio: 1;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: var(--mica-gray-3);
+      color: var(--mica-text-2);
+      font: var(--mica-weight-medium) var(--mica-font-size-sm) / 1
+        var(--mica-font-sans);
+      font-variant-numeric: tabular-nums;
+    }
+    .mica-month-grid-cell.blank {
+      background: none;
+    }
+    button.mica-month-grid-cell {
+      cursor: pointer;
+      transition: background var(--mica-duration-fast) var(--mica-ease);
+    }
+    button.mica-month-grid-cell:hover:not(:disabled) {
+      outline: var(--mica-line-width) solid var(--mica-line-strong);
+      outline-offset: 1px;
+    }
+    button.mica-month-grid-cell:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: var(--mica-focus-offset);
+    }
+    /* A partial day deepens with its level: 30% at half. */
+    .mica-month-grid-cell.some {
+      background: color-mix(
+        in srgb,
+        var(--done, var(--mica-accent)) calc(15% + var(--level, 0.5) * 30%),
+        transparent
+      );
+      color: var(--mica-text);
+    }
+    .mica-month-grid-cell.done {
+      background: var(--done, var(--mica-accent));
+      color: var(--on-done, var(--mica-on-accent));
+      font-weight: var(--mica-weight-semibold);
+    }
+    .mica-month-grid-cell.skipped {
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--mica-gray-6) 0 1px,
+        var(--mica-gray-3) 1px 5px
+      );
+    }
+    .mica-month-grid-cell.off {
+      background: none;
+      color: var(--mica-text-3);
+    }
+    /* A day inside the grid only greys its text, as a disabled list item
      does, so later days look the same with or without onselect. */
-  .cell.future,
-  button.cell:disabled {
-    opacity: 1;
-    background: none;
-    color: var(--mica-text-disabled);
-    cursor: default;
-  }
-  .cell.today {
-    box-shadow: inset 0 0 0 2px var(--mica-text);
-  }
-  .cell.done.today {
-    box-shadow:
-      inset 0 0 0 2px var(--done, var(--mica-accent)),
-      inset 0 0 0 4px var(--mica-bg);
+    .mica-month-grid-cell.future,
+    button.mica-month-grid-cell:disabled {
+      opacity: 1;
+      background: none;
+      color: var(--mica-text-disabled);
+      cursor: default;
+    }
+    .mica-month-grid-cell.today {
+      box-shadow: inset 0 0 0 2px var(--mica-text);
+    }
+    .mica-month-grid-cell.done.today {
+      box-shadow:
+        inset 0 0 0 2px var(--done, var(--mica-accent)),
+        inset 0 0 0 4px var(--mica-bg);
+    }
   }
 </style>

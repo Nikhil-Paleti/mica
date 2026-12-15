@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from "svelte/elements";
   import { colorValue } from "../foundations/color";
   import { addDays, fromISODate, toISODate } from "../utils/dates";
   import {
@@ -15,7 +16,10 @@
   } from "./day-grid.svelte";
   import { withLabels } from "../utils/locale";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "color" | "onselect"
+  > {
     /** What the strip shows, for screen readers ("Reading, the last 12 weeks"). */
     label: string;
     /**
@@ -73,6 +77,7 @@
     locale,
     labels,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const words = $derived(withLabels(dayLabels, labels));
@@ -128,6 +133,7 @@
 </script>
 
 <div
+  {...rest}
   bind:this={strip}
   bind:clientWidth={width}
   class="mica-history-strip {className}"
@@ -143,11 +149,11 @@
 >
   {#if show === "months"}
     {#each months as month, index (index)}
-      <span class="month">{month}</span>
+      <span class="mica-history-strip-month">{month}</span>
     {/each}
   {:else}
     {#each rows as week, w (w)}
-      <div class="week">
+      <div class="mica-history-strip-week">
         {#each week as date, d (d)}
           {#if date}
             {@const given = day(date)}
@@ -161,7 +167,7 @@
             {#if onselect}
               <button
                 type="button"
-                class="cell {cell.kind}"
+                class="mica-history-strip-cell {cell.kind}"
                 class:today={date === today}
                 style:--level={cell.level}
                 data-date={date}
@@ -176,7 +182,7 @@
               ></button>
             {:else}
               <span
-                class="cell {cell.kind}"
+                class="mica-history-strip-cell {cell.kind}"
                 class:today={date === today}
                 style:--level={cell.level}
                 role="img"
@@ -185,7 +191,7 @@
               ></span>
             {/if}
           {:else}
-            <span class="cell blank"></span>
+            <span class="mica-history-strip-cell blank"></span>
           {/if}
         {/each}
       </div>
@@ -194,78 +200,80 @@
 </div>
 
 <style>
-  .mica-history-strip {
-    display: flex;
-    gap: var(--week-gap);
-    min-width: 0;
-    overflow: hidden;
-    padding: 3px 0;
-  }
-  /* Fitting weeks to the space: take all of it, in a flex row or a grid cell. */
-  .fill {
-    width: 100%;
-  }
-  .week {
-    display: flex;
-    flex: none;
-    gap: var(--gap);
-  }
-  .month {
-    flex: none;
-    width: var(--week);
-    overflow: visible;
-    color: var(--mica-text-3);
-    font: var(--mica-type-small);
-    white-space: nowrap;
-  }
-  .cell {
-    display: block;
-    flex: none;
-    width: var(--cell);
-    height: var(--cell);
-    padding: 0;
-    border: 0;
-    border-radius: 2px;
-    background: var(--mica-gray-4);
-  }
-  button.cell {
-    cursor: pointer;
-  }
-  button.cell:hover {
-    outline: var(--mica-line-width) solid var(--mica-gray-9);
-  }
-  button.cell:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: 1px;
-  }
-  .cell.blank {
-    background: none;
-  }
-  .cell.off {
-    background: none;
-    box-shadow: inset 0 0 0 var(--mica-line-width) var(--mica-line);
-  }
-  /* A partial day deepens with its level: 40% at half. */
-  .cell.some {
-    background: color-mix(
-      in srgb,
-      var(--done, var(--mica-accent)) calc(20% + var(--level, 0.5) * 40%),
-      transparent
-    );
-  }
-  .cell.done {
-    background: var(--done, var(--mica-accent));
-  }
-  .cell.skipped {
-    background: repeating-linear-gradient(
-      -45deg,
-      var(--mica-gray-6) 0 1px,
-      var(--mica-gray-3) 1px 3px
-    );
-  }
-  .cell.today {
-    box-shadow:
-      0 0 0 1px var(--mica-bg),
-      0 0 0 2px var(--mica-text);
+  @layer mica {
+    .mica-history-strip {
+      display: flex;
+      gap: var(--week-gap);
+      min-width: 0;
+      overflow: hidden;
+      padding: 3px 0;
+    }
+    /* Fitting weeks to the space: take all of it, in a flex row or a grid cell. */
+    .fill {
+      width: 100%;
+    }
+    .mica-history-strip-week {
+      display: flex;
+      flex: none;
+      gap: var(--gap);
+    }
+    .mica-history-strip-month {
+      flex: none;
+      width: var(--week);
+      overflow: visible;
+      color: var(--mica-text-3);
+      font: var(--mica-type-small);
+      white-space: nowrap;
+    }
+    .mica-history-strip-cell {
+      display: block;
+      flex: none;
+      width: var(--cell);
+      height: var(--cell);
+      padding: 0;
+      border: 0;
+      border-radius: 2px;
+      background: var(--mica-gray-4);
+    }
+    button.mica-history-strip-cell {
+      cursor: pointer;
+    }
+    button.mica-history-strip-cell:hover {
+      outline: var(--mica-line-width) solid var(--mica-gray-9);
+    }
+    button.mica-history-strip-cell:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: 1px;
+    }
+    .mica-history-strip-cell.blank {
+      background: none;
+    }
+    .mica-history-strip-cell.off {
+      background: none;
+      box-shadow: inset 0 0 0 var(--mica-line-width) var(--mica-line);
+    }
+    /* A partial day deepens with its level: 40% at half. */
+    .mica-history-strip-cell.some {
+      background: color-mix(
+        in srgb,
+        var(--done, var(--mica-accent)) calc(20% + var(--level, 0.5) * 40%),
+        transparent
+      );
+    }
+    .mica-history-strip-cell.done {
+      background: var(--done, var(--mica-accent));
+    }
+    .mica-history-strip-cell.skipped {
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--mica-gray-6) 0 1px,
+        var(--mica-gray-3) 1px 3px
+      );
+    }
+    .mica-history-strip-cell.today {
+      box-shadow:
+        0 0 0 1px var(--mica-bg),
+        0 0 0 2px var(--mica-text);
+    }
   }
 </style>

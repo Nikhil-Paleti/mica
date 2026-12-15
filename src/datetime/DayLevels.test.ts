@@ -87,7 +87,11 @@ describe("day levels", () => {
       },
     });
     // December 2026 starts on a Tuesday: six blanks before it from Wednesday.
-    const cells = [...container.querySelectorAll(".cells > .cell")];
+    const cells = [
+      ...container.querySelectorAll(
+        ".mica-month-grid-cells > .mica-month-grid-cell",
+      ),
+    ];
     expect(cells.findIndex((cell) => !cell.classList.contains("blank"))).toBe(
       6,
     );

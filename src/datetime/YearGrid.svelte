@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { HTMLAttributes } from "svelte/elements";
   import { colorValue } from "../foundations/color";
   import { addDays, fromISODate, toISODate } from "../utils/dates";
   import {
@@ -15,7 +16,10 @@
   } from "./day-grid.svelte";
   import { withLabels } from "../utils/locale";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "color" | "onselect"
+  > {
     /** What the grid shows, for screen readers ("Reading, the last year"). */
     label: string;
     /**
@@ -64,6 +68,7 @@
     locale,
     labels,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const words = $derived(withLabels(dayLabels, labels));
@@ -103,6 +108,7 @@
 </script>
 
 <div
+  {...rest}
   bind:this={grid}
   class="mica-year-grid {className}"
   role="group"
@@ -110,12 +116,12 @@
   style:--cell="{cell}px"
   style:--done={colorValue(color)}
 >
-  <div class="months" aria-hidden="true">
+  <div class="mica-year-grid-months" aria-hidden="true">
     {#each months as month, index (index)}<span>{month}</span>{/each}
   </div>
-  <div class="columns">
+  <div class="mica-year-grid-columns">
     {#each columns as column, w (w)}
-      <div class="column">
+      <div class="mica-year-grid-column">
         {#each column as date, d (d)}
           {#if date}
             {@const given = day(date)}
@@ -129,7 +135,7 @@
             {#if onselect}
               <button
                 type="button"
-                class="cell {cell.kind}"
+                class="mica-year-grid-cell {cell.kind}"
                 class:today={date === today}
                 style:--level={cell.level}
                 data-date={date}
@@ -144,7 +150,7 @@
               ></button>
             {:else}
               <span
-                class="cell {cell.kind}"
+                class="mica-year-grid-cell {cell.kind}"
                 class:today={date === today}
                 style:--level={cell.level}
                 role="img"
@@ -153,7 +159,7 @@
               ></span>
             {/if}
           {:else}
-            <span class="cell blank"></span>
+            <span class="mica-year-grid-cell blank"></span>
           {/if}
         {/each}
       </div>
@@ -162,73 +168,75 @@
 </div>
 
 <style>
-  .mica-year-grid {
-    display: flex;
-    flex-direction: column;
-    gap: var(--mica-space-1);
-    max-width: 100%;
-    overflow-x: auto;
-  }
-  .months,
-  .columns {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: var(--cell);
-    gap: 1px;
-  }
-  .months span {
-    overflow: visible;
-    color: var(--mica-text-3);
-    font-size: var(--mica-font-size-xs);
-    line-height: var(--mica-leading-none);
-    white-space: nowrap;
-  }
-  .column {
-    display: grid;
-    grid-template-rows: repeat(7, var(--cell));
-    gap: 1px;
-  }
-  .cell {
-    display: block;
-    width: var(--cell);
-    height: var(--cell);
-    padding: 0;
-    border: 0;
-    border-radius: 2px;
-    background: var(--mica-gray-4);
-  }
-  button.cell {
-    cursor: pointer;
-  }
-  button.cell:hover {
-    outline: var(--mica-line-width) solid var(--mica-gray-9);
-  }
-  .cell.blank {
-    background: none;
-  }
-  /* A partial day deepens with its level: 40% at half. */
-  .cell.some {
-    background: color-mix(
-      in srgb,
-      var(--done, var(--mica-accent)) calc(20% + var(--level, 0.5) * 40%),
-      transparent
-    );
-  }
-  .cell.off {
-    background: none;
-    box-shadow: inset 0 0 0 var(--mica-line-width) var(--mica-line);
-  }
-  .cell.done {
-    background: var(--done, var(--mica-accent));
-  }
-  .cell.skipped {
-    background: repeating-linear-gradient(
-      -45deg,
-      var(--mica-gray-6) 0 1px,
-      var(--mica-gray-3) 1px 3px
-    );
-  }
-  .cell.today {
-    box-shadow: 0 0 0 1px var(--mica-text);
+  @layer mica {
+    .mica-year-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--mica-space-1);
+      max-width: 100%;
+      overflow-x: auto;
+    }
+    .mica-year-grid-months,
+    .mica-year-grid-columns {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: var(--cell);
+      gap: 1px;
+    }
+    .mica-year-grid-months span {
+      overflow: visible;
+      color: var(--mica-text-3);
+      font-size: var(--mica-font-size-xs);
+      line-height: var(--mica-leading-none);
+      white-space: nowrap;
+    }
+    .mica-year-grid-column {
+      display: grid;
+      grid-template-rows: repeat(7, var(--cell));
+      gap: 1px;
+    }
+    .mica-year-grid-cell {
+      display: block;
+      width: var(--cell);
+      height: var(--cell);
+      padding: 0;
+      border: 0;
+      border-radius: 2px;
+      background: var(--mica-gray-4);
+    }
+    button.mica-year-grid-cell {
+      cursor: pointer;
+    }
+    button.mica-year-grid-cell:hover {
+      outline: var(--mica-line-width) solid var(--mica-gray-9);
+    }
+    .mica-year-grid-cell.blank {
+      background: none;
+    }
+    /* A partial day deepens with its level: 40% at half. */
+    .mica-year-grid-cell.some {
+      background: color-mix(
+        in srgb,
+        var(--done, var(--mica-accent)) calc(20% + var(--level, 0.5) * 40%),
+        transparent
+      );
+    }
+    .mica-year-grid-cell.off {
+      background: none;
+      box-shadow: inset 0 0 0 var(--mica-line-width) var(--mica-line);
+    }
+    .mica-year-grid-cell.done {
+      background: var(--done, var(--mica-accent));
+    }
+    .mica-year-grid-cell.skipped {
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--mica-gray-6) 0 1px,
+        var(--mica-gray-3) 1px 3px
+      );
+    }
+    .mica-year-grid-cell.today {
+      box-shadow: 0 0 0 1px var(--mica-text);
+    }
   }
 </style>

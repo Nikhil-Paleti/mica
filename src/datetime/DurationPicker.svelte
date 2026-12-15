@@ -143,7 +143,7 @@
   class="mica-duration-picker {className}"
 >
   {#snippet children()}
-    <div class="row">
+    <div class="mica-duration-picker-row">
       <ToggleGroup
         {items}
         label={words.presets}
@@ -173,22 +173,24 @@
             unreadable = false;
           }
         }}
-        class="typed"
+        class="mica-duration-picker-typed"
       />
     </div>
   {/snippet}
 </Field>
 
 <style>
-  .row {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--mica-space-2);
-  }
-  .row :global(.typed) {
-    flex: 1 1 8rem;
-    min-width: 8rem;
-    max-width: 12rem;
+  @layer mica {
+    .mica-duration-picker-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--mica-space-2);
+    }
+    .mica-duration-picker-row :global(.mica-duration-picker-typed) {
+      flex: 1 1 8rem;
+      min-width: 8rem;
+      max-width: 12rem;
+    }
   }
 </style>

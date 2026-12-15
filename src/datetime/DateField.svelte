@@ -21,12 +21,16 @@
   } from "@internationalized/date";
   import { Calendar, Popover } from "bits-ui";
   import { tick } from "svelte";
+  import type { HTMLButtonAttributes } from "svelte/elements";
   import Field from "../inputs/Field.svelte";
   import Icon from "../icons/Icon.svelte";
   import { keepKey, themeHere } from "../utils/floating";
   import { addDays, formatDate, fromISODate, toISODate } from "../utils/dates";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLButtonAttributes,
+    "class" | "children" | "value" | "placeholder" | "onchange"
+  > {
     /** "YYYY-MM-DD", or undefined for no date. Bindable. */
     value?: string;
     /** What the date is ("Due date"). Names the field; shown above with `showLabel`. */
@@ -97,6 +101,7 @@
     onchange,
     id,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   reportOpen(
@@ -161,7 +166,9 @@
   /** Focus starts on the chosen day, else today: the day Bits UI makes tabbable. */
   function focusDay(event: Event) {
     event.preventDefault();
-    layer?.querySelector<HTMLElement>(".day[tabindex='0']")?.focus();
+    layer
+      ?.querySelector<HTMLElement>(".mica-date-field-day[tabindex='0']")
+      ?.focus();
   }
 
   /** "December 2026", naming a month's grid. */
@@ -182,7 +189,7 @@
     if (
       (event.key === "PageUp" || event.key === "PageDown") &&
       event.target instanceof HTMLElement &&
-      event.target.matches(".day")
+      event.target.matches(".mica-date-field-day")
     ) {
       event.preventDefault();
       const step =
@@ -191,7 +198,9 @@
       const next = shown.toString();
       tick().then(() =>
         layer
-          ?.querySelector<HTMLElement>(`.day[data-value="${next}"]`)
+          ?.querySelector<HTMLElement>(
+            `.mica-date-field-day[data-value="${next}"]`,
+          )
           ?.focus(),
       );
     }
@@ -208,7 +217,7 @@
     {...props}
     id={triggerId}
     type="button"
-    class="trigger {size} {className}"
+    class="mica-date-field-trigger {size} {className}"
     class:mica-date-field={!labelShown}
     class:empty={!value}
     class:past
@@ -229,12 +238,14 @@
       <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
       <path d="M3.5 10h17M8 3v4M16 3v4" />
     </svg>
-    <span class="value">{value ? formatDate(value, locale) : placeholder}</span>
+    <span class="mica-date-field-value">
+      {value ? formatDate(value, locale) : placeholder}
+    </span>
   </button>
 {/snippet}
 
 <Popover.Root bind:open>
-  <Popover.Trigger {disabled}>
+  <Popover.Trigger {disabled} {...rest}>
     {#snippet child({ props })}
       {#if labelShown}
         <Field {label} id={triggerId} class="mica-date-field">
@@ -255,10 +266,10 @@
       onOpenAutoFocus={focusDay}
     >
       {#snippet child({ wrapperProps, props })}
-        <div {...wrapperProps} class="layer-wrap">
+        <div {...wrapperProps} class="mica-date-field-layer-wrap">
           <div
             {...props}
-            class="layer"
+            class="mica-date-field-layer"
             data-theme={theme}
             onkeydown={(event) => {
               (props.onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(
@@ -268,7 +279,7 @@
             }}
           >
             {#if shortcuts}
-              <div class="shortcuts">
+              <div class="mica-date-field-shortcuts">
                 <button type="button" onclick={() => set(today)}>
                   {words.today}
                 </button>
@@ -281,7 +292,7 @@
                 {#if value}
                   <button
                     type="button"
-                    class="clear"
+                    class="mica-date-field-clear"
                     onclick={() => set(undefined)}
                   >
                     {words.clear}
@@ -306,17 +317,19 @@
               {#snippet children({ months, weekdays })}
                 <Calendar.Header>
                   {#snippet child({ props })}
-                    <div {...props} class="month">
+                    <div {...props} class="mica-date-field-month">
                       <Calendar.Heading>
                         {#snippet child({ props, headingValue })}
-                          <span {...props} class="title">{headingValue}</span>
+                          <span {...props} class="mica-date-field-title">
+                            {headingValue}
+                          </span>
                         {/snippet}
                       </Calendar.Heading>
                       <Calendar.PrevButton>
                         {#snippet child({ props })}
                           <button
                             {...props}
-                            class="nav"
+                            class="mica-date-field-nav"
                             aria-label={words.previousMonth}
                           >
                             <Icon name="chevron-left" size="sm" />
@@ -327,7 +340,7 @@
                         {#snippet child({ props })}
                           <button
                             {...props}
-                            class="nav"
+                            class="mica-date-field-nav"
                             aria-label={words.nextMonth}
                           >
                             <Icon name="chevron-right" size="sm" />
@@ -342,17 +355,22 @@
                     {#snippet child({ props })}
                       <table
                         {...props}
-                        class="grid"
+                        class="mica-date-field-grid"
                         aria-label={monthName(month.value)}
                       >
                         <Calendar.GridHead>
                           <Calendar.GridRow>
                             {#snippet child({ props })}
-                              <tr {...props} class="row">
+                              <tr {...props} class="mica-date-field-row">
                                 {#each weekdays as day, index (index)}
                                   <Calendar.HeadCell>
                                     {#snippet child({ props })}
-                                      <th {...props} class="dow">{day}</th>
+                                      <th
+                                        {...props}
+                                        class="mica-date-field-dow"
+                                      >
+                                        {day}
+                                      </th>
                                     {/snippet}
                                   </Calendar.HeadCell>
                                 {/each}
@@ -364,17 +382,20 @@
                           {#each month.weeks as week, w (w)}
                             <Calendar.GridRow>
                               {#snippet child({ props })}
-                                <tr {...props} class="row">
+                                <tr {...props} class="mica-date-field-row">
                                   {#each week as date (date.toString())}
                                     <Calendar.Cell {date} month={month.value}>
                                       {#snippet child({ props })}
-                                        <td {...props} class="cell">
+                                        <td
+                                          {...props}
+                                          class="mica-date-field-cell"
+                                        >
                                           <Calendar.Day>
                                             {#snippet child({ props, day })}
                                               <button
                                                 {...props}
                                                 type="button"
-                                                class="day"
+                                                class="mica-date-field-day"
                                               >
                                                 {day}
                                               </button>
@@ -403,211 +424,213 @@
 </Popover.Root>
 
 <style>
-  .trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--mica-space-2);
-    height: var(--mica-control-md);
-    padding: 0 10px;
-    border: var(--mica-line-width) solid var(--mica-line-strong);
-    border-radius: var(--mica-radius-md);
-    background: var(--mica-surface);
-    color: var(--mica-text);
-    font: inherit;
-    font-size: var(--mica-font-size-md);
-    font-family: var(--mica-font-sans);
-    cursor: pointer;
-  }
-  .trigger svg {
-    flex: none;
-    color: var(--mica-text-3);
-  }
-  .sm {
-    height: var(--mica-control-sm);
-    padding: 0 var(--mica-space-2);
-    border-radius: var(--mica-radius-sm);
-    font-size: var(--mica-font-size-sm);
-  }
-  .lg {
-    height: var(--mica-control-lg);
-    padding: 0 var(--mica-space-3);
-    border-radius: var(--mica-radius-lg);
-    font-size: var(--mica-font-size-lg);
-  }
-  .trigger:hover:not(:disabled) {
-    border-color: var(--mica-gray-7);
-  }
-  .trigger[aria-expanded="true"] {
-    border-color: var(--mica-accent);
-    box-shadow: 0 0 0 3px var(--mica-accent-soft);
-  }
-  .trigger:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: var(--mica-focus-offset);
-  }
-  .trigger:disabled {
-    opacity: var(--mica-disabled-opacity);
-    cursor: not-allowed;
-  }
-  .empty .value {
-    color: var(--mica-text-3);
-  }
-  .past,
-  .past svg {
-    color: var(--mica-danger-text);
-  }
-  .value {
-    white-space: nowrap;
-  }
-
-  .layer-wrap {
-    z-index: var(--mica-z-popover) !important;
-  }
-  .layer {
-    width: 308px;
-    padding: var(--mica-space-3);
-    border: var(--mica-line-width) solid var(--mica-glass-line);
-    border-radius: var(--mica-radius-xl);
-    background: var(--mica-glass);
-    box-shadow: var(--mica-shadow-popover);
-    color: var(--mica-text);
-    font: var(--mica-type-small);
-    transform-origin: var(--bits-popover-content-transform-origin);
-    outline: none;
-  }
-  .layer[data-state="open"] {
-    animation: enter var(--mica-duration-base) var(--mica-ease);
-  }
-  .layer[data-state="closed"] {
-    animation: leave var(--mica-duration-fast) var(--mica-ease-in);
-  }
-  .shortcuts {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--mica-space-1);
-    padding-bottom: var(--mica-space-3);
-    margin-bottom: var(--mica-space-2);
-    border-bottom: var(--mica-line-width) solid var(--mica-line);
-  }
-  .shortcuts button {
-    height: 28px;
-    padding: 0 var(--mica-space-2);
-    border: 0;
-    border-radius: var(--mica-radius-sm);
-    background: var(--mica-muted);
-    color: var(--mica-text);
-    font: inherit;
-    font-weight: var(--mica-weight-medium);
-    cursor: pointer;
-  }
-  .shortcuts button:hover {
-    background: var(--mica-press);
-  }
-  .shortcuts .clear {
-    margin-left: auto;
-    background: none;
-    color: var(--mica-text-2);
-  }
-  .month {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-    height: 36px;
-    padding-left: 6px;
-  }
-  .title {
-    flex: 1;
-    font: var(--mica-type-label);
-  }
-  .nav {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--mica-radius-md);
-    background: none;
-    color: var(--mica-text-2);
-    cursor: pointer;
-  }
-  .nav:hover {
-    background: var(--mica-muted);
-    color: var(--mica-text);
-  }
-  .grid {
-    width: 100%;
-    border-collapse: collapse;
-    user-select: none;
-  }
-  .dow {
-    height: 32px;
-    padding: 0;
-    color: var(--mica-text-3);
-    font: var(--mica-type-caption);
-    font-weight: var(--mica-weight-medium);
-  }
-  .cell {
-    padding: 1px;
-    text-align: center;
-  }
-  .day {
-    position: relative;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    border: var(--mica-line-width) solid transparent;
-    border-radius: var(--mica-radius-md);
-    background: none;
-    color: var(--mica-text);
-    font: inherit;
-    font-weight: var(--mica-weight-medium);
-    font-variant-numeric: tabular-nums;
-    cursor: pointer;
-  }
-  .day:hover:not([data-disabled], [data-selected]) {
-    border-color: var(--mica-text);
-  }
-  .day[data-outside-month] {
-    color: var(--mica-text-3);
-  }
-  /* Today: a small dot under the number. */
-  .day[data-today]::after {
-    content: "";
-    position: absolute;
-    bottom: 5px;
-    left: 50%;
-    width: 4px;
-    height: 4px;
-    margin-left: -2px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-  .day[data-selected] {
-    background: var(--mica-accent);
-    color: var(--mica-on-accent);
-  }
-  .day:focus-visible,
-  .nav:focus-visible,
-  .shortcuts button:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: 0;
-  }
-  .day[data-disabled],
-  .day[data-unavailable] {
-    color: var(--mica-text-disabled);
-    cursor: not-allowed;
-  }
-  @keyframes enter {
-    from {
-      opacity: 0;
-      transform: scale(var(--mica-enter-scale));
+  @layer mica {
+    .mica-date-field-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--mica-space-2);
+      height: var(--mica-control-md);
+      padding: 0 10px;
+      border: var(--mica-line-width) solid var(--mica-line-strong);
+      border-radius: var(--mica-radius-md);
+      background: var(--mica-surface);
+      color: var(--mica-text);
+      font: inherit;
+      font-size: var(--mica-font-size-md);
+      font-family: var(--mica-font-sans);
+      cursor: pointer;
     }
-  }
-  @keyframes leave {
-    to {
-      opacity: 0;
-      transform: scale(var(--mica-enter-scale));
+    .mica-date-field-trigger svg {
+      flex: none;
+      color: var(--mica-text-3);
+    }
+    .sm {
+      height: var(--mica-control-sm);
+      padding: 0 var(--mica-space-2);
+      border-radius: var(--mica-radius-sm);
+      font-size: var(--mica-font-size-sm);
+    }
+    .lg {
+      height: var(--mica-control-lg);
+      padding: 0 var(--mica-space-3);
+      border-radius: var(--mica-radius-lg);
+      font-size: var(--mica-font-size-lg);
+    }
+    .mica-date-field-trigger:hover:not(:disabled) {
+      border-color: var(--mica-gray-7);
+    }
+    .mica-date-field-trigger[aria-expanded="true"] {
+      border-color: var(--mica-accent);
+      box-shadow: 0 0 0 3px var(--mica-accent-soft);
+    }
+    .mica-date-field-trigger:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: var(--mica-focus-offset);
+    }
+    .mica-date-field-trigger:disabled {
+      opacity: var(--mica-disabled-opacity);
+      cursor: not-allowed;
+    }
+    .empty .mica-date-field-value {
+      color: var(--mica-text-3);
+    }
+    .past,
+    .past svg {
+      color: var(--mica-danger-text);
+    }
+    .mica-date-field-value {
+      white-space: nowrap;
+    }
+
+    .mica-date-field-layer-wrap {
+      z-index: var(--mica-z-popover) !important;
+    }
+    .mica-date-field-layer {
+      width: 308px;
+      padding: var(--mica-space-3);
+      border: var(--mica-line-width) solid var(--mica-glass-line);
+      border-radius: var(--mica-radius-xl);
+      background: var(--mica-glass);
+      box-shadow: var(--mica-shadow-popover);
+      color: var(--mica-text);
+      font: var(--mica-type-small);
+      transform-origin: var(--bits-popover-content-transform-origin);
+      outline: none;
+    }
+    .mica-date-field-layer[data-state="open"] {
+      animation: enter var(--mica-duration-base) var(--mica-ease);
+    }
+    .mica-date-field-layer[data-state="closed"] {
+      animation: leave var(--mica-duration-fast) var(--mica-ease-in);
+    }
+    .mica-date-field-shortcuts {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--mica-space-1);
+      padding-bottom: var(--mica-space-3);
+      margin-bottom: var(--mica-space-2);
+      border-bottom: var(--mica-line-width) solid var(--mica-line);
+    }
+    .mica-date-field-shortcuts button {
+      height: 28px;
+      padding: 0 var(--mica-space-2);
+      border: 0;
+      border-radius: var(--mica-radius-sm);
+      background: var(--mica-muted);
+      color: var(--mica-text);
+      font: inherit;
+      font-weight: var(--mica-weight-medium);
+      cursor: pointer;
+    }
+    .mica-date-field-shortcuts button:hover {
+      background: var(--mica-press);
+    }
+    .mica-date-field-shortcuts .mica-date-field-clear {
+      margin-left: auto;
+      background: none;
+      color: var(--mica-text-2);
+    }
+    .mica-date-field-month {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      height: 36px;
+      padding-left: 6px;
+    }
+    .mica-date-field-title {
+      flex: 1;
+      font: var(--mica-type-label);
+    }
+    .mica-date-field-nav {
+      display: grid;
+      place-items: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--mica-radius-md);
+      background: none;
+      color: var(--mica-text-2);
+      cursor: pointer;
+    }
+    .mica-date-field-nav:hover {
+      background: var(--mica-muted);
+      color: var(--mica-text);
+    }
+    .mica-date-field-grid {
+      width: 100%;
+      border-collapse: collapse;
+      user-select: none;
+    }
+    .mica-date-field-dow {
+      height: 32px;
+      padding: 0;
+      color: var(--mica-text-3);
+      font: var(--mica-type-caption);
+      font-weight: var(--mica-weight-medium);
+    }
+    .mica-date-field-cell {
+      padding: 1px;
+      text-align: center;
+    }
+    .mica-date-field-day {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: var(--mica-line-width) solid transparent;
+      border-radius: var(--mica-radius-md);
+      background: none;
+      color: var(--mica-text);
+      font: inherit;
+      font-weight: var(--mica-weight-medium);
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+    }
+    .mica-date-field-day:hover:not([data-disabled], [data-selected]) {
+      border-color: var(--mica-text);
+    }
+    .mica-date-field-day[data-outside-month] {
+      color: var(--mica-text-3);
+    }
+    /* Today: a small dot under the number. */
+    .mica-date-field-day[data-today]::after {
+      content: "";
+      position: absolute;
+      bottom: 5px;
+      left: 50%;
+      width: 4px;
+      height: 4px;
+      margin-left: -2px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .mica-date-field-day[data-selected] {
+      background: var(--mica-accent);
+      color: var(--mica-on-accent);
+    }
+    .mica-date-field-day:focus-visible,
+    .mica-date-field-nav:focus-visible,
+    .mica-date-field-shortcuts button:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: 0;
+    }
+    .mica-date-field-day[data-disabled],
+    .mica-date-field-day[data-unavailable] {
+      color: var(--mica-text-disabled);
+      cursor: not-allowed;
+    }
+    @keyframes enter {
+      from {
+        opacity: 0;
+        transform: scale(var(--mica-enter-scale));
+      }
+    }
+    @keyframes leave {
+      to {
+        opacity: 0;
+        transform: scale(var(--mica-enter-scale));
+      }
     }
   }
 </style>

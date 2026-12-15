@@ -29,8 +29,6 @@ const todo = new Set<string>([
   "ColumnRow",
   "CommandPalette",
   "ConfirmDialog",
-  "DateField",
-  "DayStrip",
   "Dialog",
   "DragHandle",
   "DurationPicker",
@@ -39,7 +37,6 @@ const todo = new Set<string>([
   // Takes every attribute on its root but `id`, which names its control.
   "Field",
   "Highlight",
-  "HistoryStrip",
   "Icon",
   "IconChip",
   "Kbd",
@@ -47,7 +44,6 @@ const todo = new Set<string>([
   "ListGroup",
   "MediaThumbnail",
   "Menu",
-  "MonthGrid",
   "NavItem",
   "NavSection",
   "NewItemsPill",
@@ -59,7 +55,6 @@ const todo = new Set<string>([
   "ProgressBar",
   "ProgressCount",
   "ProgressRing",
-  "RelativeTime",
   "Sheet",
   "SidePanel",
   "Sidebar",
@@ -75,12 +70,10 @@ const todo = new Set<string>([
   "Switcher",
   "TabBar",
   "Tabs",
-  "TimeField",
   "TimerBar",
   "Toaster",
   "Tooltip",
   "WeekdayBars",
-  "YearGrid",
 ]);
 
 const kebab = (name: string) =>
