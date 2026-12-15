@@ -19,7 +19,7 @@
 
 <script lang="ts">
   import { colorValue } from "../foundations/color";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { formatNumber, withLabels } from "../utils/locale";
   import MeterTrack from "./MeterTrack.svelte";
 
@@ -47,7 +47,9 @@
      * => "1h spent, no estimate"; `over`: (over) => "10m over".
      */
     labels?: Partial<EstimateBarLabels>;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLSpanElement | null;
   };
 
   let {
@@ -60,6 +62,7 @@
     locale,
     labels,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -98,7 +101,8 @@
 
 <span
   {...rest}
-  class="mica-estimate-bar {className}"
+  bind:this={ref}
+  class={["mica-estimate-bar", className]}
   class:over={over > 0}
   role={estimate === undefined ? "img" : "meter"}
   aria-label={estimate === undefined ? `${label}: ${spoken}` : label}

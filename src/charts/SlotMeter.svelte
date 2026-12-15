@@ -1,6 +1,6 @@
 <script lang="ts">
   import { colorValue } from "../foundations/color";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { formatNumber } from "../utils/locale";
 
   type Props = Omit<
@@ -21,7 +21,9 @@
     format?: (value: number, max: number) => string;
     /** Language the default count's numbers are written in ("de"). */
     locale?: string;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLSpanElement | null;
   };
 
   let {
@@ -33,6 +35,7 @@
     format,
     locale,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -49,7 +52,8 @@
 
 <span
   {...rest}
-  class="mica-slot-meter {className}"
+  bind:this={ref}
+  class={["mica-slot-meter", className]}
   class:over
   role="meter"
   aria-label={label}
