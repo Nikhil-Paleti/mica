@@ -65,7 +65,32 @@
   </div>
 </Section>
 
+<Section
+  title="Switcher: in a header"
+  note="variant title: as wide as its text, in heading type, for an app header where the sidebar is hidden, as on a phone."
+>
+  <div class="header">
+    <Switcher
+      {items}
+      bind:value={workspace}
+      label="Switch workspace"
+      heading="Workspaces"
+      {actions}
+      variant="title"
+    />
+  </div>
+</Section>
+
 <style>
+  .header {
+    display: flex;
+    align-items: center;
+    height: var(--mica-header-height);
+    padding: 0 var(--mica-space-2);
+    border: var(--mica-line-width) solid var(--mica-line);
+    border-radius: var(--mica-radius-lg);
+    background: var(--mica-bg);
+  }
   .frame {
     display: flex;
     height: 320px;

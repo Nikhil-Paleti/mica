@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import SwitcherHarness from "./fixtures/SwitcherHarness.svelte";
+import Switcher from "./Switcher.svelte";
 import type { SwitcherAction } from "./Switcher.svelte";
 
 function setup(
@@ -126,5 +127,18 @@ describe("Switcher", () => {
     expect(screen.queryAllByRole("menuitemradio")).toHaveLength(0);
     await user.click(screen.getByRole("menuitem", { name: "New place" }));
     expect(add).toHaveBeenCalledOnce();
+  });
+
+  it("fills its width by default and fits its text as a title", () => {
+    const items = [{ value: "a", label: "Alpha" }];
+    const { container } = render(Switcher, {
+      props: { items, value: "a", label: "Switch" },
+    });
+    expect(container.querySelector(".mica-switcher")).toHaveClass("block");
+    render(Switcher, {
+      props: { items, value: "a", label: "Switch title", variant: "title" },
+    });
+    const title = screen.getByRole("button", { name: "Switch title: Alpha" });
+    expect(title).toHaveClass("title");
   });
 });
