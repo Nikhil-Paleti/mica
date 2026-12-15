@@ -15,6 +15,7 @@ Everything runs in Docker through one script, `./dev.sh`, so Docker is the only 
 ./dev.sh test           # vitest
 ./dev.sh build          # build the docs site
 ./dev.sh shots [id...]  # screenshot components, light, dark and at phone width, into shots/
+./dev.sh readme         # redraw the README's showcase pictures in .github/assets/
 ./dev.sh npm ...        # any npm command, such as ./dev.sh npm install some-package
 ./dev.sh shell          # a shell inside the image
 ./dev.sh help           # this list
@@ -29,6 +30,7 @@ Everything runs in Docker through one script, `./dev.sh`, so Docker is the only 
 
 - `src/<group>/`: components and helpers, in twelve groups (foundations, inputs, datetime, overlays, layout, navigation, lists, display, feedback, charts, icons, patterns) plus `utils`. Each group has an `index.ts`; `src/index.ts` re-exports every group.
 - `src/tokens.css`, `base.css`, `fonts.css`, `prose.css`: the CSS apps import.
+- `demo/showcase/`: the one app screen the README pictures show, made only of mica components. Redraw the pictures with `./dev.sh readme` after a change that shows there.
 - `demo/`: the docs site. One demo per component in `demo/gallery/*Demo.svelte`, listed in its group in `demo/gallery/registry.ts`. The props tables are read from each component's `Props` type and JSDoc.
 - `docs/`: the [guidelines](docs/guidelines.md), [interaction patterns](docs/patterns.md), [versioning](docs/versioning.md) and migration guides.
 
