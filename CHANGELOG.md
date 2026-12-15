@@ -2,8 +2,11 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
-## Unreleased
+## 0.15.0
 
+Pieces for apps where people make their own groups, such as spaces, workspaces or lists: a `Switcher` at the top of the sidebar to pick one, a `ConfirmDialog` for deletes that can't be undone, dialogs that submit on Enter, a `mono` text field for short keys, and patterns for forms and for creating, renaming and deleting groups. Nothing breaks. From this release on, releases tag themselves.
+
+- **Releases.** Merging a pull request that changes the version in `package.json` tags that commit and makes a GitHub release from its CHANGELOG section ([versioning](docs/versioning.md#how-releases-are-cut)). Every pull request runs `./dev.sh verify` on GitHub as the CI check.
 - IconChip has an `xs` size, 20px (`--mica-tile-xs`), for a tile in a menu or nav row.
 - Menu items take a `chip`: a small tile (IconChip `xs`) in front of the label, with an icon, a few letters or the label's first letter. New type `MenuChip`.
 - New `Switcher` in `mica/navigation`: the button at the top of a Sidebar that picks the workspace, account or team the app shows. It shows the current item's tile and name and opens a menu of every item as a radio, with a heading, separators and a muted `hint` such as a short key. Types `SwitcherItem` and `SwitcherSeparator`.

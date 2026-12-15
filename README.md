@@ -14,10 +14,10 @@ The look: quiet and dense, with neutral zinc grays, one monochrome accent, Geist
 mica installs straight from a GitHub tag; it is not on the npm registry.
 
 ```sh
-npm install github:Nikhil-Paleti/mica#v0.14.0
+npm install github:Nikhil-Paleti/mica#v0.15.0
 ```
 
-That adds `"mica": "github:Nikhil-Paleti/mica#v0.14.0"` to your `package.json`. Bits UI and mica's other dependencies come with it. You need Svelte 5 and a bundler that compiles `.svelte` files, such as Vite with `@sveltejs/vite-plugin-svelte`, or SvelteKit. mica ships its source, not a build, and uses only the TypeScript that Svelte strips on its own, so no extra setup is needed.
+That adds `"mica": "github:Nikhil-Paleti/mica#v0.15.0"` to your `package.json`. Bits UI and mica's other dependencies come with it. You need Svelte 5 and a bundler that compiles `.svelte` files, such as Vite with `@sveltejs/vite-plugin-svelte`, or SvelteKit. mica ships its source, not a build, and uses only the TypeScript that Svelte strips on its own, so no extra setup is needed.
 
 ## Set up the CSS
 
