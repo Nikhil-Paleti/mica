@@ -246,7 +246,11 @@
     place-items: center;
     min-height: 100vh;
     padding: var(--mica-space-8);
-    background: var(--mica-bg-subtle);
+  }
+  /* The README pictures keep only the window and its shadow, so it sits on
+     GitHub's own page color. */
+  :global(html, body) {
+    background: transparent;
   }
   .window {
     display: flex;

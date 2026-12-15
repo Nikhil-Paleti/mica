@@ -34,12 +34,13 @@ try {
     await page.locator(".mica-switcher").click();
     await page.getByRole("menu").waitFor();
     await page.waitForTimeout(300);
-    // The window and a margin of page around it.
+    // The window and a margin around it, on a transparent background.
     const box = await page.locator(".window").boundingBox();
     const margin = 32;
     await page.screenshot({
       path: `${out}/showcase-${theme}.png`,
       animations: "disabled",
+      omitBackground: true,
       clip: {
         x: box.x - margin,
         y: box.y - margin,
