@@ -44,6 +44,8 @@
      * cancels."
      */
     labels?: Partial<DragHandleLabels>;
+    /** The button element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLButtonElement | null;
   };
 
   let {
@@ -54,7 +56,8 @@
     onrelease,
     onrevert,
     labels,
-    class: className = "",
+    class: className,
+    ref = $bindable(null),
     onkeydown,
     onblur,
     "aria-describedby": describedby,
@@ -72,11 +75,10 @@
 
   const uid = $props.id();
   const board = keyboardDrag();
-  let button: HTMLButtonElement | undefined = $state();
   /** The Board card this handle sits in, by id. */
   let card: string | undefined = $state();
   $effect(() => {
-    card = button?.closest<HTMLElement>("[data-card]")?.dataset.card;
+    card = ref?.closest<HTMLElement>("[data-card]")?.dataset.card;
   });
 
   /** Picked up when there's no Board to keep the state. */
@@ -148,8 +150,8 @@
 <button
   type="button"
   {...rest}
-  bind:this={button}
-  class="mica-drag-handle {className}"
+  bind:this={ref}
+  class={["mica-drag-handle", className]}
   class:reveal
   class:grabbed
   data-drag-handle=""

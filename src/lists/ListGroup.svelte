@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Collapsible } from "bits-ui";
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { slide } from "svelte/transition";
   import { motionSafe } from "../utils/motion.svelte";
   import Icon from "../icons/Icon.svelte";
@@ -29,7 +29,9 @@
     sticky?: boolean;
     /** Language the count is written in ("de": 1.234). */
     locale?: string;
-    class?: string;
+    class?: ClassValue;
+    /** The group's element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLElement | null;
   };
 
   let {
@@ -42,7 +44,8 @@
     collapsed = $bindable(false),
     sticky = false,
     locale,
-    class: className = "",
+    class: className,
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -70,7 +73,8 @@
   {#snippet child({ props })}
     <section
       {...props}
-      class="mica-list-group {className}"
+      bind:this={ref}
+      class={["mica-list-group", className]}
       aria-labelledby={`${uid}-title ${rest["aria-labelledby"] ?? ""}`.trim()}
     >
       <header class="mica-list-group-head" class:sticky>
