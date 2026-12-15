@@ -151,13 +151,13 @@ describe("Menu", () => {
     const item = await screen.findByRole("menuitem", {
       name: /Research\s*−2h/,
     });
-    const hint = item.querySelector(".hint")!;
+    const hint = item.querySelector(".mica-menu-hint")!;
     expect(hint).toHaveTextContent("−2h");
-    expect(hint.nextElementSibling).toHaveClass("shortcut");
+    expect(hint.nextElementSibling).toHaveClass("mica-menu-shortcut");
     expect(
       screen
         .getByRole("menuitem", { name: "Documentation" })
-        .querySelector(".hint"),
+        .querySelector(".mica-menu-hint"),
     ).toBeNull();
   });
 
@@ -180,7 +180,7 @@ describe("Menu", () => {
     expect(tile).toHaveClass("xs");
     expect(tile).toHaveAttribute("aria-hidden", "true");
     expect(tile).toHaveTextContent("H");
-    expect(tile.nextElementSibling).toHaveClass("label");
+    expect(tile.nextElementSibling).toHaveClass("mica-menu-label");
     const shared = screen.getByRole("menuitem", { name: "Shared" });
     expect(
       shared.querySelector(".mica-icon-chip [data-icon='user']"),
@@ -229,7 +229,9 @@ describe("Menu", () => {
       screen.getByRole("menuitemradio", { name: "By due date" }),
     ).toHaveAttribute("aria-checked", "true");
     expect(
-      screen.getByRole("menuitem", { name: "Plain" }).querySelector(".check"),
+      screen
+        .getByRole("menuitem", { name: "Plain" })
+        .querySelector(".mica-menu-check"),
     ).toBeTruthy();
     await user.click(
       screen.getByRole("menuitemcheckbox", { name: "Show canceled" }),

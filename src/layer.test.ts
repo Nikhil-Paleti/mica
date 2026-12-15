@@ -114,8 +114,6 @@ const todo = new Set<string>([
   "navigation/Switcher.svelte",
   "navigation/TabBar.svelte",
   "navigation/Tabs.svelte",
-  "overlays/CommandPalette.svelte",
-  "overlays/Menu.svelte",
   "patterns/ParentLine.svelte",
   "patterns/PriorityIcon.svelte",
   "patterns/StatusIcon.svelte",

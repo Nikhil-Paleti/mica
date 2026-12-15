@@ -34,16 +34,15 @@ describe("Switcher", () => {
     const menu = await screen.findByRole("menu", { name: "Switch place" });
     expect(menu).toHaveTextContent("Places");
     const radios = screen.getAllByRole("menuitemradio");
-    expect(radios.map((r) => r.querySelector(".label")?.textContent)).toEqual([
-      "Everything",
-      "Home",
-      "Studio",
-      "Old place",
-    ]);
+    expect(
+      radios.map((r) => r.querySelector(".mica-menu-label")?.textContent),
+    ).toEqual(["Everything", "Home", "Studio", "Old place"]);
     expect(radios[1]).toHaveAttribute("aria-checked", "true");
     expect(radios[0]).toHaveAttribute("aria-checked", "false");
     expect(radios[0]!.querySelector("[data-icon='layers']")).not.toBeNull();
-    expect(radios[2]!.querySelector(".hint")).toHaveTextContent("STU");
+    expect(radios[2]!.querySelector(".mica-menu-hint")).toHaveTextContent(
+      "STU",
+    );
     expect(radios[3]).toHaveAttribute("data-disabled");
     expect(screen.getByRole("separator")).toBeInTheDocument();
   });

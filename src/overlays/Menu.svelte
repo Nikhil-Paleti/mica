@@ -71,13 +71,17 @@
   import { reportOpen } from "../utils/open.svelte";
   import { ContextMenu, DropdownMenu } from "bits-ui";
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import { keepKey, themeHere } from "../utils/floating";
   import Kbd from "../display/Kbd.svelte";
   import Icon from "../icons/Icon.svelte";
   import IconChip from "../icons/IconChip.svelte";
   import { withLabels } from "../utils/locale";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children"
+  > {
     items: MenuItem[];
     /** Name of the menu, for screen readers ("Issue actions"). */
     label: string;
@@ -109,6 +113,7 @@
      * "then".
      */
     labels?: Partial<MenuLabels>;
+    class?: string;
   }
 
   let {
@@ -120,6 +125,8 @@
     opensOn = "click",
     trigger,
     labels,
+    class: className = "",
+    ...rest
   }: Props = $props();
 
   const words = $derived(
@@ -287,7 +294,7 @@
 {#snippet body(item: MenuAction, checked: boolean, radio: boolean)}
   {@const keys = caps(item)}
   {#if checkable}
-    <span class="check" aria-hidden="true">
+    <span class="mica-menu-check" aria-hidden="true">
       {#if checked && radio}
         <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" /></svg>
       {:else if checked}
@@ -300,9 +307,9 @@
       {item.chip.text ?? item.label.trim().charAt(0).toUpperCase()}
     </IconChip>
   {/if}
-  <span class="label">{item.label}</span>
-  {#if item.hint}<span class="hint">{item.hint}</span>{/if}
-  {#if keys}<span class="shortcut" aria-hidden="true">
+  <span class="mica-menu-label">{item.label}</span>
+  {#if item.hint}<span class="mica-menu-hint">{item.hint}</span>{/if}
+  {#if keys}<span class="mica-menu-shortcut" aria-hidden="true">
       <Kbd {keys} labels={{ then: words.then }} />
     </span>{/if}
 {/snippet}
@@ -322,7 +329,7 @@
           {#snippet child({ props })}
             <div
               {...props}
-              class="item"
+              class="mica-menu-item"
               class:danger={item.danger}
               aria-keyshortcuts={keyshortcuts(caps(item))}
               {...sequence(caps(item))}
@@ -344,7 +351,7 @@
       {#snippet child({ props })}
         <div
           {...props}
-          class="item"
+          class="mica-menu-item"
           class:danger={item.danger}
           aria-keyshortcuts={keyshortcuts(caps(item))}
           {...sequence(caps(item))}
@@ -363,7 +370,7 @@
       {#snippet child({ props })}
         <div
           {...props}
-          class="item"
+          class="mica-menu-item"
           class:danger={item.danger}
           aria-keyshortcuts={keyshortcuts(caps(item))}
           {...sequence(caps(item))}
@@ -381,6 +388,7 @@
   </Kind.Trigger>
   <Kind.Portal>
     <Kind.Content
+      {...rest as DropdownMenu.ContentProps}
       bind:ref={content}
       {onOpenAutoFocus}
       align={context ? "start" : align}
@@ -389,10 +397,10 @@
       aria-label={label}
     >
       {#snippet child({ wrapperProps, props })}
-        <div {...wrapperProps} class="layer">
+        <div {...wrapperProps} class="mica-menu-layer">
           <div
             {...props}
-            class="mica-menu"
+            class="mica-menu {className}"
             data-theme={theme}
             onkeydown={(event) => {
               (props.onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(
@@ -405,14 +413,16 @@
               {#if section.kind === "separator"}
                 <DropdownMenu.Separator>
                   {#snippet child({ props })}
-                    <div {...props} class="separator"></div>
+                    <div {...props} class="mica-menu-separator"></div>
                   {/snippet}
                 </DropdownMenu.Separator>
               {:else if section.heading}
                 <DropdownMenu.Group>
                   <DropdownMenu.GroupHeading>
                     {#snippet child({ props })}
-                      <div {...props} class="heading">{section.heading}</div>
+                      <div {...props} class="mica-menu-heading">
+                        {section.heading}
+                      </div>
                     {/snippet}
                   </DropdownMenu.GroupHeading>
                   {#each section.blocks as block, i (i)}
@@ -433,131 +443,133 @@
 </Kind.Root>
 
 <style>
-  .layer {
-    z-index: var(--mica-z-popover) !important;
-  }
-  .mica-menu {
-    display: flex;
-    flex-direction: column;
-    min-width: var(--mica-menu-min-width);
-    max-width: min(var(--mica-popover-md), calc(100vw - var(--mica-space-4)));
-    max-height: min(
-      var(--mica-menu-max-height),
-      var(
-        --bits-dropdown-menu-content-available-height,
-        var(
-          --bits-context-menu-content-available-height,
-          var(--mica-menu-max-height)
-        )
-      )
-    );
-    overflow-y: auto;
-    padding: 6px var(--mica-space-1);
-    border: var(--mica-line-width) solid var(--mica-glass-line);
-    border-radius: var(--mica-radius-xl);
-    background: var(--mica-glass);
-    -webkit-backdrop-filter: var(--mica-glass-filter);
-    backdrop-filter: var(--mica-glass-filter);
-    box-shadow: var(--mica-shadow-popover);
-    color: var(--mica-text);
-    font: var(--mica-type-body);
-    transform-origin: var(
-      --bits-dropdown-menu-content-transform-origin,
-      var(--bits-context-menu-content-transform-origin)
-    );
-    outline: none;
-  }
-  .mica-menu[data-state="open"] {
-    animation: enter var(--mica-duration-base) var(--mica-ease);
-  }
-  .mica-menu[data-state="closed"] {
-    animation: leave var(--mica-duration-fast) var(--mica-ease-in);
-  }
-  .item {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: var(--mica-space-2);
-    height: var(--mica-row);
-    padding: 0 6px 0 var(--mica-space-3);
-    border-radius: var(--mica-radius-xs);
-    font-weight: var(--mica-weight-medium);
-    white-space: nowrap;
-    cursor: default;
-    outline: none;
-    user-select: none;
-  }
-  .item[data-highlighted] {
-    background: var(--mica-muted);
-  }
-  .item.danger {
-    color: var(--mica-danger-text);
-  }
-  .item[data-disabled] {
-    color: var(--mica-text-disabled);
-  }
-  .label {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .hint {
-    flex: none;
-    margin-left: var(--mica-space-3);
-    color: var(--mica-text-3);
-    font: var(--mica-type-small);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .hint + .shortcut {
-    margin-left: var(--mica-space-2);
-  }
-  .shortcut {
-    display: inline-flex;
-    flex: none;
-    margin-left: var(--mica-space-3);
-  }
-  .check {
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    width: var(--mica-icon-md);
-    height: var(--mica-icon-md);
-    color: var(--mica-text);
-  }
-  .check svg {
-    width: 100%;
-    height: 100%;
-  }
-  .check circle {
-    fill: currentColor;
-  }
-  .heading {
-    flex: none;
-    padding: var(--mica-space-2) var(--mica-space-3) var(--mica-space-1);
-    color: var(--mica-text-3);
-    font: var(--mica-type-small);
-    font-weight: var(--mica-weight-medium);
-    user-select: none;
-  }
-  .separator {
-    flex: none;
-    height: 1px;
-    margin: var(--mica-space-1) calc(-1 * var(--mica-space-1));
-    background: var(--mica-line);
-  }
-
-  @keyframes enter {
-    from {
-      opacity: 0;
-      transform: scale(var(--mica-enter-scale));
+  @layer mica {
+    .mica-menu-layer {
+      z-index: var(--mica-z-popover) !important;
     }
-  }
-  @keyframes leave {
-    to {
-      opacity: 0;
-      transform: scale(var(--mica-enter-scale));
+    .mica-menu {
+      display: flex;
+      flex-direction: column;
+      min-width: var(--mica-menu-min-width);
+      max-width: min(var(--mica-popover-md), calc(100vw - var(--mica-space-4)));
+      max-height: min(
+        var(--mica-menu-max-height),
+        var(
+          --bits-dropdown-menu-content-available-height,
+          var(
+            --bits-context-menu-content-available-height,
+            var(--mica-menu-max-height)
+          )
+        )
+      );
+      overflow-y: auto;
+      padding: 6px var(--mica-space-1);
+      border: var(--mica-line-width) solid var(--mica-glass-line);
+      border-radius: var(--mica-radius-xl);
+      background: var(--mica-glass);
+      -webkit-backdrop-filter: var(--mica-glass-filter);
+      backdrop-filter: var(--mica-glass-filter);
+      box-shadow: var(--mica-shadow-popover);
+      color: var(--mica-text);
+      font: var(--mica-type-body);
+      transform-origin: var(
+        --bits-dropdown-menu-content-transform-origin,
+        var(--bits-context-menu-content-transform-origin)
+      );
+      outline: none;
+    }
+    .mica-menu[data-state="open"] {
+      animation: enter var(--mica-duration-base) var(--mica-ease);
+    }
+    .mica-menu[data-state="closed"] {
+      animation: leave var(--mica-duration-fast) var(--mica-ease-in);
+    }
+    .mica-menu-item {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: var(--mica-space-2);
+      height: var(--mica-row);
+      padding: 0 6px 0 var(--mica-space-3);
+      border-radius: var(--mica-radius-xs);
+      font-weight: var(--mica-weight-medium);
+      white-space: nowrap;
+      cursor: default;
+      outline: none;
+      user-select: none;
+    }
+    .mica-menu-item[data-highlighted] {
+      background: var(--mica-muted);
+    }
+    .mica-menu-item.danger {
+      color: var(--mica-danger-text);
+    }
+    .mica-menu-item[data-disabled] {
+      color: var(--mica-text-disabled);
+    }
+    .mica-menu-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mica-menu-hint {
+      flex: none;
+      margin-left: var(--mica-space-3);
+      color: var(--mica-text-3);
+      font: var(--mica-type-small);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .mica-menu-hint + .mica-menu-shortcut {
+      margin-left: var(--mica-space-2);
+    }
+    .mica-menu-shortcut {
+      display: inline-flex;
+      flex: none;
+      margin-left: var(--mica-space-3);
+    }
+    .mica-menu-check {
+      display: inline-grid;
+      flex: none;
+      place-items: center;
+      width: var(--mica-icon-md);
+      height: var(--mica-icon-md);
+      color: var(--mica-text);
+    }
+    .mica-menu-check svg {
+      width: 100%;
+      height: 100%;
+    }
+    .mica-menu-check circle {
+      fill: currentColor;
+    }
+    .mica-menu-heading {
+      flex: none;
+      padding: var(--mica-space-2) var(--mica-space-3) var(--mica-space-1);
+      color: var(--mica-text-3);
+      font: var(--mica-type-small);
+      font-weight: var(--mica-weight-medium);
+      user-select: none;
+    }
+    .mica-menu-separator {
+      flex: none;
+      height: 1px;
+      margin: var(--mica-space-1) calc(-1 * var(--mica-space-1));
+      background: var(--mica-line);
+    }
+
+    @keyframes enter {
+      from {
+        opacity: 0;
+        transform: scale(var(--mica-enter-scale));
+      }
+    }
+    @keyframes leave {
+      to {
+        opacity: 0;
+        transform: scale(var(--mica-enter-scale));
+      }
     }
   }
 </style>

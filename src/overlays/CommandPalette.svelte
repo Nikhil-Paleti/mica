@@ -52,13 +52,17 @@
 <script lang="ts">
   import { Command as Cmd } from "bits-ui";
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import Dialog from "./Dialog.svelte";
   import Highlight from "../display/Highlight.svelte";
   import Kbd from "../display/Kbd.svelte";
   import { rank, type Match } from "../utils/match";
   import { withLabels } from "../utils/locale";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "title" | "onsubmit" | "onclose"
+  > {
     /** Bindable. The app opens it on Cmd+K. */
     open?: boolean;
     commands: Command[];
@@ -84,6 +88,7 @@
     hints?: boolean;
     /** Your own row under the list, given the highlighted command. Replaces `hints`. */
     footer?: Snippet<[Command | undefined]>;
+    class?: string;
   }
 
   let {
@@ -99,6 +104,8 @@
     highlighted = $bindable(),
     hints = false,
     footer,
+    class: className = "",
+    ...rest
   }: Props = $props();
 
   const words = $derived(
@@ -203,11 +210,18 @@
   }
 </script>
 
-<Dialog bind:open title={label} headerless glass class="mica-command-palette">
+<Dialog
+  {...rest}
+  bind:open
+  title={label}
+  headerless
+  glass
+  class="mica-command-palette {className}"
+>
   <Cmd.Root shouldFilter={false} loop bind:value={current} {label}>
     {#snippet child({ props })}
-      <div {...props} class="palette">
-        <div class="search">
+      <div {...props} class="mica-command-palette-palette">
+        <div class="mica-command-palette-search">
           <svg
             width="16"
             height="16"
@@ -248,18 +262,21 @@
         </div>
         <Cmd.List aria-label={label}>
           {#snippet child({ props })}
-            <div {...props} class="list">
+            <div {...props} class="mica-command-palette-list">
               <Cmd.Viewport>
                 {#snippet child({ props })}
-                  <div {...props} class="viewport">
+                  <div {...props} class="mica-command-palette-viewport">
                     {#each sections as section (section.group)}
                       <Cmd.Group value={section.group || "-"}>
                         {#snippet child({ props })}
-                          <div {...props} class="group">
+                          <div {...props} class="mica-command-palette-group">
                             {#if section.group}
                               <Cmd.GroupHeading>
                                 {#snippet child({ props })}
-                                  <div {...props} class="caption">
+                                  <div
+                                    {...props}
+                                    class="mica-command-palette-caption"
+                                  >
                                     {section.group}
                                   </div>
                                 {/snippet}
@@ -274,15 +291,19 @@
                                   {#snippet child({ props })}
                                     <div
                                       {...props}
-                                      class="option"
+                                      class="mica-command-palette-option"
                                       onpointerdown={(event) =>
                                         (pressed = event)}
                                     >
-                                      {#if icon}<span class="icon">
+                                      {#if icon}<span
+                                          class="mica-command-palette-icon"
+                                        >
                                           {@render icon(row.command)}
                                         </span>{/if}
-                                      <span class="label">
-                                        <span class="title">
+                                      <span class="mica-command-palette-label">
+                                        <span
+                                          class="mica-command-palette-title"
+                                        >
                                           <Highlight
                                             text={row.command.label}
                                             ranges={row.match.ranges.filter(
@@ -292,13 +313,17 @@
                                           />
                                         </span>
                                         {#if row.command.detail}
-                                          <span class="detail">
+                                          <span
+                                            class="mica-command-palette-detail"
+                                          >
                                             {row.command.detail}
                                           </span>
                                         {/if}
                                       </span>
                                       {#if row.command.hint}
-                                        <span class="row-hint">
+                                        <span
+                                          class="mica-command-palette-row-hint"
+                                        >
                                           {row.command.hint}
                                         </span>
                                       {/if}
@@ -314,7 +339,9 @@
                         {/snippet}
                       </Cmd.Group>
                     {:else}
-                      <div class="empty">{words.empty}</div>
+                      <div class="mica-command-palette-empty">
+                        {words.empty}
+                      </div>
                     {/each}
                   </div>
                 {/snippet}
@@ -323,20 +350,24 @@
           {/snippet}
         </Cmd.List>
         {#if footer}
-          <div class="footer">{@render footer(highlighted)}</div>
+          <div class="mica-command-palette-footer">
+            {@render footer(highlighted)}
+          </div>
         {:else if hints}
-          <div class="footer hints" aria-hidden="true">
+          <div class="mica-command-palette-footer hints" aria-hidden="true">
             {#if highlighted}
-              <span class="hint">
+              <span class="mica-command-palette-hint">
                 <Kbd keys="↵" />{highlighted.enterLabel ?? words.run}
               </span>
               {#each highlighted.actions ?? [] as action (action.modifier)}
-                <span class="hint">
+                <span class="mica-command-palette-hint">
                   <Kbd keys={[symbols[action.modifier], "↵"]} />{action.label}
                 </span>
               {/each}
             {/if}
-            <span class="hint end"><Kbd keys="esc" />{words.close}</span>
+            <span class="mica-command-palette-hint end">
+              <Kbd keys="esc" />{words.close}
+            </span>
           </div>
         {/if}
       </div>
@@ -345,138 +376,140 @@
 </Dialog>
 
 <style>
-  :global(.mica-dialog.mica-command-palette) {
-    max-width: 600px;
-  }
-  :global(.mica-dialog.mica-command-palette .mica-dialog-body) {
-    padding: 0;
-  }
-  .palette {
-    display: flex;
-    flex-direction: column;
-    max-height: min(480px, 70dvh);
-  }
-  .search {
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: 10px;
-    height: var(--mica-control-lg);
-    padding: 0 var(--mica-space-4);
-    border-bottom: var(--mica-line-width) solid var(--mica-glass-line);
-    color: var(--mica-text-3);
-  }
-  input {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--mica-text);
-    font: var(--mica-type-body);
-    outline: none;
-  }
-  input::placeholder {
-    color: var(--mica-text-3);
-  }
-  .list {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
-  }
-  .viewport {
-    flex: 1;
-    min-height: 0;
-    padding: var(--mica-space-1);
-    overflow-y: auto;
-  }
-  .caption {
-    padding: var(--mica-space-3) var(--mica-space-3) var(--mica-space-2);
-    color: var(--mica-text-3);
-    font: var(--mica-type-caption);
-    font-weight: var(--mica-weight-medium);
-  }
-  .group:first-child .caption {
-    padding-top: var(--mica-space-2);
-  }
-  .option {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    height: var(--mica-row);
-    padding: 0 var(--mica-space-3);
-    border-radius: var(--mica-radius-xs);
-    cursor: default;
-    outline: none;
-  }
-  .option[data-selected] {
-    background: var(--mica-muted);
-  }
-  .icon {
-    display: inline-flex;
-    flex: none;
-    width: var(--mica-icon-md);
-    height: var(--mica-icon-md);
-    color: var(--mica-text-2);
-  }
-  .icon :global(svg) {
-    width: 100%;
-    height: 100%;
-  }
-  .label {
-    display: flex;
-    flex: 1;
-    gap: var(--mica-space-2);
-    min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-  }
-  .title {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .detail {
-    overflow: hidden;
-    color: var(--mica-text-3);
-    text-overflow: ellipsis;
-  }
-  .row-hint {
-    flex: none;
-    color: var(--mica-text-3);
-    font: var(--mica-type-small);
-    white-space: nowrap;
-  }
-  .footer {
-    display: flex;
-    flex: none;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--mica-space-1) var(--mica-space-4);
-    min-height: 36px;
-    padding: 6px var(--mica-space-4);
-    border-top: var(--mica-line-width) solid var(--mica-glass-line);
-    color: var(--mica-text-3);
-    font: var(--mica-type-small);
-  }
-  .hint {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .hint.end {
-    margin-left: auto;
-  }
-  .empty {
-    padding: var(--mica-space-8) var(--mica-space-4);
-    color: var(--mica-text-3);
-    text-align: center;
-  }
-  /* iOS zooms the page into fields with text under 16px. */
-  @media (pointer: coarse) {
+  @layer mica {
+    :global(.mica-dialog.mica-command-palette) {
+      max-width: 600px;
+    }
+    :global(.mica-dialog.mica-command-palette .mica-dialog-body) {
+      padding: 0;
+    }
+    .mica-command-palette-palette {
+      display: flex;
+      flex-direction: column;
+      max-height: min(480px, 70dvh);
+    }
+    .mica-command-palette-search {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: 10px;
+      height: var(--mica-control-lg);
+      padding: 0 var(--mica-space-4);
+      border-bottom: var(--mica-line-width) solid var(--mica-glass-line);
+      color: var(--mica-text-3);
+    }
     input {
-      font-size: max(var(--mica-font-size-touch), 1em);
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--mica-text);
+      font: var(--mica-type-body);
+      outline: none;
+    }
+    input::placeholder {
+      color: var(--mica-text-3);
+    }
+    .mica-command-palette-list {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .mica-command-palette-viewport {
+      flex: 1;
+      min-height: 0;
+      padding: var(--mica-space-1);
+      overflow-y: auto;
+    }
+    .mica-command-palette-caption {
+      padding: var(--mica-space-3) var(--mica-space-3) var(--mica-space-2);
+      color: var(--mica-text-3);
+      font: var(--mica-type-caption);
+      font-weight: var(--mica-weight-medium);
+    }
+    .mica-command-palette-group:first-child .mica-command-palette-caption {
+      padding-top: var(--mica-space-2);
+    }
+    .mica-command-palette-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: var(--mica-row);
+      padding: 0 var(--mica-space-3);
+      border-radius: var(--mica-radius-xs);
+      cursor: default;
+      outline: none;
+    }
+    .mica-command-palette-option[data-selected] {
+      background: var(--mica-muted);
+    }
+    .mica-command-palette-icon {
+      display: inline-flex;
+      flex: none;
+      width: var(--mica-icon-md);
+      height: var(--mica-icon-md);
+      color: var(--mica-text-2);
+    }
+    .mica-command-palette-icon :global(svg) {
+      width: 100%;
+      height: 100%;
+    }
+    .mica-command-palette-label {
+      display: flex;
+      flex: 1;
+      gap: var(--mica-space-2);
+      min-width: 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .mica-command-palette-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mica-command-palette-detail {
+      overflow: hidden;
+      color: var(--mica-text-3);
+      text-overflow: ellipsis;
+    }
+    .mica-command-palette-row-hint {
+      flex: none;
+      color: var(--mica-text-3);
+      font: var(--mica-type-small);
+      white-space: nowrap;
+    }
+    .mica-command-palette-footer {
+      display: flex;
+      flex: none;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--mica-space-1) var(--mica-space-4);
+      min-height: 36px;
+      padding: 6px var(--mica-space-4);
+      border-top: var(--mica-line-width) solid var(--mica-glass-line);
+      color: var(--mica-text-3);
+      font: var(--mica-type-small);
+    }
+    .mica-command-palette-hint {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .mica-command-palette-hint.end {
+      margin-left: auto;
+    }
+    .mica-command-palette-empty {
+      padding: var(--mica-space-8) var(--mica-space-4);
+      color: var(--mica-text-3);
+      text-align: center;
+    }
+    /* iOS zooms the page into fields with text under 16px. */
+    @media (pointer: coarse) {
+      input {
+        font-size: max(var(--mica-font-size-touch), 1em);
+      }
     }
   }
 </style>
