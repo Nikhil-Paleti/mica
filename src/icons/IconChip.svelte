@@ -9,8 +9,8 @@
     icon?: IconName;
     /** A label hue name or any CSS color. The tile is its soft wash, the icon its text shade. Default gray. */
     color?: string;
-    /** sm 28px, md 36px (default, list rows), lg 52px (headers and detail pages): --mica-tile-sm, -md and -xl. */
-    size?: "sm" | "md" | "lg";
+    /** xs 20px (menus and nav rows), sm 28px, md 36px (default, list rows), lg 52px (headers and detail pages): --mica-tile-xs, -sm, -md and -xl. */
+    size?: "xs" | "sm" | "md" | "lg";
     /** Name for screen readers. Without it the chip is decoration, as it usually sits next to a name. */
     label?: string;
     /** Drawn in place of an icon: an emoji, a letter or a number. */
@@ -28,7 +28,7 @@
   }: Props = $props();
 
   const shades = $derived(colorShades(color));
-  const glyph = { sm: "md", md: "lg", lg: "xl" } as const;
+  const glyph = { xs: "sm", sm: "md", md: "lg", lg: "xl" } as const;
 </script>
 
 <span
@@ -58,6 +58,12 @@
     color: var(--chip-text);
     font: var(--mica-weight-semibold) var(--mica-font-size-md) / 1
       var(--mica-font-sans);
+  }
+  .xs {
+    width: var(--mica-tile-xs);
+    height: var(--mica-tile-xs);
+    border-radius: var(--mica-radius-xs);
+    font-size: var(--mica-font-size-xs);
   }
   .sm {
     width: var(--mica-tile-sm);

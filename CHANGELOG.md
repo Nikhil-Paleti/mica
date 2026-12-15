@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- IconChip has an `xs` size, 20px (`--mica-tile-xs`), for a tile in a menu or nav row.
+
 ## 0.14.0
 
 The first public release. mica is now meant for anyone building a Svelte 5 app: it has a licence, a README and docs written for people new to it, a contributing guide and a versioning policy. It still ships as source and installs from a GitHub tag, `npm install github:Nikhil-Paleti/mica#v0.14.0`; it is not on npm. The licence is MIT.

@@ -327,6 +327,7 @@ describe("component sizes", () => {
     "--mica-dot-md": "8px",
     "--mica-check-sm": "16px",
     "--mica-check-md": "20px",
+    "--mica-tile-xs": "20px",
     "--mica-tile-sm": "28px",
     "--mica-tile-md": "36px",
     "--mica-tile-lg": "40px",
@@ -356,7 +357,11 @@ describe("component sizes", () => {
       "./display/Badge.svelte": ["--mica-chip-md", "--mica-dot-md"],
       "./display/Kbd.svelte": ["--mica-chip-sm", "--mica-chip-md"],
       "./inputs/Checkbox.svelte": ["--mica-check-sm", "--mica-check-md"],
-      "./icons/IconChip.svelte": ["--mica-tile-sm", "--mica-tile-xl"],
+      "./icons/IconChip.svelte": [
+        "--mica-tile-xs",
+        "--mica-tile-sm",
+        "--mica-tile-xl",
+      ],
       "./icons/AppMark.svelte": ["--mica-tile-sm", "--mica-tile-lg"],
       "./overlays/Popover.svelte": ["--mica-popover-sm", "--mica-popover-md"],
       "./overlays/Menu.svelte": [

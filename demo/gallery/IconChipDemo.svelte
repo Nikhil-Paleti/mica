@@ -18,7 +18,7 @@
 
 <Section
   title="IconChip"
-  note="An icon on a soft tile of a label hue, in front of a name. sm 28, md 36, lg 52. The icon takes the hue's text shade, so it reads in both themes."
+  note="An icon on a soft tile of a label hue, in front of a name. xs 20 (menus and nav rows), sm 28, md 36, lg 52. The icon takes the hue's text shade, so it reads in both themes."
 >
   <div class="v3-stack">
     <div class="list">
@@ -30,12 +30,14 @@
       {/each}
     </div>
     <div class="v3-row">
+      <IconChip icon="flame" color="amber" size="xs" />
       <IconChip icon="flame" color="amber" size="sm" />
       <IconChip icon="flame" color="amber" />
       <IconChip icon="flame" color="amber" size="lg" label="Streak" />
       <IconChip color="green" size="lg">🌿</IconChip>
       <IconChip color="red">A</IconChip>
-      <span class="v3-muted">Three sizes, an emoji and a letter</span>
+      <IconChip color="blue" size="xs">W</IconChip>
+      <span class="v3-muted">Four sizes, an emoji and letters</span>
     </div>
   </div>
 </Section>
