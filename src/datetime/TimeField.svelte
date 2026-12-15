@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { Time } from "@internationalized/date";
   import { TimeField } from "bits-ui";
   import { addMinutes, splitTime } from "../utils/dates";
@@ -44,7 +44,9 @@
     onchange?: (value: string | undefined) => void;
     /** Goes on the field's group, e.g. for a `Field` label. */
     id?: string;
-    class?: string;
+    /** The field's group of segments, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -61,7 +63,8 @@
     size = "md",
     onchange,
     id,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -132,13 +135,13 @@
     {disabled}
     {required}
   >
-    <TimeField.Input {name} {...rest}>
+    <TimeField.Input {name} {...rest} bind:ref>
       {#snippet child({ props, segments })}
         <div
           {...props}
           {id}
           aria-label={label}
-          class="mica-time-field {size} {className}"
+          class={["mica-time-field", size, className]}
         >
           <svg
             width="14"

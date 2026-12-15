@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { colorValue } from "../foundations/color";
   import { addDays, fromISODate, toISODate } from "../utils/dates";
   import {
@@ -59,7 +59,9 @@
      * is a percent, written in `locale` when it is given.
      */
     labels?: Partial<DayLabels>;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -76,7 +78,8 @@
     onselect,
     locale,
     labels,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -124,19 +127,18 @@
     }),
   );
 
-  let strip = $state<HTMLElement>();
   const nav = new DayNav({
     range: () => [first, today],
     home: () => today,
-    root: () => strip,
+    root: () => ref ?? undefined,
   });
 </script>
 
 <div
   {...rest}
-  bind:this={strip}
+  bind:this={ref}
   bind:clientWidth={width}
-  class="mica-history-strip {className}"
+  class={["mica-history-strip", className]}
   class:fill={weeks === undefined}
   role={show === "days" ? "group" : undefined}
   aria-label={show === "days" ? label : undefined}

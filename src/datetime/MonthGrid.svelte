@@ -9,7 +9,7 @@
 </script>
 
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Button from "../inputs/Button.svelte";
   import { colorShades } from "../foundations/color";
   import { addMonths, fromISODate, monthGrid, toISODate } from "../utils/dates";
@@ -62,7 +62,9 @@
      * `previousMonth`: "Previous month", `nextMonth`: "Next month".
      */
     labels?: Partial<MonthGridLabels>;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -77,7 +79,8 @@
     onselect,
     locale,
     labels,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -152,7 +155,8 @@
 
 <div
   {...rest}
-  class="mica-month-grid {className}"
+  bind:this={ref}
+  class={["mica-month-grid", className]}
   style:--done={shades?.fill}
   style:--on-done={shades?.on}
 >

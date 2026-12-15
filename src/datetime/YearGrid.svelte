@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { colorValue } from "../foundations/color";
   import { addDays, fromISODate, toISODate } from "../utils/dates";
   import {
@@ -52,7 +52,9 @@
      * is a percent, written in `locale` when it is given.
      */
     labels?: Partial<DayLabels>;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -67,7 +69,8 @@
     onselect,
     locale,
     labels,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -98,19 +101,18 @@
     });
   });
 
-  let grid = $state<HTMLElement>();
   const nav = new DayNav({
     range: () => [first, today],
     home: () => today,
-    root: () => grid,
+    root: () => ref ?? undefined,
     weeksAcross: true,
   });
 </script>
 
 <div
   {...rest}
-  bind:this={grid}
-  class="mica-year-grid {className}"
+  bind:this={ref}
+  class={["mica-year-grid", className]}
   role="group"
   aria-label={label}
   style:--cell="{cell}px"
