@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vite";
-import { micaGuides, micaProps } from "./docs/plugin.ts";
+import { micaExamples, micaGuides, micaProps } from "./docs/plugin.ts";
 
 // mica's version, read from package.json when the site builds or serves.
 const { version } = JSON.parse(
@@ -16,6 +16,7 @@ export default defineConfig({
     svelte({ configFile: "../svelte.config.js" }),
     micaProps(),
     micaGuides(),
+    micaExamples(),
   ],
   base: process.env.MICA_BASE ?? "/",
   define: { __MICA_VERSION__: JSON.stringify(version) },
