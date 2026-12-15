@@ -28,4 +28,14 @@ describe("IconChip", () => {
     expect(chip).toHaveClass("lg");
     expect(chip).toHaveTextContent("R");
   });
+
+  it("has an xs size for menu and nav rows, with a 14px icon", () => {
+    const { container } = render(IconChip, {
+      props: { icon: "star", size: "xs" },
+    });
+    const chip = container.querySelector(".mica-icon-chip") as HTMLElement;
+    expect(chip).toHaveClass("xs");
+    const icon = chip.querySelector("[data-icon='star']") as HTMLElement;
+    expect(icon.getAttribute("style")).toContain("--mica-icon-sm");
+  });
 });
