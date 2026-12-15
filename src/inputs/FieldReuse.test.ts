@@ -33,8 +33,10 @@ describe.each(fields)("%s through Field", (_, draw, control) => {
   it("draws Field's label and help", () => {
     draw({ description: "Some help" });
     const field = control().closest(".mica-field")!;
-    expect(field.querySelector(".label")).toHaveTextContent("Name");
-    expect(field.querySelector(".note")).toHaveTextContent("Some help");
+    expect(field.querySelector(".mica-field-label")).toHaveTextContent("Name");
+    expect(field.querySelector(".mica-field-note")).toHaveTextContent(
+      "Some help",
+    );
     expect(control()).toHaveAccessibleDescription("Some help");
   });
 
@@ -42,14 +44,18 @@ describe.each(fields)("%s through Field", (_, draw, control) => {
     draw({ description: "Some help", error: "Not that" });
     const field = control().closest(".mica-field")!;
     expect(field).toHaveClass("invalid");
-    expect(field.querySelector(".note.error")).toHaveTextContent("Not that");
+    expect(field.querySelector(".mica-field-note.error")).toHaveTextContent(
+      "Not that",
+    );
     expect(control()).toHaveAccessibleDescription("Not that");
     expect(control()).toHaveAttribute("aria-invalid", "true");
   });
 
   it("keeps the label for screen readers when hidden", () => {
     draw({ hideLabel: true });
-    const label = control().closest(".mica-field")!.querySelector(".label");
+    const label = control()
+      .closest(".mica-field")!
+      .querySelector(".mica-field-label");
     expect(label).toHaveClass("mica-visually-hidden");
   });
 });
@@ -62,7 +68,9 @@ describe("required mark", () => {
       screen.getByRole("textbox", { name: "Title" }),
       screen.getByRole("radiogroup", { name: "Plan" }),
     ]) {
-      const mark = control.closest(".mica-field")!.querySelector(".required");
+      const mark = control
+        .closest(".mica-field")!
+        .querySelector(".mica-field-required");
       expect(mark).toHaveTextContent("*");
       expect(mark).toHaveAttribute("aria-hidden", "true");
     }

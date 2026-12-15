@@ -12,12 +12,16 @@
   import { reportOpen } from "../utils/open.svelte";
   import { Command, Popover, Select } from "bits-ui";
   import type { Snippet } from "svelte";
+  import type { HTMLButtonAttributes } from "svelte/elements";
   import Field from "./Field.svelte";
   import Icon from "../icons/Icon.svelte";
   import { themeHere } from "../utils/floating";
   import { withLabels } from "../utils/locale";
 
-  interface Props {
+  type Props = Omit<
+    HTMLButtonAttributes,
+    "class" | "children" | "value" | "onchange"
+  > & {
     options: Option<T>[];
     /** The chosen value. Bindable. */
     value?: T;
@@ -47,7 +51,6 @@
     labels?: Partial<SelectLabels>;
     disabled?: boolean;
     size?: "sm" | "md" | "lg";
-    id?: string;
     class?: string;
     /** Leading content for an option, e.g. a status ring. Shown in the list and the trigger. */
     icon?: Snippet<[Option<T>]>;
@@ -59,7 +62,7 @@
     open?: boolean;
     /** Called with the new state each time the list opens or closes. */
     onopenchange?: (open: boolean) => void;
-  }
+  };
 
   let {
     open = $bindable(false),
@@ -79,6 +82,7 @@
     class: className = "",
     icon,
     onchange,
+    ...rest
   }: Props = $props();
 
   reportOpen(
@@ -259,17 +263,17 @@
 
 {#snippet face()}
   {#if selected && icon}{@render icon(selected)}{/if}
-  <span class="value" class:placeholder={!selected}>
+  <span class="mica-select-value" class:placeholder={!selected}>
     {selected?.label ?? placeholder}
   </span>
-  <Icon name="chevron-down" size="sm" class="chevron" />
+  <Icon name="chevron-down" size="sm" class="mica-select-chevron" />
 {/snippet}
 
 {#snippet row(option: Option<T>, isSelected: boolean)}
   {#if icon}{@render icon(option)}{/if}
-  <span class="label">{option.label}</span>
-  {#if option.hint}<span class="hint">{option.hint}</span>{/if}
-  <span class="check" aria-hidden="true">
+  <span class="mica-select-label">{option.label}</span>
+  {#if option.hint}<span class="mica-select-hint">{option.hint}</span>{/if}
+  <span class="mica-select-check" aria-hidden="true">
     {#if isSelected}
       <Icon name="check" />
     {/if}
@@ -285,7 +289,7 @@
     value={current >= 0 ? String(current) : ""}
     onValueChange={(next) => pick(Number(next))}
   >
-    <Select.Trigger>
+    <Select.Trigger {...rest}>
       {#snippet child({ props })}
         <button {...triggerProps(props)} class="mica-select {size} {className}">
           {@render face()}
@@ -295,11 +299,16 @@
     <Select.Portal>
       <Select.Content align="start" sideOffset={6} collisionPadding={8}>
         {#snippet child({ wrapperProps, props })}
-          <div {...wrapperProps} class="layer">
-            <div {...props} class="list" data-theme={theme} aria-label={label}>
+          <div {...wrapperProps} class="mica-select-layer">
+            <div
+              {...props}
+              class="mica-select-list"
+              data-theme={theme}
+              aria-label={label}
+            >
               <Select.Viewport>
                 {#snippet child({ props })}
-                  <div {...props} class="viewport">
+                  <div {...props} class="mica-select-viewport">
                     {#each options as option, index (index)}
                       <Select.Item
                         value={String(index)}
@@ -307,7 +316,7 @@
                         disabled={option.disabled}
                       >
                         {#snippet child({ props, selected })}
-                          <div {...props} class="option">
+                          <div {...props} class="mica-select-option">
                             {@render row(option, selected)}
                           </div>
                         {/snippet}
@@ -326,7 +335,7 @@
 
 {#snippet search()}
   <Popover.Root bind:open>
-    <Popover.Trigger {disabled}>
+    <Popover.Trigger {...rest} {disabled}>
       {#snippet child({ props })}
         <button {...triggerProps(props)} class="mica-select {size} {className}">
           {@render face()}
@@ -341,15 +350,19 @@
         collisionPadding={8}
       >
         {#snippet child({ wrapperProps, props })}
-          <div {...wrapperProps} class="layer">
-            <div {...listKeys(props)} class="list" data-theme={theme}>
+          <div {...wrapperProps} class="mica-select-layer">
+            <div
+              {...listKeys(props)}
+              class="mica-select-list"
+              data-theme={theme}
+            >
               <Command.Root
                 shouldFilter={false}
                 bind:value={highlighted}
                 {label}
               >
                 {#snippet child({ props })}
-                  <div {...props} class="command">
+                  <div {...props} class="mica-select-command">
                     <Command.Input
                       bind:value={query}
                       placeholder={searchPlaceholder}
@@ -363,7 +376,7 @@
                             )?.(event);
                             query = event.currentTarget.value;
                           }}
-                          class="search"
+                          class="mica-select-search"
                           aria-label={label}
                           autocomplete="off"
                           spellcheck="false"
@@ -372,7 +385,11 @@
                     </Command.Input>
                     <Command.List>
                       {#snippet child({ props })}
-                        <div {...props} class="viewport" aria-label={label}>
+                        <div
+                          {...props}
+                          class="mica-select-viewport"
+                          aria-label={label}
+                        >
                           {#each shown as { option, index } (index)}
                             <Command.Item
                               value={String(index)}
@@ -380,13 +397,13 @@
                               onSelect={() => pick(index)}
                             >
                               {#snippet child({ props })}
-                                <div {...props} class="option">
+                                <div {...props} class="mica-select-option">
                                   {@render row(option, index === current)}
                                 </div>
                               {/snippet}
                             </Command.Item>
                           {:else}
-                            <div class="empty">{words.empty}</div>
+                            <div class="mica-select-empty">{words.empty}</div>
                           {/each}
                         </div>
                       {/snippet}
@@ -415,182 +432,184 @@
 {/if}
 
 <style>
-  .mica-select {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--mica-space-2);
-    min-width: 0;
-    height: var(--mica-control-md);
-    padding: 0 11px;
-    border: var(--mica-line-width) solid var(--mica-line-strong);
-    border-radius: var(--mica-radius-md);
-    background: var(--mica-surface);
-    color: var(--mica-text);
-    font: inherit;
-    font-size: var(--mica-font-size-md);
-    cursor: pointer;
-    user-select: none;
-    transition:
-      border-color var(--mica-duration-fast) var(--mica-ease),
-      box-shadow var(--mica-duration-fast) var(--mica-ease);
-  }
-  .mica-select.sm {
-    height: var(--mica-control-sm);
-    padding: 0 var(--mica-space-2);
-    border-radius: var(--mica-radius-sm);
-    font-size: var(--mica-font-size-sm);
-  }
-  .mica-select.lg {
-    height: var(--mica-control-lg);
-    padding: 0 var(--mica-space-3);
-    border-radius: var(--mica-radius-lg);
-    font-size: var(--mica-font-size-lg);
-  }
-  .mica-select:hover:not(:disabled) {
-    border-color: var(--mica-line-hover);
-  }
-  .mica-select[data-state="open"] {
-    border-color: var(--mica-line-hover);
-    box-shadow: var(--mica-focus-field);
-  }
-  .mica-select:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: var(--mica-focus-offset);
-  }
-  .mica-select:disabled {
-    opacity: var(--mica-disabled-opacity);
-    cursor: not-allowed;
-  }
-  .value {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-align: left;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .placeholder {
-    color: var(--mica-text-3);
-  }
-  .mica-select :global(.chevron) {
-    color: var(--mica-text-3);
-  }
-
-  .layer {
-    z-index: var(--mica-z-popover) !important;
-  }
-  .list {
-    display: flex;
-    flex-direction: column;
-    min-width: max(180px, var(--bits-floating-anchor-width));
-    max-width: min(360px, calc(100vw - 16px));
-    padding: var(--mica-space-1);
-    border: var(--mica-line-width) solid var(--mica-glass-line);
-    border-radius: var(--mica-radius-xl);
-    background: var(--mica-glass);
-    -webkit-backdrop-filter: var(--mica-glass-filter);
-    backdrop-filter: var(--mica-glass-filter);
-    box-shadow: var(--mica-shadow-popover);
-    color: var(--mica-text);
-    font: var(--mica-type-body);
-    transform-origin: var(--bits-floating-transform-origin);
-    outline: none;
-  }
-  .list[data-state="open"] {
-    animation: enter var(--mica-duration-base) var(--mica-ease);
-  }
-  .list[data-state="closed"] {
-    animation: leave var(--mica-duration-fast) var(--mica-ease-in);
-  }
-  .command {
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-  .search {
-    height: var(--mica-control-md);
-    margin: calc(-1 * var(--mica-space-1)) calc(-1 * var(--mica-space-1))
-      var(--mica-space-1);
-    padding: 0 var(--mica-space-3);
-    border: 0;
-    border-bottom: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-xl) var(--mica-radius-xl) 0 0;
-    background: transparent;
-    color: var(--mica-text);
-    font: inherit;
-    outline: none;
-  }
-  .search::placeholder {
-    color: var(--mica-text-3);
-  }
-  .viewport {
-    max-height: min(
-      280px,
-      calc(var(--bits-floating-available-height, 280px) - 16px)
-    );
-    overflow-y: auto;
-  }
-  .option {
-    display: flex;
-    align-items: center;
-    gap: var(--mica-space-2);
-    height: var(--mica-row);
-    padding: 0 6px 0 var(--mica-space-3);
-    border-radius: var(--mica-radius-xs);
-    white-space: nowrap;
-    cursor: default;
-    outline: none;
-    user-select: none;
-  }
-  .option[data-highlighted],
-  .option[data-selected]:is([data-command-item]) {
-    background: var(--mica-muted);
-  }
-  .option[data-disabled] {
-    color: var(--mica-text-disabled);
-  }
-  .label {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .check {
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    width: 16px;
-    color: var(--mica-text);
-  }
-  .hint {
-    flex: none;
-    min-width: 1ch;
-    color: var(--mica-text-3);
-    font-size: var(--mica-font-size-xs);
-    text-align: right;
-  }
-  .empty {
-    padding: var(--mica-space-6) var(--mica-space-2) var(--mica-space-5);
-    color: var(--mica-text-3);
-    text-align: center;
-  }
-
-  @keyframes enter {
-    from {
-      opacity: 0;
-      transform: scale(var(--mica-enter-scale));
+  @layer mica {
+    .mica-select {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--mica-space-2);
+      min-width: 0;
+      height: var(--mica-control-md);
+      padding: 0 11px;
+      border: var(--mica-line-width) solid var(--mica-line-strong);
+      border-radius: var(--mica-radius-md);
+      background: var(--mica-surface);
+      color: var(--mica-text);
+      font: inherit;
+      font-size: var(--mica-font-size-md);
+      cursor: pointer;
+      user-select: none;
+      transition:
+        border-color var(--mica-duration-fast) var(--mica-ease),
+        box-shadow var(--mica-duration-fast) var(--mica-ease);
     }
-  }
-  @keyframes leave {
-    to {
-      opacity: 0;
-      transform: scale(var(--mica-enter-scale));
+    .mica-select.sm {
+      height: var(--mica-control-sm);
+      padding: 0 var(--mica-space-2);
+      border-radius: var(--mica-radius-sm);
+      font-size: var(--mica-font-size-sm);
     }
-  }
-  /* iOS zooms the page into fields with text under 16px. */
-  @media (pointer: coarse) {
-    input {
-      font-size: max(var(--mica-font-size-touch), 1em);
+    .mica-select.lg {
+      height: var(--mica-control-lg);
+      padding: 0 var(--mica-space-3);
+      border-radius: var(--mica-radius-lg);
+      font-size: var(--mica-font-size-lg);
+    }
+    .mica-select:hover:not(:disabled) {
+      border-color: var(--mica-line-hover);
+    }
+    .mica-select[data-state="open"] {
+      border-color: var(--mica-line-hover);
+      box-shadow: var(--mica-focus-field);
+    }
+    .mica-select:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: var(--mica-focus-offset);
+    }
+    .mica-select:disabled {
+      opacity: var(--mica-disabled-opacity);
+      cursor: not-allowed;
+    }
+    .mica-select-value {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-align: left;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .placeholder {
+      color: var(--mica-text-3);
+    }
+    .mica-select :global(.mica-select-chevron) {
+      color: var(--mica-text-3);
+    }
+
+    .mica-select-layer {
+      z-index: var(--mica-z-popover) !important;
+    }
+    .mica-select-list {
+      display: flex;
+      flex-direction: column;
+      min-width: max(180px, var(--bits-floating-anchor-width));
+      max-width: min(360px, calc(100vw - 16px));
+      padding: var(--mica-space-1);
+      border: var(--mica-line-width) solid var(--mica-glass-line);
+      border-radius: var(--mica-radius-xl);
+      background: var(--mica-glass);
+      -webkit-backdrop-filter: var(--mica-glass-filter);
+      backdrop-filter: var(--mica-glass-filter);
+      box-shadow: var(--mica-shadow-popover);
+      color: var(--mica-text);
+      font: var(--mica-type-body);
+      transform-origin: var(--bits-floating-transform-origin);
+      outline: none;
+    }
+    .mica-select-list[data-state="open"] {
+      animation: enter var(--mica-duration-base) var(--mica-ease);
+    }
+    .mica-select-list[data-state="closed"] {
+      animation: leave var(--mica-duration-fast) var(--mica-ease-in);
+    }
+    .mica-select-command {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .mica-select-search {
+      height: var(--mica-control-md);
+      margin: calc(-1 * var(--mica-space-1)) calc(-1 * var(--mica-space-1))
+        var(--mica-space-1);
+      padding: 0 var(--mica-space-3);
+      border: 0;
+      border-bottom: var(--mica-line-width) solid var(--mica-line);
+      border-radius: var(--mica-radius-xl) var(--mica-radius-xl) 0 0;
+      background: transparent;
+      color: var(--mica-text);
+      font: inherit;
+      outline: none;
+    }
+    .mica-select-search::placeholder {
+      color: var(--mica-text-3);
+    }
+    .mica-select-viewport {
+      max-height: min(
+        280px,
+        calc(var(--bits-floating-available-height, 280px) - 16px)
+      );
+      overflow-y: auto;
+    }
+    .mica-select-option {
+      display: flex;
+      align-items: center;
+      gap: var(--mica-space-2);
+      height: var(--mica-row);
+      padding: 0 6px 0 var(--mica-space-3);
+      border-radius: var(--mica-radius-xs);
+      white-space: nowrap;
+      cursor: default;
+      outline: none;
+      user-select: none;
+    }
+    .mica-select-option[data-highlighted],
+    .mica-select-option[data-selected]:is([data-command-item]) {
+      background: var(--mica-muted);
+    }
+    .mica-select-option[data-disabled] {
+      color: var(--mica-text-disabled);
+    }
+    .mica-select-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mica-select-check {
+      display: inline-grid;
+      flex: none;
+      place-items: center;
+      width: 16px;
+      color: var(--mica-text);
+    }
+    .mica-select-hint {
+      flex: none;
+      min-width: 1ch;
+      color: var(--mica-text-3);
+      font-size: var(--mica-font-size-xs);
+      text-align: right;
+    }
+    .mica-select-empty {
+      padding: var(--mica-space-6) var(--mica-space-2) var(--mica-space-5);
+      color: var(--mica-text-3);
+      text-align: center;
+    }
+
+    @keyframes enter {
+      from {
+        opacity: 0;
+        transform: scale(var(--mica-enter-scale));
+      }
+    }
+    @keyframes leave {
+      to {
+        opacity: 0;
+        transform: scale(var(--mica-enter-scale));
+      }
+    }
+    /* iOS zooms the page into fields with text under 16px. */
+    @media (pointer: coarse) {
+      input {
+        font-size: max(var(--mica-font-size-touch), 1em);
+      }
     }
   }
 </style>

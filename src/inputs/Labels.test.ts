@@ -31,7 +31,7 @@ const fields = [
 ] as const;
 
 /** The visible label a Field draws above the control, if any. */
-const shown = () => document.querySelector(".mica-field .label");
+const shown = () => document.querySelector(".mica-field .mica-field-label");
 
 describe.each(fields)("%s label", (_, draw) => {
   it("is hidden by default, as in 0.12", () => {

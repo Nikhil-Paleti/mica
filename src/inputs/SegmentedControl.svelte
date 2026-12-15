@@ -2,9 +2,13 @@
   import type { Option } from "../utils/option";
   import { RadioGroup } from "bits-ui";
   import type { Snippet } from "svelte";
-  import Field from "./Field.svelte";
+  import type { HTMLAttributes } from "svelte/elements";
+  import Field, { joinIds } from "./Field.svelte";
 
-  interface Props {
+  type Props = Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "onchange"
+  > & {
     options: Option<T>[];
     /** The chosen value. Bindable. */
     value?: T;
@@ -32,7 +36,7 @@
     iconOnly?: boolean;
     onchange?: (value: T) => void;
     class?: string;
-  }
+  };
 
   let {
     options,
@@ -46,6 +50,7 @@
     iconOnly = false,
     onchange,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   /** `hideLabel` is the newer prop, so it decides when both are given. */
@@ -88,12 +93,13 @@
 
 {#snippet control(labelledBy?: string)}
   <RadioGroup.Root
+    {...rest as RadioGroup.RootProps}
     value={current >= 0 ? String(current) : ""}
     onValueChange={choose}
     orientation="horizontal"
     loop
     aria-label={labelledBy ? undefined : label}
-    aria-labelledby={labelledBy}
+    aria-labelledby={joinIds(labelledBy, rest["aria-labelledby"])}
   >
     {#snippet child({ props })}
       <div
@@ -106,16 +112,21 @@
             {#snippet child({ props })}
               <button
                 {...itemProps(props)}
-                class="segment"
+                class="mica-segmented-control-segment"
                 aria-label={iconOnly ? option.label : undefined}
                 title={iconOnly ? option.label : undefined}
               >
-                {#if icon}<span class="icon" aria-hidden="true">
+                {#if icon}<span
+                    class="mica-segmented-control-icon"
+                    aria-hidden="true"
+                  >
                     {@render icon(option)}
                   </span>{/if}
-                {#if !iconOnly}<span class="text">{option.label}</span>{/if}
+                {#if !iconOnly}<span class="mica-segmented-control-text">
+                    {option.label}
+                  </span>{/if}
                 {#if option.hint && !iconOnly}<span
-                    class="hint"
+                    class="mica-segmented-control-hint"
                     aria-hidden="true"
                   >
                     {option.hint}
@@ -138,80 +149,85 @@
 {/if}
 
 <style>
-  .mica-segmented-control {
-    display: inline-flex;
-    gap: 2px;
-    max-width: 100%;
-    padding: var(--mica-space-1);
-    border-radius: var(--mica-radius-md);
-    background: color-mix(in srgb, var(--mica-text) 8%, transparent);
-    box-shadow: var(--mica-shadow-mini-inset);
-  }
-  .fill {
-    display: flex;
-  }
-  .fill .segment {
-    flex: 1;
-  }
-  .segment {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    min-width: 0;
-    height: calc(var(--mica-control-md) - 8px);
-    padding: 0 var(--mica-space-3);
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    color: var(--mica-text-2);
-    font: var(--mica-type-label);
-    font-size: var(--mica-font-size-md);
-    font-weight: var(--mica-weight-semibold);
-    line-height: 1;
-    white-space: nowrap;
-    cursor: pointer;
-    transition:
-      background-color var(--mica-duration-fast) var(--mica-ease),
-      color var(--mica-duration-fast) var(--mica-ease);
-  }
-  .sm .segment {
-    height: calc(var(--mica-control-sm) - 8px);
-    padding: 0 var(--mica-space-2);
-    border-radius: var(--mica-radius-xs);
-    font-size: var(--mica-font-size-sm);
-  }
-  .segment:hover:not(:disabled, [data-state="checked"]) {
-    color: var(--mica-text);
-  }
-  .segment[data-state="checked"] {
-    background: light-dark(var(--mica-raised), var(--mica-muted));
-    box-shadow: var(--mica-shadow-mini);
-    color: var(--mica-text);
-  }
-  .segment:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: 0;
-  }
-  .segment:disabled {
-    color: var(--mica-text-disabled);
-    cursor: not-allowed;
-  }
-  .text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .icon {
-    display: inline-flex;
-    width: var(--mica-icon-sm);
-    height: var(--mica-icon-sm);
-  }
-  .icon :global(svg) {
-    width: 100%;
-    height: 100%;
-  }
-  .hint {
-    color: var(--mica-text-3);
-    font-size: var(--mica-font-size-xs);
+  @layer mica {
+    .mica-segmented-control {
+      display: inline-flex;
+      gap: 2px;
+      max-width: 100%;
+      padding: var(--mica-space-1);
+      border-radius: var(--mica-radius-md);
+      background: color-mix(in srgb, var(--mica-text) 8%, transparent);
+      box-shadow: var(--mica-shadow-mini-inset);
+    }
+    .fill {
+      display: flex;
+    }
+    .fill .mica-segmented-control-segment {
+      flex: 1;
+    }
+    .mica-segmented-control-segment {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+      height: calc(var(--mica-control-md) - 8px);
+      padding: 0 var(--mica-space-3);
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--mica-text-2);
+      font: var(--mica-type-label);
+      font-size: var(--mica-font-size-md);
+      font-weight: var(--mica-weight-semibold);
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition:
+        background-color var(--mica-duration-fast) var(--mica-ease),
+        color var(--mica-duration-fast) var(--mica-ease);
+    }
+    .sm .mica-segmented-control-segment {
+      height: calc(var(--mica-control-sm) - 8px);
+      padding: 0 var(--mica-space-2);
+      border-radius: var(--mica-radius-xs);
+      font-size: var(--mica-font-size-sm);
+    }
+    .mica-segmented-control-segment:hover:not(
+        :disabled,
+        [data-state="checked"]
+      ) {
+      color: var(--mica-text);
+    }
+    .mica-segmented-control-segment[data-state="checked"] {
+      background: light-dark(var(--mica-raised), var(--mica-muted));
+      box-shadow: var(--mica-shadow-mini);
+      color: var(--mica-text);
+    }
+    .mica-segmented-control-segment:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: 0;
+    }
+    .mica-segmented-control-segment:disabled {
+      color: var(--mica-text-disabled);
+      cursor: not-allowed;
+    }
+    .mica-segmented-control-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mica-segmented-control-icon {
+      display: inline-flex;
+      width: var(--mica-icon-sm);
+      height: var(--mica-icon-sm);
+    }
+    .mica-segmented-control-icon :global(svg) {
+      width: 100%;
+      height: 100%;
+    }
+    .mica-segmented-control-hint {
+      color: var(--mica-text-3);
+      font-size: var(--mica-font-size-xs);
+    }
   }
 </style>
