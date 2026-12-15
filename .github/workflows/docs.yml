@@ -1,0 +1,42 @@
+name: Docs
+
+# Builds the docs site with ./dev.sh build and publishes it to GitHub Pages
+# on every merge to main. Each release's PRs merge together and end in the
+# version bump, so the site matches the newest tag but for a few minutes.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer merge waits instead of cancelling one halfway.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - name: Build the site (./dev.sh build)
+        run: MICA_BASE=/mica/ ./dev.sh build
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: demo/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
