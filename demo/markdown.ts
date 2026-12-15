@@ -5,7 +5,7 @@ import type { ComponentDoc } from "./docs/props";
 import { restNote, usage } from "./docs/usage";
 import { groups, type Entry, type Group } from "./gallery/registry";
 import { pathOf } from "./routes";
-import { meta, origin } from "./site";
+import { install, meta, origin, repo, setup, summary } from "./site";
 
 /** A page's .md twin: /inputs/button/ becomes /inputs/button.md. */
 export const markdownPath = (path: string) => `${path.replace(/\/$/, "")}.md`;
@@ -82,3 +82,88 @@ export const markdownFiles = (
       text: entryMarkdown(e, docs, base),
     })),
   ]);
+
+// What an agent needs before any one component: how to install mica, set it
+// up and change a component.
+const start = () =>
+  [
+    "# mica",
+    "",
+    `> ${summary}`,
+    "",
+    "mica is not on the npm registry. Install it from a GitHub tag, import its CSS once, then import components from `mica` or from a group such as `mica/inputs`:",
+    "",
+    "```sh",
+    install,
+    "```",
+    "",
+    "```js",
+    setup,
+    "```",
+    "",
+    "Every component passes extra attributes to its outer element and takes `class` (a string, array or object) and `bind:ref`. Its styles sit in `@layer mica`, so an app's own CSS wins without `!important`. Light and dark follow the system, or `data-theme` on any element.",
+  ].join("\n");
+
+const docsLink = (file: string) => `${repo}/blob/main/${file}`;
+
+/** llms.txt: what mica is, how to start and where each page's Markdown is. */
+export function llms(base = import.meta.env.BASE_URL) {
+  const sections = groups.map((g) => {
+    const items = g.entries.map((e) => {
+      const shows =
+        e.components.length && e.components.join() !== e.name
+          ? `: ${e.components.join(", ")}`
+          : "";
+      return `- [${e.name}](${origin}${markdownPath(pathOf({ c: e.id }, base))})${shows}`;
+    });
+    return [`## ${g.name}`, "", g.about, "", ...items].join("\n");
+  });
+  return `${[
+    start(),
+    [
+      "## Docs",
+      "",
+      `- [Everything in one file](${origin}${base}llms-full.txt): every component's usage and props`,
+      `- [Guidelines](${docsLink("docs/guidelines.md")}): the rules every app follows on type, color, layout, motion, accessibility and writing`,
+      `- [Patterns](${docsLink("docs/patterns.md")}): where actions go and how they behave`,
+      `- [Versioning](${docsLink("docs/versioning.md")}): semantic versioning, pinning a tag and upgrading`,
+    ].join("\n"),
+    ...sections,
+    [
+      "## Optional",
+      "",
+      `- [Changelog](${docsLink("CHANGELOG.md")})`,
+      `- [Source](${repo})`,
+    ].join("\n"),
+  ].join("\n\n")}\n`;
+}
+
+// One level down, so a page's # title sits under its group's # heading.
+const demote = (text: string) => {
+  let code = false;
+  return text
+    .split("\n")
+    .map((line) => {
+      if (line.startsWith("```")) code = !code;
+      return !code && line.startsWith("#") ? `#${line}` : line;
+    })
+    .join("\n");
+};
+
+/** llms-full.txt: the start, then every entry page's Markdown by group. */
+export function llmsFull(
+  docs: ComponentDoc[],
+  base = import.meta.env.BASE_URL,
+) {
+  const sections = groups.map((g) =>
+    [
+      `# ${g.name}`,
+      "",
+      g.about,
+      ...g.entries.map(
+        (e) => `\n${demote(entryMarkdown(e, docs, base)).trimEnd()}`,
+      ),
+    ].join("\n"),
+  );
+  return `${[start(), ...sections].join("\n\n")}\n`;
+}

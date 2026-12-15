@@ -12,7 +12,7 @@
   import { groups, type Entry, type Group } from "./gallery/registry";
   import { markdownPath } from "./markdown";
   import { pageOf, pathOf, type Page } from "./routes";
-  import { meta } from "./site";
+  import { install, meta, repo, setup } from "./site";
   import logo from "../src/logo/favicon.svg";
 
   type Themes = "both" | "light" | "dark";
@@ -70,13 +70,7 @@
     themes === "both" ? (["light", "dark"] as const) : ([themes] as const),
   );
   const version = __MICA_VERSION__;
-  const repo = "https://github.com/Nikhil-Paleti/mica";
-  const install = `npm install github:Nikhil-Paleti/mica#v${version}`;
-  const setup = [
-    'import "mica/tokens.css";',
-    'import "mica/base.css";',
-    'import { Button, TextField } from "mica";',
-  ].join("\n");
+  const base = import.meta.env.BASE_URL;
 
   /** An entry matches by its own name or any component it shows. */
   const matches = (entry: Entry) => {
@@ -116,13 +110,13 @@
   <title>{about.title}</title>
   <meta name="description" content={about.description} />
   <link rel="canonical" href={about.url} />
-  {#if only || group}
-    <link
-      rel="alternate"
-      type="text/markdown"
-      href={markdownPath(pathOf({ c: only, g: group }))}
-    />
-  {/if}
+  <link
+    rel="alternate"
+    type="text/markdown"
+    href={only || group
+      ? markdownPath(pathOf({ c: only, g: group }))
+      : `${base}llms.txt`}
+  />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="mica" />
   <meta property="og:title" content={about.title} />
@@ -280,6 +274,7 @@
           <a href={repo}>GitHub</a>
           <a href="{repo}/blob/main/docs/guidelines.md">Guidelines</a>
           <a href="{repo}/blob/main/CHANGELOG.md">Changelog</a>
+          <a href="{base}llms.txt">llms.txt</a>
         </p>
       </section>
       <h2 class="groups">Components</h2>

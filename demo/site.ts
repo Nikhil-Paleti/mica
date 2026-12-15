@@ -8,6 +8,14 @@ import { pathOf, paths, type Page } from "./routes";
 export const origin = "https://nikhil-paleti.github.io";
 /** mica in one sentence, from package.json. */
 export const summary = pkg.description;
+export const repo = "https://github.com/Nikhil-Paleti/mica";
+/** How to install this version and start using it. */
+export const install = `npm install github:Nikhil-Paleti/mica#v${pkg.version}`;
+export const setup = [
+  'import "mica/tokens.css";',
+  'import "mica/base.css";',
+  'import { Button, TextField } from "mica";',
+].join("\n");
 
 const list = (names: string[]) =>
   names.length > 1
