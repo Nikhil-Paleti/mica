@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { groups } from "./gallery/registry";
-import { meta } from "./site";
+import { meta, robots, sitemap } from "./site";
 
 const pages = [
   {},
@@ -28,5 +28,17 @@ describe("docs page details", () => {
     for (const m of all) {
       expect(m.image).toBe("https://nikhil-paleti.github.io/mica/social.png");
     }
+  });
+
+  it("lists every page in the sitemap", () => {
+    const xml = sitemap("/mica/");
+    expect(xml.match(/<loc>/g)).toHaveLength(pages.length);
+    for (const m of all) expect(xml).toContain(`<loc>${m.url}</loc>`);
+  });
+
+  it("lets every crawler in and points it at the sitemap", () => {
+    expect(robots("/mica/")).toBe(
+      "User-agent: *\nAllow: /\n\nSitemap: https://nikhil-paleti.github.io/mica/sitemap.xml\n",
+    );
   });
 });
