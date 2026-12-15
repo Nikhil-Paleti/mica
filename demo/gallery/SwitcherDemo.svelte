@@ -4,6 +4,7 @@
     NavSection,
     Sidebar,
     Switcher,
+    type SwitcherAction,
     type SwitcherItem,
     type SwitcherSeparator,
   } from "../../src";
@@ -17,6 +18,19 @@
     { value: "club", label: "Book club", hint: "BKC", color: "amber" },
   ];
   let workspace = $state("home");
+  let last = $state("nothing yet");
+  const actions: SwitcherAction[] = [
+    {
+      label: "New workspace",
+      icon: "plus",
+      onselect: () => (last = "New workspace"),
+    },
+    {
+      label: "Manage workspaces",
+      icon: "settings",
+      onselect: () => (last = "Manage workspaces"),
+    },
+  ];
   const name = $derived(
     items.find((item) => "value" in item && item.value === workspace),
   );
@@ -24,7 +38,7 @@
 
 <Section
   title="Switcher"
-  note="Picks the workspace, account or team the rest of the app shows, from the top of a Sidebar. The current item shows its tile and name; the menu lists every item as a radio with a muted hint."
+  note="Picks the workspace, account or team the rest of the app shows, from the top of a Sidebar. The current item shows its tile and name; the menu lists every item as a radio with a muted hint, then actions below a line. With no items it says None yet and holds only the actions."
 >
   <div class="frame">
     <Sidebar>
@@ -34,6 +48,7 @@
           bind:value={workspace}
           label="Switch workspace"
           heading="Workspaces"
+          {actions}
         />
       {/snippet}
       <NavSection label="Places">
@@ -45,6 +60,7 @@
       <p class="v3-muted">
         Showing {name && "label" in name ? name.label : "nothing"}
       </p>
+      <p class="v3-muted">Last action: {last}</p>
     </div>
   </div>
 </Section>

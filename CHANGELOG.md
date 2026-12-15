@@ -7,6 +7,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - IconChip has an `xs` size, 20px (`--mica-tile-xs`), for a tile in a menu or nav row.
 - Menu items take a `chip`: a small tile (IconChip `xs`) in front of the label, with an icon, a few letters or the label's first letter. New type `MenuChip`.
 - New `Switcher` in `mica/navigation`: the button at the top of a Sidebar that picks the workspace, account or team the app shows. It shows the current item's tile and name and opens a menu of every item as a radio, with a heading, separators and a muted `hint` such as a short key. Types `SwitcherItem` and `SwitcherSeparator`.
+- Switcher takes `actions`, commands below the items such as "New workspace" and "Manage workspaces", and says "None yet" (`labels.empty`) when no item is current. With no items its menu holds only the actions. Types `SwitcherAction` and `SwitcherLabels`.
 
 ## 0.14.0
 

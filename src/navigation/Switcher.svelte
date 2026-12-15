@@ -1,4 +1,5 @@
 <script lang="ts" module>
+  import type { IconName } from "../icons/icons";
   import type { Option } from "../utils/option";
 
   /**
@@ -14,12 +15,27 @@
   export interface SwitcherSeparator {
     separator: true;
   }
+  /** A command at the bottom of the menu, such as "New workspace". */
+  export interface SwitcherAction {
+    label: string;
+    /** An icon on a gray tile before the label, so it lines up with the items. */
+    icon?: IconName;
+    /** Its shortcut as key caps, as on a Menu item. Display only. */
+    keys?: string | string[] | string[][];
+    onselect: () => void;
+  }
+  /** The words a Switcher says of its own. Pass any of them in `labels`. */
+  export interface SwitcherLabels {
+    /** On the button when no item is current, e.g. when there are none yet. */
+    empty: string;
+  }
 </script>
 
 <script lang="ts" generics="T extends string = string">
   import Icon from "../icons/Icon.svelte";
   import IconChip from "../icons/IconChip.svelte";
   import Menu, { type MenuItem } from "../overlays/Menu.svelte";
+  import { withLabels } from "../utils/locale";
 
   interface Props {
     /** The places to switch between, in order. Separators split them into groups. */
@@ -33,6 +49,16 @@
     label: string;
     /** A small title over the items in the menu ("Workspaces"). */
     heading?: string;
+    /**
+     * Commands after the items, below a line: "New workspace", "Manage
+     * workspaces". With no items, the menu holds only these.
+     */
+    actions?: SwitcherAction[];
+    /**
+     * Its own words, for another language; each one left out stays English.
+     * `empty`: "None yet".
+     */
+    labels?: Partial<SwitcherLabels>;
     /** Called with the new value when another item is picked. */
     onchange?: (value: T) => void;
     /** Whether the menu is open. Bindable. */
@@ -47,11 +73,15 @@
     value = $bindable(),
     label,
     heading,
+    actions = [],
+    labels,
     onchange,
     open = $bindable(false),
     onopenchange,
     class: className = "",
   }: Props = $props();
+
+  const words = $derived(withLabels({ empty: "None yet" }, labels));
 
   const isItem = (
     item: SwitcherItem<T> | SwitcherSeparator,
@@ -67,8 +97,10 @@
     onchange?.(item.value);
   }
 
+  const hasItems = $derived(items.some(isItem));
+
   const menuItems: MenuItem[] = $derived([
-    ...(heading ? [{ heading }] : []),
+    ...(heading && hasItems ? [{ heading }] : []),
     ...items.map((item): MenuItem =>
       isItem(item)
         ? {
@@ -82,6 +114,13 @@
           }
         : { separator: true },
     ),
+    ...(hasItems && actions.length ? [{ separator: true as const }] : []),
+    ...actions.map((action): MenuItem => ({
+      label: action.label,
+      keys: action.keys,
+      chip: action.icon ? { icon: action.icon } : undefined,
+      onselect: action.onselect,
+    })),
   ]);
 </script>
 
@@ -91,7 +130,7 @@
       {...props}
       type="button"
       class="mica-switcher {className}"
-      aria-label={current ? `${label}: ${current.label}` : label}
+      aria-label="{label}: {current?.label ?? words.empty}"
     >
       {#if current}
         <IconChip size="xs" icon={current.icon} color={current.color}>
@@ -99,7 +138,8 @@
         </IconChip>
         <span class="name">{current.label}</span>
       {:else}
-        <span class="name"></span>
+        <span class="placeholder" aria-hidden="true"></span>
+        <span class="name empty">{words.empty}</span>
       {/if}
       <span class="chevron" aria-hidden="true">
         <Icon name="chevron-down" size="sm" />
@@ -142,6 +182,17 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .empty {
+    color: var(--mica-text-2);
+    font-weight: var(--mica-weight-regular);
+  }
+  .placeholder {
+    flex: none;
+    width: var(--mica-tile-xs);
+    height: var(--mica-tile-xs);
+    border: var(--mica-line-width) dashed var(--mica-line-strong);
+    border-radius: var(--mica-radius-xs);
   }
   .chevron {
     display: inline-flex;
