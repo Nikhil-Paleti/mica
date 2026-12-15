@@ -20,6 +20,8 @@
     /** Marks the field invalid with no message of its own, when the message shows elsewhere (a `Field` around it). */
     invalid?: boolean;
     size?: "sm" | "md" | "lg";
+    /** Typed text in Geist Mono, for ids, keys, codes and short prefixes. */
+    mono?: boolean;
     /** Icon inside the field, on the left. */
     icon?: Snippet;
     /** Content inside the field, on the right, e.g. a unit or a clear button. */
@@ -50,6 +52,7 @@
     error,
     invalid = false,
     size = "md",
+    mono = false,
     icon,
     end,
     value = $bindable(""),
@@ -101,7 +104,7 @@
   class="mica-text-field {size} {className}{bad ? ' invalid' : ''}"
 >
   {#snippet children({ id, describedBy })}
-    <div class="box {size}" class:multiline class:invalid={bad}>
+    <div class="box {size}" class:multiline class:mono class:invalid={bad}>
       {#if icon}<span class="icon" aria-hidden="true">
           {@render icon()}
         </span>{/if}
@@ -240,6 +243,10 @@
   .marked textarea::selection {
     color: transparent;
     background: var(--mica-accent-soft);
+  }
+
+  .mono {
+    font-family: var(--mica-font-mono);
   }
 
   input,

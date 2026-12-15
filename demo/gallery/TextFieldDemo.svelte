@@ -10,7 +10,7 @@
 
 <Section
   title="TextField"
-  note="Empty, filled, with icon and end slot, description, error, sizes, disabled and multiline. bind:ref gives the input, here to focus and select it."
+  note="Empty, filled, with icon and end slot, description, error, mono, sizes, disabled and multiline. bind:ref gives the input, here to focus and select it."
 >
   <div class="fields">
     <TextField
@@ -56,6 +56,13 @@
       {#snippet end()}pts{/snippet}
     </TextField>
     <TextField label="Required" required value="" error="Add a title" />
+    <TextField
+      label="Key"
+      mono
+      value="WRK"
+      maxlength={4}
+      description="Two to four letters, used in ids like WRK-12"
+    />
     <TextField label="Small" size="sm" value="Small" />
     <TextField label="Large (touch)" size="lg" value="Large" />
     <TextField label="Disabled" value="Read only here" disabled />

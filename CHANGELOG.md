@@ -11,6 +11,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - Switcher `variant="title"`: as wide as its text, in heading type, for an app or page header, such as on a phone where the sidebar is hidden.
 - Patterns and guidelines say when to use a Switcher: workspaces, accounts or spaces that each have their own places, with manage actions below and an empty label.
 - Dialog takes `onsubmit`: its body and footer become one form, so Enter in a field submits it and a `type="submit"` button does too. mica stops the page from reloading and calls `onsubmit`; the browser's `required` checks run first.
+- TextField `mono`: the typed text is in Geist Mono, for ids, keys, codes and short prefixes.
 
 ## 0.14.0
 

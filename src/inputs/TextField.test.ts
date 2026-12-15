@@ -15,6 +15,15 @@ describe("TextField", () => {
     expect(screen.getByTestId("echo")).toHaveTextContent("Fix menus");
   });
 
+  it("types in Geist Mono with mono", () => {
+    render(TextField, { props: { label: "Prefix", mono: true } });
+    const input = screen.getByRole("textbox", { name: "Prefix" });
+    expect(input.closest(".box")).toHaveClass("mono");
+    render(TextField, { props: { label: "Name" } });
+    const plain = screen.getByRole("textbox", { name: "Name" });
+    expect(plain.closest(".box")).not.toHaveClass("mono");
+  });
+
   it("describes the field with its help text", () => {
     render(TextFieldHarness, { props: { description: "Short and plain" } });
     expect(screen.getByRole("textbox")).toHaveAccessibleDescription(
