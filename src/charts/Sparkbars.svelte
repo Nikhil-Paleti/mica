@@ -16,7 +16,7 @@
 
 <script lang="ts">
   import "../utils/visually-hidden.css";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { colorValue } from "../foundations/color";
   import { formatNumber, withLabels } from "../utils/locale";
 
@@ -55,7 +55,9 @@
      * "Bar" and `value`: "Value", the heads of the table's columns.
      */
     labels?: Partial<SparkbarsLabels>;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLSpanElement | null;
   };
 
   let {
@@ -72,6 +74,7 @@
     locale,
     labels,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -111,7 +114,8 @@
 -->
 <span
   {...rest}
-  class="mica-sparkbars {tone} {className}"
+  bind:this={ref}
+  class={["mica-sparkbars", tone, className]}
   style:--bar={colorValue(color)}
   style:--height="{height}px"
   style:--width="{barWidth}px"

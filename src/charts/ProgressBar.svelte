@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Progress } from "bits-ui";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { colorValue } from "../foundations/color";
   import MeterTrack from "./MeterTrack.svelte";
 
@@ -16,7 +16,9 @@
     /** Bar color: a label hue name, a token, or any CSS color. Default accent. */
     color?: string;
     size?: "sm" | "md";
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
   };
 
   let {
@@ -26,6 +28,7 @@
     color,
     size = "md",
     class: className = "",
+    ref = $bindable(null),
     id,
     ...rest
   }: Props = $props();
@@ -34,13 +37,13 @@
   const fill = $derived(colorValue(color));
 </script>
 
-<Progress.Root {...rest} value={clamped} {max} aria-label={label}>
+<Progress.Root {...rest} bind:ref value={clamped} {max} aria-label={label}>
   {#snippet child({ props })}
     <!-- Bits' Progress takes `id` but doesn't render it. -->
     <div
       {...props}
       {id}
-      class="mica-progress-bar {size} {className}"
+      class={["mica-progress-bar", size, className]}
       style:--fill={fill}
       style:--meter={fill}
     >

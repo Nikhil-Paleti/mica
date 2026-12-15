@@ -41,7 +41,7 @@
 <script lang="ts">
   import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { colorShades, colorValue } from "../foundations/color";
   import MeterTrack from "./MeterTrack.svelte";
   import { formatNumber, withLabels } from "../utils/locale";
@@ -66,7 +66,9 @@
     labels?: Partial<BarListLabels>;
     /** Before each label, e.g. a small IconChip. */
     leading?: Snippet<[BarItem]>;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLUListElement | null;
   };
 
   let {
@@ -78,6 +80,7 @@
     labels,
     leading,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -102,7 +105,12 @@
   );
 </script>
 
-<ul {...rest} class="mica-bar-list {className}" aria-label={label}>
+<ul
+  {...rest}
+  bind:this={ref}
+  class={["mica-bar-list", className]}
+  aria-label={label}
+>
   {#each items as item (item.id)}
     {@const solid = Math.min(item.split ?? item.value, item.value)}
     {@const given = item.limit}

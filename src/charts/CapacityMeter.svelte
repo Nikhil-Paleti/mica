@@ -19,7 +19,7 @@
 
 <script lang="ts">
   import "../utils/visually-hidden.css";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { formatNumber, withLabels } from "../utils/locale";
   import { colorValue } from "../foundations/color";
   import MeterTrack from "./MeterTrack.svelte";
@@ -52,7 +52,9 @@
      * "1 over".
      */
     labels?: Partial<CapacityMeterLabels>;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
   };
 
   let {
@@ -66,6 +68,7 @@
     locale,
     labels,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -114,7 +117,8 @@
 
 <div
   {...rest}
-  class="mica-capacity-meter {size} {className}"
+  bind:this={ref}
+  class={["mica-capacity-meter", size, className]}
   class:over={over > 0}
   style:--meter={colorValue(color)}
 >

@@ -7,7 +7,7 @@
 </script>
 
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import ProgressBar from "./ProgressBar.svelte";
   import { formatNumber, withLabels } from "../utils/locale";
 
@@ -29,7 +29,9 @@
      * `done`: (value, max) => "1 of 3 done".
      */
     labels?: Partial<ProgressCountLabels>;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLSpanElement | null;
   };
 
   let {
@@ -41,6 +43,7 @@
     locale,
     labels,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -66,7 +69,8 @@
 
 <span
   {...rest}
-  class="mica-progress-count {className}"
+  bind:this={ref}
+  class={["mica-progress-count", className]}
   class:fill={width === "fill"}
   class:finished
   title={long}

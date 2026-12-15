@@ -12,7 +12,7 @@
 
 <script lang="ts">
   import "../utils/visually-hidden.css";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { colorValue } from "../foundations/color";
   import { formatNumber, withLabels } from "../utils/locale";
 
@@ -43,7 +43,9 @@
      * of the columns of the table screen readers get.
      */
     labels?: Partial<WeekdayBarsLabels>;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
   };
 
   let {
@@ -56,6 +58,7 @@
     locale,
     labels,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -103,7 +106,8 @@
      drawn for the eye only. -->
 <div
   {...rest}
-  class="mica-weekday-bars {className}"
+  bind:this={ref}
+  class={["mica-weekday-bars", className]}
   style:--bar={colorValue(color)}
   style:--height="{height}px"
 >

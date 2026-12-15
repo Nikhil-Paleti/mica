@@ -12,7 +12,11 @@
 <script lang="ts">
   import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes, SVGAttributes } from "svelte/elements";
+  import type {
+    ClassValue,
+    HTMLAttributes,
+    SVGAttributes,
+  } from "svelte/elements";
   import { colorShades } from "../foundations/color";
   import { formatNumber, withLabels } from "../utils/locale";
 
@@ -72,7 +76,9 @@
     labels?: Partial<ProgressRingLabels>;
     /** Language the value is written in when the ring is a button ("de"). */
     locale?: string;
-    class?: string;
+    class?: ClassValue;
+    /** The root element (the button when pressable, else a span, or the bare svg), for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLElement | SVGSVGElement | null;
   };
 
   let {
@@ -93,6 +99,7 @@
     labels,
     locale,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -203,8 +210,9 @@
 {#snippet ring(outer = false)}
   <svg
     {...outer ? (rest as SVGAttributes<SVGSVGElement>) : {}}
+    bind:this={() => ref, (el) => outer && (ref = el)}
     class={outer
-      ? `mica-progress-ring mica-progress-ring-ring ${className}`
+      ? ["mica-progress-ring mica-progress-ring-ring", className]
       : "mica-progress-ring-ring"}
     width={size}
     height={size}
@@ -267,7 +275,8 @@
   <button
     type="button"
     {...rest}
-    class="mica-progress-ring press {className}"
+    bind:this={ref}
+    class={["mica-progress-ring press", className]}
     class:holding
     class:ticked
     class:popped={pops > 0}
@@ -302,7 +311,8 @@
 {:else if children || doneStyle === "tick"}
   <span
     {...rest}
-    class="mica-progress-ring {className}"
+    bind:this={ref}
+    class={["mica-progress-ring", className]}
     class:ticked
     class:popped={pops > 0}
     style:--fill={fill}

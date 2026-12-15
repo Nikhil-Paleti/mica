@@ -34,22 +34,13 @@ describe("attributes pass through", () => {
  */
 const todo = new Set<string>([
   "AppMark",
-  "BarList",
-  "CapacityMeter",
-  "EstimateBar",
   "Icon",
   "IconChip",
   "ParentLine",
   "PriorityIcon",
-  "ProgressBar",
-  "ProgressCount",
-  "ProgressRing",
-  "SlotMeter",
-  "Sparkbars",
   "StatusIcon",
   "TimerBar",
   "TimerToggle",
-  "WeekdayBars",
 ]);
 
 describe("class and ref", () => {
