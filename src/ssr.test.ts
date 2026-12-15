@@ -87,6 +87,7 @@ const props: Record<string, Record<string, unknown>> = {
   NavSection: { children: snippet, title: "Section" },
   NavItem: { label: "Inbox" },
   TabBar: { tabs: options, icon: snippet },
+  Switcher: { label: "Switch", items: options, value: "a", open: true },
   Menu: {
     label: "Actions",
     items: [{ label: "Open", onselect: () => {} }],
