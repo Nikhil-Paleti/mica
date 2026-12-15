@@ -42,3 +42,15 @@ export function usage(doc: ComponentDoc) {
       : `${open} />`;
   return `import { ${doc.name} } from "mica/${doc.group}";\n\n${tag}`;
 }
+
+/** What else a component takes and passes on, e.g. button attributes. */
+export function restNote(doc: ComponentDoc) {
+  const types = doc.rest.map((type) =>
+    type.startsWith("HTML")
+      ? `${type.replace(/^HTML|Attributes$/g, "").toLowerCase() || "element"} attributes (${type})`
+      : type,
+  );
+  return types.length
+    ? `Also takes ${types.join(", ")}, passed to its element.`
+    : undefined;
+}

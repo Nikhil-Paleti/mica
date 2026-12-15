@@ -1,0 +1,56 @@
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { readAll } from "./docs/props";
+import { groups } from "./gallery/registry";
+import { markdownFiles, markdownPath } from "./markdown";
+import { paths } from "./routes";
+
+const src = join(dirname(fileURLToPath(import.meta.url)), "../src");
+const docs = readAll(src);
+const files = markdownFiles(docs, "/mica/");
+const file = (path: string) => files.find((f) => f.path === path)!.text;
+
+describe("Markdown twins of the docs pages", () => {
+  it("has one for each group and entry page", () => {
+    const pages = paths("/mica/").filter((p) => p !== "/mica/");
+    expect(files.map((f) => f.path).sort()).toEqual(
+      pages.map(markdownPath).sort(),
+    );
+  });
+
+  it("gives an entry its usage and every prop of its components", () => {
+    const button = file("/mica/inputs/button.md");
+    expect(button).toMatch(
+      /^# Button\n\n> .+\n\nPage: https:\/\/.+\/mica\/inputs\/button\/\n/,
+    );
+    expect(button).toContain('import { Button } from "mica/inputs";');
+    const doc = docs.find((d) => d.name === "Button")!;
+    for (const prop of doc.props)
+      expect(button).toContain(`| \`${prop.name}\``);
+    expect(button).toContain("Also takes button attributes");
+  });
+
+  it("covers every component the docs site shows", () => {
+    const all = files.map((f) => f.text).join("\n");
+    for (const name of groups.flatMap((g) =>
+      g.entries.flatMap((e) => e.components),
+    ))
+      expect(all).toContain(`\n## ${name}\n`);
+  });
+
+  it("keeps each props table to four cells a row", () => {
+    for (const { text } of files) {
+      for (const row of text.split("\n").filter((l) => l.startsWith("| "))) {
+        const cells = row.replace(/\\\|/g, "").split("|").length - 2;
+        expect(cells, row).toBe(4);
+      }
+    }
+  });
+
+  it("links a group to its entries' twins", () => {
+    expect(file("/mica/inputs.md")).toContain(
+      "- [Button](https://nikhil-paleti.github.io/mica/inputs/button.md)",
+    );
+  });
+});
