@@ -8,7 +8,7 @@
 
 <script lang="ts">
   import "../utils/visually-hidden.css";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Icon from "../icons/Icon.svelte";
   import { formatLength } from "../utils/dates";
   import type { IconName } from "../icons/icons";
@@ -34,7 +34,9 @@
      * `length`: "Length".
      */
     labels?: Partial<MediaThumbnailLabels>;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLSpanElement | null;
   };
 
   let {
@@ -46,7 +48,8 @@
     fallbackSrc,
     fallbackIcon = "camera",
     labels,
-    class: className = "",
+    class: className,
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -67,7 +70,8 @@
 
 <span
   {...rest}
-  class="mica-media-thumbnail {className}"
+  bind:this={ref}
+  class={["mica-media-thumbnail", className]}
   style:aspect-ratio={ratio}
   style:width
 >

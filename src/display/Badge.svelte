@@ -6,7 +6,7 @@
 
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { colorShades } from "../foundations/color";
 
   type Props = Omit<
@@ -26,7 +26,9 @@
     onremove?: () => void;
     removeLabel?: string;
     children: Snippet;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLSpanElement | null;
   };
 
   let {
@@ -38,7 +40,8 @@
     onremove,
     removeLabel = "Remove",
     children,
-    class: className = "",
+    class: className,
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -47,7 +50,8 @@
 
 <span
   {...rest}
-  class="mica-badge {variant} {size} {className}"
+  bind:this={ref}
+  class={["mica-badge", variant, size, className]}
   class:mono
   style:--hue={shades.fill}
   style:--hue-soft={shades.soft}

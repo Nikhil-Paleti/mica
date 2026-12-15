@@ -9,7 +9,7 @@
 </script>
 
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { withLabels } from "../utils/locale";
 
   type Props = Omit<HTMLAttributes<HTMLElement>, "class" | "children"> & {
@@ -29,7 +29,9 @@
      * Escape, Up, Down, Left, Right).
      */
     labels?: Partial<KbdLabels>;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLElement | null;
   };
 
   let {
@@ -37,7 +39,8 @@
     variant = "solid",
     size = "sm",
     labels,
-    class: className = "",
+    class: className,
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -73,7 +76,8 @@
      screen readers skip an aria-label there (the caps are hidden from them). -->
 <kbd
   {...rest}
-  class="mica-kbd {variant} {size} {className}"
+  bind:this={ref}
+  class={["mica-kbd", variant, size, className]}
   role="img"
   aria-label={steps
     .map((step) => step.map((key) => spoken[key] ?? key).join(" "))
