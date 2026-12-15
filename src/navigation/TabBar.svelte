@@ -16,8 +16,12 @@
 -->
 <script lang="ts" generics="T">
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "onchange"
+  > {
     tabs: Tab<T>[];
     /** The current tab. Bindable. */
     value?: T;
@@ -42,6 +46,7 @@
     floating = true,
     onchange,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   function choose(tab: Tab<T>) {
@@ -51,130 +56,132 @@
   }
 </script>
 
-<div class="mica-tab-bar {className}" class:floating>
-  <nav class="tabs" aria-label={label}>
+<div {...rest} class="mica-tab-bar {className}" class:floating>
+  <nav class="mica-tab-bar-tabs" aria-label={label}>
     {#each tabs as tab, index (index)}
       {@const selected = Object.is(tab.value, value)}
       <button
         type="button"
-        class="tab"
+        class="mica-tab-bar-tab"
         aria-current={selected ? "page" : undefined}
         onclick={() => choose(tab)}
       >
-        <span class="icon" aria-hidden="true">
+        <span class="mica-tab-bar-icon" aria-hidden="true">
           {@render icon(tab, selected)}
           {#if tab.badge}
-            <span class="badge" class:dot={tab.badge === true}>
+            <span class="mica-tab-bar-badge" class:dot={tab.badge === true}>
               {tab.badge === true ? "" : tab.badge}
             </span>
           {/if}
         </span>
-        <span class="label">{tab.label}</span>
+        <span class="mica-tab-bar-label">{tab.label}</span>
       </button>
     {/each}
   </nav>
-  {#if action}<div class="action">{@render action()}</div>{/if}
+  {#if action}<div class="mica-tab-bar-action">{@render action()}</div>{/if}
 </div>
 
 <style>
-  .mica-tab-bar {
-    display: flex;
-    align-items: center;
-    gap: var(--mica-space-2);
-  }
-  .floating {
-    position: fixed;
-    right: max(var(--mica-space-3), env(safe-area-inset-right));
-    bottom: max(var(--mica-space-3), env(safe-area-inset-bottom));
-    left: max(var(--mica-space-3), env(safe-area-inset-left));
-    z-index: var(--mica-z-sticky);
-  }
-  .tabs {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-    padding: var(--mica-space-1);
-    border: var(--mica-line-width) solid var(--mica-glass-line);
-    border-radius: var(--mica-radius-full);
-    background: var(--mica-glass);
-    -webkit-backdrop-filter: var(--mica-glass-filter);
-    backdrop-filter: var(--mica-glass-filter);
-    box-shadow: var(--mica-shadow-popover);
-  }
-  .tab {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    min-width: 0;
-    height: var(--mica-tab-bar-height);
-    padding: 0 var(--mica-space-1);
-    border: 0;
-    border-radius: var(--mica-radius-full);
-    background: transparent;
-    color: var(--mica-text-2);
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-    transition:
-      background-color var(--mica-duration-fast) var(--mica-ease),
-      color var(--mica-duration-fast) var(--mica-ease);
-  }
-  .tab[aria-current="page"] {
-    background: var(--mica-press);
-    color: var(--mica-app-accent-text);
-  }
-  .tab:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: -2px;
-  }
-  .icon {
-    position: relative;
-    display: inline-flex;
-    width: var(--mica-icon-lg);
-    height: var(--mica-icon-lg);
-  }
-  .icon :global(svg) {
-    width: 100%;
-    height: 100%;
-  }
-  .label {
-    max-width: 100%;
-    overflow: hidden;
-    font: var(--mica-type-caption);
-    font-weight: var(--mica-weight-medium);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .badge {
-    position: absolute;
-    top: -4px;
-    left: 12px;
-    min-width: var(--mica-icon-md);
-    height: var(--mica-icon-md);
-    padding: 0 var(--mica-space-1);
-    border: 2px solid var(--mica-raised);
-    border-radius: var(--mica-radius-full);
-    background: var(--mica-danger-solid);
-    color: var(--mica-on-danger);
-    font: var(--mica-weight-semibold) 10px / 12px var(--mica-font-sans);
-    text-align: center;
-  }
-  .badge.dot {
-    top: -2px;
-    left: 14px;
-    min-width: 10px;
-    height: 10px;
-    padding: 0;
-  }
-  .action {
-    flex: none;
-  }
-  .action :global(button) {
-    width: var(--mica-tab-bar-action);
-    height: var(--mica-tab-bar-action);
-    border-radius: 50%;
-    box-shadow: var(--mica-shadow-popover);
+  @layer mica {
+    .mica-tab-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--mica-space-2);
+    }
+    .floating {
+      position: fixed;
+      right: max(var(--mica-space-3), env(safe-area-inset-right));
+      bottom: max(var(--mica-space-3), env(safe-area-inset-bottom));
+      left: max(var(--mica-space-3), env(safe-area-inset-left));
+      z-index: var(--mica-z-sticky);
+    }
+    .mica-tab-bar-tabs {
+      display: flex;
+      flex: 1;
+      min-width: 0;
+      padding: var(--mica-space-1);
+      border: var(--mica-line-width) solid var(--mica-glass-line);
+      border-radius: var(--mica-radius-full);
+      background: var(--mica-glass);
+      -webkit-backdrop-filter: var(--mica-glass-filter);
+      backdrop-filter: var(--mica-glass-filter);
+      box-shadow: var(--mica-shadow-popover);
+    }
+    .mica-tab-bar-tab {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 0;
+      height: var(--mica-tab-bar-height);
+      padding: 0 var(--mica-space-1);
+      border: 0;
+      border-radius: var(--mica-radius-full);
+      background: transparent;
+      color: var(--mica-text-2);
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        background-color var(--mica-duration-fast) var(--mica-ease),
+        color var(--mica-duration-fast) var(--mica-ease);
+    }
+    .mica-tab-bar-tab[aria-current="page"] {
+      background: var(--mica-press);
+      color: var(--mica-app-accent-text);
+    }
+    .mica-tab-bar-tab:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: -2px;
+    }
+    .mica-tab-bar-icon {
+      position: relative;
+      display: inline-flex;
+      width: var(--mica-icon-lg);
+      height: var(--mica-icon-lg);
+    }
+    .mica-tab-bar-icon :global(svg) {
+      width: 100%;
+      height: 100%;
+    }
+    .mica-tab-bar-label {
+      max-width: 100%;
+      overflow: hidden;
+      font: var(--mica-type-caption);
+      font-weight: var(--mica-weight-medium);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mica-tab-bar-badge {
+      position: absolute;
+      top: -4px;
+      left: 12px;
+      min-width: var(--mica-icon-md);
+      height: var(--mica-icon-md);
+      padding: 0 var(--mica-space-1);
+      border: 2px solid var(--mica-raised);
+      border-radius: var(--mica-radius-full);
+      background: var(--mica-danger-solid);
+      color: var(--mica-on-danger);
+      font: var(--mica-weight-semibold) 10px / 12px var(--mica-font-sans);
+      text-align: center;
+    }
+    .mica-tab-bar-badge.dot {
+      top: -2px;
+      left: 14px;
+      min-width: 10px;
+      height: 10px;
+      padding: 0;
+    }
+    .mica-tab-bar-action {
+      flex: none;
+    }
+    .mica-tab-bar-action :global(button) {
+      width: var(--mica-tab-bar-action);
+      height: var(--mica-tab-bar-action);
+      border-radius: 50%;
+      box-shadow: var(--mica-shadow-popover);
+    }
   }
 </style>

@@ -11,8 +11,12 @@
 <script lang="ts">
   import { Tabs } from "bits-ui";
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "onchange"
+  > {
     tabs: TabItem[];
     /** The current tab's value. Bindable. Defaults to the first tab. */
     value?: string;
@@ -37,12 +41,14 @@
     manual = false,
     onchange,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const current = $derived(value ?? tabs[0]?.value ?? "");
 </script>
 
 <Tabs.Root
+  {...rest as Tabs.RootProps}
   value={current}
   onValueChange={(next) => {
     value = next;
@@ -55,13 +61,13 @@
     <div {...props} class="mica-tabs {className}">
       <Tabs.List aria-label={label}>
         {#snippet child({ props })}
-          <div {...props} class="list" class:fill={width === "fill"}>
+          <div {...props} class="mica-tabs-list" class:fill={width === "fill"}>
             {#each tabs as tab (tab.value)}
               <Tabs.Trigger value={tab.value} disabled={tab.disabled}>
                 {#snippet child({ props })}
                   <button
                     {...props}
-                    class="tab"
+                    class="mica-tabs-tab"
                     onkeydown={(event) => {
                       // Arrows, Home and End move between tabs, not app shortcuts.
                       if (
@@ -78,7 +84,7 @@
                   >
                     {tab.label}
                     {#if tab.count !== undefined}
-                      <span class="count">{tab.count}</span>
+                      <span class="mica-tabs-count">{tab.count}</span>
                     {/if}
                   </button>
                 {/snippet}
@@ -91,7 +97,9 @@
         <Tabs.Content value={tab.value}>
           {#snippet child({ props })}
             {#if tab.value === current}
-              <div {...props} class="panel">{@render panel(tab.value)}</div>
+              <div {...props} class="mica-tabs-panel">
+                {@render panel(tab.value)}
+              </div>
             {/if}
           {/snippet}
         </Tabs.Content>
@@ -101,80 +109,82 @@
 </Tabs.Root>
 
 <style>
-  .mica-tabs {
-    display: grid;
-    gap: var(--mica-space-4);
-    min-width: 0;
-  }
-  .list {
-    display: inline-flex;
-    justify-self: start;
-    gap: 2px;
-    max-width: 100%;
-    overflow-x: auto;
-    padding: var(--mica-space-1);
-    border-radius: var(--mica-radius-md);
-    background: color-mix(in srgb, var(--mica-text) 8%, transparent);
-    box-shadow: var(--mica-shadow-mini-inset);
-    scrollbar-width: none;
-  }
-  .list.fill {
-    display: flex;
-    justify-self: stretch;
-  }
-  .fill .tab {
-    flex: 1;
-  }
-  .tab {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    height: calc(var(--mica-control-md) - 8px);
-    padding: 0 var(--mica-space-3);
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    color: var(--mica-text-2);
-    font: var(--mica-type-label);
-    font-size: var(--mica-font-size-md);
-    font-weight: var(--mica-weight-semibold);
-    line-height: 1;
-    white-space: nowrap;
-    cursor: pointer;
-    transition:
-      background-color var(--mica-duration-fast) var(--mica-ease),
-      color var(--mica-duration-fast) var(--mica-ease);
-  }
-  .tab:hover:not(:disabled, [data-state="active"]) {
-    color: var(--mica-text);
-  }
-  .tab[data-state="active"] {
-    background: light-dark(var(--mica-raised), var(--mica-muted));
-    box-shadow: var(--mica-shadow-mini);
-    color: var(--mica-text);
-  }
-  .tab:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: 0;
-  }
-  .tab:disabled {
-    color: var(--mica-text-disabled);
-    cursor: not-allowed;
-  }
-  .count {
-    color: var(--mica-text-3);
-    font-weight: var(--mica-weight-medium);
-    font-variant-numeric: tabular-nums;
-  }
-  .panel {
-    min-width: 0;
-    outline: none;
-  }
-  .panel:focus-visible {
-    border-radius: var(--mica-radius-sm);
-    outline: var(--mica-focus-outline);
-    outline-offset: var(--mica-focus-offset);
+  @layer mica {
+    .mica-tabs {
+      display: grid;
+      gap: var(--mica-space-4);
+      min-width: 0;
+    }
+    .mica-tabs-list {
+      display: inline-flex;
+      justify-self: start;
+      gap: 2px;
+      max-width: 100%;
+      overflow-x: auto;
+      padding: var(--mica-space-1);
+      border-radius: var(--mica-radius-md);
+      background: color-mix(in srgb, var(--mica-text) 8%, transparent);
+      box-shadow: var(--mica-shadow-mini-inset);
+      scrollbar-width: none;
+    }
+    .mica-tabs-list.fill {
+      display: flex;
+      justify-self: stretch;
+    }
+    .fill .mica-tabs-tab {
+      flex: 1;
+    }
+    .mica-tabs-tab {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: calc(var(--mica-control-md) - 8px);
+      padding: 0 var(--mica-space-3);
+      border: 0;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--mica-text-2);
+      font: var(--mica-type-label);
+      font-size: var(--mica-font-size-md);
+      font-weight: var(--mica-weight-semibold);
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition:
+        background-color var(--mica-duration-fast) var(--mica-ease),
+        color var(--mica-duration-fast) var(--mica-ease);
+    }
+    .mica-tabs-tab:hover:not(:disabled, [data-state="active"]) {
+      color: var(--mica-text);
+    }
+    .mica-tabs-tab[data-state="active"] {
+      background: light-dark(var(--mica-raised), var(--mica-muted));
+      box-shadow: var(--mica-shadow-mini);
+      color: var(--mica-text);
+    }
+    .mica-tabs-tab:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: 0;
+    }
+    .mica-tabs-tab:disabled {
+      color: var(--mica-text-disabled);
+      cursor: not-allowed;
+    }
+    .mica-tabs-count {
+      color: var(--mica-text-3);
+      font-weight: var(--mica-weight-medium);
+      font-variant-numeric: tabular-nums;
+    }
+    .mica-tabs-panel {
+      min-width: 0;
+      outline: none;
+    }
+    .mica-tabs-panel:focus-visible {
+      border-radius: var(--mica-radius-sm);
+      outline: var(--mica-focus-outline);
+      outline-offset: var(--mica-focus-offset);
+    }
   }
 </style>

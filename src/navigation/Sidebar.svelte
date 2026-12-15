@@ -1,8 +1,12 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import { provideNav } from "./nav-context";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLElement>,
+    "class" | "children"
+  > {
     /** Top: the space switch and the one global "New" (see patterns). */
     header?: Snippet;
     /** Nav sections. Scrolls on its own. */
@@ -35,6 +39,7 @@
     overlay = false,
     open = $bindable(false),
     class: className = "",
+    ...rest
   }: Props = $props();
 
   let aside: HTMLElement | undefined = $state();
@@ -90,98 +95,104 @@
 {#if overlay && open}
   <!-- Escape and the menu button close it too; the scrim is for pointers. -->
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="scrim" onclick={() => (open = false)}></div>
+  <div class="mica-sidebar-scrim" onclick={() => (open = false)}></div>
 {/if}
 <!-- As an overlay the sidebar takes focus itself (tabindex -1, never in the
      tab order), keeps Tab inside while open, catches Escape from anything
      inside it and gives focus back where it was when it closes. -->
 <!-- svelte-ignore a11y_no_noninteractive_tabindex, a11y_no_noninteractive_element_interactions -->
 <aside
+  {...rest}
   bind:this={aside}
   class="mica-sidebar {className}"
   class:overlay
   class:open
   aria-label={label}
   tabindex={overlay ? -1 : undefined}
-  inert={overlay && !open}
-  onkeydown={onKey}
+  inert={(overlay && !open) || undefined}
+  onkeydown={(event) => {
+    rest.onkeydown?.(event);
+    onKey(event);
+  }}
 >
-  <nav class="nav" aria-label={navLabel ?? label}>
-    {#if header}<div class="header">{@render header()}</div>{/if}
-    <div class="body">{@render children()}</div>
-    {#if footer}<div class="footer">{@render footer()}</div>{/if}
+  <nav class="mica-sidebar-nav" aria-label={navLabel ?? label}>
+    {#if header}<div class="mica-sidebar-header">{@render header()}</div>{/if}
+    <div class="mica-sidebar-body">{@render children()}</div>
+    {#if footer}<div class="mica-sidebar-footer">{@render footer()}</div>{/if}
   </nav>
 </aside>
 
 <style>
-  .mica-sidebar {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    width: var(--mica-sidebar-width);
-    height: 100%;
-    min-height: 0;
-    border-right: var(--mica-line-width) solid var(--mica-line);
-    background: var(--mica-bg-subtle);
-    color: var(--mica-text);
-    font: var(--mica-type-body);
-    outline: none;
-  }
-  .overlay {
-    position: fixed;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    z-index: var(--mica-z-sidebar);
-    max-width: calc(100vw - 48px);
-    box-shadow: var(--mica-shadow-popover);
-    transform: translateX(-100%);
-    visibility: hidden;
-    transition:
-      transform var(--mica-duration-slow) var(--mica-ease-in),
-      visibility 0s linear var(--mica-duration-slow);
-  }
-  .overlay.open {
-    transform: none;
-    visibility: visible;
-    transition:
-      transform var(--mica-duration-slow) var(--mica-ease-out),
-      visibility 0s;
-  }
-  .nav {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-height: 0;
-  }
-  .scrim {
-    position: fixed;
-    inset: 0;
-    z-index: var(--mica-z-sidebar);
-    background: var(--mica-scrim);
-  }
-  .header,
-  .footer {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    gap: var(--mica-space-2);
-    padding: var(--mica-space-3) var(--mica-space-2);
-  }
-  .header {
-    padding-top: max(var(--mica-space-3), env(safe-area-inset-top));
-  }
-  .footer {
-    padding-bottom: max(var(--mica-space-3), env(safe-area-inset-bottom));
-    border-top: var(--mica-line-width) solid var(--mica-line);
-  }
-  .body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: var(--mica-space-4);
-    min-height: 0;
-    padding: var(--mica-space-1) var(--mica-space-2) var(--mica-space-3);
-    overflow-y: auto;
+  @layer mica {
+    .mica-sidebar {
+      display: flex;
+      flex: none;
+      flex-direction: column;
+      width: var(--mica-sidebar-width);
+      height: 100%;
+      min-height: 0;
+      border-right: var(--mica-line-width) solid var(--mica-line);
+      background: var(--mica-bg-subtle);
+      color: var(--mica-text);
+      font: var(--mica-type-body);
+      outline: none;
+    }
+    .overlay {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      z-index: var(--mica-z-sidebar);
+      max-width: calc(100vw - 48px);
+      box-shadow: var(--mica-shadow-popover);
+      transform: translateX(-100%);
+      visibility: hidden;
+      transition:
+        transform var(--mica-duration-slow) var(--mica-ease-in),
+        visibility 0s linear var(--mica-duration-slow);
+    }
+    .overlay.open {
+      transform: none;
+      visibility: visible;
+      transition:
+        transform var(--mica-duration-slow) var(--mica-ease-out),
+        visibility 0s;
+    }
+    .mica-sidebar-nav {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .mica-sidebar-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: var(--mica-z-sidebar);
+      background: var(--mica-scrim);
+    }
+    .mica-sidebar-header,
+    .mica-sidebar-footer {
+      display: flex;
+      flex: none;
+      flex-direction: column;
+      gap: var(--mica-space-2);
+      padding: var(--mica-space-3) var(--mica-space-2);
+    }
+    .mica-sidebar-header {
+      padding-top: max(var(--mica-space-3), env(safe-area-inset-top));
+    }
+    .mica-sidebar-footer {
+      padding-bottom: max(var(--mica-space-3), env(safe-area-inset-bottom));
+      border-top: var(--mica-line-width) solid var(--mica-line);
+    }
+    .mica-sidebar-body {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      gap: var(--mica-space-4);
+      min-height: 0;
+      padding: var(--mica-space-1) var(--mica-space-2) var(--mica-space-3);
+      overflow-y: auto;
+    }
   }
 </style>

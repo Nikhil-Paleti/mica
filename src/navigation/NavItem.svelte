@@ -1,8 +1,12 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { HTMLLiAttributes } from "svelte/elements";
   import Kbd from "../display/Kbd.svelte";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLLiAttributes,
+    "class" | "children" | "onclick"
+  > {
     /** The item's name. */
     label: string;
     /** A link. Without it the item is a button and needs `onclick`. */
@@ -31,21 +35,24 @@
     hint,
     end,
     class: className = "",
+    ...rest
   }: Props = $props();
 </script>
 
 {#snippet body()}
-  {#if icon}<span class="icon" aria-hidden="true">{@render icon()}</span>{/if}
-  <span class="label">{label}</span>
-  {#if count}<span class="count">{count}</span>{/if}
+  {#if icon}<span class="mica-nav-item-icon" aria-hidden="true">
+      {@render icon()}
+    </span>{/if}
+  <span class="mica-nav-item-label">{label}</span>
+  {#if count}<span class="mica-nav-item-count">{count}</span>{/if}
   {#if hint}<Kbd keys={hint} />{/if}
   {#if end}{@render end()}{/if}
 {/snippet}
 
-<li class="mica-nav-item {className}">
+<li {...rest} class="mica-nav-item {className}">
   {#if href !== undefined}
     <a
-      class="item"
+      class="mica-nav-item-item"
       class:active
       {href}
       {onclick}
@@ -56,7 +63,7 @@
   {:else}
     <button
       type="button"
-      class="item"
+      class="mica-nav-item-item"
       class:active
       {onclick}
       aria-current={active ? "page" : undefined}
@@ -67,64 +74,66 @@
 </li>
 
 <style>
-  .mica-nav-item {
-    display: block;
-  }
-  .item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    height: var(--mica-row);
-    padding: 0 var(--mica-space-2) 0 10px;
-    border: 0;
-    border-radius: var(--mica-radius-sm);
-    background: transparent;
-    color: var(--mica-text);
-    font: var(--mica-type-body);
-    text-align: left;
-    text-decoration: none;
-    cursor: pointer;
-    transition: background-color var(--mica-duration-fast) var(--mica-ease);
-  }
-  .item:hover {
-    background: var(--mica-hover);
-  }
-  .item.active {
-    background: var(--mica-press);
-    font-weight: var(--mica-weight-medium);
-  }
-  .item.active .icon {
-    color: var(--mica-app-accent-text);
-  }
-  .item:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: -2px;
-  }
-  .icon {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: var(--mica-icon-md);
-    height: var(--mica-icon-md);
-    color: var(--mica-text-2);
-  }
-  .icon :global(svg:not([width])) {
-    width: 100%;
-    height: 100%;
-  }
-  .label {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .count {
-    flex: none;
-    color: var(--mica-text-3);
-    font: var(--mica-type-small);
-    font-variant-numeric: tabular-nums;
+  @layer mica {
+    .mica-nav-item {
+      display: block;
+    }
+    .mica-nav-item-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      height: var(--mica-row);
+      padding: 0 var(--mica-space-2) 0 10px;
+      border: 0;
+      border-radius: var(--mica-radius-sm);
+      background: transparent;
+      color: var(--mica-text);
+      font: var(--mica-type-body);
+      text-align: left;
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color var(--mica-duration-fast) var(--mica-ease);
+    }
+    .mica-nav-item-item:hover {
+      background: var(--mica-hover);
+    }
+    .mica-nav-item-item.active {
+      background: var(--mica-press);
+      font-weight: var(--mica-weight-medium);
+    }
+    .mica-nav-item-item.active .mica-nav-item-icon {
+      color: var(--mica-app-accent-text);
+    }
+    .mica-nav-item-item:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: -2px;
+    }
+    .mica-nav-item-icon {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: var(--mica-icon-md);
+      height: var(--mica-icon-md);
+      color: var(--mica-text-2);
+    }
+    .mica-nav-item-icon :global(svg:not([width])) {
+      width: 100%;
+      height: 100%;
+    }
+    .mica-nav-item-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mica-nav-item-count {
+      flex: none;
+      color: var(--mica-text-3);
+      font: var(--mica-type-small);
+      font-variant-numeric: tabular-nums;
+    }
   }
 </style>

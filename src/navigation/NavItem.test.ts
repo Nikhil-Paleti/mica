@@ -29,12 +29,14 @@ describe("NavItem", () => {
     const { container, unmount } = render(NavItem, {
       props: { label: "Inbox", href: "#", count: 0 },
     });
-    expect(container.querySelector(".count")).toBeNull();
+    expect(container.querySelector(".mica-nav-item-count")).toBeNull();
     unmount();
     const r = render(NavItem, {
       props: { label: "Inbox", href: "#", count: 4, hint: ["G", "I"] },
     });
-    expect(r.container.querySelector(".count")).toHaveTextContent("4");
+    expect(r.container.querySelector(".mica-nav-item-count")).toHaveTextContent(
+      "4",
+    );
     expect(r.container.querySelector("kbd")).not.toBeNull();
   });
 
