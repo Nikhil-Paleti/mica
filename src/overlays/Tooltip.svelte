@@ -7,9 +7,13 @@
   import { reportOpen } from "../utils/open.svelte";
   import { Tooltip } from "bits-ui";
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import { themeHere } from "../utils/floating";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "content"
+  > {
     /** What the tooltip says. A short phrase; never the only way to learn something. */
     content: string | Snippet;
     /**
@@ -39,6 +43,7 @@
     open = $bindable(false),
     disabled = false,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   reportOpen(
@@ -60,9 +65,15 @@
       {#snippet child({ props })}{@render trigger(props)}{/snippet}
     </Tooltip.Trigger>
     <Tooltip.Portal>
-      <Tooltip.Content {side} {align} sideOffset={6} collisionPadding={8}>
+      <Tooltip.Content
+        {...rest as Tooltip.ContentProps}
+        {side}
+        {align}
+        sideOffset={6}
+        collisionPadding={8}
+      >
         {#snippet child({ wrapperProps, props })}
-          <div {...wrapperProps} class="layer">
+          <div {...wrapperProps} class="mica-tooltip-layer">
             <div
               {...props}
               role="tooltip"
@@ -79,38 +90,40 @@
 </Tooltip.Provider>
 
 <style>
-  .layer {
-    z-index: var(--mica-z-popover) !important;
-  }
-  .mica-tooltip {
-    max-width: min(280px, calc(100vw - 16px));
-    padding: 6px var(--mica-space-3);
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-lg);
-    background: var(--mica-raised);
-    box-shadow: var(--mica-shadow-popover);
-    color: var(--mica-text);
-    font: var(--mica-type-small);
-    font-weight: var(--mica-weight-medium);
-    transform-origin: var(--bits-tooltip-content-transform-origin);
-  }
-  .mica-tooltip[data-state="delayed-open"],
-  .mica-tooltip[data-state="instant-open"] {
-    animation: enter var(--mica-duration-fast) var(--mica-ease);
-  }
-  .mica-tooltip[data-state="closed"] {
-    animation: leave var(--mica-duration-fast) var(--mica-ease-in);
-  }
-  @keyframes enter {
-    from {
-      opacity: 0;
-      transform: scale(var(--mica-enter-scale));
+  @layer mica {
+    .mica-tooltip-layer {
+      z-index: var(--mica-z-popover) !important;
     }
-  }
-  @keyframes leave {
-    to {
-      opacity: 0;
-      transform: scale(var(--mica-enter-scale));
+    .mica-tooltip {
+      max-width: min(280px, calc(100vw - 16px));
+      padding: 6px var(--mica-space-3);
+      border: var(--mica-line-width) solid var(--mica-line);
+      border-radius: var(--mica-radius-lg);
+      background: var(--mica-raised);
+      box-shadow: var(--mica-shadow-popover);
+      color: var(--mica-text);
+      font: var(--mica-type-small);
+      font-weight: var(--mica-weight-medium);
+      transform-origin: var(--bits-tooltip-content-transform-origin);
+    }
+    .mica-tooltip[data-state="delayed-open"],
+    .mica-tooltip[data-state="instant-open"] {
+      animation: enter var(--mica-duration-fast) var(--mica-ease);
+    }
+    .mica-tooltip[data-state="closed"] {
+      animation: leave var(--mica-duration-fast) var(--mica-ease-in);
+    }
+    @keyframes enter {
+      from {
+        opacity: 0;
+        transform: scale(var(--mica-enter-scale));
+      }
+    }
+    @keyframes leave {
+      to {
+        opacity: 0;
+        transform: scale(var(--mica-enter-scale));
+      }
     }
   }
 </style>

@@ -3,15 +3,21 @@
   scrim, its Escape handling, its autofocus rule, the modal key guard and the
   theme of the section it opened from. The caller draws the surface: the
   `surface` snippet gets the props to spread on its root element and adds its
-  own class, role and labels after them. Not exported from mica.
+  own class, role and labels after them. Other attributes go on the surface
+  too, the app's title and description ids after its own. Not exported from
+  mica.
 -->
 <script lang="ts">
   import { Dialog } from "bits-ui";
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import { themeHere } from "../utils/floating";
   import { MODAL_ATTR } from "../utils/modal";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "children" | "onclose"
+  > {
     /** Open or closed; set to false when the layer closes itself. */
     open?: boolean;
     /** The surface's root element while it is open. */
@@ -39,6 +45,7 @@
     leaveHandledEscape = false,
     onclose,
     surface,
+    ...rest
   }: Props = $props();
 
   /** Theme of the section it opened from, kept while it is open. */
@@ -64,9 +71,18 @@
     (first ?? ref)?.focus();
   }
 
+  /** The surface's own title and description ids, then the app's. */
+  const ids = (own: unknown, app: unknown) =>
+    own && app && own !== app ? `${own} ${app}` : own;
+
   function surfaceProps(props: Record<string, unknown>) {
     return {
       ...props,
+      "aria-labelledby": ids(props["aria-labelledby"], rest["aria-labelledby"]),
+      "aria-describedby": ids(
+        props["aria-describedby"],
+        rest["aria-describedby"],
+      ),
       ...(modal ? { [MODAL_ATTR]: "" } : {}),
       "data-theme": theme,
       tabindex: -1,
@@ -88,11 +104,16 @@
     {#if modal}
       <Dialog.Overlay>
         {#snippet child({ props })}
-          <div {...props} class="scrim" data-theme={theme}></div>
+          <div
+            {...props}
+            class="mica-modal-core-scrim"
+            data-theme={theme}
+          ></div>
         {/snippet}
       </Dialog.Overlay>
     {/if}
     <Dialog.Content
+      {...rest as Dialog.ContentProps}
       bind:ref
       escapeKeydownBehavior="ignore"
       interactOutsideBehavior={outside}
@@ -108,21 +129,23 @@
 </Dialog.Root>
 
 <style>
-  .scrim {
-    position: fixed;
-    inset: 0;
-    z-index: var(--mica-z-dialog);
-    background: var(--mica-scrim);
-  }
-  .scrim[data-state="open"] {
-    animation: fade var(--mica-duration-slow) var(--mica-ease-out);
-  }
-  .scrim[data-state="closed"] {
-    animation: fade var(--mica-duration-base) var(--mica-ease-in) reverse;
-  }
-  @keyframes fade {
-    from {
-      opacity: 0;
+  @layer mica {
+    .mica-modal-core-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: var(--mica-z-dialog);
+      background: var(--mica-scrim);
+    }
+    .mica-modal-core-scrim[data-state="open"] {
+      animation: fade var(--mica-duration-slow) var(--mica-ease-out);
+    }
+    .mica-modal-core-scrim[data-state="closed"] {
+      animation: fade var(--mica-duration-base) var(--mica-ease-in) reverse;
+    }
+    @keyframes fade {
+      from {
+        opacity: 0;
+      }
     }
   }
 </style>

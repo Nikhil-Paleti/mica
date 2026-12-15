@@ -348,7 +348,7 @@
   :global(.mica-dialog.mica-command-palette) {
     max-width: 600px;
   }
-  :global(.mica-dialog.mica-command-palette .body) {
+  :global(.mica-dialog.mica-command-palette .mica-dialog-body) {
     padding: 0;
   }
   .palette {

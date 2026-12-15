@@ -10,12 +10,16 @@
   import { reportOpen } from "../utils/open.svelte";
   import { withLabels } from "../utils/locale";
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import { MediaQuery } from "svelte/reactivity";
   import { breakpoints } from "../foundations/breakpoints";
   import ModalCore from "./ModalCore.svelte";
   import Panel from "../layout/Panel.svelte";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "title" | "onclose"
+  > {
     /** Open or closed. Bind it: the sheet sets it to false when it closes itself. */
     open?: boolean;
     /** Heading; also names the sheet for screen readers. */
@@ -76,6 +80,7 @@
     onclose,
     labels,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const words = $derived(withLabels({ close: "Close" }, labels));
@@ -94,6 +99,7 @@
 </script>
 
 <ModalCore
+  {...rest}
   bind:open
   bind:ref
   {modal}
@@ -108,9 +114,7 @@
       class:modal
       class:full={phone.current}
       aria-modal={modal ? "true" : undefined}
-      aria-label={title ?? label}
-      aria-labelledby={undefined}
-      aria-describedby={undefined}
+      aria-label={title ?? label ?? rest["aria-label"]}
       style:--width={width}
     >
       <Panel
@@ -132,82 +136,84 @@
 </ModalCore>
 
 <style>
-  /* Wide screens: a full-height panel on the right that slides in. */
-  .mica-sheet {
-    position: fixed;
-    inset: 0 0 0 auto;
-    z-index: var(--mica-z-dialog);
-    width: min(var(--width, var(--mica-sheet-width)), 100vw);
-    max-width: 100vw;
-    display: flex;
-    height: 100dvh;
-    max-height: 100dvh;
-    margin: 0;
-    padding: 0;
-    overflow: hidden;
-    border: 0;
-    background: transparent;
-    color: var(--mica-text);
-    font: var(--mica-type-body);
-  }
-  .mica-sheet:focus {
-    outline: none;
-  }
-  .mica-sheet[data-state="open"] {
-    animation: slide-in var(--mica-duration-slow) var(--mica-ease-out);
-  }
-  .mica-sheet[data-state="closed"] {
-    animation: slide-out var(--mica-duration-base) var(--mica-ease-in);
-  }
-  .mica-sheet :global(.mica-sheet-panel) {
-    flex: 1;
-    border-width: 0 0 0 var(--mica-line-width);
-    border-radius: var(--mica-radius-3xl) 0 0 var(--mica-radius-3xl);
-    background: var(--mica-raised);
-    box-shadow: var(--mica-shadow-popover);
-  }
+  @layer mica {
+    /* Wide screens: a full-height panel on the right that slides in. */
+    .mica-sheet {
+      position: fixed;
+      inset: 0 0 0 auto;
+      z-index: var(--mica-z-dialog);
+      width: min(var(--width, var(--mica-sheet-width)), 100vw);
+      max-width: 100vw;
+      display: flex;
+      height: 100dvh;
+      max-height: 100dvh;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      border: 0;
+      background: transparent;
+      color: var(--mica-text);
+      font: var(--mica-type-body);
+    }
+    .mica-sheet:focus {
+      outline: none;
+    }
+    .mica-sheet[data-state="open"] {
+      animation: slide-in var(--mica-duration-slow) var(--mica-ease-out);
+    }
+    .mica-sheet[data-state="closed"] {
+      animation: slide-out var(--mica-duration-base) var(--mica-ease-in);
+    }
+    .mica-sheet :global(.mica-sheet-panel) {
+      flex: 1;
+      border-width: 0 0 0 var(--mica-line-width);
+      border-radius: var(--mica-radius-3xl) 0 0 var(--mica-radius-3xl);
+      background: var(--mica-raised);
+      box-shadow: var(--mica-shadow-popover);
+    }
 
-  /* Phones (below fullscreenBelow): the whole screen, sliding up. */
-  .mica-sheet.full {
-    inset: 0;
-    width: 100vw;
-  }
-  .mica-sheet.full[data-state="open"] {
-    animation-name: slide-up;
-  }
-  .mica-sheet.full[data-state="closed"] {
-    animation-name: slide-down;
-  }
-  .mica-sheet.full :global(.mica-sheet-panel) {
-    border-width: 0;
-    border-radius: 0;
-    box-shadow: none;
-    padding-top: env(safe-area-inset-top);
-    padding-bottom: env(safe-area-inset-bottom);
-  }
+    /* Phones (below fullscreenBelow): the whole screen, sliding up. */
+    .mica-sheet.full {
+      inset: 0;
+      width: 100vw;
+    }
+    .mica-sheet.full[data-state="open"] {
+      animation-name: slide-up;
+    }
+    .mica-sheet.full[data-state="closed"] {
+      animation-name: slide-down;
+    }
+    .mica-sheet.full :global(.mica-sheet-panel) {
+      border-width: 0;
+      border-radius: 0;
+      box-shadow: none;
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
 
-  @keyframes slide-in {
-    from {
-      transform: translateX(24px);
-      opacity: 0;
+    @keyframes slide-in {
+      from {
+        transform: translateX(24px);
+        opacity: 0;
+      }
     }
-  }
-  @keyframes slide-up {
-    from {
-      transform: translateY(32px);
-      opacity: 0;
+    @keyframes slide-up {
+      from {
+        transform: translateY(32px);
+        opacity: 0;
+      }
     }
-  }
-  @keyframes slide-out {
-    to {
-      transform: translateX(24px);
-      opacity: 0;
+    @keyframes slide-out {
+      to {
+        transform: translateX(24px);
+        opacity: 0;
+      }
     }
-  }
-  @keyframes slide-down {
-    to {
-      transform: translateY(32px);
-      opacity: 0;
+    @keyframes slide-down {
+      to {
+        transform: translateY(32px);
+        opacity: 0;
+      }
     }
   }
 </style>
