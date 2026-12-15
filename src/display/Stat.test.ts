@@ -24,7 +24,7 @@ describe("Stat", () => {
         detail: "Since Monday",
       },
     });
-    const change = container.querySelector(".change") as HTMLElement;
+    const change = container.querySelector(".mica-stat-change") as HTMLElement;
     expect(change).toHaveTextContent("up +30m");
     expect(change.classList.contains("good")).toBe(true);
     expect(screen.getByText("Since Monday")).toBeTruthy();
@@ -37,7 +37,7 @@ describe("Stat", () => {
     const { container } = render(Stat, {
       props: { label: "Open", value: 7, change: "0", trend: "flat", aside },
     });
-    const change = container.querySelector(".change") as HTMLElement;
+    const change = container.querySelector(".mica-stat-change") as HTMLElement;
     expect(change.className).not.toMatch(/good|bad/);
     expect(container.querySelector("[data-aside]")).not.toBeNull();
   });
@@ -52,13 +52,13 @@ describe("Stat", () => {
         good: false,
       },
     });
-    const change = container.querySelector(".change") as HTMLElement;
+    const change = container.querySelector(".mica-stat-change") as HTMLElement;
     expect(change).toHaveClass("bad");
     expect(change).not.toHaveClass("good");
     const flat = render(Stat, {
       props: { label: "Streak", value: 18, change: "0", trend: "flat" },
     });
-    expect(flat.container.querySelector(".change")).toHaveTextContent(
+    expect(flat.container.querySelector(".mica-stat-change")).toHaveTextContent(
       "no change 0",
     );
   });
@@ -69,7 +69,12 @@ describe("Stat", () => {
     });
     const group = screen.getByRole("group", { name: "Streak" });
     expect(group).toHaveClass("mica-stat", "lg", "mine");
-    for (const part of [".unit", ".change", ".aside", ".detail"])
+    for (const part of [
+      ".mica-stat-unit",
+      ".mica-stat-change",
+      ".mica-stat-aside",
+      ".mica-stat-detail",
+    ])
       expect(container.querySelector(part)).toBeNull();
   });
 });

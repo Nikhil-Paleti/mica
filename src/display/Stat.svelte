@@ -1,8 +1,9 @@
 <script lang="ts">
   import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
 
-  interface Props {
+  type Props = Omit<HTMLAttributes<HTMLDivElement>, "class" | "children"> & {
     /** What is counted ("Done this week"). */
     label: string;
     /** The number, already formatted ("12", "4h 30m", "86%"). */
@@ -21,7 +22,7 @@
     /** Drawn beside the number, e.g. a ProgressRing or an Icon. */
     aside?: Snippet;
     class?: string;
-  }
+  };
 
   let {
     label,
@@ -34,6 +35,7 @@
     size = "md",
     aside,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const id = $props.id();
@@ -42,17 +44,18 @@
 </script>
 
 <div
+  {...rest}
   class="mica-stat {size} {className}"
   role="group"
-  aria-labelledby="{id}-label"
+  aria-labelledby={`${id}-label ${rest["aria-labelledby"] ?? ""}`.trim()}
 >
-  <span id="{id}-label" class="label">{label}</span>
-  <div class="line">
-    <span class="value">{value}</span>
-    {#if unit}<span class="unit">{unit}</span>{/if}
+  <span id="{id}-label" class="mica-stat-label">{label}</span>
+  <div class="mica-stat-line">
+    <span class="mica-stat-value">{value}</span>
+    {#if unit}<span class="mica-stat-unit">{unit}</span>{/if}
     {#if change}
       <span
-        class="change"
+        class="mica-stat-change"
         class:good={good === true}
         class:bad={good === false}
       >
@@ -64,67 +67,69 @@
         {change}
       </span>
     {/if}
-    {#if aside}<span class="aside">{@render aside()}</span>{/if}
+    {#if aside}<span class="mica-stat-aside">{@render aside()}</span>{/if}
   </div>
-  {#if detail}<span class="detail">{detail}</span>{/if}
+  {#if detail}<span class="mica-stat-detail">{detail}</span>{/if}
 </div>
 
 <style>
-  .mica-stat {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    min-width: 0;
-  }
-  .label {
-    font: var(--mica-type-small);
-    color: var(--mica-text-2);
-  }
-  .line {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-    min-width: 0;
-  }
-  .value {
-    font: var(--mica-type-h3);
-    color: var(--mica-text);
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.01em;
-  }
-  .sm .value {
-    font: var(--mica-type-h4);
-  }
-  .lg .value {
-    font: var(--mica-type-h1);
-    letter-spacing: -0.02em;
-  }
-  .unit {
-    font: var(--mica-type-small);
-    color: var(--mica-text-3);
-  }
-  .change {
-    display: inline-flex;
-    gap: 2px;
-    font: var(--mica-type-small);
-    font-weight: var(--mica-weight-medium);
-    color: var(--mica-text-3);
-    font-variant-numeric: tabular-nums;
-  }
-  .change.good {
-    color: var(--mica-ok-text);
-  }
-  .change.bad {
-    color: var(--mica-danger-text);
-  }
-  .aside {
-    align-self: center;
-    display: inline-flex;
-    margin-left: auto;
-    color: var(--mica-text-3);
-  }
-  .detail {
-    font: var(--mica-type-caption);
-    color: var(--mica-text-3);
+  @layer mica {
+    .mica-stat {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .mica-stat-label {
+      font: var(--mica-type-small);
+      color: var(--mica-text-2);
+    }
+    .mica-stat-line {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+    }
+    .mica-stat-value {
+      font: var(--mica-type-h3);
+      color: var(--mica-text);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+    .sm .mica-stat-value {
+      font: var(--mica-type-h4);
+    }
+    .lg .mica-stat-value {
+      font: var(--mica-type-h1);
+      letter-spacing: -0.02em;
+    }
+    .mica-stat-unit {
+      font: var(--mica-type-small);
+      color: var(--mica-text-3);
+    }
+    .mica-stat-change {
+      display: inline-flex;
+      gap: 2px;
+      font: var(--mica-type-small);
+      font-weight: var(--mica-weight-medium);
+      color: var(--mica-text-3);
+      font-variant-numeric: tabular-nums;
+    }
+    .mica-stat-change.good {
+      color: var(--mica-ok-text);
+    }
+    .mica-stat-change.bad {
+      color: var(--mica-danger-text);
+    }
+    .mica-stat-aside {
+      align-self: center;
+      display: inline-flex;
+      margin-left: auto;
+      color: var(--mica-text-3);
+    }
+    .mica-stat-detail {
+      font: var(--mica-type-caption);
+      color: var(--mica-text-3);
+    }
   }
 </style>

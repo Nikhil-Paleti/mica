@@ -5,11 +5,13 @@
 
 <script lang="ts">
   import "../utils/visually-hidden.css";
+  import { mergeProps } from "bits-ui";
+  import type { HTMLAttributes } from "svelte/elements";
   import Tooltip, {
     type TooltipTriggerProps,
   } from "../overlays/Tooltip.svelte";
 
-  interface Props {
+  type Props = Omit<HTMLAttributes<HTMLSpanElement>, "class" | "children"> & {
     /** ok green, busy pulsing blue, warn amber, error red, off gray. */
     state: DotState;
     /** What the state means here ("Synced", "Offline"). Read by screen readers; shown unless `hideLabel`. */
@@ -20,7 +22,7 @@
     live?: boolean;
     size?: "sm" | "md";
     class?: string;
-  }
+  };
 
   let {
     state: dotState,
@@ -29,6 +31,7 @@
     live = false,
     size = "md",
     class: className = "",
+    ...rest
   }: Props = $props();
 
   let text: HTMLElement | null = $state(null);
@@ -50,7 +53,8 @@
 
   /**
    * The label is already the element's text, so the tooltip only shows it
-   * to the eye: no tab stop of its own and no second description.
+   * to the eye: no tab stop of its own and no second description. The app's
+   * attributes go on top, its handlers called after the tooltip's.
    */
   function quiet(props: TooltipTriggerProps): TooltipTriggerProps {
     const {
@@ -65,15 +69,15 @@
 <Tooltip content={label} disabled={!hideLabel && !cut}>
   {#snippet trigger(props)}
     <span
-      {...quiet(props)}
+      {...mergeProps(quiet(props), rest)}
       class="mica-status-dot {dotState} {size} {className}"
       role={live ? "status" : undefined}
       data-state={dotState}
       data-cut={cut || undefined}
     >
-      <i class="dot" aria-hidden="true"></i>
+      <i class="mica-status-dot-dot" aria-hidden="true"></i>
       <span
-        class="text"
+        class="mica-status-dot-text"
         class:mica-visually-hidden={hideLabel}
         bind:this={text}
       >
@@ -84,69 +88,71 @@
 </Tooltip>
 
 <style>
-  .mica-status-dot {
-    --dot: var(--mica-gray-8);
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    font: var(--mica-type-small);
-    color: var(--mica-text-2);
-  }
-  .dot {
-    position: relative;
-    flex: none;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: var(--dot);
-  }
-  .sm .dot {
-    width: 6px;
-    height: 6px;
-  }
-  .ok {
-    --dot: var(--mica-ok-solid);
-  }
-  .busy {
-    --dot: var(--mica-info-solid);
-  }
-  .warn {
-    --dot: var(--mica-warn-solid);
-  }
-  .error {
-    --dot: var(--mica-danger-solid);
-  }
-  .off .dot {
-    background: none;
-    box-shadow: inset 0 0 0 1.5px var(--mica-gray-8);
-  }
-  .busy .dot::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: var(--dot);
-    animation: pulse 1.4s var(--mica-ease-out) infinite;
-  }
-  @keyframes pulse {
-    from {
-      opacity: 0.6;
-      transform: scale(1);
+  @layer mica {
+    .mica-status-dot {
+      --dot: var(--mica-gray-8);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      font: var(--mica-type-small);
+      color: var(--mica-text-2);
     }
-    to {
-      opacity: 0;
-      transform: scale(2.4);
+    .mica-status-dot-dot {
+      position: relative;
+      flex: none;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--dot);
     }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .busy .dot::after {
-      animation: none;
+    .sm .mica-status-dot-dot {
+      width: 6px;
+      height: 6px;
     }
-  }
-  .text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    .ok {
+      --dot: var(--mica-ok-solid);
+    }
+    .busy {
+      --dot: var(--mica-info-solid);
+    }
+    .warn {
+      --dot: var(--mica-warn-solid);
+    }
+    .error {
+      --dot: var(--mica-danger-solid);
+    }
+    .off .mica-status-dot-dot {
+      background: none;
+      box-shadow: inset 0 0 0 1.5px var(--mica-gray-8);
+    }
+    .busy .mica-status-dot-dot::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: var(--dot);
+      animation: pulse 1.4s var(--mica-ease-out) infinite;
+    }
+    @keyframes pulse {
+      from {
+        opacity: 0.6;
+        transform: scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: scale(2.4);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .busy .mica-status-dot-dot::after {
+        animation: none;
+      }
+    }
+    .mica-status-dot-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 </style>

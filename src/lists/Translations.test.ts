@@ -181,7 +181,7 @@ describe("labels and locale", () => {
     expect(container.querySelector("kbd")).toHaveAccessibleName(
       "Befehl K dann P",
     );
-    expect(container.querySelector(".then")).toHaveTextContent("dann");
+    expect(container.querySelector(".mica-kbd-then")).toHaveTextContent("dann");
 
     render(MediaThumbnail, {
       alt: "",

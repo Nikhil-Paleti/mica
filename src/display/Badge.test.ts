@@ -8,7 +8,7 @@ describe("Badge", () => {
     const { container } = render(BadgeHarness, { props: { color: "red" } });
     const badge = container.querySelector(".mica-badge") as HTMLElement;
     expect(badge.style.getPropertyValue("--hue")).toBe("var(--mica-label-red)");
-    expect(badge.querySelector(".dot")).not.toBeNull();
+    expect(badge.querySelector(".mica-badge-dot")).not.toBeNull();
   });
 
   it("takes a state name and its text shade", () => {

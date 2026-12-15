@@ -6,7 +6,7 @@ describe("Kbd", () => {
   it("draws one cap per key and reads them as words", () => {
     const { container } = render(Kbd, { props: { keys: ["⌘", "⇧", "K"] } });
     const kbd = container.querySelector("kbd")!;
-    expect(kbd.querySelectorAll(".cap")).toHaveLength(3);
+    expect(kbd.querySelectorAll(".mica-kbd-cap")).toHaveLength(3);
     expect(kbd).toHaveAttribute("aria-label", "Command Shift K");
   });
 
@@ -20,7 +20,7 @@ describe("Kbd", () => {
       props: { keys: "C", variant: "outline", size: "md" },
     });
     expect(container.querySelector("kbd")).toHaveClass("outline", "md");
-    expect(container.querySelector(".cap")).toHaveTextContent("C");
+    expect(container.querySelector(".mica-kbd-cap")).toHaveTextContent("C");
   });
 
   it("draws a sequence with 'then' between its steps", () => {
@@ -28,8 +28,8 @@ describe("Kbd", () => {
       props: { keys: [["G"], ["⇧", "I"]] },
     });
     const kbd = container.querySelector("kbd")!;
-    expect(kbd.querySelectorAll(".cap")).toHaveLength(3);
-    expect(kbd.querySelectorAll(".then")).toHaveLength(1);
+    expect(kbd.querySelectorAll(".mica-kbd-cap")).toHaveLength(3);
+    expect(kbd.querySelectorAll(".mica-kbd-then")).toHaveLength(1);
     expect(kbd).toHaveAttribute("aria-label", "G then Shift I");
   });
 });

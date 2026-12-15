@@ -33,20 +33,23 @@ describe("MediaThumbnail", () => {
   it("keeps a decorative fallback out of the reading order", () => {
     const { container } = render(MediaThumbnail, { props: { alt: "" } });
     expect(screen.queryByRole("img")).toBeNull();
-    expect(container.querySelector(".empty")).toHaveAttribute(
-      "aria-hidden",
-      "true",
-    );
+    expect(
+      container.querySelector(".mica-media-thumbnail-empty"),
+    ).toHaveAttribute("aria-hidden", "true");
   });
 
   it("shows a video's length and names it for screen readers", () => {
     const { container, rerender } = render(MediaThumbnail, {
       props: { src: "/v.jpg", alt: "", duration: 754 },
     });
-    const badge = container.querySelector(".duration") as HTMLElement;
+    const badge = container.querySelector(
+      ".mica-media-thumbnail-duration",
+    ) as HTMLElement;
     expect(badge).toHaveTextContent("Length 12:34");
     rerender({ src: "/v.jpg", alt: "", duration: "Live" });
-    expect(container.querySelector(".duration")).toHaveTextContent("Live");
+    expect(
+      container.querySelector(".mica-media-thumbnail-duration"),
+    ).toHaveTextContent("Live");
   });
 });
 
