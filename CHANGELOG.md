@@ -2,6 +2,12 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.15.1
+
+Housekeeping. Nothing changes in tokens, components or their look, so apps on 0.15.0 can move to `#v0.15.1` with no edits.
+
+- The package description now reads: "A quiet, dense design system for Svelte 5: design tokens, guidelines and 70+ accessible components on Bits UI."
+
 ## 0.15.0
 
 Pieces for apps where people make their own groups, such as spaces, workspaces or lists: a `Switcher` at the top of the sidebar to pick one, a `ConfirmDialog` for deletes that can't be undone, dialogs that submit on Enter, a `mono` text field for short keys, and patterns for forms and for creating, renaming and deleting groups. Nothing breaks. From this release on, releases tag themselves.
