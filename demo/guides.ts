@@ -1,6 +1,6 @@
 // The written guides from docs/, each a page of the docs site at /<id>/.
 // An id must not be a group's, since groups have addresses of the same shape.
-import { repo } from "./links";
+import { repo } from "./links.ts";
 
 // demo/docs/plugin.ts turns their Markdown into HTML when the site builds.
 export type Guide = {
@@ -18,6 +18,13 @@ export const guides: Guide[] = [
     file: "getting-started.md",
     about:
       "Install mica, import its styles, use a component, set light, dark and your app's color, and change a component from your app.",
+  },
+  {
+    id: "theming",
+    name: "Theming",
+    file: "theming.md",
+    about:
+      "Light and dark, your app's color, changing a token and every token mica has, with its light and dark values.",
   },
   {
     id: "guidelines",

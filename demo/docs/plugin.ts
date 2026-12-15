@@ -9,6 +9,7 @@ import type { Plugin } from "vite";
 import { guides, relink, slug } from "../guides.ts";
 import { origin } from "../links.ts";
 import { readAll, sources } from "./props.ts";
+import { readTokens, tokensMarkdown } from "./tokens.ts";
 
 const id = "virtual:mica-props";
 const src = fileURLToPath(new URL("../../src", import.meta.url));
@@ -24,6 +25,19 @@ export const micaProps = (): Plugin => ({
 });
 
 const guidesId = "virtual:mica-guides";
+
+const tokensFile = () =>
+  fileURLToPath(new URL("../../src/tokens.css", import.meta.url));
+
+/**
+ * Puts the list of every token where a guide has `<!-- tokens -->`, in place
+ * of the line after it, which says where to find them on GitHub.
+ */
+const withTokens = (markdown: string) =>
+  markdown.replace(
+    /<!-- tokens -->\n.*\n/,
+    () => `${tokensMarkdown(readTokens(readFileSync(tokensFile(), "utf8")))}\n`,
+  );
 
 export const micaGuides = (): Plugin => {
   let base = "/";
@@ -48,7 +62,8 @@ export const micaGuides = (): Plugin => {
       for (const guide of guides) {
         const file = `${docsDir}/${guide.file}`;
         this.addWatchFile(file);
-        const source = readFileSync(file, "utf8");
+        this.addWatchFile(tokensFile());
+        const source = withTokens(readFileSync(file, "utf8"));
         out[guide.id] = {
           html: marked.parse(relink(source, (id) => `${base}${id}/`)) as string,
           markdown: relink(source, (id) => `${origin}${base}${id}.md`),
