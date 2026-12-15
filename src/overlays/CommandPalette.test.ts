@@ -57,9 +57,9 @@ describe("CommandPalette", () => {
     expect(
       screen.getByRole("dialog", { name: "Command palette" }),
     ).toBeTruthy();
-    const captions = [...document.querySelectorAll(".caption")].map((c) =>
-      c.textContent?.trim(),
-    );
+    const captions = [
+      ...document.querySelectorAll(".mica-command-palette-caption"),
+    ].map((c) => c.textContent?.trim());
     expect(captions).toEqual(["Go to", "Actions", "Tasks"]);
     expect(screen.getByRole("option", { name: /New task/ })).toHaveTextContent(
       "C",
@@ -114,7 +114,7 @@ describe("CommandPalette", () => {
     render(PaletteHarness, { props: { commands: list } });
     const user = userEvent.setup();
     await user.keyboard("opaque");
-    const footer = document.querySelector(".footer")!;
+    const footer = document.querySelector(".mica-command-palette-footer")!;
     expect(footer).toHaveTextContent("Open");
     expect(footer).toHaveTextContent("Open in panel");
     expect(footer).toHaveTextContent("Copy link");
@@ -138,8 +138,10 @@ describe("CommandPalette", () => {
     const user = userEvent.setup();
     await user.keyboard("opaque");
     const option = screen.getByRole("option", { name: /Opaque panel/ });
-    expect(option.querySelector(".row-hint")).toHaveTextContent("Active");
-    const footer = document.querySelector(".footer")!;
+    expect(
+      option.querySelector(".mica-command-palette-row-hint"),
+    ).toHaveTextContent("Active");
+    const footer = document.querySelector(".mica-command-palette-footer")!;
     expect(footer).toHaveTextContent("⇧");
     expect(footer).toHaveTextContent("Archive");
     await user.keyboard("{Shift>}{Enter}{/Shift}");
@@ -160,6 +162,8 @@ describe("CommandPalette", () => {
   it("draws a footer of the app's own", () => {
     const { list } = commands();
     render(PaletteHarness, { props: { commands: list, ownFooter: true } });
-    expect(document.querySelector(".footer")).toHaveTextContent("On: New task");
+    expect(
+      document.querySelector(".mica-command-palette-footer"),
+    ).toHaveTextContent("On: New task");
   });
 });
