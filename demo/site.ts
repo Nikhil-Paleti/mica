@@ -1,0 +1,47 @@
+// What each docs page tells search engines, link previews and agents: its
+// title, a description and its address, from the same registry as the pages.
+import pkg from "../package.json";
+import { groups } from "./gallery/registry";
+import { pathOf, type Page } from "./routes";
+
+/** Where the site is published; addresses in previews must be absolute. */
+export const origin = "https://nikhil-paleti.github.io";
+/** mica in one sentence, from package.json. */
+export const summary = pkg.description;
+
+const list = (names: string[]) =>
+  names.length > 1
+    ? `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`
+    : (names[0] ?? "");
+
+export function meta(page: Page, base = import.meta.env.BASE_URL) {
+  const url = `${origin}${pathOf(page, base)}`;
+  const image = `${origin}${base}social.png`;
+  const group = groups.find(
+    (g) => g.id === page.g || g.entries.some((e) => e.id === page.c),
+  );
+  const entry = group?.entries.find((e) => e.id === page.c);
+  if (group && entry) {
+    const names = list(entry.components) || entry.name;
+    return {
+      title: `${entry.name} · ${group.name} · mica`,
+      description: `${names} in mica, a design system for Svelte 5: live demos in light and dark${entry.components.length ? ", a usage snippet and every prop" : ""}.`,
+      url,
+      image,
+    };
+  }
+  if (group) {
+    return {
+      title: `${group.name} · mica`,
+      description: `${group.name} in mica, a design system for Svelte 5. ${group.about}`,
+      url,
+      image,
+    };
+  }
+  return {
+    title: "mica: a design system for Svelte 5",
+    description: summary,
+    url,
+    image,
+  };
+}
