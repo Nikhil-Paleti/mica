@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Option } from "../utils/option";
   import { RadioGroup } from "bits-ui";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Field, { joinIds } from "./Field.svelte";
 
   type Props = Omit<
@@ -25,7 +25,9 @@
     required?: boolean;
     disabled?: boolean;
     onchange?: (value: string) => void;
-    class?: string;
+    /** The radiogroup element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
+    class?: ClassValue;
   };
 
   let {
@@ -40,7 +42,8 @@
     required,
     disabled = false,
     onchange,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -54,11 +57,12 @@
   {error}
   required={!!required}
   mode="text"
-  class="mica-radio-group {orientation} {className}"
+  class={["mica-radio-group", orientation, className]}
 >
   {#snippet children({ labelId, describedBy })}
     <RadioGroup.Root
       {...rest as RadioGroup.RootProps}
+      bind:ref
       value={value ?? ""}
       onValueChange={(next) => {
         value = next;

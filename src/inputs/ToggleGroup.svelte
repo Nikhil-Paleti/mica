@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Option } from "../utils/option";
   import { ToggleGroup } from "bits-ui";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Icon from "../icons/Icon.svelte";
 
   type Props = Omit<
@@ -21,7 +21,9 @@
     size?: "sm" | "md";
     disabled?: boolean;
     onchange?: (value: string | string[]) => void;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
+    class?: ClassValue;
   };
 
   let {
@@ -32,7 +34,8 @@
     size = "md",
     disabled = false,
     onchange,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -73,6 +76,7 @@
 {#if Array.isArray(value)}
   <ToggleGroup.Root
     {...rest as ToggleGroup.RootProps}
+    bind:ref
     type="multiple"
     {value}
     onValueChange={set}
@@ -81,7 +85,7 @@
     aria-label={label}
   >
     {#snippet child({ props })}
-      <div {...props} class="mica-toggle-group {size} {className}">
+      <div {...props} class={["mica-toggle-group", size, className]}>
         {@render buttons()}
       </div>
     {/snippet}
@@ -89,6 +93,7 @@
 {:else}
   <ToggleGroup.Root
     {...rest as ToggleGroup.RootProps}
+    bind:ref
     type="single"
     {value}
     onValueChange={set}
@@ -97,7 +102,7 @@
     aria-label={label}
   >
     {#snippet child({ props })}
-      <div {...props} class="mica-toggle-group {size} {className}">
+      <div {...props} class={["mica-toggle-group", size, className]}>
         {@render buttons()}
       </div>
     {/snippet}

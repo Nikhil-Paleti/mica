@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type {
+    ClassValue,
     HTMLInputAttributes,
     HTMLTextareaAttributes,
   } from "svelte/elements";
@@ -31,7 +32,7 @@
     highlight?: TextMark[] | ((value: string) => TextMark[]);
     /** The input or textarea element, for focusing, selecting or measuring it: `bind:ref`. */
     ref?: HTMLInputElement | HTMLTextAreaElement | null;
-    class?: string;
+    class?: ClassValue;
   };
   type Props = Common &
     (
@@ -59,7 +60,7 @@
     highlight,
     ref = $bindable(null),
     multiline = false,
-    class: className = "",
+    class: className,
     id: givenId,
     ...rest
   }: Props = $props();
@@ -101,7 +102,7 @@
   {error}
   required={!!rest.required}
   id={givenId ?? undefined}
-  class="mica-text-field {size} {className}{bad ? ' invalid' : ''}"
+  class={["mica-text-field", size, className, bad && "invalid"]}
 >
   {#snippet children({ id, describedBy })}
     <div

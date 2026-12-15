@@ -6,6 +6,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type {
+    ClassValue,
     HTMLAnchorAttributes,
     HTMLButtonAttributes,
   } from "svelte/elements";
@@ -23,7 +24,9 @@
     /** Accessible name. Required for icon-only buttons. */
     label?: string;
     children?: Snippet;
-    class?: string;
+    /** The button or link element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLButtonElement | HTMLAnchorElement | null;
+    class?: ClassValue;
   };
   type Props = Common &
     (
@@ -39,15 +42,18 @@
     loading = false,
     label,
     children,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
-  const iconOnly = $derived(!children);
-  const classes = $derived(
-    `mica-button ${variant} ${size} ${className}`.trim() +
-      (iconOnly ? " icon-only" : ""),
-  );
+  const classes = $derived([
+    "mica-button",
+    variant,
+    size,
+    className,
+    !children && "icon-only",
+  ]);
 </script>
 
 {#snippet body()}
@@ -65,6 +71,7 @@
 {#if rest.href !== undefined}
   <a
     {...rest as HTMLAnchorAttributes}
+    bind:this={ref}
     class={classes}
     aria-label={label}
     aria-busy={loading || undefined}
@@ -76,6 +83,7 @@
   <button
     type="button"
     {...own}
+    bind:this={ref}
     class={classes}
     aria-label={label}
     aria-busy={loading || undefined}

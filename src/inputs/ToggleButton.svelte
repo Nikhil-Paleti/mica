@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Toggle } from "bits-ui";
   import type { Snippet } from "svelte";
-  import type { HTMLButtonAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLButtonAttributes } from "svelte/elements";
 
   type Props = Omit<HTMLButtonAttributes, "children" | "class"> & {
     /** On or off. Bindable. */
@@ -13,7 +13,9 @@
     size?: "sm" | "md";
     children?: Snippet;
     onchange?: (pressed: boolean) => void;
-    class?: string;
+    /** The button element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLButtonElement | null;
+    class?: ClassValue;
   };
 
   let {
@@ -24,13 +26,15 @@
     children,
     onchange,
     onclick,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 </script>
 
 <Toggle.Root
   {...rest as Toggle.RootProps}
+  bind:ref
   bind:pressed
   onPressedChange={(next) => onchange?.(next)}
   disabled={rest.disabled ?? false}
@@ -39,7 +43,7 @@
     <button
       type="button"
       {...props}
-      class="mica-toggle-button {size} {className}"
+      class={["mica-toggle-button", size, className]}
       class:icon-only={!children}
       aria-label={label}
       onclick={(event) => {

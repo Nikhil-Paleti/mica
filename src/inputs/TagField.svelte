@@ -15,7 +15,7 @@
   import { withLabels } from "../utils/locale";
   import { tick } from "svelte";
   import Badge, { type BadgeColor } from "../display/Badge.svelte";
-  import type { HTMLInputAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLInputAttributes } from "svelte/elements";
   import Field, { joinIds } from "./Field.svelte";
 
   type Props = Omit<
@@ -49,7 +49,9 @@
      * `Removed ${value}`; `remove`: (value) => `Remove ${value}`.
      */
     labels?: Partial<TagFieldLabels>;
-    class?: string;
+    /** The text input, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLInputElement | null;
+    class?: ClassValue;
   };
 
   let {
@@ -66,7 +68,8 @@
     size = "md",
     disabled = false,
     labels,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     id: givenId,
     ...rest
   }: Props = $props();
@@ -83,7 +86,6 @@
   );
 
   let draft = $state("");
-  let input = $state<HTMLInputElement | null>(null);
   let list = $state<HTMLElement | null>(null);
   /** What changed last, for screen readers. */
   let said = $state("");
@@ -125,7 +127,7 @@
     // Focus the tag before it, or the field when none is left before it.
     const buttons = list?.querySelectorAll<HTMLButtonElement>("button");
     const before = index > 0 ? buttons?.[index - 1] : undefined;
-    (before ?? input)?.focus();
+    (before ?? ref)?.focus();
   }
 
   function onkeydown(event: KeyboardEvent) {
@@ -138,7 +140,7 @@
       event.key === "Backspace" &&
       draft === "" &&
       values.length &&
-      input?.selectionStart === 0
+      ref?.selectionStart === 0
     ) {
       // Step onto the last tag; a second Backspace there removes it.
       event.preventDefault();
@@ -160,7 +162,7 @@
       remove(index);
     } else if (event.key === "ArrowRight" && index === values.length - 1) {
       event.preventDefault();
-      input?.focus();
+      ref?.focus();
     }
   }
 </script>
@@ -171,7 +173,7 @@
   {description}
   {error}
   id={givenId ?? undefined}
-  class="mica-tag-field {size} {className}{disabled ? ' disabled' : ''}"
+  class={["mica-tag-field", size, className, disabled && "disabled"]}
 >
   {#snippet children({ id, describedBy })}
     <!-- A click on the box's empty space goes to the field; keys are the input's own. -->
@@ -181,7 +183,7 @@
       class:invalid={!!error}
       class:disabled
       onclick={(event) => {
-        if (event.target === event.currentTarget) input?.focus();
+        if (event.target === event.currentTarget) ref?.focus();
       }}
     >
       {#if values.length}
@@ -215,7 +217,7 @@
         {...rest}
         {id}
         type="text"
-        bind:this={input}
+        bind:this={ref}
         bind:value={draft}
         {placeholder}
         {disabled}

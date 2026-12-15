@@ -10,7 +10,7 @@
 
 <script lang="ts">
   import { Slider } from "bits-ui";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { formatNumber, withLabels } from "../utils/locale";
 
   type Props = Omit<
@@ -40,7 +40,9 @@
     onchange?: (value: number | [number, number]) => void;
     /** Called once when a drag or key press ends. */
     oncommit?: (value: number | [number, number]) => void;
-    class?: string;
+    /** The root element, for measuring it: `bind:ref`. */
+    ref?: HTMLSpanElement | null;
+    class?: ClassValue;
   };
 
   let {
@@ -56,7 +58,8 @@
     size = "md",
     onchange,
     oncommit,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -106,6 +109,7 @@
 
 <Slider.Root
   {...rest as Slider.RootProps}
+  bind:ref
   type="multiple"
   value={values}
   onValueChange={set}
@@ -116,7 +120,7 @@
   {disabled}
 >
   {#snippet child({ props, thumbItems })}
-    <span {...props} class="mica-slider {size} {className}">
+    <span {...props} class={["mica-slider", size, className]}>
       <span class="mica-slider-track">
         <Slider.Range>
           {#snippet child({ props })}<span {...props} class="mica-slider-range"
