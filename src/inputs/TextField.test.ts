@@ -18,10 +18,10 @@ describe("TextField", () => {
   it("types in Geist Mono with mono", () => {
     render(TextField, { props: { label: "Prefix", mono: true } });
     const input = screen.getByRole("textbox", { name: "Prefix" });
-    expect(input.closest(".box")).toHaveClass("mono");
+    expect(input.closest(".mica-text-field-box")).toHaveClass("mono");
     render(TextField, { props: { label: "Name" } });
     const plain = screen.getByRole("textbox", { name: "Name" });
-    expect(plain.closest(".box")).not.toHaveClass("mono");
+    expect(plain.closest(".mica-text-field-box")).not.toHaveClass("mono");
   });
 
   it("describes the field with its help text", () => {
@@ -74,12 +74,14 @@ describe("TextField highlight", () => {
   it("draws the value with the app's marks under the real field", async () => {
     const { container } = render(HighlightFieldHarness);
     const input = screen.getByRole("textbox", { name: "Quick add" });
-    const mirror = container.querySelector(".mirror") as HTMLElement;
+    const mirror = container.querySelector(
+      ".mica-text-field-mirror",
+    ) as HTMLElement;
     expect(mirror.getAttribute("aria-hidden")).toBe("true");
     expect(mirror.textContent).toBe("Ship !high #ui");
     // One span holds every run, so the flex mirror keeps the spaces between marks.
     expect(mirror.childNodes).toHaveLength(1);
-    expect(mirror.firstElementChild).toHaveClass("runs");
+    expect(mirror.firstElementChild).toHaveClass("mica-text-field-runs");
     const priority = mirror.querySelector('[data-kind="priority"]');
     expect(priority?.textContent).toBe("!high");
     expect((priority as HTMLElement).style.getPropertyValue("--hue")).toBe(
@@ -101,7 +103,9 @@ describe("TextField highlight", () => {
   it("follows the field when it scrolls", async () => {
     const { container } = render(HighlightFieldHarness);
     const input = screen.getByRole("textbox") as HTMLInputElement;
-    const mirror = container.querySelector(".mirror") as HTMLElement;
+    const mirror = container.querySelector(
+      ".mica-text-field-mirror",
+    ) as HTMLElement;
     input.scrollLeft = 40;
     input.dispatchEvent(new Event("scroll"));
     expect(mirror.scrollLeft).toBe(40);
@@ -112,13 +116,13 @@ describe("TextField highlight", () => {
       props: { multiline: true },
     });
     expect(screen.getByRole("textbox").tagName).toBe("TEXTAREA");
-    expect(container.querySelector(".mirror")?.textContent).toBe(
-      "Ship !high #ui​",
-    );
+    expect(
+      container.querySelector(".mica-text-field-mirror")?.textContent,
+    ).toBe("Ship !high #ui​");
   });
 
   it("adds nothing to a plain field", () => {
     const { container } = render(TextFieldHarness);
-    expect(container.querySelector(".mirror")).toBeNull();
+    expect(container.querySelector(".mica-text-field-mirror")).toBeNull();
   });
 });

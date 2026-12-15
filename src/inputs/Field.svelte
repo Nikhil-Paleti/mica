@@ -7,13 +7,22 @@
     /** The note's id when there is help or an error, for `aria-describedby`. */
     describedBy: string | undefined;
   }
+
+  /** Joins id lists for `aria-describedby` and the like; undefined when empty. */
+  export const joinIds = (...ids: (string | null | undefined)[]) =>
+    ids.filter(Boolean).join(" ") || undefined;
 </script>
 
 <script lang="ts">
   import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
 
-  interface Props {
+  // `id` is the control's, not the root's.
+  type Props = Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "id"
+  > & {
     /** Visible label. Also names the control or group for screen readers. */
     label: string;
     /** Hide the label visually; it still names the control. */
@@ -45,7 +54,7 @@
     /** The control. It gets the ids it needs. */
     children: Snippet<[FieldControl]>;
     class?: string;
-  }
+  };
 
   let {
     label,
@@ -59,6 +68,7 @@
     id: givenId,
     children,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const uid = $props.id();
@@ -75,84 +85,99 @@
 </script>
 
 {#snippet text()}
-  {label}{#if required}<span class="required" aria-hidden="true">*</span>{/if}
+  {label}{#if required}<span class="mica-field-required" aria-hidden="true">
+      *
+    </span>{/if}
 {/snippet}
 
 <div
+  {...rest}
   class="mica-field {className}"
   class:inline
   class:invalid={!!error}
-  role={group ? "group" : undefined}
-  aria-labelledby={group ? labelId : undefined}
-  aria-describedby={group && note ? noteId : undefined}
+  role={group ? "group" : rest.role}
+  aria-labelledby={joinIds(
+    group ? labelId : undefined,
+    rest["aria-labelledby"],
+  )}
+  aria-describedby={joinIds(
+    group && note ? noteId : undefined,
+    rest["aria-describedby"],
+  )}
   style:--label-width={inline ? labelWidth : undefined}
 >
   {#if mode !== "label"}
-    <span id={labelId} class="label" class:mica-visually-hidden={hideLabel}>
+    <span
+      id={labelId}
+      class="mica-field-label"
+      class:mica-visually-hidden={hideLabel}
+    >
       {@render text()}
     </span>
   {:else}
     <label
       id={labelId}
       for={id}
-      class="label"
+      class="mica-field-label"
       class:mica-visually-hidden={hideLabel}
     >
       {@render text()}
     </label>
   {/if}
-  <div class="control">{@render children(control)}</div>
+  <div class="mica-field-control">{@render children(control)}</div>
   {#if note}
-    <p id={noteId} class="note" class:error={!!error}>{note}</p>
+    <p id={noteId} class="mica-field-note" class:error={!!error}>{note}</p>
   {/if}
 </div>
 
 <style>
-  .mica-field {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-  }
-  .inline {
-    display: grid;
-    grid-template-columns: minmax(6rem, 1fr) minmax(0, 2fr);
-  }
-  .inline[style*="--label-width"] {
-    grid-template-columns: var(--label-width) minmax(0, 1fr);
-    align-items: center;
-    gap: var(--mica-space-1) var(--mica-space-3);
-  }
-  .inline .note {
-    grid-column: 2;
-  }
-  .label {
-    font: var(--mica-type-label);
-    font-size: var(--mica-font-size-sm);
-    color: var(--mica-text-2);
-  }
-  .inline .label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .required {
-    margin-left: 2px;
-    color: var(--mica-danger-text);
-  }
-  .control {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--mica-space-1);
-    min-width: 0;
-  }
-  .note {
-    margin: 0;
-    font: var(--mica-type-small);
-    color: var(--mica-text-3);
-  }
-  .note.error {
-    color: var(--mica-danger-text);
+  @layer mica {
+    .mica-field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .inline {
+      display: grid;
+      grid-template-columns: minmax(6rem, 1fr) minmax(0, 2fr);
+    }
+    .inline[style*="--label-width"] {
+      grid-template-columns: var(--label-width) minmax(0, 1fr);
+      align-items: center;
+      gap: var(--mica-space-1) var(--mica-space-3);
+    }
+    .inline .mica-field-note {
+      grid-column: 2;
+    }
+    .mica-field-label {
+      font: var(--mica-type-label);
+      font-size: var(--mica-font-size-sm);
+      color: var(--mica-text-2);
+    }
+    .inline .mica-field-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mica-field-required {
+      margin-left: 2px;
+      color: var(--mica-danger-text);
+    }
+    .mica-field-control {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--mica-space-1);
+      min-width: 0;
+    }
+    .mica-field-note {
+      margin: 0;
+      font: var(--mica-type-small);
+      color: var(--mica-text-3);
+    }
+    .mica-field-note.error {
+      color: var(--mica-danger-text);
+    }
   }
 </style>

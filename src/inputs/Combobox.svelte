@@ -23,6 +23,7 @@
   import { reportOpen } from "../utils/open.svelte";
   import { Combobox } from "bits-ui";
   import type { Snippet } from "svelte";
+  import type { HTMLInputAttributes } from "svelte/elements";
   import { keepKey, themeHere } from "../utils/floating";
   import Highlight from "../display/Highlight.svelte";
   import Icon from "../icons/Icon.svelte";
@@ -30,7 +31,10 @@
   import { rank } from "../utils/match";
   import { withLabels } from "../utils/locale";
 
-  interface Props {
+  type Props = Omit<
+    HTMLInputAttributes,
+    "class" | "children" | "size" | "value" | "onchange"
+  > & {
     options: ComboboxOption<T>[];
     /** The chosen value. Bindable. */
     value?: T;
@@ -62,7 +66,6 @@
     /** Leading content for an option, e.g. a color dot. */
     icon?: Snippet<[ComboboxOption<T>]>;
     onchange?: (value: T) => void;
-    id?: string;
     class?: string;
     /**
      * Whether the list is open. Bindable: `bind:open` follows it, and
@@ -71,7 +74,7 @@
     open?: boolean;
     /** Called with the new state each time the list opens or closes. */
     onopenchange?: (open: boolean) => void;
-  }
+  };
 
   let {
     open = $bindable(false),
@@ -90,6 +93,7 @@
     onchange,
     id,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   reportOpen(
@@ -181,6 +185,8 @@
   function inputProps(props: Record<string, unknown>) {
     const onkeydown = props.onkeydown as Handler<KeyboardEvent>;
     const oninput = props.oninput as Handler<Event>;
+    const onfocus = props.onfocus as Handler<Event>;
+    const onclick = props.onclick as Handler<Event>;
     return {
       ...props,
       value: display,
@@ -199,8 +205,14 @@
         // A text field's keys are its own, not the app's shortcuts.
         keepKey(event);
       },
-      onfocus: show,
-      onclick: show,
+      onfocus(event: Event) {
+        onfocus?.(event);
+        show(event);
+      },
+      onclick(event: Event) {
+        onclick?.(event);
+        show(event);
+      },
     };
   }
 </script>
@@ -221,9 +233,9 @@
       class:disabled
     >
       {#if selected && icon && !typing}
-        <span class="lead">{@render icon(selected)}</span>
+        <span class="mica-combobox-lead">{@render icon(selected)}</span>
       {/if}
-      <Combobox.Input aria-label={label} id={inputId}>
+      <Combobox.Input {...rest} aria-label={label} id={inputId}>
         {#snippet child({ props })}
           <input
             {...inputProps(props)}
@@ -234,7 +246,7 @@
           />
         {/snippet}
       </Combobox.Input>
-      <Icon name="chevron-down" size="sm" class="chevron" />
+      <Icon name="chevron-down" size="sm" class="mica-combobox-chevron" />
     </div>
     <Combobox.Portal>
       <Combobox.Content
@@ -244,11 +256,16 @@
         collisionPadding={8}
       >
         {#snippet child({ wrapperProps, props })}
-          <div {...wrapperProps} class="layer">
-            <div {...props} class="list" data-theme={theme} aria-label={label}>
+          <div {...wrapperProps} class="mica-combobox-layer">
+            <div
+              {...props}
+              class="mica-combobox-list"
+              data-theme={theme}
+              aria-label={label}
+            >
               <Combobox.Viewport>
                 {#snippet child({ props })}
-                  <div {...props} class="viewport">
+                  <div {...props} class="mica-combobox-viewport">
                     {#each shown as { item: option, match } (option.index)}
                       <Combobox.Item
                         value={String(option.index)}
@@ -256,9 +273,9 @@
                         disabled={option.disabled}
                       >
                         {#snippet child({ props, selected: isSelected })}
-                          <div {...props} class="option">
+                          <div {...props} class="mica-combobox-option">
                             {#if icon}{@render icon(option)}{/if}
-                            <span class="label">
+                            <span class="mica-combobox-label">
                               <Highlight
                                 text={option.label}
                                 ranges={match.ranges.filter(
@@ -267,10 +284,12 @@
                               />
                             </span>
                             {#if option.hint}
-                              <span class="hint">{option.hint}</span>
+                              <span class="mica-combobox-hint">
+                                {option.hint}
+                              </span>
                             {/if}
                             {#if isSelected}
-                              <Icon name="check" class="check" />
+                              <Icon name="check" class="mica-combobox-check" />
                             {/if}
                           </div>
                         {/snippet}
@@ -282,7 +301,7 @@
                         label={words.create(query.trim())}
                       >
                         {#snippet child({ props })}
-                          <div {...props} class="option create">
+                          <div {...props} class="mica-combobox-option create">
                             <svg
                               width="14"
                               height="14"
@@ -295,7 +314,7 @@
                             >
                               <path d="M12 5v14M5 12h14" />
                             </svg>
-                            <span class="label">
+                            <span class="mica-combobox-label">
                               {words.create(query.trim())}
                             </span>
                           </div>
@@ -303,7 +322,7 @@
                       </Combobox.Item>
                     {/if}
                     {#if shown.length === 0 && !canCreate}
-                      <div class="empty">{words.empty}</div>
+                      <div class="mica-combobox-empty">{words.empty}</div>
                     {/if}
                   </div>
                 {/snippet}
@@ -325,160 +344,162 @@
 {/if}
 
 <style>
-  .mica-combobox {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--mica-space-2);
-    min-width: 0;
-    height: var(--mica-control-md);
-    padding: 0 11px;
-    border: var(--mica-line-width) solid var(--mica-line-strong);
-    border-radius: var(--mica-radius-md);
-    background: var(--mica-surface);
-    color: var(--mica-text);
-    font-size: var(--mica-font-size-md);
-    transition:
-      border-color var(--mica-duration-fast) var(--mica-ease),
-      box-shadow var(--mica-duration-fast) var(--mica-ease);
-  }
-  .sm {
-    height: var(--mica-control-sm);
-    padding: 0 var(--mica-space-2);
-    border-radius: var(--mica-radius-sm);
-    font-size: var(--mica-font-size-sm);
-  }
-  .lg {
-    height: var(--mica-control-lg);
-    padding: 0 var(--mica-space-3);
-    border-radius: var(--mica-radius-lg);
-    font-size: var(--mica-font-size-lg);
-  }
-  .mica-combobox:hover:not(.disabled) {
-    border-color: var(--mica-line-hover);
-  }
-  .mica-combobox:focus-within {
-    border-color: var(--mica-line-hover);
-    box-shadow: var(--mica-focus-field);
-  }
-  .disabled {
-    opacity: var(--mica-disabled-opacity);
-  }
-  .lead {
-    display: inline-flex;
-    flex: none;
-  }
-  input {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    font-family: var(--mica-font-sans);
-    outline: none;
-  }
-  input::placeholder {
-    color: var(--mica-text-3);
-  }
-  input:disabled {
-    cursor: not-allowed;
-  }
-  .mica-combobox :global(.chevron) {
-    color: var(--mica-text-3);
-    pointer-events: none;
-  }
-
-  .layer {
-    z-index: var(--mica-z-popover) !important;
-  }
-  .list {
-    min-width: max(
-      var(--mica-combobox-min-width),
-      var(--bits-combobox-anchor-width)
-    );
-    max-width: min(
-      var(--mica-combobox-max-width),
-      calc(100vw - var(--mica-space-4))
-    );
-    padding: var(--mica-space-1);
-    border: var(--mica-line-width) solid var(--mica-glass-line);
-    border-radius: var(--mica-radius-xl);
-    background: var(--mica-glass);
-    box-shadow: var(--mica-shadow-popover);
-    color: var(--mica-text);
-    font-family: var(--mica-font-sans);
-    font-size: var(--mica-font-size-md);
-    line-height: var(--mica-leading);
-    transform-origin: var(--bits-combobox-content-transform-origin);
-    outline: none;
-  }
-  .list[data-state="open"] {
-    animation: enter var(--mica-duration-base) var(--mica-ease);
-  }
-  .list[data-state="closed"] {
-    animation: leave var(--mica-duration-fast) var(--mica-ease-in);
-  }
-  .viewport {
-    max-height: min(
-      var(--mica-combobox-max-height),
-      var(--bits-combobox-content-available-height)
-    );
-    overflow-y: auto;
-  }
-  .option {
-    display: flex;
-    align-items: center;
-    gap: var(--mica-space-2);
-    height: var(--mica-row);
-    padding: 0 6px 0 var(--mica-space-3);
-    border-radius: var(--mica-radius-xs);
-    white-space: nowrap;
-    cursor: default;
-    outline: none;
-  }
-  .option[data-highlighted] {
-    background: var(--mica-muted);
-  }
-  .option[data-disabled] {
-    color: var(--mica-text-disabled);
-  }
-  .create {
-    color: var(--mica-text-2);
-  }
-  .label {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .hint {
-    flex: none;
-    color: var(--mica-text-3);
-    font-size: var(--mica-font-size-xs);
-  }
-  .empty {
-    padding: 10px var(--mica-space-3);
-    color: var(--mica-text-3);
-  }
-  @keyframes enter {
-    from {
-      opacity: 0;
-      transform: scale(var(--mica-enter-scale));
+  @layer mica {
+    .mica-combobox {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--mica-space-2);
+      min-width: 0;
+      height: var(--mica-control-md);
+      padding: 0 11px;
+      border: var(--mica-line-width) solid var(--mica-line-strong);
+      border-radius: var(--mica-radius-md);
+      background: var(--mica-surface);
+      color: var(--mica-text);
+      font-size: var(--mica-font-size-md);
+      transition:
+        border-color var(--mica-duration-fast) var(--mica-ease),
+        box-shadow var(--mica-duration-fast) var(--mica-ease);
     }
-  }
-  @keyframes leave {
-    to {
-      opacity: 0;
-      transform: scale(var(--mica-enter-scale));
+    .sm {
+      height: var(--mica-control-sm);
+      padding: 0 var(--mica-space-2);
+      border-radius: var(--mica-radius-sm);
+      font-size: var(--mica-font-size-sm);
     }
-  }
-  /* iOS zooms the page into fields with text under 16px. */
-  @media (pointer: coarse) {
+    .lg {
+      height: var(--mica-control-lg);
+      padding: 0 var(--mica-space-3);
+      border-radius: var(--mica-radius-lg);
+      font-size: var(--mica-font-size-lg);
+    }
+    .mica-combobox:hover:not(.disabled) {
+      border-color: var(--mica-line-hover);
+    }
+    .mica-combobox:focus-within {
+      border-color: var(--mica-line-hover);
+      box-shadow: var(--mica-focus-field);
+    }
+    .disabled {
+      opacity: var(--mica-disabled-opacity);
+    }
+    .mica-combobox-lead {
+      display: inline-flex;
+      flex: none;
+    }
     input {
-      font-size: max(var(--mica-font-size-touch), 1em);
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-family: var(--mica-font-sans);
+      outline: none;
+    }
+    input::placeholder {
+      color: var(--mica-text-3);
+    }
+    input:disabled {
+      cursor: not-allowed;
+    }
+    .mica-combobox :global(.mica-combobox-chevron) {
+      color: var(--mica-text-3);
+      pointer-events: none;
+    }
+
+    .mica-combobox-layer {
+      z-index: var(--mica-z-popover) !important;
+    }
+    .mica-combobox-list {
+      min-width: max(
+        var(--mica-combobox-min-width),
+        var(--bits-combobox-anchor-width)
+      );
+      max-width: min(
+        var(--mica-combobox-max-width),
+        calc(100vw - var(--mica-space-4))
+      );
+      padding: var(--mica-space-1);
+      border: var(--mica-line-width) solid var(--mica-glass-line);
+      border-radius: var(--mica-radius-xl);
+      background: var(--mica-glass);
+      box-shadow: var(--mica-shadow-popover);
+      color: var(--mica-text);
+      font-family: var(--mica-font-sans);
+      font-size: var(--mica-font-size-md);
+      line-height: var(--mica-leading);
+      transform-origin: var(--bits-combobox-content-transform-origin);
+      outline: none;
+    }
+    .mica-combobox-list[data-state="open"] {
+      animation: enter var(--mica-duration-base) var(--mica-ease);
+    }
+    .mica-combobox-list[data-state="closed"] {
+      animation: leave var(--mica-duration-fast) var(--mica-ease-in);
+    }
+    .mica-combobox-viewport {
+      max-height: min(
+        var(--mica-combobox-max-height),
+        var(--bits-combobox-content-available-height)
+      );
+      overflow-y: auto;
+    }
+    .mica-combobox-option {
+      display: flex;
+      align-items: center;
+      gap: var(--mica-space-2);
+      height: var(--mica-row);
+      padding: 0 6px 0 var(--mica-space-3);
+      border-radius: var(--mica-radius-xs);
+      white-space: nowrap;
+      cursor: default;
+      outline: none;
+    }
+    .mica-combobox-option[data-highlighted] {
+      background: var(--mica-muted);
+    }
+    .mica-combobox-option[data-disabled] {
+      color: var(--mica-text-disabled);
+    }
+    .create {
+      color: var(--mica-text-2);
+    }
+    .mica-combobox-label {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mica-combobox-hint {
+      flex: none;
+      color: var(--mica-text-3);
+      font-size: var(--mica-font-size-xs);
+    }
+    .mica-combobox-empty {
+      padding: 10px var(--mica-space-3);
+      color: var(--mica-text-3);
+    }
+    @keyframes enter {
+      from {
+        opacity: 0;
+        transform: scale(var(--mica-enter-scale));
+      }
+    }
+    @keyframes leave {
+      to {
+        opacity: 0;
+        transform: scale(var(--mica-enter-scale));
+      }
+    }
+    /* iOS zooms the page into fields with text under 16px. */
+    @media (pointer: coarse) {
+      input {
+        font-size: max(var(--mica-font-size-touch), 1em);
+      }
     }
   }
 </style>

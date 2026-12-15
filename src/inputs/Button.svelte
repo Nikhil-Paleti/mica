@@ -52,12 +52,14 @@
 
 {#snippet body()}
   {#if loading}
-    <span class="spinner" aria-hidden="true"></span>
+    <span class="mica-button-spinner" aria-hidden="true"></span>
   {:else if icon}
-    <span class="icon" aria-hidden="true">{@render icon()}</span>
+    <span class="mica-button-icon" aria-hidden="true">{@render icon()}</span>
   {/if}
-  {#if children}<span class="text">{@render children()}</span>{/if}
-  {#if shortcut}<kbd class="shortcut" aria-hidden="true">{shortcut}</kbd>{/if}
+  {#if children}<span class="mica-button-text">{@render children()}</span>{/if}
+  {#if shortcut}<kbd class="mica-button-shortcut" aria-hidden="true">
+      {shortcut}
+    </kbd>{/if}
 {/snippet}
 
 {#if rest.href !== undefined}
@@ -84,148 +86,150 @@
 {/if}
 
 <style>
-  .mica-button {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    gap: var(--mica-space-2);
-    height: var(--mica-control-md);
-    padding: 0 var(--mica-space-3);
-    border: var(--mica-line-width) solid transparent;
-    border-radius: var(--mica-radius-md);
-    font: var(--mica-type-label);
-    font-size: var(--mica-font-size-md);
-    line-height: 1;
-    white-space: nowrap;
-    text-decoration: none;
-    cursor: pointer;
-    user-select: none;
-    transition:
-      background-color var(--mica-duration-fast) var(--mica-ease),
-      border-color var(--mica-duration-fast) var(--mica-ease),
-      color var(--mica-duration-fast) var(--mica-ease);
-  }
-  .sm {
-    height: var(--mica-control-sm);
-    padding: 0 var(--mica-space-2);
-    border-radius: var(--mica-radius-sm);
-    font-size: var(--mica-font-size-sm);
-    gap: 6px;
-  }
-  .lg {
-    height: var(--mica-control-lg);
-    padding: 0 var(--mica-space-4);
-    border-radius: var(--mica-radius-lg);
-    font-size: var(--mica-font-size-lg);
-  }
-  .icon-only {
-    width: var(--mica-control-md);
-    padding: 0;
-  }
-  .icon-only.sm {
-    width: var(--mica-control-sm);
-  }
-  .icon-only.lg {
-    width: var(--mica-control-lg);
-  }
-
-  .secondary {
-    border-color: var(--mica-line-strong);
-    background: var(--mica-surface);
-    color: var(--mica-text);
-  }
-  .secondary:hover:not(:disabled, [aria-busy]) {
-    border-color: var(--mica-gray-7);
-    background: var(--mica-bg-subtle);
-  }
-  .primary {
-    background: var(--mica-accent);
-    color: var(--mica-on-accent);
-  }
-  .primary:hover:not(:disabled, [aria-busy]) {
-    background: var(--mica-accent-hover);
-  }
-  .ghost {
-    background: transparent;
-    color: var(--mica-text-2);
-  }
-  .ghost:hover:not(:disabled, [aria-busy]) {
-    background: var(--mica-hover);
-    color: var(--mica-text);
-  }
-  .danger {
-    background: var(--mica-danger-solid);
-    color: var(--mica-on-danger);
-  }
-  .danger:hover:not(:disabled, [aria-busy]) {
-    background: var(--mica-danger);
-  }
-  .mica-button:active:not(:disabled, [aria-busy]) {
-    transform: translateY(0.5px);
-  }
-
-  .mica-button:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: var(--mica-focus-offset);
-  }
-  .mica-button:disabled {
-    opacity: var(--mica-disabled-opacity);
-    cursor: not-allowed;
-  }
-  .mica-button[aria-busy] {
-    opacity: 1;
-    cursor: progress;
-  }
-
-  .icon {
-    display: inline-flex;
-    width: var(--mica-icon-md);
-    height: var(--mica-icon-md);
-  }
-  .sm .icon {
-    width: var(--mica-icon-sm);
-    height: var(--mica-icon-sm);
-  }
-  .lg .icon {
-    width: var(--mica-icon-lg);
-    height: var(--mica-icon-lg);
-  }
-  .icon :global(svg) {
-    width: 100%;
-    height: 100%;
-  }
-  .text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .shortcut {
-    margin-left: var(--mica-space-1);
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    font-size: var(--mica-font-size-xs);
-    opacity: 0.65;
-  }
-
-  .spinner {
-    width: var(--mica-icon-sm);
-    height: var(--mica-icon-sm);
-    border: 1.5px solid currentColor;
-    border-right-color: transparent;
-    border-radius: 50%;
-    animation: spin 700ms linear infinite;
-  }
-  @keyframes spin {
-    to {
-      transform: rotate(1turn);
+  @layer mica {
+    .mica-button {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      gap: var(--mica-space-2);
+      height: var(--mica-control-md);
+      padding: 0 var(--mica-space-3);
+      border: var(--mica-line-width) solid transparent;
+      border-radius: var(--mica-radius-md);
+      font: var(--mica-type-label);
+      font-size: var(--mica-font-size-md);
+      line-height: 1;
+      white-space: nowrap;
+      text-decoration: none;
+      cursor: pointer;
+      user-select: none;
+      transition:
+        background-color var(--mica-duration-fast) var(--mica-ease),
+        border-color var(--mica-duration-fast) var(--mica-ease),
+        color var(--mica-duration-fast) var(--mica-ease);
     }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .spinner {
-      animation-duration: 2s;
+    .sm {
+      height: var(--mica-control-sm);
+      padding: 0 var(--mica-space-2);
+      border-radius: var(--mica-radius-sm);
+      font-size: var(--mica-font-size-sm);
+      gap: 6px;
+    }
+    .lg {
+      height: var(--mica-control-lg);
+      padding: 0 var(--mica-space-4);
+      border-radius: var(--mica-radius-lg);
+      font-size: var(--mica-font-size-lg);
+    }
+    .icon-only {
+      width: var(--mica-control-md);
+      padding: 0;
+    }
+    .icon-only.sm {
+      width: var(--mica-control-sm);
+    }
+    .icon-only.lg {
+      width: var(--mica-control-lg);
+    }
+
+    .secondary {
+      border-color: var(--mica-line-strong);
+      background: var(--mica-surface);
+      color: var(--mica-text);
+    }
+    .secondary:hover:not(:disabled, [aria-busy]) {
+      border-color: var(--mica-gray-7);
+      background: var(--mica-bg-subtle);
+    }
+    .primary {
+      background: var(--mica-accent);
+      color: var(--mica-on-accent);
+    }
+    .primary:hover:not(:disabled, [aria-busy]) {
+      background: var(--mica-accent-hover);
+    }
+    .ghost {
+      background: transparent;
+      color: var(--mica-text-2);
+    }
+    .ghost:hover:not(:disabled, [aria-busy]) {
+      background: var(--mica-hover);
+      color: var(--mica-text);
+    }
+    .danger {
+      background: var(--mica-danger-solid);
+      color: var(--mica-on-danger);
+    }
+    .danger:hover:not(:disabled, [aria-busy]) {
+      background: var(--mica-danger);
+    }
+    .mica-button:active:not(:disabled, [aria-busy]) {
+      transform: translateY(0.5px);
+    }
+
+    .mica-button:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: var(--mica-focus-offset);
+    }
+    .mica-button:disabled {
+      opacity: var(--mica-disabled-opacity);
+      cursor: not-allowed;
+    }
+    .mica-button[aria-busy] {
+      opacity: 1;
+      cursor: progress;
+    }
+
+    .mica-button-icon {
+      display: inline-flex;
+      width: var(--mica-icon-md);
+      height: var(--mica-icon-md);
+    }
+    .sm .mica-button-icon {
+      width: var(--mica-icon-sm);
+      height: var(--mica-icon-sm);
+    }
+    .lg .mica-button-icon {
+      width: var(--mica-icon-lg);
+      height: var(--mica-icon-lg);
+    }
+    .mica-button-icon :global(svg) {
+      width: 100%;
+      height: 100%;
+    }
+    .mica-button-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .mica-button-shortcut {
+      margin-left: var(--mica-space-1);
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      font-size: var(--mica-font-size-xs);
+      opacity: 0.65;
+    }
+
+    .mica-button-spinner {
+      width: var(--mica-icon-sm);
+      height: var(--mica-icon-sm);
+      border: 1.5px solid currentColor;
+      border-right-color: transparent;
+      border-radius: 50%;
+      animation: spin 700ms linear infinite;
+    }
+    @keyframes spin {
+      to {
+        transform: rotate(1turn);
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mica-button-spinner {
+        animation-duration: 2s;
+      }
     }
   }
 </style>

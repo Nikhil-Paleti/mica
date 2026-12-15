@@ -58,7 +58,7 @@ describe("visible labels", () => {
     const input = screen.getByRole("textbox", { name: "Estimate" });
     const field = input.closest(".mica-field")!;
     expect(field).toHaveClass("inline");
-    expect(field.querySelector(".required")).toBeTruthy();
+    expect(field.querySelector(".mica-field-required")).toBeTruthy();
   });
 
   it("sets the inline label column's width", () => {

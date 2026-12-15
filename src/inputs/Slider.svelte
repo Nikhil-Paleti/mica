@@ -10,9 +10,13 @@
 
 <script lang="ts">
   import { Slider } from "bits-ui";
+  import type { HTMLAttributes } from "svelte/elements";
   import { formatNumber, withLabels } from "../utils/locale";
 
-  interface Props {
+  type Props = Omit<
+    HTMLAttributes<HTMLSpanElement>,
+    "class" | "children" | "onchange"
+  > & {
     /** One number, or two for a range ([low, high]). Bindable. */
     value: number | [number, number];
     min?: number;
@@ -37,7 +41,7 @@
     /** Called once when a drag or key press ends. */
     oncommit?: (value: number | [number, number]) => void;
     class?: string;
-  }
+  };
 
   let {
     value = $bindable(),
@@ -53,6 +57,7 @@
     onchange,
     oncommit,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const range = $derived(Array.isArray(value));
@@ -100,6 +105,7 @@
 </script>
 
 <Slider.Root
+  {...rest as Slider.RootProps}
   type="multiple"
   value={values}
   onValueChange={set}
@@ -111,9 +117,9 @@
 >
   {#snippet child({ props, thumbItems })}
     <span {...props} class="mica-slider {size} {className}">
-      <span class="track">
+      <span class="mica-slider-track">
         <Slider.Range>
-          {#snippet child({ props })}<span {...props} class="range"
+          {#snippet child({ props })}<span {...props} class="mica-slider-range"
             ></span>{/snippet}
         </Slider.Range>
       </span>
@@ -122,7 +128,7 @@
           {#snippet child({ props })}
             <span
               {...props}
-              class="thumb"
+              class="mica-slider-thumb"
               aria-label={thumbLabel(index)}
               aria-valuetext={valueText(values[index] ?? 0)}
               onkeydown={(event) =>
@@ -139,69 +145,71 @@
 </Slider.Root>
 
 <style>
-  .mica-slider {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 100%;
-    min-width: 80px;
-    height: 24px;
-    touch-action: none;
-    user-select: none;
-    cursor: pointer;
-  }
-  .sm {
-    height: 20px;
-  }
-  .track {
-    position: relative;
-    flex: 1;
-    height: 8px;
-    overflow: hidden;
-    border-radius: var(--mica-radius-full);
-    background: color-mix(in srgb, var(--mica-text) 10%, transparent);
-    box-shadow: var(--mica-shadow-mini-inset);
-  }
-  .sm .track {
-    height: 6px;
-  }
-  .range {
-    position: absolute;
-    height: 100%;
-    background: var(--mica-accent);
-  }
-  .thumb {
-    display: block;
-    width: 22px;
-    height: 22px;
-    border: var(--mica-line-width) solid var(--mica-line-strong);
-    border-radius: 50%;
-    background: light-dark(#ffffff, var(--mica-gray-12));
-    box-shadow: var(--mica-shadow-mini);
-    cursor: grab;
-    transition: transform var(--mica-duration-fast) var(--mica-ease);
-  }
-  .sm .thumb {
-    width: 18px;
-    height: 18px;
-  }
-  .thumb:hover {
-    transform: scale(1.06);
-  }
-  .thumb:active {
-    cursor: grabbing;
-    transform: scale(var(--mica-press-scale));
-  }
-  .thumb:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: var(--mica-focus-offset);
-  }
-  .mica-slider[data-disabled] {
-    opacity: var(--mica-disabled-opacity);
-    cursor: not-allowed;
-  }
-  .mica-slider[data-disabled] .thumb {
-    cursor: not-allowed;
-    transform: none;
+  @layer mica {
+    .mica-slider {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      min-width: 80px;
+      height: 24px;
+      touch-action: none;
+      user-select: none;
+      cursor: pointer;
+    }
+    .sm {
+      height: 20px;
+    }
+    .mica-slider-track {
+      position: relative;
+      flex: 1;
+      height: 8px;
+      overflow: hidden;
+      border-radius: var(--mica-radius-full);
+      background: color-mix(in srgb, var(--mica-text) 10%, transparent);
+      box-shadow: var(--mica-shadow-mini-inset);
+    }
+    .sm .mica-slider-track {
+      height: 6px;
+    }
+    .mica-slider-range {
+      position: absolute;
+      height: 100%;
+      background: var(--mica-accent);
+    }
+    .mica-slider-thumb {
+      display: block;
+      width: 22px;
+      height: 22px;
+      border: var(--mica-line-width) solid var(--mica-line-strong);
+      border-radius: 50%;
+      background: light-dark(#ffffff, var(--mica-gray-12));
+      box-shadow: var(--mica-shadow-mini);
+      cursor: grab;
+      transition: transform var(--mica-duration-fast) var(--mica-ease);
+    }
+    .sm .mica-slider-thumb {
+      width: 18px;
+      height: 18px;
+    }
+    .mica-slider-thumb:hover {
+      transform: scale(1.06);
+    }
+    .mica-slider-thumb:active {
+      cursor: grabbing;
+      transform: scale(var(--mica-press-scale));
+    }
+    .mica-slider-thumb:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: var(--mica-focus-offset);
+    }
+    .mica-slider[data-disabled] {
+      opacity: var(--mica-disabled-opacity);
+      cursor: not-allowed;
+    }
+    .mica-slider[data-disabled] .mica-slider-thumb {
+      cursor: not-allowed;
+      transform: none;
+    }
   }
 </style>

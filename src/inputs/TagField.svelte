@@ -15,9 +15,13 @@
   import { withLabels } from "../utils/locale";
   import { tick } from "svelte";
   import Badge, { type BadgeColor } from "../display/Badge.svelte";
-  import Field from "./Field.svelte";
+  import type { HTMLInputAttributes } from "svelte/elements";
+  import Field, { joinIds } from "./Field.svelte";
 
-  interface Props {
+  type Props = Omit<
+    HTMLInputAttributes,
+    "class" | "children" | "size" | "value" | "onchange"
+  > & {
     /** Visible label above the field. Also names it and its list for screen readers. */
     label: string;
     hideLabel?: boolean;
@@ -46,7 +50,7 @@
      */
     labels?: Partial<TagFieldLabels>;
     class?: string;
-  }
+  };
 
   let {
     label,
@@ -63,6 +67,8 @@
     disabled = false,
     labels,
     class: className = "",
+    id: givenId,
+    ...rest
   }: Props = $props();
 
   const words = $derived(
@@ -164,13 +170,14 @@
   {hideLabel}
   {description}
   {error}
+  id={givenId ?? undefined}
   class="mica-tag-field {size} {className}{disabled ? ' disabled' : ''}"
 >
   {#snippet children({ id, describedBy })}
     <!-- A click on the box's empty space goes to the field; keys are the input's own. -->
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div
-      class="box {size}"
+      class="mica-tag-field-box {size}"
       class:invalid={!!error}
       class:disabled
       onclick={(event) => {
@@ -180,7 +187,12 @@
       {#if values.length}
         <!-- display: contents drops the list role in Safari, so it's said again. -->
         <!-- svelte-ignore a11y_no_redundant_roles -->
-        <ul class="tags" role="list" aria-label={label} bind:this={list}>
+        <ul
+          class="mica-tag-field-tags"
+          role="list"
+          aria-label={label}
+          bind:this={list}
+        >
           {#each values as value, index (value)}
             <!-- Backspace or Delete on a tag's remove button removes it. -->
             <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -200,6 +212,7 @@
         </ul>
       {/if}
       <input
+        {...rest}
         {id}
         type="text"
         bind:this={input}
@@ -209,10 +222,19 @@
         enterkeyhint="done"
         autocomplete="off"
         aria-invalid={error ? true : undefined}
-        aria-describedby={describedBy}
-        {onkeydown}
-        {oninput}
-        onblur={commit}
+        aria-describedby={joinIds(describedBy, rest["aria-describedby"])}
+        onkeydown={(event) => {
+          rest.onkeydown?.(event);
+          onkeydown(event);
+        }}
+        oninput={(event) => {
+          rest.oninput?.(event);
+          oninput();
+        }}
+        onblur={(event) => {
+          rest.onblur?.(event);
+          commit();
+        }}
       />
     </div>
     <span class="mica-visually-hidden" role="status">{said}</span>
@@ -220,80 +242,82 @@
 </Field>
 
 <style>
-  .box {
-    display: flex;
-    flex: 1 1 100%;
-    min-width: 0;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--mica-space-1);
-    min-height: var(--mica-control-md);
-    padding: 3px 10px 3px 5px;
-    border: var(--mica-line-width) solid var(--mica-line-strong);
-    border-radius: var(--mica-radius-md);
-    background: var(--mica-surface);
-    color: var(--mica-text);
-    font-size: var(--mica-font-size-md);
-    cursor: text;
-    transition:
-      border-color var(--mica-duration-fast) var(--mica-ease),
-      box-shadow var(--mica-duration-fast) var(--mica-ease);
-  }
-  .box.sm {
-    min-height: var(--mica-control-sm);
-    padding: 2px var(--mica-space-2) 2px 3px;
-    border-radius: var(--mica-radius-sm);
-    font-size: var(--mica-font-size-sm);
-  }
-  .box.lg {
-    min-height: var(--mica-control-lg);
-    padding: 5px var(--mica-space-3) 5px 7px;
-    border-radius: var(--mica-radius-lg);
-    font-size: var(--mica-font-size-lg);
-  }
-  .box:hover {
-    border-color: var(--mica-gray-7);
-  }
-  .box:focus-within {
-    border-color: var(--mica-accent);
-    box-shadow: 0 0 0 3px var(--mica-accent-soft);
-  }
-  .box.invalid {
-    border-color: var(--mica-danger-solid);
-  }
-  .box.invalid:focus-within {
-    box-shadow: 0 0 0 3px var(--mica-danger-soft);
-  }
-  .box.disabled {
-    opacity: var(--mica-disabled-opacity);
-    cursor: not-allowed;
-  }
-  .tags {
-    display: contents;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  li {
-    display: flex;
-  }
-  input {
-    flex: 1 0 6rem;
-    min-width: 0;
-    height: 26px;
-    padding: 0 0 0 5px;
-    border: 0;
-    outline: none;
-    background: none;
-    color: inherit;
-    font: inherit;
-  }
-  @media (pointer: coarse) {
-    input {
-      font-size: max(var(--mica-font-size-touch), 1em);
+  @layer mica {
+    .mica-tag-field-box {
+      display: flex;
+      flex: 1 1 100%;
+      min-width: 0;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--mica-space-1);
+      min-height: var(--mica-control-md);
+      padding: 3px 10px 3px 5px;
+      border: var(--mica-line-width) solid var(--mica-line-strong);
+      border-radius: var(--mica-radius-md);
+      background: var(--mica-surface);
+      color: var(--mica-text);
+      font-size: var(--mica-font-size-md);
+      cursor: text;
+      transition:
+        border-color var(--mica-duration-fast) var(--mica-ease),
+        box-shadow var(--mica-duration-fast) var(--mica-ease);
     }
-  }
-  input::placeholder {
-    color: var(--mica-text-3);
+    .mica-tag-field-box.sm {
+      min-height: var(--mica-control-sm);
+      padding: 2px var(--mica-space-2) 2px 3px;
+      border-radius: var(--mica-radius-sm);
+      font-size: var(--mica-font-size-sm);
+    }
+    .mica-tag-field-box.lg {
+      min-height: var(--mica-control-lg);
+      padding: 5px var(--mica-space-3) 5px 7px;
+      border-radius: var(--mica-radius-lg);
+      font-size: var(--mica-font-size-lg);
+    }
+    .mica-tag-field-box:hover {
+      border-color: var(--mica-gray-7);
+    }
+    .mica-tag-field-box:focus-within {
+      border-color: var(--mica-accent);
+      box-shadow: 0 0 0 3px var(--mica-accent-soft);
+    }
+    .mica-tag-field-box.invalid {
+      border-color: var(--mica-danger-solid);
+    }
+    .mica-tag-field-box.invalid:focus-within {
+      box-shadow: 0 0 0 3px var(--mica-danger-soft);
+    }
+    .mica-tag-field-box.disabled {
+      opacity: var(--mica-disabled-opacity);
+      cursor: not-allowed;
+    }
+    .mica-tag-field-tags {
+      display: contents;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    li {
+      display: flex;
+    }
+    input {
+      flex: 1 0 6rem;
+      min-width: 0;
+      height: 26px;
+      padding: 0 0 0 5px;
+      border: 0;
+      outline: none;
+      background: none;
+      color: inherit;
+      font: inherit;
+    }
+    @media (pointer: coarse) {
+      input {
+        font-size: max(var(--mica-font-size-touch), 1em);
+      }
+    }
+    input::placeholder {
+      color: var(--mica-text-3);
+    }
   }
 </style>
