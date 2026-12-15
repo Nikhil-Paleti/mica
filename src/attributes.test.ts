@@ -7,6 +7,7 @@ import type { Component } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import { exported, props } from "./fixtures/props";
 import * as mica from "./index";
+import SidePanelAttrs from "./layout/fixtures/SidePanelAttrs.svelte";
 import ColumnRowAttrs from "./lists/fixtures/ColumnRowAttrs.svelte";
 
 const attrs = {
@@ -15,37 +16,28 @@ const attrs = {
   "aria-describedby": "mica-attr-note",
 };
 
-/**
- * Components that still drop attributes. Their test is expected to fail, so
- * each fix has to take its name out here.
- */
-const todo = new Set<string>(["DurationPicker", "Field", "SidePanel"]);
-
 const kebab = (name: string) =>
   name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 
 afterEach(cleanup);
 
 describe("attributes pass through", () => {
-  const names = exported().sort();
-
-  it("lists only exported components as to do", () => {
-    for (const name of todo) expect(names, name).toContain(name);
-  });
-
-  for (const name of names)
-    (todo.has(name) ? it.fails : it)(name, () => check(name));
+  for (const name of exported().sort()) it(name, () => check(name));
 });
 
 /** Components that need others around them render in a fixture. */
-const fixtures: Record<string, unknown> = { ColumnRow: ColumnRowAttrs };
+const fixtures: Record<string, unknown> = {
+  ColumnRow: ColumnRowAttrs,
+  SidePanel: SidePanelAttrs,
+};
 
 async function check(name: string) {
   const component = (fixtures[name] ??
     (mica as Record<string, unknown>)[name]) as Component<
     Record<string, unknown>
   >;
-  // A component whose own `id` prop means something else (Board's item ids)
+  // A component whose own `id` prop means something else (Board's item ids,
+  // Field's control)
   // takes every other attribute.
   const idTaken = "id" in props[name]!;
   const { id, ...others } = attrs;

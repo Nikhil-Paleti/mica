@@ -49,7 +49,7 @@
      * up. Default: a third of the row, at least 6rem.
      */
     labelWidth?: string;
-    /** Id for the control. Generated when left out. */
+    /** Id for the control. Generated when left out. In `group` mode the group is the control, so it goes on the root. */
     id?: string;
     /** The control. It gets the ids it needs. */
     children: Snippet<[FieldControl]>;
@@ -72,11 +72,11 @@
   }: Props = $props();
 
   const uid = $props.id();
-  const id = $derived(givenId ?? `${uid}-control`);
+  const group = $derived(mode === "group");
+  const id = $derived((group ? undefined : givenId) ?? `${uid}-control`);
   const labelId = `${uid}-label`;
   const noteId = `${uid}-note`;
   const note = $derived(error || description);
-  const group = $derived(mode === "group");
   const control: FieldControl = $derived({
     id,
     labelId,
@@ -92,6 +92,7 @@
 
 <div
   {...rest}
+  id={group ? givenId : undefined}
   class="mica-field {className}"
   class:inline
   class:invalid={!!error}
