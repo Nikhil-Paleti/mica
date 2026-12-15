@@ -1,0 +1,80 @@
+name: Release
+
+# Every merge to main checks the version in package.json. When no tag
+# v<version> exists yet, it tags the merged commit and makes a GitHub release
+# with that version's CHANGELOG section as notes. A tag that exists is never
+# moved, re-created or deleted, since apps pin tags. Nothing goes to npm.
+on:
+  push:
+    branches: [main]
+
+# One release run at a time, and never cancel one halfway.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read the version
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if ! printf '%s' "$version" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$'; then
+            echo "package.json version '$version' is not semver" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$version" >> "$GITHUB_OUTPUT"
+
+      - name: Skip when the tag exists
+        id: check
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "$TAG exists already; nothing to release."
+            echo "new=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "new=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Take the notes from CHANGELOG.md
+        if: steps.check.outputs.new == 'true'
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          awk -v heading="## $VERSION" '
+            $0 == heading { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          if ! grep -q '[^[:space:]]' notes.md; then
+            echo "CHANGELOG.md has no '## $VERSION' section; add one before releasing." >&2
+            exit 1
+          fi
+          # Links like docs/x.md are relative to the repo; point them at the tag.
+          base="https://github.com/$GITHUB_REPOSITORY/blob/$TAG/"
+          sed -i -E "s#\]\((docs/|LICENSE|THIRD_PARTY_NOTICES|CONTRIBUTING|README)#](${base}\1#g" notes.md
+          cat notes.md
+
+      - name: Tag the commit and make the release
+        if: steps.check.outputs.new == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          TAG: ${{ steps.version.outputs.tag }}
+        run: |
+          gh release create "$TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "mica $VERSION" \
+            --notes-file notes.md

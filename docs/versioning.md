@@ -41,15 +41,10 @@ So a deprecated name lives for exactly one minor before it goes: a name deprecat
 
 ## How releases are cut
 
-Only the maintainer cuts releases and pushes tags.
+Only the maintainer cuts releases, by merging a release pull request.
 
 1. Changes land on `main` through pull requests, each with a line under `## Unreleased` in `CHANGELOG.md`.
 2. A release pull request turns `## Unreleased` into the version heading with a short summary, sets the same version in `package.json` and `package-lock.json`, updates the pinned tag in the README and this page, and passes `./dev.sh verify`.
-3. Once it is merged, the maintainer tags `main` and pushes the tag:
-
-```sh
-git checkout main && git pull
-git tag v0.14.0 && git push origin v0.14.0
-```
+3. Once it is merged, the Release workflow (`.github/workflows/release.yml`) sees a version with no tag yet, tags the merged commit `v<version>` and makes a GitHub release with that version's CHANGELOG section as its notes. Nobody pushes the tag by hand. A merge that leaves the version alone does nothing.
 
 Tags are never moved or deleted once pushed, since apps may pin them.
