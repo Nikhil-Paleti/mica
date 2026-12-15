@@ -27,7 +27,7 @@
           <ListRow>
             {item.title}
             {#snippet end()}
-              <RelativeTime value={item.at} class="v3-muted" />
+              <span class="v3-muted"><RelativeTime value={item.at} /></span>
             {/snippet}
           </ListRow>
         {/each}
