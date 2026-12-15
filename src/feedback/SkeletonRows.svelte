@@ -1,6 +1,6 @@
 <script lang="ts">
   import "../utils/visually-hidden.css";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Skeleton from "./Skeleton.svelte";
 
   type Props = Omit<HTMLAttributes<HTMLDivElement>, "class" | "children"> & {
@@ -16,7 +16,9 @@
     size?: "sm" | "md";
     /** What screen readers hear while it shows. */
     label?: string;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
   };
 
   let {
@@ -27,6 +29,7 @@
     size = "md",
     label = "Loading",
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -34,7 +37,12 @@
   const widths = ["62%", "48%", "74%", "55%", "68%", "42%"];
 </script>
 
-<div {...rest} class="mica-skeleton-rows {size} {className}" role="status">
+<div
+  {...rest}
+  bind:this={ref}
+  class={["mica-skeleton-rows", size, className]}
+  role="status"
+>
   <span class="mica-visually-hidden">{label}</span>
   {#each { length: count }, i (i)}
     <div class="mica-skeleton-rows-row" aria-hidden="true">

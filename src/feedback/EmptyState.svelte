@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
 
   type Props = Omit<
     HTMLAttributes<HTMLDivElement>,
@@ -16,7 +16,9 @@
     action?: Snippet;
     /** inline: tight, for a column or a small panel. Default block, centered in its space. */
     variant?: "block" | "inline";
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
   };
 
   let {
@@ -26,11 +28,12 @@
     action,
     variant = "block",
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 </script>
 
-<div {...rest} class="mica-empty-state {variant} {className}">
+<div {...rest} bind:this={ref} class={["mica-empty-state", variant, className]}>
   {#if icon}<span class="mica-empty-state-icon" aria-hidden="true">
       {@render icon()}
     </span>{/if}

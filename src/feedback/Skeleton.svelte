@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
 
   type Props = Omit<HTMLAttributes<HTMLSpanElement>, "class" | "children"> & {
     /** CSS width: "60%", "8rem". Text lines fill their space by default. */
@@ -8,7 +8,9 @@
     height?: string;
     /** `text` a line of text, `circle` an avatar or icon, `block` a picture or card. */
     shape?: "text" | "circle" | "block";
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLSpanElement | null;
   };
 
   let {
@@ -16,13 +18,15 @@
     height,
     shape = "text",
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 </script>
 
 <span
   {...rest}
-  class="mica-skeleton {shape} {className}"
+  bind:this={ref}
+  class={["mica-skeleton", shape, className]}
   style:width
   style:height
   aria-hidden="true"
