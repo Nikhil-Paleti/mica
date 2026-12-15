@@ -20,13 +20,17 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLAttributes } from "svelte/elements";
   import Button from "../inputs/Button.svelte";
   import { colorValue } from "../foundations/color";
   import { addDays, fromISODate, toISODate } from "../utils/dates";
   import Icon from "../icons/Icon.svelte";
   import { formatNumber, withLabels } from "../utils/locale";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "onchange"
+  > {
     /** Name of the strip, for screen readers ("Day"). */
     label: string;
     /** The chosen day, "YYYY-MM-DD". Bindable. Default: today. */
@@ -66,6 +70,7 @@
     locale,
     labels,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const words = $derived(
@@ -162,9 +167,9 @@
   }
 </script>
 
-<div class="mica-day-strip {className}">
-  <div class="head">
-    <span class="title">{title}</span>
+<div {...rest} class="mica-day-strip {className}">
+  <div class="mica-day-strip-head">
+    <span class="mica-day-strip-title">{title}</span>
     <Button
       variant="ghost"
       size="sm"
@@ -183,14 +188,19 @@
       {#snippet icon()}<Icon name="chevron-right" />{/snippet}
     </Button>
   </div>
-  <div class="days" role="radiogroup" aria-label={label} bind:this={strip}>
+  <div
+    class="mica-day-strip-days"
+    role="radiogroup"
+    aria-label={label}
+    bind:this={strip}
+  >
     {#each days as date (date)}
       {@const list = marks?.(date) ?? []}
       {@const d = fromISODate(date)!}
       <button
         type="button"
         role="radio"
-        class="day"
+        class="mica-day-strip-day"
         class:today={date === today}
         aria-checked={date === chosen}
         aria-label={name(date, list)}
@@ -200,12 +210,12 @@
         onclick={() => pick(date)}
         onkeydown={(event) => onkeydown(event, date)}
       >
-        <span class="weekday" aria-hidden="true">
+        <span class="mica-day-strip-weekday" aria-hidden="true">
           {date === today
             ? words.today
             : d.toLocaleDateString(locale, { weekday: "narrow" })}
         </span>
-        <span class="disc" aria-hidden="true">
+        <span class="mica-day-strip-disc" aria-hidden="true">
           {#if list.length}
             <svg viewBox="0 0 44 44">
               {#each segments(list) as s, i (i)}
@@ -222,7 +232,7 @@
               {/each}
             </svg>
           {/if}
-          <span class="number">{d.getDate()}</span>
+          <span class="mica-day-strip-number">{d.getDate()}</span>
         </span>
       </button>
     {/each}
@@ -230,95 +240,97 @@
 </div>
 
 <style>
-  .mica-day-strip {
-    display: flex;
-    flex-direction: column;
-    gap: var(--mica-space-2);
-    min-width: 0;
-  }
-  .head {
-    display: flex;
-    align-items: center;
-    gap: var(--mica-space-1);
-  }
-  .title {
-    flex: 1;
-    min-width: 0;
-    font: var(--mica-type-label);
-  }
-  .days {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: 2px;
-  }
-  .day {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--mica-space-1);
-    min-width: 0;
-    min-height: 44px;
-    padding: var(--mica-space-1) 0;
-    border: 0;
-    border-radius: var(--mica-radius-lg);
-    background: none;
-    color: var(--mica-text);
-    cursor: pointer;
-    font: inherit;
-  }
-  .day:hover:not(:disabled) .disc {
-    background: var(--mica-hover);
-  }
-  .day:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: calc(-1 * var(--mica-focus-offset));
-  }
-  .day:disabled {
-    cursor: default;
-    opacity: var(--mica-disabled-opacity);
-  }
-  .weekday {
-    color: var(--mica-text-3);
-    font: var(--mica-weight-medium) var(--mica-font-size-xs) / 1
-      var(--mica-font-sans);
-  }
-  .today .weekday {
-    color: var(--mica-text);
-  }
-  .disc {
-    position: relative;
-    display: grid;
-    place-items: center;
-    width: min(44px, 100%);
-    aspect-ratio: 1;
-    border-radius: 50%;
-  }
-  .disc svg {
-    position: absolute;
-    inset: 0;
-  }
-  circle {
-    fill: none;
-    stroke: var(--mica-gray-5);
-    stroke-width: 3;
-    stroke-linecap: round;
-    transition: stroke var(--mica-duration-base) var(--mica-ease);
-  }
-  circle.done {
-    stroke: var(--mark, var(--mica-accent));
-  }
-  .number {
-    display: grid;
-    place-items: center;
-    width: 73%;
-    aspect-ratio: 1;
-    border-radius: 50%;
-    font: var(--mica-weight-medium) var(--mica-font-size-md) / 1
-      var(--mica-font-sans);
-    font-variant-numeric: tabular-nums;
-  }
-  .day[aria-checked="true"] .number {
-    background: var(--mica-accent);
-    color: var(--mica-on-accent);
+  @layer mica {
+    .mica-day-strip {
+      display: flex;
+      flex-direction: column;
+      gap: var(--mica-space-2);
+      min-width: 0;
+    }
+    .mica-day-strip-head {
+      display: flex;
+      align-items: center;
+      gap: var(--mica-space-1);
+    }
+    .mica-day-strip-title {
+      flex: 1;
+      min-width: 0;
+      font: var(--mica-type-label);
+    }
+    .mica-day-strip-days {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 2px;
+    }
+    .mica-day-strip-day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--mica-space-1);
+      min-width: 0;
+      min-height: 44px;
+      padding: var(--mica-space-1) 0;
+      border: 0;
+      border-radius: var(--mica-radius-lg);
+      background: none;
+      color: var(--mica-text);
+      cursor: pointer;
+      font: inherit;
+    }
+    .mica-day-strip-day:hover:not(:disabled) .mica-day-strip-disc {
+      background: var(--mica-hover);
+    }
+    .mica-day-strip-day:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: calc(-1 * var(--mica-focus-offset));
+    }
+    .mica-day-strip-day:disabled {
+      cursor: default;
+      opacity: var(--mica-disabled-opacity);
+    }
+    .mica-day-strip-weekday {
+      color: var(--mica-text-3);
+      font: var(--mica-weight-medium) var(--mica-font-size-xs) / 1
+        var(--mica-font-sans);
+    }
+    .today .mica-day-strip-weekday {
+      color: var(--mica-text);
+    }
+    .mica-day-strip-disc {
+      position: relative;
+      display: grid;
+      place-items: center;
+      width: min(44px, 100%);
+      aspect-ratio: 1;
+      border-radius: 50%;
+    }
+    .mica-day-strip-disc svg {
+      position: absolute;
+      inset: 0;
+    }
+    circle {
+      fill: none;
+      stroke: var(--mica-gray-5);
+      stroke-width: 3;
+      stroke-linecap: round;
+      transition: stroke var(--mica-duration-base) var(--mica-ease);
+    }
+    circle.done {
+      stroke: var(--mark, var(--mica-accent));
+    }
+    .mica-day-strip-number {
+      display: grid;
+      place-items: center;
+      width: 73%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      font: var(--mica-weight-medium) var(--mica-font-size-md) / 1
+        var(--mica-font-sans);
+      font-variant-numeric: tabular-nums;
+    }
+    .mica-day-strip-day[aria-checked="true"] .mica-day-strip-number {
+      background: var(--mica-accent);
+      color: var(--mica-on-accent);
+    }
   }
 </style>

@@ -22,8 +22,10 @@ describe("HistoryStrip", () => {
       props: { label: "Reading", day, today, weeks: 2, color: "teal" },
     });
     const strip = screen.getByRole("group", { name: "Reading" });
-    expect(strip.querySelectorAll(".week")).toHaveLength(2);
-    expect(strip.querySelectorAll(".cell.blank")).toHaveLength(5);
+    expect(strip.querySelectorAll(".mica-history-strip-week")).toHaveLength(2);
+    expect(
+      strip.querySelectorAll(".mica-history-strip-cell.blank"),
+    ).toHaveLength(5);
     expect(screen.getByRole("img", { name: "Mon, Nov 30: nothing" }));
     expect(screen.getByRole("img", { name: "Mon, Dec 7: full" })).toHaveClass(
       "done",
@@ -46,20 +48,22 @@ describe("HistoryStrip", () => {
       },
     );
     render(HistoryStrip, { props: { label: "Reading", day, today } });
-    expect(document.querySelectorAll(".week")).toHaveLength(4);
+    expect(document.querySelectorAll(".mica-history-strip-week")).toHaveLength(
+      4,
+    );
   });
 
   it("shows month names over the weeks a month starts in, for a header", () => {
     render(HistoryStrip, {
       props: { label: "Reading", day, today, weeks: 3, show: "months" },
     });
-    const months = [...document.querySelectorAll(".month")].map(
-      (month) => month.textContent,
-    );
+    const months = [
+      ...document.querySelectorAll(".mica-history-strip-month"),
+    ].map((month) => month.textContent);
     // Weeks of Nov 23, Nov 30 (holds Dec 1) and Dec 7.
     expect(months).toEqual(["Nov", "Dec", ""]);
     expect(screen.queryByRole("group")).toBeNull();
-    expect(document.querySelector(".cell")).toBeNull();
+    expect(document.querySelector(".mica-history-strip-cell")).toBeNull();
   });
 
   it("presses days and moves between them with the arrow keys", async () => {

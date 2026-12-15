@@ -15,6 +15,8 @@
 
 <script lang="ts">
   import "../utils/visually-hidden.css";
+  import { mergeProps } from "bits-ui";
+  import type { HTMLAttributes } from "svelte/elements";
   import Tooltip, {
     type TooltipTriggerProps,
   } from "../overlays/Tooltip.svelte";
@@ -25,7 +27,10 @@
     type Instant,
   } from "../utils/relative";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLElement>,
+    "class" | "children"
+  > {
     /** When it happened (or will): a Date, epoch milliseconds or an ISO string. */
     value: Instant;
     /** The time to count from. Leave it out to follow the clock, updated every 30 seconds. Pass it when rendering on the server, where the clock and time zone are the server's. */
@@ -38,7 +43,7 @@
     class?: string;
   }
 
-  let { value, now, locale, class: className = "" }: Props = $props();
+  let { value, now, locale, class: className = "", ...rest }: Props = $props();
 
   const date = $derived(toInstant(value));
   const text = $derived(formatRelative(value, now ?? clock(), locale));
@@ -47,15 +52,16 @@
   /**
    * Timestamps come many to a list, so they aren't tab stops; the full date
    * is in the element's own text for screen readers, and the tooltip shows
-   * it to the eye.
+   * it to the eye. The app's attributes go first and its handlers run too;
+   * its id wins, as Bits UI finds the trigger by reference, not by id.
    */
   function quiet(props: TooltipTriggerProps): TooltipTriggerProps {
     const {
       tabindex: _tabindex,
       "aria-describedby": _describedby,
-      ...rest
+      ...own
     } = props;
-    return rest;
+    return mergeProps(rest, own, { id: rest.id });
   }
 </script>
 
@@ -73,12 +79,14 @@
     {/snippet}
   </Tooltip>
 {:else}
-  <span class="mica-relative-time {className}">{String(value)}</span>
+  <span {...rest} class="mica-relative-time {className}">{String(value)}</span>
 {/if}
 
 <style>
-  .mica-relative-time {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
+  @layer mica {
+    .mica-relative-time {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
   }
 </style>

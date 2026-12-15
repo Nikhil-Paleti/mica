@@ -1,11 +1,15 @@
 <script lang="ts">
+  import type { HTMLAttributes } from "svelte/elements";
   import { Time } from "@internationalized/date";
   import { TimeField } from "bits-ui";
   import { addMinutes, splitTime } from "../utils/dates";
   import Field from "../inputs/Field.svelte";
   import { dateTimeFormat } from "../utils/locale";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "onchange"
+  > {
     /** "HH:MM", 24-hour, or undefined. Bindable. A malformed value shows as empty. */
     value?: string;
     /** What the time is ("Start"). Names the field; shown above with `showLabel`. */
@@ -58,6 +62,7 @@
     onchange,
     id,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   /** The clock a locale writes times with: 24 for "de", 12 for "en-US". */
@@ -127,7 +132,7 @@
     {disabled}
     {required}
   >
-    <TimeField.Input {name}>
+    <TimeField.Input {name} {...rest}>
       {#snippet child({ props, segments })}
         <div
           {...props}
@@ -148,13 +153,13 @@
           >
             <circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" />
           </svg>
-          <span class="segments">
+          <span class="mica-time-field-segments">
             {#each segments as { part, value: text }, index (index)}
               <TimeField.Segment {part}>
                 {#snippet child({ props })}
                   <span
                     {...props}
-                    class="segment {part}"
+                    class="mica-time-field-segment {part}"
                     onkeydown={(event) =>
                       onSegmentKey(
                         event,
@@ -184,82 +189,84 @@
 {/if}
 
 <style>
-  .mica-time-field {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--mica-space-2);
-    width: 116px;
-    height: var(--mica-control-md);
-    padding: 0 10px;
-    border: var(--mica-line-width) solid var(--mica-line-strong);
-    border-radius: var(--mica-radius-md);
-    background: var(--mica-surface);
-    color: var(--mica-text);
-    font-size: var(--mica-font-size-md);
-  }
-  .mica-time-field svg {
-    flex: none;
-    color: var(--mica-text-3);
-  }
-  .sm {
-    height: var(--mica-control-sm);
-    padding: 0 var(--mica-space-2);
-    border-radius: var(--mica-radius-sm);
-    font-size: var(--mica-font-size-sm);
-  }
-  .lg {
-    height: var(--mica-control-lg);
-    padding: 0 var(--mica-space-3);
-    border-radius: var(--mica-radius-lg);
-    font-size: var(--mica-font-size-lg);
-  }
-  .mica-time-field:hover {
-    border-color: var(--mica-gray-7);
-  }
-  .mica-time-field:focus-within {
-    border-color: var(--mica-accent);
-    box-shadow: 0 0 0 3px var(--mica-accent-soft);
-  }
-  .mica-time-field[data-invalid] {
-    border-color: var(--mica-danger-solid);
-  }
-  .mica-time-field[data-disabled] {
-    opacity: var(--mica-disabled-opacity);
-    cursor: not-allowed;
-  }
-  .segments {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    min-width: 0;
-    font-family: var(--mica-font-sans);
-    font-variant-numeric: tabular-nums;
-  }
-  .segment {
-    padding: 1px 2px;
-    border-radius: var(--mica-radius-xs);
-    outline: none;
-    caret-color: transparent;
-  }
-  .segment[data-segment="literal"] {
-    padding: 0;
-    color: var(--mica-text-3);
-  }
-  .segment[data-segment="dayPeriod"] {
-    margin-left: 2px;
-  }
-  .segment[aria-valuetext="Empty"],
-  .segment[data-placeholder] {
-    color: var(--mica-text-3);
-  }
-  .segment:focus {
-    background: var(--mica-accent-soft);
-    color: var(--mica-accent-text);
-  }
-  /* iOS zooms the page into fields with text under 16px. */
-  @media (pointer: coarse) {
-    .segments {
-      font-size: max(var(--mica-font-size-touch), 1em);
+  @layer mica {
+    .mica-time-field {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--mica-space-2);
+      width: 116px;
+      height: var(--mica-control-md);
+      padding: 0 10px;
+      border: var(--mica-line-width) solid var(--mica-line-strong);
+      border-radius: var(--mica-radius-md);
+      background: var(--mica-surface);
+      color: var(--mica-text);
+      font-size: var(--mica-font-size-md);
+    }
+    .mica-time-field svg {
+      flex: none;
+      color: var(--mica-text-3);
+    }
+    .sm {
+      height: var(--mica-control-sm);
+      padding: 0 var(--mica-space-2);
+      border-radius: var(--mica-radius-sm);
+      font-size: var(--mica-font-size-sm);
+    }
+    .lg {
+      height: var(--mica-control-lg);
+      padding: 0 var(--mica-space-3);
+      border-radius: var(--mica-radius-lg);
+      font-size: var(--mica-font-size-lg);
+    }
+    .mica-time-field:hover {
+      border-color: var(--mica-gray-7);
+    }
+    .mica-time-field:focus-within {
+      border-color: var(--mica-accent);
+      box-shadow: 0 0 0 3px var(--mica-accent-soft);
+    }
+    .mica-time-field[data-invalid] {
+      border-color: var(--mica-danger-solid);
+    }
+    .mica-time-field[data-disabled] {
+      opacity: var(--mica-disabled-opacity);
+      cursor: not-allowed;
+    }
+    .mica-time-field-segments {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      min-width: 0;
+      font-family: var(--mica-font-sans);
+      font-variant-numeric: tabular-nums;
+    }
+    .mica-time-field-segment {
+      padding: 1px 2px;
+      border-radius: var(--mica-radius-xs);
+      outline: none;
+      caret-color: transparent;
+    }
+    .mica-time-field-segment[data-segment="literal"] {
+      padding: 0;
+      color: var(--mica-text-3);
+    }
+    .mica-time-field-segment[data-segment="dayPeriod"] {
+      margin-left: 2px;
+    }
+    .mica-time-field-segment[aria-valuetext="Empty"],
+    .mica-time-field-segment[data-placeholder] {
+      color: var(--mica-text-3);
+    }
+    .mica-time-field-segment:focus {
+      background: var(--mica-accent-soft);
+      color: var(--mica-accent-text);
+    }
+    /* iOS zooms the page into fields with text under 16px. */
+    @media (pointer: coarse) {
+      .mica-time-field-segments {
+        font-size: max(var(--mica-font-size-touch), 1em);
+      }
     }
   }
 </style>

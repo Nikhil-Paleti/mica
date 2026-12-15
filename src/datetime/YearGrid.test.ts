@@ -17,9 +17,15 @@ describe("YearGrid", () => {
     const { container } = render(YearGrid, {
       props: { label: "Reading", day, today: "2026-12-07", locale: "en-US" },
     });
-    expect(container.querySelectorAll(".column")).toHaveLength(53);
-    expect(container.querySelectorAll(".cell.blank")).toHaveLength(6);
-    expect(container.querySelectorAll(".cell.today")).toHaveLength(1);
+    expect(container.querySelectorAll(".mica-year-grid-column")).toHaveLength(
+      53,
+    );
+    expect(
+      container.querySelectorAll(".mica-year-grid-cell.blank"),
+    ).toHaveLength(6);
+    expect(
+      container.querySelectorAll(".mica-year-grid-cell.today"),
+    ).toHaveLength(1);
     expect(
       screen.getByRole("img", { name: "Mon, Dec 7, 2026: full" }),
     ).toHaveClass("done", "today");
@@ -34,7 +40,9 @@ describe("YearGrid", () => {
       props: { label: "Reading", day, today: "2026-12-07", weekStart: 0 },
     });
     // Sunday Dec 6 and Monday Dec 7 sit in the last column.
-    expect(container.querySelectorAll(".cell.blank")).toHaveLength(5);
+    expect(
+      container.querySelectorAll(".mica-year-grid-cell.blank"),
+    ).toHaveLength(5);
   });
 
   it("moves between days with arrows and selects with Enter", async () => {
