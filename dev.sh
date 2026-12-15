@@ -12,6 +12,7 @@
 # Behind a proxy that re-signs TLS, set NODE_EXTRA_CA_CERTS to its CA file and
 # npm inside the image trusts it too. MICA_PORT picks the port (5173) and
 # MICA_HOST the address it is published on (127.0.0.1, this machine only).
+# MICA_BASE=/mica/ ./dev.sh build builds the docs site for that root.
 set -eu
 
 cd "$(dirname "$0")"
@@ -43,6 +44,10 @@ if [ -t 0 ] && [ -t 1 ]; then tty="-it"; fi
 run() {
   # The repo is mounted over /app; the image's node_modules sits in an
   # anonymous volume so it never lands on the host. --rm removes both.
+  # MICA_BASE, when set, is the docs site's root for a build.
+  if [ -n "${MICA_BASE:-}" ]; then
+    set -- --env MICA_BASE="$MICA_BASE" "$@"
+  fi
   if [ -n "$ca" ]; then
     set -- --volume "$ca:/tmp/extra-ca.crt:ro" \
       --env NODE_EXTRA_CA_CERTS=/tmp/extra-ca.crt "$@"
