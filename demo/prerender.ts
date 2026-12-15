@@ -4,7 +4,7 @@
 import { render } from "svelte/server";
 import docs from "virtual:mica-props";
 import Gallery from "./Gallery.svelte";
-import { markdownFiles } from "./markdown";
+import { llms, llmsFull, markdownFiles } from "./markdown";
 import { paths } from "./routes";
 
 export { paths };
@@ -14,3 +14,6 @@ export const page = (address: string) =>
 
 /** The .md twin of each group and entry page. */
 export const markdown = (base: string) => markdownFiles(docs, base);
+export { llms };
+/** Every entry page's Markdown in one file. */
+export const full = (base: string) => llmsFull(docs, base);
