@@ -9,7 +9,7 @@
 </script>
 
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { fly } from "svelte/transition";
   import { motionSafe } from "../utils/motion.svelte";
   import { withLabels } from "../utils/locale";
@@ -26,7 +26,9 @@
      * `dismiss`: "Dismiss"; `region`: "Notifications".
      */
     labels?: Partial<ToasterLabels>;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLElement | null;
   };
 
   let {
@@ -34,6 +36,7 @@
     offset = 0,
     labels,
     class: className = "",
+    ref = $bindable(null),
     onpointerenter,
     onpointerleave,
     onfocusin,
@@ -73,7 +76,8 @@
 
 <section
   {...rest}
-  class="mica-toaster {position} {className}"
+  bind:this={ref}
+  class={["mica-toaster", position, className]}
   style:--offset="{offset}px"
   aria-label={words.region}
   {@attach portal}

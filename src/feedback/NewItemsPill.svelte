@@ -9,7 +9,7 @@
 </script>
 
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Icon from "../icons/Icon.svelte";
   import { formatNumber, plural, withLabels } from "../utils/locale";
 
@@ -36,7 +36,9 @@
     labels?: Partial<NewItemsPillLabels>;
     /** Show them: put them in the list and scroll to the top. */
     onclick: () => void;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
   };
 
   let {
@@ -46,6 +48,7 @@
     labels,
     onclick,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -71,7 +74,12 @@
 </script>
 
 <!-- Sticks to the top of the scrolling list, over the rows, taking no room. -->
-<div {...rest} class="mica-new-items-pill {className}" role="status">
+<div
+  {...rest}
+  bind:this={ref}
+  class={["mica-new-items-pill", className]}
+  role="status"
+>
   {#if count > 0}
     <button type="button" class="mica-new-items-pill-pill" {onclick}>
       <Icon name="arrow-up" size="sm" />
