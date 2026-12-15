@@ -1,0 +1,65 @@
+<script lang="ts">
+  import {
+    NavItem,
+    NavSection,
+    Sidebar,
+    Switcher,
+    type SwitcherItem,
+    type SwitcherSeparator,
+  } from "../../src";
+  import Section from "./Section.svelte";
+
+  const items: (SwitcherItem | SwitcherSeparator)[] = [
+    { value: "all", label: "All workspaces", icon: "layers" },
+    { separator: true },
+    { value: "home", label: "Home", hint: "HOM", color: "green" },
+    { value: "studio", label: "Studio", hint: "STU", color: "purple" },
+    { value: "club", label: "Book club", hint: "BKC", color: "amber" },
+  ];
+  let workspace = $state("home");
+  const name = $derived(
+    items.find((item) => "value" in item && item.value === workspace),
+  );
+</script>
+
+<Section
+  title="Switcher"
+  note="Picks the workspace, account or team the rest of the app shows, from the top of a Sidebar. The current item shows its tile and name; the menu lists every item as a radio with a muted hint."
+>
+  <div class="frame">
+    <Sidebar>
+      {#snippet header()}
+        <Switcher
+          {items}
+          bind:value={workspace}
+          label="Switch workspace"
+          heading="Workspaces"
+        />
+      {/snippet}
+      <NavSection label="Places">
+        <NavItem label="Inbox" active onclick={() => {}} />
+        <NavItem label="Today" onclick={() => {}} />
+      </NavSection>
+    </Sidebar>
+    <div class="content">
+      <p class="v3-muted">
+        Showing {name && "label" in name ? name.label : "nothing"}
+      </p>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .frame {
+    display: flex;
+    height: 320px;
+    overflow: hidden;
+    border: var(--mica-line-width) solid var(--mica-line);
+    border-radius: var(--mica-radius-lg);
+    background: var(--mica-bg);
+  }
+  .content {
+    flex: 1;
+    padding: var(--mica-space-6);
+  }
+</style>

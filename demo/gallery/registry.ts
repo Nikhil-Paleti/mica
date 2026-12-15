@@ -53,6 +53,7 @@ import SparkbarsDemo from "./SparkbarsDemo.svelte";
 import SplitDemo from "./SplitDemo.svelte";
 import StatusDemo from "./StatusDemo.svelte";
 import SwitchDemo from "./SwitchDemo.svelte";
+import SwitcherDemo from "./SwitcherDemo.svelte";
 import TabBarDemo from "./TabBarDemo.svelte";
 import TabsDemo from "./TabsDemo.svelte";
 import TagFieldDemo from "./TagFieldDemo.svelte";
@@ -181,7 +182,7 @@ export const groups: Group[] = [
   {
     id: "navigation",
     name: "Navigation",
-    about: "Sidebars, nav items and tabs.",
+    about: "Sidebars, nav items, tabs and switchers.",
     entries: [
       e("sidebar", "Sidebar, NavSection and NavItem", SidebarDemo, [
         "Sidebar",
@@ -190,6 +191,7 @@ export const groups: Group[] = [
       ]),
       e("tabs", "Tabs", TabsDemo, ["Tabs"]),
       e("tab-bar", "TabBar", TabBarDemo, ["TabBar"]),
+      e("switcher", "Switcher", SwitcherDemo, ["Switcher"]),
     ],
   },
   {

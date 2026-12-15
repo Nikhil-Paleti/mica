@@ -1,0 +1,83 @@
+import { render, screen, waitFor } from "@testing-library/svelte";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+import SwitcherHarness from "./fixtures/SwitcherHarness.svelte";
+
+function setup(start?: string) {
+  const onchange = vi.fn();
+  const user = userEvent.setup({ pointerEventsCheck: 0 });
+  render(SwitcherHarness, { props: { onchange, start } });
+  const trigger = screen.getByRole("button", { name: /^Switch place/ });
+  return { user, onchange, trigger };
+}
+
+describe("Switcher", () => {
+  it("shows the current item's tile and name, named with what it switches", () => {
+    const { trigger } = setup();
+    expect(trigger).toHaveAccessibleName("Switch place: Home");
+    expect(trigger).toHaveClass("mica-switcher");
+    expect(trigger).toHaveAttribute("aria-haspopup", "menu");
+    const tile = trigger.querySelector(".mica-icon-chip")!;
+    expect(tile).toHaveClass("xs");
+    expect(tile).toHaveTextContent("H");
+    expect(trigger.querySelector(".name")).toHaveTextContent("Home");
+  });
+
+  it("lists every item as a radio, with a heading, separator, tile and hint", async () => {
+    const { user, trigger } = setup();
+    await user.click(trigger);
+    const menu = await screen.findByRole("menu", { name: "Switch place" });
+    expect(menu).toHaveTextContent("Places");
+    const radios = screen.getAllByRole("menuitemradio");
+    expect(radios.map((r) => r.querySelector(".label")?.textContent)).toEqual([
+      "Everything",
+      "Home",
+      "Studio",
+      "Old place",
+    ]);
+    expect(radios[1]).toHaveAttribute("aria-checked", "true");
+    expect(radios[0]).toHaveAttribute("aria-checked", "false");
+    expect(radios[0]!.querySelector("[data-icon='layers']")).not.toBeNull();
+    expect(radios[2]!.querySelector(".hint")).toHaveTextContent("STU");
+    expect(radios[3]).toHaveAttribute("data-disabled");
+    expect(screen.getByRole("separator")).toBeInTheDocument();
+  });
+
+  it("switches on a pick, binds the value and calls onchange once", async () => {
+    const { user, trigger, onchange } = setup();
+    await user.click(trigger);
+    await user.click(
+      await screen.findByRole("menuitemradio", { name: /Studio/ }),
+    );
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    expect(onchange).toHaveBeenCalledExactlyOnceWith("studio");
+    expect(screen.getByText("value studio")).toBeInTheDocument();
+    expect(trigger).toHaveAccessibleName("Switch place: Studio");
+  });
+
+  it("does nothing when the current item is picked again", async () => {
+    const { user, trigger, onchange } = setup();
+    await user.click(trigger);
+    await user.click(
+      await screen.findByRole("menuitemradio", { name: /Home/ }),
+    );
+    expect(onchange).not.toHaveBeenCalled();
+  });
+
+  it("works from the keyboard and hands focus back", async () => {
+    const { user, trigger, onchange } = setup();
+    trigger.focus();
+    await user.keyboard("{Enter}");
+    await screen.findByRole("menu");
+    await user.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+    await waitFor(() => expect(screen.queryByRole("menu")).toBeNull());
+    expect(onchange).toHaveBeenCalledOnce();
+    expect(trigger).toHaveFocus();
+  });
+
+  it("names only what it switches when no item matches the value", () => {
+    const { trigger } = setup("gone");
+    expect(trigger).toHaveAccessibleName("Switch place");
+    expect(trigger.querySelector(".mica-icon-chip")).toBeNull();
+  });
+});
