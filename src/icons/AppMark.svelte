@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Avatar } from "bits-ui";
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { colorShades, colorValue } from "../foundations/color";
   import Icon from "./Icon.svelte";
   import type { IconName } from "./icons";
@@ -27,7 +27,9 @@
     bare?: boolean;
     /** Hide from screen readers when the name is written next to it. */
     decorative?: boolean;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLSpanElement | null;
   };
 
   let {
@@ -40,6 +42,7 @@
     bare = false,
     decorative = false,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -59,7 +62,8 @@
 
 <span
   {...rest}
-  class="mica-app-mark {className}"
+  bind:this={ref}
+  class={["mica-app-mark", className]}
   class:bare
   style:--size={cssSize}
   style:--tile={colorValue(color)}

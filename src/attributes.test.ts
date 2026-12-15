@@ -28,30 +28,8 @@ describe("attributes pass through", () => {
   for (const name of exported().sort()) it(name, () => check(name));
 });
 
-/**
- * Components that don't yet take an array or object `class` or bind `ref`.
- * Their test is expected to fail, so each fix has to take its name out here.
- */
-const todo = new Set<string>([
-  "AppMark",
-  "Icon",
-  "IconChip",
-  "ParentLine",
-  "PriorityIcon",
-  "StatusIcon",
-  "TimerBar",
-  "TimerToggle",
-]);
-
 describe("class and ref", () => {
-  const names = exported().sort();
-
-  it("lists only exported components as to do", () => {
-    for (const name of todo) expect(names, name).toContain(name);
-  });
-
-  for (const name of names)
-    (todo.has(name) ? it.fails : it)(name, () => check(name, true));
+  for (const name of exported().sort()) it(name, () => check(name, true));
 });
 
 /** Components that need others around them render in a fixture. */

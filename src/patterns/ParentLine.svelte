@@ -13,7 +13,7 @@
   where the child sits right under its parent.
 -->
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { withLabels } from "../utils/locale";
 
   type Props = Omit<
@@ -35,7 +35,9 @@
      * `name`: (tag, title) => `Sub-task of ${tag}, ${title}`.
      */
     labels?: Partial<ParentLineLabels>;
-    class?: string;
+    class?: ClassValue;
+    /** The root element (a link with `href`, a button with `onclick`, else a span), for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLElement | null;
   };
 
   let {
@@ -46,6 +48,7 @@
     maxWidth = 240,
     labels,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -69,7 +72,8 @@
 {#if href !== undefined}
   <a
     {...rest}
-    class="mica-parent-line open {className}"
+    bind:this={ref}
+    class={["mica-parent-line open", className]}
     {href}
     {onclick}
     aria-label={name}
@@ -82,7 +86,8 @@
   <button
     type="button"
     {...rest}
-    class="mica-parent-line open {className}"
+    bind:this={ref}
+    class={["mica-parent-line open", className]}
     {onclick}
     aria-label={name}
     title={name}
@@ -93,7 +98,8 @@
 {:else}
   <span
     {...rest}
-    class="mica-parent-line {className}"
+    bind:this={ref}
+    class={["mica-parent-line", className]}
     role="note"
     aria-label={name}
     title={name}
