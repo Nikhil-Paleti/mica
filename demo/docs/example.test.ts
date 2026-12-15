@@ -85,6 +85,9 @@ describe("example", () => {
       expect(out, file).not.toMatch(
         /<\/?Section\b|v3-|\.\.\/\.\.\/src|\bpane\b/,
       );
+      // Imports only from mica and Svelte, so it runs when pasted.
+      for (const [, from] of out.matchAll(/^\s*import [^"]*"([^"]+)";$/gm))
+        expect(from, file).toMatch(/^(mica|svelte)(\/|$)/);
     }
   });
 });
