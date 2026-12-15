@@ -51,7 +51,7 @@ export function meta(page: Page, base = import.meta.env.BASE_URL) {
   if (guide) {
     return {
       title: `${guide.name} · mica`,
-      description: `${guide.about.replace(/\.$/, "")}, in mica, a design system for Svelte 5.`,
+      description: `${guide.about} A guide to mica, a design system for Svelte 5.`,
       url,
       image,
     };
