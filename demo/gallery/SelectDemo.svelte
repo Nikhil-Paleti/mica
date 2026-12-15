@@ -1,13 +1,12 @@
 <script lang="ts">
-  import { Select, type Option } from "../../src";
+  import { Select, StatusIcon, type ItemStatus, type Option } from "../../src";
   import Section from "./Section.svelte";
-  import StatusRing from "./StatusRing.svelte";
 
-  const statuses: Option<string>[] = [
+  const statuses: Option<ItemStatus>[] = [
     { value: "backlog", label: "Backlog", hint: "1" },
     { value: "todo", label: "Todo", hint: "2" },
-    { value: "progress", label: "In progress", hint: "3" },
-    { value: "review", label: "In review", hint: "4" },
+    { value: "in_progress", label: "In progress", hint: "3" },
+    { value: "in_review", label: "In review", hint: "4" },
     { value: "done", label: "Done", hint: "5" },
     { value: "canceled", label: "Canceled", disabled: true },
   ];
@@ -16,13 +15,12 @@
     "mica",
     "Website",
     "Mobile app",
-    "Website",
     "Garage",
     "Travel video",
     "Office move",
   ].map((name) => ({ value: name, label: name }));
 
-  let status = $state("progress");
+  let status: ItemStatus = $state("in_progress");
   let project: string | undefined = $state();
 </script>
 
@@ -32,7 +30,9 @@
 >
   <div class="v3-row" style="align-items: end">
     <Select label="Status" showLabel options={statuses} bind:value={status}>
-      {#snippet icon(option)}<StatusRing status={option.value} />{/snippet}
+      {#snippet icon(option)}
+        <StatusIcon status={option.value} label="" />
+      {/snippet}
     </Select>
     <Select
       label="Project (searchable)"
