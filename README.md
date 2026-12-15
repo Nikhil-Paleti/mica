@@ -103,7 +103,7 @@ Then open http://localhost:5173. It works on macOS, Linux and Windows (from a WS
 ## Docs
 
 - [Guidelines](docs/guidelines.md): principles, tokens, themes, layers, components, motion, accessibility, writing.
-- [Interaction patterns](docs/patterns.md): creating things, navigation, page headers, empty states, confirmations and undo, keyboard shortcuts.
+- [Interaction patterns](docs/patterns.md): creating things, navigation, page headers, empty states, confirmations and undo, forms, groups people make, keyboard shortcuts.
 - [Versioning](docs/versioning.md): which versions can break what, and how to pin and upgrade.
 - [Migrating to 0.13](docs/migrating-to-0.13.md): every rename, deprecation, visual and behaviour change in 0.13, by group.
 - [Migrating to 0.14](docs/migrating-to-0.14.md): every name 0.14 removes, and what to use instead.
