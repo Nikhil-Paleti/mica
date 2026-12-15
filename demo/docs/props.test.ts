@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { readAll, readProps } from "./props";
-import { usage } from "./usage";
+import { restNote, usage } from "./usage";
 
 const src = join(dirname(fileURLToPath(import.meta.url)), "../../src");
 const read = (file: string) => readFileSync(join(src, file), "utf8");
@@ -46,5 +46,19 @@ describe("props for the docs site", () => {
     expect(usage(select)).toBe(
       'import { Select } from "mica/inputs";\n\n<Select options={options} bind:value label="…" />',
     );
+  });
+
+  it("says where each component's other attributes go", () => {
+    const dialog = readProps(read("overlays/Dialog.svelte"));
+    expect(dialog.rest).toEqual(["HTMLAttributes<HTMLDivElement>"]);
+    const docs = readAll(src);
+    const note = (name: string) => restNote(docs.find((d) => d.name === name)!);
+    expect(note("Dialog")).toBe(
+      "Other attributes, such as id, aria-*, data-* and event handlers, go to its <div>.",
+    );
+    expect(note("TextField")).toMatch(/its <input> or <textarea>\.$/);
+    expect(note("Icon")).toMatch(/its <svg>\.$/);
+    expect(note("Card")).toMatch(/its outer element\.$/);
+    for (const doc of docs) expect(restNote(doc), doc.name).toBeDefined();
   });
 });

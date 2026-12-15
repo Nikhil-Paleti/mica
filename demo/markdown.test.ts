@@ -32,7 +32,7 @@ describe("Markdown twins of the docs pages", () => {
     const doc = docs.find((d) => d.name === "Button")!;
     for (const prop of doc.props)
       expect(button).toContain(`| \`${prop.name}\``);
-    expect(button).toContain("Also takes button attributes");
+    expect(button).toContain("go to its `<button>` or `<a>`.");
   });
 
   it("covers every component the docs site shows", () => {
