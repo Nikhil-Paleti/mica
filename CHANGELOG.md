@@ -2,6 +2,12 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.15.2
+
+Housekeeping. Nothing changes in tokens, components or their look, so apps on 0.15.1 can move to `#v0.15.2` with no edits.
+
+- The install line in the README and the versioning page named `#v0.15.0`; they now name the current release, and a test fails when they fall behind `package.json`.
+
 ## 0.15.1
 
 Housekeeping. Nothing changes in tokens, components or their look, so apps on 0.15.0 can move to `#v0.15.1` with no edits.
