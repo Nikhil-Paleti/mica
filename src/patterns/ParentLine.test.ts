@@ -28,6 +28,6 @@ describe("ParentLine", () => {
     unmount();
     render(ParentLine, { props: parent });
     expect(screen.queryByRole("button")).toBeNull();
-    expect(screen.getByText("OPS-3")).toHaveClass("tag");
+    expect(screen.getByText("OPS-3")).toHaveClass("mica-parent-line-tag");
   });
 });

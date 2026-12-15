@@ -1,10 +1,14 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import { colorShades } from "../foundations/color";
   import Icon from "./Icon.svelte";
   import type { IconName } from "./icons";
 
-  interface Props {
+  type Props = Omit<
+    HTMLAttributes<HTMLSpanElement>,
+    "class" | "children" | "color"
+  > & {
     /** The icon in the middle, from mica's set or one added with addIcons(). */
     icon?: IconName;
     /** A label hue name or any CSS color. The tile is its soft wash, the icon its text shade. Default gray. */
@@ -16,7 +20,7 @@
     /** Drawn in place of an icon: an emoji, a letter or a number. */
     children?: Snippet;
     class?: string;
-  }
+  };
 
   let {
     icon,
@@ -25,6 +29,7 @@
     label,
     children,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const shades = $derived(colorShades(color));
@@ -32,6 +37,7 @@
 </script>
 
 <span
+  {...rest}
   class="mica-icon-chip {size} {className}"
   style:--chip-soft={shades.soft}
   style:--chip-text={shades.text}
@@ -47,34 +53,36 @@
 </span>
 
 <style>
-  .mica-icon-chip {
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    width: var(--mica-tile-md);
-    height: var(--mica-tile-md);
-    border-radius: var(--mica-radius-lg);
-    background: var(--chip-soft);
-    color: var(--chip-text);
-    font: var(--mica-weight-semibold) var(--mica-font-size-md) / 1
-      var(--mica-font-sans);
-  }
-  .xs {
-    width: var(--mica-tile-xs);
-    height: var(--mica-tile-xs);
-    border-radius: var(--mica-radius-xs);
-    font-size: var(--mica-font-size-xs);
-  }
-  .sm {
-    width: var(--mica-tile-sm);
-    height: var(--mica-tile-sm);
-    border-radius: var(--mica-radius-md);
-    font-size: var(--mica-font-size-sm);
-  }
-  .lg {
-    width: var(--mica-tile-xl);
-    height: var(--mica-tile-xl);
-    border-radius: var(--mica-radius-xl);
-    font-size: var(--mica-font-size-2xl);
+  @layer mica {
+    .mica-icon-chip {
+      display: inline-grid;
+      flex: none;
+      place-items: center;
+      width: var(--mica-tile-md);
+      height: var(--mica-tile-md);
+      border-radius: var(--mica-radius-lg);
+      background: var(--chip-soft);
+      color: var(--chip-text);
+      font: var(--mica-weight-semibold) var(--mica-font-size-md) / 1
+        var(--mica-font-sans);
+    }
+    .xs {
+      width: var(--mica-tile-xs);
+      height: var(--mica-tile-xs);
+      border-radius: var(--mica-radius-xs);
+      font-size: var(--mica-font-size-xs);
+    }
+    .sm {
+      width: var(--mica-tile-sm);
+      height: var(--mica-tile-sm);
+      border-radius: var(--mica-radius-md);
+      font-size: var(--mica-font-size-sm);
+    }
+    .lg {
+      width: var(--mica-tile-xl);
+      height: var(--mica-tile-xl);
+      border-radius: var(--mica-radius-xl);
+      font-size: var(--mica-font-size-2xl);
+    }
   }
 </style>

@@ -66,16 +66,7 @@ function components(): string[] {
  * Components whose styles aren't in the layer yet. Their test is expected to
  * fail, so each fix has to take its file out here.
  */
-const todo = new Set<string>([
-  "icons/AppMark.svelte",
-  "icons/Icon.svelte",
-  "icons/IconChip.svelte",
-  "patterns/ParentLine.svelte",
-  "patterns/PriorityIcon.svelte",
-  "patterns/StatusIcon.svelte",
-  "patterns/TimerBar.svelte",
-  "patterns/TimerToggle.svelte",
-]);
+const todo = new Set<string>([]);
 
 describe("@layer mica in components", () => {
   const files = components();

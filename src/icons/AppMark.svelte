@@ -1,12 +1,16 @@
 <script lang="ts">
   import { Avatar } from "bits-ui";
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import { colorShades, colorValue } from "../foundations/color";
   import Icon from "./Icon.svelte";
   import type { IconName } from "./icons";
   import type { LabelHue } from "../foundations/color";
 
-  interface Props {
+  type Props = Omit<
+    HTMLAttributes<HTMLSpanElement>,
+    "class" | "children" | "color"
+  > & {
     /** The app's name. Read by screen readers, and its first letter is the fallback mark. */
     name: string;
     /** sm 20, md 28 (default), lg 40 (--mica-icon-lg, --mica-tile-sm, --mica-tile-lg), or a size in px. */
@@ -24,7 +28,7 @@
     /** Hide from screen readers when the name is written next to it. */
     decorative?: boolean;
     class?: string;
-  }
+  };
 
   let {
     name,
@@ -36,6 +40,7 @@
     bare = false,
     decorative = false,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const tokens = {
@@ -53,6 +58,7 @@
 </script>
 
 <span
+  {...rest}
   class="mica-app-mark {className}"
   class:bare
   style:--size={cssSize}
@@ -64,77 +70,79 @@
   data-app-mark=""
 >
   {#if mark}
-    <span class="glyph">{@render mark()}</span>
+    <span class="mica-app-mark-glyph">{@render mark()}</span>
   {:else if icon}
     <Icon name={icon} size={Math.round(px * 0.6)} />
   {:else if src}
     <!-- The letter shows until the image loads, and stays if it fails. -->
     <Avatar.Root>
       {#snippet child({ props })}
-        <span {...props} class="avatar">
+        <span {...props} class="mica-app-mark-avatar">
           <Avatar.Image {src} alt="">
             {#snippet child({ props })}<img {...props} alt="" />{/snippet}
           </Avatar.Image>
           <Avatar.Fallback>
             {#snippet child({ props })}
-              <span {...props} class="letter">{letter}</span>
+              <span {...props} class="mica-app-mark-letter">{letter}</span>
             {/snippet}
           </Avatar.Fallback>
         </span>
       {/snippet}
     </Avatar.Root>
   {:else}
-    <span class="letter">{letter}</span>
+    <span class="mica-app-mark-letter">{letter}</span>
   {/if}
 </span>
 
 <style>
-  .mica-app-mark {
-    --tile: var(--mica-app-accent);
-    display: inline-grid;
-    place-items: center;
-    flex: none;
-    width: var(--size);
-    height: var(--size);
-    border-radius: calc(var(--size) * 0.28);
-    background: var(--tile);
-    color: var(--tile-on, var(--mica-on-app-accent));
-    overflow: hidden;
-    user-select: none;
-  }
-  .bare {
-    background: none;
-    color: inherit;
-    border-radius: 0;
-  }
-  .glyph {
-    display: grid;
-    place-items: center;
-    width: 62%;
-    height: 62%;
-  }
-  .bare .glyph {
-    width: 100%;
-    height: 100%;
-  }
-  .glyph :global(svg) {
-    width: 100%;
-    height: 100%;
-  }
-  .avatar {
-    display: grid;
-    place-items: center;
-    width: 100%;
-    height: 100%;
-  }
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .letter {
-    font-size: calc(var(--size) * 0.5);
-    font-weight: var(--mica-weight-semibold);
-    line-height: 1;
+  @layer mica {
+    .mica-app-mark {
+      --tile: var(--mica-app-accent);
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+      width: var(--size);
+      height: var(--size);
+      border-radius: calc(var(--size) * 0.28);
+      background: var(--tile);
+      color: var(--tile-on, var(--mica-on-app-accent));
+      overflow: hidden;
+      user-select: none;
+    }
+    .bare {
+      background: none;
+      color: inherit;
+      border-radius: 0;
+    }
+    .mica-app-mark-glyph {
+      display: grid;
+      place-items: center;
+      width: 62%;
+      height: 62%;
+    }
+    .bare .mica-app-mark-glyph {
+      width: 100%;
+      height: 100%;
+    }
+    .mica-app-mark-glyph :global(svg) {
+      width: 100%;
+      height: 100%;
+    }
+    .mica-app-mark-avatar {
+      display: grid;
+      place-items: center;
+      width: 100%;
+      height: 100%;
+    }
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .mica-app-mark-letter {
+      font-size: calc(var(--size) * 0.5);
+      font-weight: var(--mica-weight-semibold);
+      line-height: 1;
+    }
   }
 </style>

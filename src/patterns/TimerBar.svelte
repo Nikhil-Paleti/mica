@@ -16,9 +16,13 @@
   bar on phones), never more than one; start timers with TimerToggle.
 -->
 <script lang="ts">
+  import type { HTMLAttributes } from "svelte/elements";
   import { withLabels } from "../utils/locale";
 
-  interface Props {
+  type Props = Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "title"
+  > & {
     /** When the timer started, in ms since the epoch (Date.now()). */
     since: number;
     /** What is being timed. */
@@ -38,7 +42,7 @@
     labels?: Partial<TimerBarLabels>;
     size?: "sm" | "md";
     class?: string;
-  }
+  };
 
   let {
     since,
@@ -50,6 +54,7 @@
     labels,
     size = "sm",
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const words = $derived(
@@ -75,26 +80,27 @@
 </script>
 
 <div
+  {...rest}
   class="mica-timer-bar {size} {className}"
   role="group"
   aria-label={words.running(tag)}
 >
-  <span class="live" aria-hidden="true"></span>
+  <span class="mica-timer-bar-live" aria-hidden="true"></span>
   {#if onopen}
-    <button type="button" class="what" onclick={onopen}>
-      {#if tag}<span class="tag">{tag}</span>{/if}
-      <span class="title">{title}</span>
+    <button type="button" class="mica-timer-bar-what" onclick={onopen}>
+      {#if tag}<span class="mica-timer-bar-tag">{tag}</span>{/if}
+      <span class="mica-timer-bar-title">{title}</span>
     </button>
   {:else}
-    <span class="what">
-      {#if tag}<span class="tag">{tag}</span>{/if}
-      <span class="title">{title}</span>
+    <span class="mica-timer-bar-what">
+      {#if tag}<span class="mica-timer-bar-tag">{tag}</span>{/if}
+      <span class="mica-timer-bar-title">{title}</span>
     </span>
   {/if}
-  <time class="clock" aria-label="Elapsed {clock}">{clock}</time>
+  <time class="mica-timer-bar-clock" aria-label="Elapsed {clock}">{clock}</time>
   <button
     type="button"
-    class="stop"
+    class="mica-timer-bar-stop"
     aria-label={words.stop}
     title={words.stop}
     onclick={onstop}
@@ -106,88 +112,90 @@
 </div>
 
 <style>
-  .mica-timer-bar {
-    display: flex;
-    align-items: center;
-    gap: var(--mica-space-2);
-    min-width: 0;
-    padding: var(--mica-space-1) var(--mica-space-1) var(--mica-space-1)
-      var(--mica-space-3);
-    border-radius: var(--mica-radius-lg);
-    background: var(--mica-ok-soft);
-    font: var(--mica-type-small);
-  }
-  .md {
-    padding: var(--mica-space-2) var(--mica-space-2) var(--mica-space-2)
-      var(--mica-space-4);
-    font: var(--mica-type-body);
-  }
-  .live {
-    flex: none;
-    width: 7px;
-    height: 7px;
-    border-radius: var(--mica-radius-full);
-    background: var(--mica-ok-solid);
-    animation: pulse 1.6s ease-in-out infinite;
-  }
-  @keyframes pulse {
-    50% {
-      opacity: 0.35;
+  @layer mica {
+    .mica-timer-bar {
+      display: flex;
+      align-items: center;
+      gap: var(--mica-space-2);
+      min-width: 0;
+      padding: var(--mica-space-1) var(--mica-space-1) var(--mica-space-1)
+        var(--mica-space-3);
+      border-radius: var(--mica-radius-lg);
+      background: var(--mica-ok-soft);
+      font: var(--mica-type-small);
     }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .live {
-      animation: none;
+    .md {
+      padding: var(--mica-space-2) var(--mica-space-2) var(--mica-space-2)
+        var(--mica-space-4);
+      font: var(--mica-type-body);
     }
-  }
-  .what {
-    display: flex;
-    flex: 1;
-    gap: var(--mica-space-2);
-    min-width: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--mica-text);
-    text-align: left;
-  }
-  button.what {
-    cursor: pointer;
-  }
-  button.what:hover .title {
-    text-decoration: underline;
-  }
-  .tag {
-    flex: none;
-    color: var(--mica-text-2);
-    font-family: var(--mica-font-mono);
-  }
-  .title {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
-  }
-  .clock {
-    flex: none;
-    color: var(--mica-ok-text);
-    font-family: var(--mica-font-mono);
-    font-variant-numeric: tabular-nums;
-  }
-  .stop {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: var(--mica-control-sm);
-    height: var(--mica-control-sm);
-    padding: 0;
-    border: 0;
-    border-radius: var(--mica-radius-md);
-    background: none;
-    color: var(--mica-text-2);
-    cursor: pointer;
-  }
-  .stop:hover {
-    background: var(--mica-hover);
-    color: var(--mica-danger-text);
+    .mica-timer-bar-live {
+      flex: none;
+      width: 7px;
+      height: 7px;
+      border-radius: var(--mica-radius-full);
+      background: var(--mica-ok-solid);
+      animation: pulse 1.6s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      50% {
+        opacity: 0.35;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mica-timer-bar-live {
+        animation: none;
+      }
+    }
+    .mica-timer-bar-what {
+      display: flex;
+      flex: 1;
+      gap: var(--mica-space-2);
+      min-width: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--mica-text);
+      text-align: left;
+    }
+    button.mica-timer-bar-what {
+      cursor: pointer;
+    }
+    button.mica-timer-bar-what:hover .mica-timer-bar-title {
+      text-decoration: underline;
+    }
+    .mica-timer-bar-tag {
+      flex: none;
+      color: var(--mica-text-2);
+      font-family: var(--mica-font-mono);
+    }
+    .mica-timer-bar-title {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .mica-timer-bar-clock {
+      flex: none;
+      color: var(--mica-ok-text);
+      font-family: var(--mica-font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+    .mica-timer-bar-stop {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: var(--mica-control-sm);
+      height: var(--mica-control-sm);
+      padding: 0;
+      border: 0;
+      border-radius: var(--mica-radius-md);
+      background: none;
+      color: var(--mica-text-2);
+      cursor: pointer;
+    }
+    .mica-timer-bar-stop:hover {
+      background: var(--mica-hover);
+      color: var(--mica-danger-text);
+    }
   }
 </style>
