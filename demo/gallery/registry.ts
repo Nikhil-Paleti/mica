@@ -12,6 +12,7 @@ import CheckboxDemo from "./CheckboxDemo.svelte";
 import ColorsDemo from "./ColorsDemo.svelte";
 import ColumnsDemo from "./ColumnsDemo.svelte";
 import ComboboxDemo from "./ComboboxDemo.svelte";
+import ConfirmDialogDemo from "./ConfirmDialogDemo.svelte";
 import DateDemo from "./DateDemo.svelte";
 import DurationDemo from "./DurationDemo.svelte";
 import DayStripDemo from "./DayStripDemo.svelte";
@@ -149,6 +150,9 @@ export const groups: Group[] = [
       "Dialogs, sheets, popovers, tooltips, menus and the command palette.",
     entries: [
       e("dialog", "Dialog", DialogDemo, ["Dialog"]),
+      e("confirm-dialog", "ConfirmDialog", ConfirmDialogDemo, [
+        "ConfirmDialog",
+      ]),
       e("quick-add", "Dialog: headerless", QuickAddDemo),
       e("sheet", "Sheet", SheetDemo, ["Sheet"]),
       e("popover", "Popover", PopoverDemo, ["Popover"]),

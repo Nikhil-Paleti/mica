@@ -96,6 +96,12 @@ const props: Record<string, Record<string, unknown>> = {
   },
   Sheet: { children: snippet, title: "Sheet", open: true },
   Dialog: { title: "Dialog", open: true },
+  ConfirmDialog: {
+    title: "Delete Garden?",
+    confirm: "Delete space",
+    onconfirm: () => {},
+    open: true,
+  },
   Popover: { trigger: snippet, children: snippet, open: true },
   Tooltip: { content: "Tip", trigger: snippet },
   CommandPalette: {
