@@ -51,6 +51,21 @@
     { label: "Reading", hint: "−45m", onselect: () => (last = "Park Reading") },
   ];
 
+  let place = $state("Home");
+  const places: MenuItem[] = $derived(
+    [
+      { name: "Home", color: "green" },
+      { name: "Studio", color: "purple" },
+      { name: "Garage", color: "amber" },
+    ].map((p) => ({
+      label: p.name,
+      chip: { color: p.color },
+      radio: true,
+      checked: place === p.name,
+      onselect: () => (place = p.name),
+    })),
+  );
+
   let priority = $state("Medium");
   const grouped: MenuItem[] = $derived([
     { heading: "Move to" },
@@ -70,7 +85,7 @@
 
 <Section
   title="Menu"
-  note="Shortcuts, a disabled item, separators and a danger item; aligned to start or end. Headings name the groups under them; a hint puts a muted value at the end of a row; N then S is a key sequence. The row opens its menu on right-click, a held touch or Shift+F10."
+  note="Shortcuts, a disabled item, separators and a danger item; aligned to start or end. Headings name the groups under them; a hint puts a muted value at the end of a row; a chip puts a small tile in front of the label; N then S is a key sequence. The row opens its menu on right-click, a held touch or Shift+F10."
 >
   <div class="v3-row">
     <Menu label="Issue actions" {items}>
@@ -101,6 +116,11 @@
     <Menu label="Park" items={park}>
       {#snippet trigger(props)}
         <Button {...props}>With values</Button>
+      {/snippet}
+    </Menu>
+    <Menu label="Place" items={places}>
+      {#snippet trigger(props)}
+        <Button {...props}>With tiles</Button>
       {/snippet}
     </Menu>
     <Menu label="Row actions" items={grouped} opensOn="context">
