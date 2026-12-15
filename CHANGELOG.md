@@ -5,6 +5,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 ## Unreleased
 
 - IconChip has an `xs` size, 20px (`--mica-tile-xs`), for a tile in a menu or nav row.
+- Menu items take a `chip`: a small tile (IconChip `xs`) in front of the label, with an icon, a few letters or the label's first letter. New type `MenuChip`.
 
 ## 0.14.0
 

@@ -1,4 +1,6 @@
 <script lang="ts" module>
+  import type { IconName } from "../icons/icons";
+
   export interface MenuAction {
     label: string;
     /**
@@ -14,6 +16,13 @@
      */
     hint?: string;
     /**
+     * A small tile in front of the label, as an `IconChip` at `xs`: for a
+     * workspace, a person or a category. `icon` draws an icon; without one
+     * the tile shows `text`, or the label's first letter. `color` is a label
+     * hue or any CSS color (default gray).
+     */
+    chip?: MenuChip;
+    /**
      * Makes the item checkable: a tick shows when true (`menuitemcheckbox`).
      * The app flips it in `onselect`.
      */
@@ -25,6 +34,12 @@
     danger?: boolean;
     disabled?: boolean;
     onselect: () => void;
+  }
+  /** The tile in front of a Menu item's label. */
+  export interface MenuChip {
+    icon?: IconName;
+    color?: string;
+    text?: string;
   }
   export interface MenuSeparator {
     separator: true;
@@ -59,6 +74,7 @@
   import { keepKey, themeHere } from "../utils/floating";
   import Kbd from "../display/Kbd.svelte";
   import Icon from "../icons/Icon.svelte";
+  import IconChip from "../icons/IconChip.svelte";
   import { withLabels } from "../utils/locale";
 
   interface Props {
@@ -278,6 +294,11 @@
         <Icon name="check" />
       {/if}
     </span>
+  {/if}
+  {#if item.chip}
+    <IconChip size="xs" icon={item.chip.icon} color={item.chip.color}>
+      {item.chip.text ?? item.label.trim().charAt(0).toUpperCase()}
+    </IconChip>
   {/if}
   <span class="label">{item.label}</span>
   {#if item.hint}<span class="hint">{item.hint}</span>{/if}

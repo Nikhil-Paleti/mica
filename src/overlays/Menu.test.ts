@@ -161,6 +161,42 @@ describe("Menu", () => {
     ).toBeNull();
   });
 
+  it("draws a tile before the label: an icon, given text or the first letter", async () => {
+    render(MenuHarness, {
+      props: {
+        items: [
+          { label: "home", chip: { color: "green" }, onselect: () => {} },
+          { label: "Shared", chip: { icon: "user" }, onselect: () => {} },
+          { label: "Reading", chip: { text: "R2" }, onselect: () => {} },
+          { label: "Plain", onselect: () => {} },
+        ],
+      },
+    });
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Actions" }));
+    const home = await screen.findByRole("menuitem", { name: /home/ });
+    const tile = home.querySelector(".mica-icon-chip")!;
+    expect(tile).toHaveClass("xs");
+    expect(tile).toHaveAttribute("aria-hidden", "true");
+    expect(tile).toHaveTextContent("H");
+    expect(tile.nextElementSibling).toHaveClass("label");
+    const shared = screen.getByRole("menuitem", { name: "Shared" });
+    expect(
+      shared.querySelector(".mica-icon-chip [data-icon='user']"),
+    ).not.toBeNull();
+    expect(
+      screen
+        .getByRole("menuitem", { name: /Reading/ })
+        .querySelector(".mica-icon-chip"),
+    ).toHaveTextContent("R2");
+    expect(
+      screen
+        .getByRole("menuitem", { name: "Plain" })
+        .querySelector(".mica-icon-chip"),
+    ).toBeNull();
+  });
+
   it("has checkable and radio items that report their state", async () => {
     const toggle = vi.fn();
     render(MenuHarness, {

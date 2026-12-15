@@ -2,6 +2,7 @@
 export {
   default as Menu,
   type MenuAction,
+  type MenuChip,
   type MenuHeading,
   type MenuItem,
   type MenuLabels,
