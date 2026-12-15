@@ -14,7 +14,14 @@ const dedent = (text: string) => text.replace(/^ {2}/gm, "");
 /** A demo's source as an app would write it. */
 export function example(source: string) {
   let out = source
-    .replace(/^\s*import Section from "\.\/Section\.svelte";\n/m, "")
+    .replace(/^[ \t]*import Section from "\.\/Section\.svelte";\n/m, "")
+    // The gallery shows each demo twice, light and dark, and only the first
+    // copy (pane.primary) listens for keys or holds the toaster. An app
+    // shows it once, so that copy is the example.
+    .replace(/^[ \t]*import \{ getPane \} from "\.\/pane";\n/m, "")
+    .replace(/^[ \t]*const pane = getPane\(\);\n/m, "")
+    .replace(/^[ \t]*if \(!pane\.primary\) return;\n/gm, "")
+    .replace(/\{#if pane\.primary\}([\s\S]*?)\{\/if\}/g, "$1")
     .replace(/"\.\.\/\.\.\/src(\/[\w./-]+)?"/g, (_, sub = "") => `"mica${sub}"`)
     .replace(
       /^<Section\b[^>]*>\n([\s\S]*?)^<\/Section>\n/gm,
