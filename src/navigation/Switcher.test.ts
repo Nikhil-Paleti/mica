@@ -2,11 +2,15 @@ import { render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import SwitcherHarness from "./fixtures/SwitcherHarness.svelte";
+import type { SwitcherAction } from "./Switcher.svelte";
 
-function setup(start?: string) {
+function setup(
+  start?: string,
+  extra: { empty?: boolean; actions?: SwitcherAction[] } = {},
+) {
   const onchange = vi.fn();
   const user = userEvent.setup({ pointerEventsCheck: 0 });
-  render(SwitcherHarness, { props: { onchange, start } });
+  render(SwitcherHarness, { props: { onchange, start, ...extra } });
   const trigger = screen.getByRole("button", { name: /^Switch place/ });
   return { user, onchange, trigger };
 }
@@ -75,9 +79,52 @@ describe("Switcher", () => {
     expect(trigger).toHaveFocus();
   });
 
-  it("names only what it switches when no item matches the value", () => {
+  it("says none yet, with an empty tile, when no item matches the value", () => {
     const { trigger } = setup("gone");
-    expect(trigger).toHaveAccessibleName("Switch place");
+    expect(trigger).toHaveAccessibleName("Switch place: None yet");
     expect(trigger.querySelector(".mica-icon-chip")).toBeNull();
+    expect(trigger.querySelector(".placeholder")).not.toBeNull();
+    expect(trigger.querySelector(".name")).toHaveTextContent("None yet");
+  });
+
+  it("puts actions after the items, below a line, and runs them", async () => {
+    const add = vi.fn();
+    const manage = vi.fn();
+    const { user, trigger, onchange } = setup("home", {
+      actions: [
+        { label: "New place", icon: "plus", onselect: add },
+        { label: "Manage places", onselect: manage },
+      ],
+    });
+    await user.click(trigger);
+    const menu = await screen.findByRole("menu");
+    expect(screen.getAllByRole("separator")).toHaveLength(2);
+    const actions = screen.getAllByRole("menuitem");
+    expect(actions.map((a) => a.textContent?.trim())).toEqual([
+      "New place",
+      "Manage places",
+    ]);
+    expect(actions[0]!.querySelector("[data-icon='plus']")).not.toBeNull();
+    expect(actions[1]!.querySelector(".mica-icon-chip")).toBeNull();
+    expect(menu.lastElementChild).toBe(actions[1]);
+    await user.click(actions[0]!);
+    expect(add).toHaveBeenCalledOnce();
+    expect(onchange).not.toHaveBeenCalled();
+  });
+
+  it("with no items holds only the actions, with no heading or line", async () => {
+    const add = vi.fn();
+    const { user, trigger } = setup(undefined, {
+      empty: true,
+      actions: [{ label: "New place", onselect: add }],
+    });
+    expect(trigger).toHaveAccessibleName("Switch place: None yet");
+    await user.click(trigger);
+    const menu = await screen.findByRole("menu");
+    expect(menu).not.toHaveTextContent("Places");
+    expect(screen.queryByRole("separator")).toBeNull();
+    expect(screen.queryAllByRole("menuitemradio")).toHaveLength(0);
+    await user.click(screen.getByRole("menuitem", { name: "New place" }));
+    expect(add).toHaveBeenCalledOnce();
   });
 });

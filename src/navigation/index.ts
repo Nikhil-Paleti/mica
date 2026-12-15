@@ -6,6 +6,8 @@ export { default as NavItem } from "./NavItem.svelte";
 export { default as TabBar, type Tab } from "./TabBar.svelte";
 export {
   default as Switcher,
+  type SwitcherAction,
   type SwitcherItem,
+  type SwitcherLabels,
   type SwitcherSeparator,
 } from "./Switcher.svelte";
