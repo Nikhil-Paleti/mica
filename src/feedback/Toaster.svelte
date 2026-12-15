@@ -9,13 +9,14 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLAttributes } from "svelte/elements";
   import { fly } from "svelte/transition";
   import { motionSafe } from "../utils/motion.svelte";
   import { withLabels } from "../utils/locale";
   import { portal } from "../utils/floating";
   import { dismiss, toasts, type Toast } from "./toast.svelte";
 
-  interface Props {
+  type Props = Omit<HTMLAttributes<HTMLElement>, "class" | "children"> & {
     /** Where the stack sits. Default bottom center; phones keep it above a tab bar with `offset`. */
     position?: "bottom" | "bottom-end" | "top";
     /** Extra space from the edge, e.g. a tab bar's height. */
@@ -25,9 +26,20 @@
      * `dismiss`: "Dismiss"; `region`: "Notifications".
      */
     labels?: Partial<ToasterLabels>;
-  }
+    class?: string;
+  };
 
-  let { position = "bottom", offset = 0, labels }: Props = $props();
+  let {
+    position = "bottom",
+    offset = 0,
+    labels,
+    class: className = "",
+    onpointerenter,
+    onpointerleave,
+    onfocusin,
+    onfocusout,
+    ...rest
+  }: Props = $props();
 
   const words = $derived(
     withLabels({ dismiss: "Dismiss", region: "Notifications" }, labels),
@@ -60,25 +72,38 @@
 </script>
 
 <section
-  class="mica-toaster {position}"
+  {...rest}
+  class="mica-toaster {position} {className}"
   style:--offset="{offset}px"
   aria-label={words.region}
   {@attach portal}
-  onpointerenter={() => (paused = true)}
-  onpointerleave={() => (paused = false)}
-  onfocusin={() => (paused = true)}
-  onfocusout={() => (paused = false)}
+  onpointerenter={(event) => {
+    paused = true;
+    onpointerenter?.(event);
+  }}
+  onpointerleave={(event) => {
+    paused = false;
+    onpointerleave?.(event);
+  }}
+  onfocusin={(event) => {
+    paused = true;
+    onfocusin?.(event);
+  }}
+  onfocusout={(event) => {
+    paused = false;
+    onfocusout?.(event);
+  }}
 >
   {#each toasts as item (item.id)}
     <div
-      class="toast {item.tone}"
+      class="mica-toaster-toast {item.tone}"
       role={item.tone === "problem" ? "alert" : "status"}
       transition:flyIn={{ y: position === "top" ? -8 : 8, duration: 160 }}
       {@attach () => timed(item)}
     >
       {#if item.tone === "problem"}
         <svg
-          class="mark"
+          class="mica-toaster-mark"
           width="16"
           height="16"
           viewBox="0 0 16 16"
@@ -86,15 +111,15 @@
         >
           <circle cx="8" cy="8" r="7" />
           <path d="M8 4.5v4" />
-          <circle cx="8" cy="11.2" r="0.9" class="dot" />
+          <circle cx="8" cy="11.2" r="0.9" class="mica-toaster-dot" />
         </svg>
       {/if}
-      <span class="text">{item.text}</span>
+      <span class="mica-toaster-text">{item.text}</span>
       {#if item.action}
         {@const action = item.action}
         <button
           type="button"
-          class="action"
+          class="mica-toaster-action"
           onclick={() => {
             action.run();
             dismiss(item.id);
@@ -105,7 +130,7 @@
       {/if}
       <button
         type="button"
-        class="close"
+        class="mica-toaster-close"
         aria-label={words.dismiss}
         onclick={() => dismiss(item.id)}
       >
@@ -127,110 +152,112 @@
 </section>
 
 <style>
-  .mica-toaster {
-    position: fixed;
-    left: 50%;
-    z-index: var(--mica-z-toast);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--mica-space-2);
-    width: max-content;
-    max-width: calc(100vw - 24px);
-    transform: translateX(-50%);
-    pointer-events: none;
-  }
-  .bottom,
-  .bottom-end {
-    bottom: calc(
-      max(var(--mica-space-4), env(safe-area-inset-bottom)) + var(--offset)
-    );
-    flex-direction: column-reverse;
-  }
-  .bottom-end {
-    right: var(--mica-space-4);
-    left: auto;
-    align-items: flex-end;
-    transform: none;
-  }
-  .top {
-    top: calc(
-      max(var(--mica-space-4), env(safe-area-inset-top)) + var(--offset)
-    );
-  }
-  .toast {
-    display: flex;
-    align-items: center;
-    gap: var(--mica-space-3);
-    max-width: 420px;
-    min-height: 40px;
-    padding: 6px 6px 6px var(--mica-space-4);
-    border: var(--mica-line-width) solid var(--mica-glass-line);
-    border-radius: var(--mica-radius-lg);
-    background: var(--mica-glass);
-    -webkit-backdrop-filter: var(--mica-glass-filter);
-    backdrop-filter: var(--mica-glass-filter);
-    box-shadow: var(--mica-shadow-popover);
-    color: var(--mica-text);
-    font: var(--mica-type-body);
-    pointer-events: auto;
-  }
-  .problem {
-    padding-left: var(--mica-space-3);
-  }
-  .mark {
-    flex: none;
-  }
-  .mark circle:first-child {
-    fill: var(--mica-danger-solid);
-  }
-  .mark path {
-    stroke: var(--mica-on-danger);
-    stroke-width: 1.6;
-    stroke-linecap: round;
-  }
-  .mark .dot {
-    fill: var(--mica-on-danger);
-  }
-  .text {
-    flex: 1;
-    min-width: 0;
-  }
-  .action {
-    flex: none;
-    height: var(--mica-control-sm);
-    padding: 0 var(--mica-space-2);
-    border: 0;
-    border-radius: var(--mica-radius-sm);
-    background: var(--mica-accent-soft);
-    color: var(--mica-accent-text);
-    font: var(--mica-type-label);
-    font-size: var(--mica-font-size-sm);
-    cursor: pointer;
-  }
-  .action:hover {
-    background: color-mix(in srgb, var(--mica-accent) 22%, transparent);
-  }
-  .close {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: var(--mica-control-sm);
-    height: var(--mica-control-sm);
-    padding: 0;
-    border: 0;
-    border-radius: var(--mica-radius-sm);
-    background: none;
-    color: var(--mica-text-3);
-    cursor: pointer;
-  }
-  .close:hover {
-    background: var(--mica-hover);
-    color: var(--mica-text);
-  }
-  .action:focus-visible,
-  .close:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: 0;
+  @layer mica {
+    .mica-toaster {
+      position: fixed;
+      left: 50%;
+      z-index: var(--mica-z-toast);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--mica-space-2);
+      width: max-content;
+      max-width: calc(100vw - 24px);
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .bottom,
+    .bottom-end {
+      bottom: calc(
+        max(var(--mica-space-4), env(safe-area-inset-bottom)) + var(--offset)
+      );
+      flex-direction: column-reverse;
+    }
+    .bottom-end {
+      right: var(--mica-space-4);
+      left: auto;
+      align-items: flex-end;
+      transform: none;
+    }
+    .top {
+      top: calc(
+        max(var(--mica-space-4), env(safe-area-inset-top)) + var(--offset)
+      );
+    }
+    .mica-toaster-toast {
+      display: flex;
+      align-items: center;
+      gap: var(--mica-space-3);
+      max-width: 420px;
+      min-height: 40px;
+      padding: 6px 6px 6px var(--mica-space-4);
+      border: var(--mica-line-width) solid var(--mica-glass-line);
+      border-radius: var(--mica-radius-lg);
+      background: var(--mica-glass);
+      -webkit-backdrop-filter: var(--mica-glass-filter);
+      backdrop-filter: var(--mica-glass-filter);
+      box-shadow: var(--mica-shadow-popover);
+      color: var(--mica-text);
+      font: var(--mica-type-body);
+      pointer-events: auto;
+    }
+    .problem {
+      padding-left: var(--mica-space-3);
+    }
+    .mica-toaster-mark {
+      flex: none;
+    }
+    .mica-toaster-mark circle:first-child {
+      fill: var(--mica-danger-solid);
+    }
+    .mica-toaster-mark path {
+      stroke: var(--mica-on-danger);
+      stroke-width: 1.6;
+      stroke-linecap: round;
+    }
+    .mica-toaster-mark .mica-toaster-dot {
+      fill: var(--mica-on-danger);
+    }
+    .mica-toaster-text {
+      flex: 1;
+      min-width: 0;
+    }
+    .mica-toaster-action {
+      flex: none;
+      height: var(--mica-control-sm);
+      padding: 0 var(--mica-space-2);
+      border: 0;
+      border-radius: var(--mica-radius-sm);
+      background: var(--mica-accent-soft);
+      color: var(--mica-accent-text);
+      font: var(--mica-type-label);
+      font-size: var(--mica-font-size-sm);
+      cursor: pointer;
+    }
+    .mica-toaster-action:hover {
+      background: color-mix(in srgb, var(--mica-accent) 22%, transparent);
+    }
+    .mica-toaster-close {
+      display: grid;
+      flex: none;
+      place-items: center;
+      width: var(--mica-control-sm);
+      height: var(--mica-control-sm);
+      padding: 0;
+      border: 0;
+      border-radius: var(--mica-radius-sm);
+      background: none;
+      color: var(--mica-text-3);
+      cursor: pointer;
+    }
+    .mica-toaster-close:hover {
+      background: var(--mica-hover);
+      color: var(--mica-text);
+    }
+    .mica-toaster-action:focus-visible,
+    .mica-toaster-close:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: 0;
+    }
   }
 </style>
