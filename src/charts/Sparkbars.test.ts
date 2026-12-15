@@ -61,9 +61,9 @@ describe("Sparkbars", () => {
       true,
       false,
     ]);
-    expect((img.querySelector(".limit") as HTMLElement).style.bottom).toBe(
-      "80%",
-    );
+    expect(
+      (img.querySelector(".mica-sparkbars-limit") as HTMLElement).style.bottom,
+    ).toBe("80%");
   });
 
   it("keeps the scale at the limit when every bar is under it", () => {

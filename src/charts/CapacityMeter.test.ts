@@ -5,7 +5,7 @@ import { formatDuration } from "../utils/duration";
 
 const parts = (container: HTMLElement) =>
   [...container.querySelectorAll(".mica-meter-track i")].map((i) => [
-    i.className.replace(/\s*svelte-\S+/, ""),
+    i.className.replace(/\s*svelte-\S+/, "").replace("mica-meter-track-", ""),
     parseFloat((i as HTMLElement).style.width),
   ]);
 
@@ -32,7 +32,7 @@ describe("CapacityMeter", () => {
       ["used", 25],
       ["plan", 50],
     ]);
-    expect(container.querySelector(".limit")).toBeNull();
+    expect(container.querySelector(".mica-meter-track-limit")).toBeNull();
   });
 
   it("draws the part past the limit in danger, with a tick at the limit", () => {
@@ -49,15 +49,18 @@ describe("CapacityMeter", () => {
       "aria-valuetext",
       "45h used of 40h, 50h planned, 10h over",
     );
-    expect(container.querySelector(".excess")).toHaveTextContent("10h over");
+    expect(
+      container.querySelector(".mica-capacity-meter-excess"),
+    ).toHaveTextContent("10h over");
     expect(parts(container)).toEqual([
       ["used", 80],
       ["used-over", 10],
       ["plan-over", 10],
     ]);
-    expect((container.querySelector(".limit") as HTMLElement).style.left).toBe(
-      "80%",
-    );
+    expect(
+      (container.querySelector(".mica-meter-track-limit") as HTMLElement).style
+        .left,
+    ).toBe("80%");
   });
 
   it("shows a limit that isn't set as an outline, and still names it", () => {

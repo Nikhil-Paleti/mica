@@ -5,7 +5,7 @@ import { formatDuration } from "../utils/duration";
 
 const parts = (container: HTMLElement) =>
   [...container.querySelectorAll(".mica-meter-track i")].map((i) => [
-    i.className.replace(/\s*svelte-\S+/, ""),
+    i.className.replace(/\s*svelte-\S+/, "").replace("mica-meter-track-", ""),
     parseFloat((i as HTMLElement).style.width),
   ]);
 
@@ -50,7 +50,7 @@ describe("EstimateBar", () => {
       ["used", 80],
       ["used-over", 20],
     ]);
-    expect(container.querySelector(".limit")).not.toBeNull();
+    expect(container.querySelector(".mica-meter-track-limit")).not.toBeNull();
   });
 
   it("with no estimate, is an outline and gives the amount alone", () => {
@@ -69,6 +69,6 @@ describe("EstimateBar", () => {
     const { container } = render(EstimateBar, {
       props: { value: 45, limit: 60, label: "Time", text: false },
     });
-    expect(container.querySelector(".amount")).toBeNull();
+    expect(container.querySelector(".mica-estimate-bar-amount")).toBeNull();
   });
 });

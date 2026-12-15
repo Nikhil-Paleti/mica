@@ -41,11 +41,15 @@
 <script lang="ts">
   import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import { colorShades, colorValue } from "../foundations/color";
   import MeterTrack from "./MeterTrack.svelte";
   import { formatNumber, withLabels } from "../utils/locale";
 
-  interface Props {
+  type Props = Omit<
+    HTMLAttributes<HTMLUListElement>,
+    "class" | "children" | "color"
+  > & {
     items: BarItem[];
     /** What the list shows, for screen readers ("Hours this week"). */
     label: string;
@@ -63,7 +67,7 @@
     /** Before each label, e.g. a small IconChip. */
     leading?: Snippet<[BarItem]>;
     class?: string;
-  }
+  };
 
   let {
     items,
@@ -74,6 +78,7 @@
     labels,
     leading,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const format = $derived(
@@ -97,22 +102,26 @@
   );
 </script>
 
-<ul class="mica-bar-list {className}" aria-label={label}>
+<ul {...rest} class="mica-bar-list {className}" aria-label={label}>
   {#each items as item (item.id)}
     {@const solid = Math.min(item.split ?? item.value, item.value)}
     {@const given = item.limit}
     {@const budget = given === undefined ? undefined : Math.max(0, given)}
     {@const over = budget === undefined ? 0 : item.value - budget}
     <li
-      class="item"
+      class="mica-bar-list-item"
       class:over={over > 0}
       style:--meter={colorValue(item.color)}
     >
-      <div class="head">
+      <div class="mica-bar-list-head">
         {#if leading}{@render leading(item)}{/if}
-        <span class="label">{item.label}</span>
-        {#if item.detail}<span class="detail">{item.detail}</span>{/if}
-        <span class="value">{item.valueText ?? format(item.value)}</span>
+        <span class="mica-bar-list-label">{item.label}</span>
+        {#if item.detail}<span class="mica-bar-list-detail">
+            {item.detail}
+          </span>{/if}
+        <span class="mica-bar-list-value">
+          {item.valueText ?? format(item.value)}
+        </span>
         {#if budget !== undefined}
           <span class="mica-visually-hidden">
             , {words.limit(format(budget))}{over > 0
@@ -121,7 +130,7 @@
           </span>
         {/if}
       </div>
-      <span class="bar" aria-hidden="true">
+      <span class="mica-bar-list-bar" aria-hidden="true">
         <MeterTrack
           value={solid}
           planned={item.value}
@@ -133,7 +142,7 @@
       </span>
       {#if item.note}
         <span
-          class="note"
+          class="mica-bar-list-note"
           style:color={item.noteColor
             ? colorShades(item.noteColor).text
             : undefined}
@@ -146,63 +155,65 @@
 </ul>
 
 <style>
-  .mica-bar-list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--mica-space-3);
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .item {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    min-width: 0;
-  }
-  .head {
-    display: flex;
-    align-items: center;
-    gap: var(--mica-space-2);
-    min-width: 0;
-    font: var(--mica-type-small);
-  }
-  /* The detail gives way first, so the name stays readable. */
-  .label {
-    flex: 0 1 auto;
-    min-width: 0;
-    overflow: hidden;
-    color: var(--mica-text);
-    font-weight: var(--mica-weight-medium);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .detail {
-    flex: 0 100 auto;
-    margin-left: auto;
-    min-width: 0;
-    overflow: hidden;
-    color: var(--mica-text-3);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .value {
-    flex: none;
-    margin-left: auto;
-    color: var(--mica-text-2);
-    font-variant-numeric: tabular-nums;
-  }
-  .bar {
-    display: block;
-  }
-  .over .value {
-    color: var(--mica-danger-text);
-  }
-  .detail + .value {
-    margin-left: 0;
-  }
-  .note {
-    color: var(--mica-text-3);
-    font: var(--mica-type-caption);
+  @layer mica {
+    .mica-bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: var(--mica-space-3);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .mica-bar-list-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .mica-bar-list-head {
+      display: flex;
+      align-items: center;
+      gap: var(--mica-space-2);
+      min-width: 0;
+      font: var(--mica-type-small);
+    }
+    /* The detail gives way first, so the name stays readable. */
+    .mica-bar-list-label {
+      flex: 0 1 auto;
+      min-width: 0;
+      overflow: hidden;
+      color: var(--mica-text);
+      font-weight: var(--mica-weight-medium);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mica-bar-list-detail {
+      flex: 0 100 auto;
+      margin-left: auto;
+      min-width: 0;
+      overflow: hidden;
+      color: var(--mica-text-3);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mica-bar-list-value {
+      flex: none;
+      margin-left: auto;
+      color: var(--mica-text-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .mica-bar-list-bar {
+      display: block;
+    }
+    .over .mica-bar-list-value {
+      color: var(--mica-danger-text);
+    }
+    .mica-bar-list-detail + .mica-bar-list-value {
+      margin-left: 0;
+    }
+    .mica-bar-list-note {
+      color: var(--mica-text-3);
+      font: var(--mica-type-caption);
+    }
   }
 </style>

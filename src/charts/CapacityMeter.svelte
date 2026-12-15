@@ -19,11 +19,15 @@
 
 <script lang="ts">
   import "../utils/visually-hidden.css";
+  import type { HTMLAttributes } from "svelte/elements";
   import { formatNumber, withLabels } from "../utils/locale";
   import { colorValue } from "../foundations/color";
   import MeterTrack from "./MeterTrack.svelte";
 
-  interface Props {
+  type Props = Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "color"
+  > & {
     /** Amount used so far (time tracked this week, seats taken). */
     value: number;
     /** Total expected, used included (tracked plus still planned). Drawn light past `value`. */
@@ -49,7 +53,7 @@
      */
     labels?: Partial<CapacityMeterLabels>;
     class?: string;
-  }
+  };
 
   let {
     value,
@@ -62,6 +66,7 @@
     locale,
     labels,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const format = $derived(
@@ -108,28 +113,33 @@
 </script>
 
 <div
+  {...rest}
   class="mica-capacity-meter {size} {className}"
   class:over={over > 0}
   style:--meter={colorValue(color)}
 >
-  <div class="head">
+  <div class="mica-capacity-meter-head">
     <span
-      class="label"
+      class="mica-capacity-meter-label"
       id="{uid}-label"
       class:mica-visually-hidden={size === "sm"}
     >
       {label}
     </span>
-    <span class="numbers" aria-hidden="true">
-      <span class="amount">{amount}</span>
+    <span class="mica-capacity-meter-numbers" aria-hidden="true">
+      <span class="mica-capacity-meter-amount">{amount}</span>
       {#if hasPlan && size === "md"}
-        <span class="planned">{words.planned(format(total))}</span>
+        <span class="mica-capacity-meter-planned">
+          {words.planned(format(total))}
+        </span>
       {/if}
-      {#if over > 0}<span class="excess">{words.over(format(over))}</span>{/if}
+      {#if over > 0}<span class="mica-capacity-meter-excess">
+          {words.over(format(over))}
+        </span>{/if}
     </span>
   </div>
   <div
-    class="bar"
+    class="mica-capacity-meter-bar"
     role={limit === undefined ? "img" : "meter"}
     aria-labelledby={limit === undefined ? undefined : `${uid}-label`}
     aria-label={limit === undefined ? `${label}: ${spoken}` : undefined}
@@ -149,59 +159,61 @@
 </div>
 
 <style>
-  .mica-capacity-meter {
-    display: flex;
-    flex-direction: column;
-    gap: var(--mica-space-2);
-    min-width: 0;
-  }
-  .head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 2px var(--mica-space-3);
-    min-width: 0;
-  }
-  .label {
-    min-width: 0;
-    overflow: hidden;
-    color: var(--mica-text);
-    font: var(--mica-type-label);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .numbers {
-    display: flex;
-    flex: 0 1 auto;
-    flex-wrap: wrap;
-    gap: 0 var(--mica-space-2);
-    color: var(--mica-text-2);
-    font: var(--mica-type-small);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .planned {
-    color: var(--mica-text-3);
-  }
-  .excess {
-    color: var(--mica-danger-text);
-    font-weight: var(--mica-weight-medium);
-  }
-  .sm {
-    flex-direction: row;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--mica-space-1) var(--mica-space-3);
-  }
-  .sm .bar {
-    flex: 1 1 5rem;
-    order: -1;
-  }
-  .sm .head {
-    flex: 0 1 auto;
-  }
-  .sm .numbers {
-    font-size: var(--mica-font-size-xs);
+  @layer mica {
+    .mica-capacity-meter {
+      display: flex;
+      flex-direction: column;
+      gap: var(--mica-space-2);
+      min-width: 0;
+    }
+    .mica-capacity-meter-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 2px var(--mica-space-3);
+      min-width: 0;
+    }
+    .mica-capacity-meter-label {
+      min-width: 0;
+      overflow: hidden;
+      color: var(--mica-text);
+      font: var(--mica-type-label);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mica-capacity-meter-numbers {
+      display: flex;
+      flex: 0 1 auto;
+      flex-wrap: wrap;
+      gap: 0 var(--mica-space-2);
+      color: var(--mica-text-2);
+      font: var(--mica-type-small);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .mica-capacity-meter-planned {
+      color: var(--mica-text-3);
+    }
+    .mica-capacity-meter-excess {
+      color: var(--mica-danger-text);
+      font-weight: var(--mica-weight-medium);
+    }
+    .sm {
+      flex-direction: row;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--mica-space-1) var(--mica-space-3);
+    }
+    .sm .mica-capacity-meter-bar {
+      flex: 1 1 5rem;
+      order: -1;
+    }
+    .sm .mica-capacity-meter-head {
+      flex: 0 1 auto;
+    }
+    .sm .mica-capacity-meter-numbers {
+      font-size: var(--mica-font-size-xs);
+    }
   }
 </style>

@@ -28,23 +28,21 @@ describe("WeekdayBars", () => {
     ]);
     expect(table).toHaveClass("mica-visually-hidden");
     const group = table.parentElement!;
-    const days = [...group.querySelectorAll(".day")];
+    const days = [...group.querySelectorAll(".mica-weekday-bars-day")];
     expect(
       days.every((day) => day.getAttribute("aria-hidden") === "true"),
     ).toBe(true);
     const fills = days.map(
-      (day) => (day.querySelector(".fill") as HTMLElement).style.height,
+      (day) =>
+        (day.querySelector(".mica-weekday-bars-fill") as HTMLElement).style
+          .height,
     );
     expect(fills).toEqual(["86%", "50%", "100%", "25%", "0%", "12.3%", "0%"]);
-    expect(days.map((day) => day.querySelector(".name")!.textContent)).toEqual([
-      "Mon",
-      "Tue",
-      "Wed",
-      "Thu",
-      "Fri",
-      "Sat",
-      "Sun",
-    ]);
+    expect(
+      days.map(
+        (day) => day.querySelector(".mica-weekday-bars-name")!.textContent,
+      ),
+    ).toEqual(["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
   });
 
   it("starts on Sunday and writes values its own way", () => {

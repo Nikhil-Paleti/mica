@@ -7,10 +7,11 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLAttributes } from "svelte/elements";
   import ProgressBar from "./ProgressBar.svelte";
   import { formatNumber, withLabels } from "../utils/locale";
 
-  interface Props {
+  type Props = Omit<HTMLAttributes<HTMLSpanElement>, "class" | "children"> & {
     /** How many are done. */
     value?: number;
     /** How many there are. */
@@ -29,7 +30,7 @@
      */
     labels?: Partial<ProgressCountLabels>;
     class?: string;
-  }
+  };
 
   let {
     value,
@@ -40,6 +41,7 @@
     locale,
     labels,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const words = $derived(
@@ -63,6 +65,7 @@
 </script>
 
 <span
+  {...rest}
   class="mica-progress-count {className}"
   class:fill={width === "fill"}
   class:finished
@@ -76,35 +79,37 @@
     size="sm"
     color={finished ? "var(--mica-ok-solid)" : undefined}
   />
-  <span class="text" aria-hidden="true">{text}</span>
+  <span class="mica-progress-count-text" aria-hidden="true">{text}</span>
 </span>
 
 <style>
-  .mica-progress-count {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-  }
-  .mica-progress-count > :global(.mica-progress-bar) {
-    width: var(--bar);
-  }
-  .fill {
-    display: flex;
-    flex: 1;
-  }
-  .fill > :global(.mica-progress-bar) {
-    flex: 1;
-    width: auto;
-  }
-  .text {
-    color: var(--mica-text-3);
-    font: var(--mica-type-small);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .finished .text {
-    color: var(--mica-ok-text);
+  @layer mica {
+    .mica-progress-count {
+      display: inline-flex;
+      flex: none;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .mica-progress-count > :global(.mica-progress-bar) {
+      width: var(--bar);
+    }
+    .fill {
+      display: flex;
+      flex: 1;
+    }
+    .fill > :global(.mica-progress-bar) {
+      flex: 1;
+      width: auto;
+    }
+    .mica-progress-count-text {
+      color: var(--mica-text-3);
+      font: var(--mica-type-small);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .finished .mica-progress-count-text {
+      color: var(--mica-ok-text);
+    }
   }
 </style>

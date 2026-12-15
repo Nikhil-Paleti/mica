@@ -12,10 +12,14 @@
 
 <script lang="ts">
   import "../utils/visually-hidden.css";
+  import type { HTMLAttributes } from "svelte/elements";
   import { colorValue } from "../foundations/color";
   import { formatNumber, withLabels } from "../utils/locale";
 
-  interface Props {
+  type Props = Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "color"
+  > & {
     /** What the bars show, for screen readers ("Reading, done by weekday"). */
     label: string;
     /**
@@ -40,7 +44,7 @@
      */
     labels?: Partial<WeekdayBarsLabels>;
     class?: string;
-  }
+  };
 
   let {
     label,
@@ -52,6 +56,7 @@
     locale,
     labels,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   /** A percent; in `locale` when given, else as it always was ("50%"). */
@@ -97,17 +102,21 @@
 <!-- Screen readers get a table of the days and their values; the bars are
      drawn for the eye only. -->
 <div
+  {...rest}
   class="mica-weekday-bars {className}"
   style:--bar={colorValue(color)}
   style:--height="{height}px"
 >
   {#each bars as bar (bar.index)}
-    <div class="day" aria-hidden="true">
-      <span class="value">{bar.text}</span>
-      <span class="track">
-        <span class="fill" style:height="{(bar.value ?? 0) * 100}%"></span>
+    <div class="mica-weekday-bars-day" aria-hidden="true">
+      <span class="mica-weekday-bars-value">{bar.text}</span>
+      <span class="mica-weekday-bars-track">
+        <span
+          class="mica-weekday-bars-fill"
+          style:height="{(bar.value ?? 0) * 100}%"
+        ></span>
       </span>
-      <span class="name">{bar.short}</span>
+      <span class="mica-weekday-bars-name">{bar.short}</span>
     </div>
   {/each}
   <table class="mica-visually-hidden">
@@ -130,40 +139,42 @@
 </div>
 
 <style>
-  .mica-weekday-bars {
-    display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: var(--mica-space-2);
-  }
-  .day {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--mica-space-1);
-    min-width: 0;
-  }
-  .value {
-    color: var(--mica-text-2);
-    font: var(--mica-type-small);
-    font-variant-numeric: tabular-nums;
-  }
-  .track {
-    display: flex;
-    align-items: flex-end;
-    width: 100%;
-    max-width: 40px;
-    height: var(--height);
-    border-radius: var(--mica-radius-sm);
-    background: var(--mica-gray-3);
-    overflow: hidden;
-  }
-  .fill {
-    width: 100%;
-    border-radius: var(--mica-radius-sm) var(--mica-radius-sm) 2px 2px;
-    background: var(--bar, var(--mica-accent));
-  }
-  .name {
-    color: var(--mica-text-3);
-    font: var(--mica-type-small);
+  @layer mica {
+    .mica-weekday-bars {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: var(--mica-space-2);
+    }
+    .mica-weekday-bars-day {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: var(--mica-space-1);
+      min-width: 0;
+    }
+    .mica-weekday-bars-value {
+      color: var(--mica-text-2);
+      font: var(--mica-type-small);
+      font-variant-numeric: tabular-nums;
+    }
+    .mica-weekday-bars-track {
+      display: flex;
+      align-items: flex-end;
+      width: 100%;
+      max-width: 40px;
+      height: var(--height);
+      border-radius: var(--mica-radius-sm);
+      background: var(--mica-gray-3);
+      overflow: hidden;
+    }
+    .mica-weekday-bars-fill {
+      width: 100%;
+      border-radius: var(--mica-radius-sm) var(--mica-radius-sm) 2px 2px;
+      background: var(--bar, var(--mica-accent));
+    }
+    .mica-weekday-bars-name {
+      color: var(--mica-text-3);
+      font: var(--mica-type-small);
+    }
   }
 </style>

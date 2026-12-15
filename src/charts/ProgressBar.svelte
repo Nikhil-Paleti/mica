@@ -1,9 +1,13 @@
 <script lang="ts">
   import { Progress } from "bits-ui";
+  import type { HTMLAttributes } from "svelte/elements";
   import { colorValue } from "../foundations/color";
   import MeterTrack from "./MeterTrack.svelte";
 
-  interface Props {
+  type Props = Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "color"
+  > & {
     /** How much is done, from 0 to `max`. */
     value: number;
     max?: number;
@@ -13,7 +17,7 @@
     color?: string;
     size?: "sm" | "md";
     class?: string;
-  }
+  };
 
   let {
     value,
@@ -22,16 +26,20 @@
     color,
     size = "md",
     class: className = "",
+    id,
+    ...rest
   }: Props = $props();
 
   const clamped = $derived(Math.max(0, Math.min(value, max)));
   const fill = $derived(colorValue(color));
 </script>
 
-<Progress.Root value={clamped} {max} aria-label={label}>
+<Progress.Root {...rest} value={clamped} {max} aria-label={label}>
   {#snippet child({ props })}
+    <!-- Bits' Progress takes `id` but doesn't render it. -->
     <div
       {...props}
+      {id}
       class="mica-progress-bar {size} {className}"
       style:--fill={fill}
       style:--meter={fill}
@@ -42,8 +50,10 @@
 </Progress.Root>
 
 <style>
-  .mica-progress-bar {
-    display: block;
-    width: 100%;
+  @layer mica {
+    .mica-progress-bar {
+      display: block;
+      width: 100%;
+    }
   }
 </style>

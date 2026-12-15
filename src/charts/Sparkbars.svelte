@@ -16,10 +16,14 @@
 
 <script lang="ts">
   import "../utils/visually-hidden.css";
+  import type { HTMLAttributes } from "svelte/elements";
   import { colorValue } from "../foundations/color";
   import { formatNumber, withLabels } from "../utils/locale";
 
-  interface Props {
+  type Props = Omit<
+    HTMLAttributes<HTMLSpanElement>,
+    "class" | "children" | "color"
+  > & {
     /** One number per bar, oldest first, e.g. the last 8 weeks. */
     values: number[];
     /** What the bars show, for screen readers ("Hours, last 8 weeks"). The values are read after it. */
@@ -52,7 +56,7 @@
      */
     labels?: Partial<SparkbarsLabels>;
     class?: string;
-  }
+  };
 
   let {
     values,
@@ -68,6 +72,7 @@
     locale,
     labels,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const format = $derived(
@@ -105,6 +110,7 @@
   and can sit inside a paragraph or a button.
 -->
 <span
+  {...rest}
   class="mica-sparkbars {tone} {className}"
   style:--bar={colorValue(color)}
   style:--height="{height}px"
@@ -119,7 +125,8 @@
     ></i>
   {/each}
   {#if limit !== undefined && top > 0}
-    <b class="limit" aria-hidden="true" style:bottom={at(limit)}></b>
+    <b class="mica-sparkbars-limit" aria-hidden="true" style:bottom={at(limit)}
+    ></b>
   {/if}
   <span class="mica-visually-hidden" role="table" aria-label={spoken}>
     <span role="rowgroup">
@@ -142,41 +149,43 @@
 </span>
 
 <style>
-  .mica-sparkbars {
-    position: relative;
-    display: inline-flex;
-    flex: none;
-    align-items: flex-end;
-    gap: 2px;
-    height: var(--height);
-  }
-  i {
-    width: var(--width);
-    min-height: 2px;
-    border-radius: 1.5px;
-    background: var(--mica-gray-6);
-  }
-  .tint i {
-    background: color-mix(
-      in srgb,
-      var(--bar, var(--mica-accent)) 30%,
-      transparent
-    );
-  }
-  i.marked {
-    background: var(--bar, var(--mica-accent));
-  }
-  i.over {
-    background: color-mix(in srgb, var(--mica-danger-solid) 45%, transparent);
-  }
-  i.marked.over {
-    background: var(--mica-danger-solid);
-  }
-  .limit {
-    position: absolute;
-    right: -2px;
-    left: -2px;
-    border-top: var(--mica-line-width) dashed var(--mica-text-3);
-    pointer-events: none;
+  @layer mica {
+    .mica-sparkbars {
+      position: relative;
+      display: inline-flex;
+      flex: none;
+      align-items: flex-end;
+      gap: 2px;
+      height: var(--height);
+    }
+    i {
+      width: var(--width);
+      min-height: 2px;
+      border-radius: 1.5px;
+      background: var(--mica-gray-6);
+    }
+    .tint i {
+      background: color-mix(
+        in srgb,
+        var(--bar, var(--mica-accent)) 30%,
+        transparent
+      );
+    }
+    i.marked {
+      background: var(--bar, var(--mica-accent));
+    }
+    i.over {
+      background: color-mix(in srgb, var(--mica-danger-solid) 45%, transparent);
+    }
+    i.marked.over {
+      background: var(--mica-danger-solid);
+    }
+    .mica-sparkbars-limit {
+      position: absolute;
+      right: -2px;
+      left: -2px;
+      border-top: var(--mica-line-width) dashed var(--mica-text-3);
+      pointer-events: none;
+    }
   }
 </style>
