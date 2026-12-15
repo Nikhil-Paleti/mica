@@ -35,6 +35,13 @@
     /** Called after the dialog closes, however it closed. */
     onclose?: () => void;
     /**
+     * Makes the body and footer one form, so Enter in a field submits it.
+     * The page doesn't reload: mica stops the browser's own submit and calls
+     * this. Give the main footer button `type="submit"`. The browser checks
+     * `required` and other field rules first.
+     */
+    onsubmit?: (event: SubmitEvent) => void;
+    /**
      * Its own words, for another language; each one left out stays English.
      * `close`: "Close".
      */
@@ -64,6 +71,7 @@
     size = "md",
     alert = false,
     onclose,
+    onsubmit,
     labels,
     headerless = false,
     placement,
@@ -83,6 +91,11 @@
   function hide() {
     open = false;
   }
+
+  function submit(event: SubmitEvent) {
+    event.preventDefault();
+    onsubmit?.(event);
+  }
 </script>
 
 <ModalCore bind:open {onclose} outside={alert ? "ignore" : "close"}>
@@ -94,7 +107,11 @@
       class:glass
       role={alert ? "alertdialog" : "dialog"}
     >
-      <div class="content">
+      <svelte:element
+        this={onsubmit ? "form" : "div"}
+        class="content"
+        onsubmit={onsubmit ? submit : undefined}
+      >
         <header class="head" class:mica-visually-hidden={headerless}>
           <div class="heading">
             <Dialog.Title>
@@ -137,7 +154,7 @@
         {#if footer}
           <footer class="foot">{@render footer()}</footer>
         {/if}
-      </div>
+      </svelte:element>
     </div>
   {/snippet}
 </ModalCore>
@@ -195,6 +212,7 @@
 
   .content {
     display: flex;
+    margin: 0;
     flex: 1;
     flex-direction: column;
     min-width: 0;

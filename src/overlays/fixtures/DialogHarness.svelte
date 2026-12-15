@@ -6,10 +6,12 @@
     alert = false,
     onclose,
     onfieldkey,
+    onsubmit,
   }: {
     alert?: boolean;
     onclose?: () => void;
     onfieldkey?: (key: string) => void;
+    onsubmit?: (event: SubmitEvent) => void;
   } = $props();
 
   let open = $state(false);
@@ -25,6 +27,7 @@
   description="ENG-41 goes to the trash."
   {alert}
   {onclose}
+  {onsubmit}
 >
   <label>
     Reason
@@ -40,5 +43,6 @@
   />
   {#snippet footer()}
     <button type="button" onclick={() => (open = false)}>Cancel</button>
+    <button type="submit">Save</button>
   {/snippet}
 </Dialog>

@@ -97,6 +97,26 @@ describe("Dialog", () => {
     expect(onDocument).toHaveBeenCalled();
   });
 
+  it("is a form with onsubmit: Enter in a field and the submit button both submit", async () => {
+    const onsubmit = vi.fn();
+    const { user } = await openIt({ onsubmit });
+    expect(
+      screen.getByRole("dialog").querySelector("form.content"),
+    ).not.toBeNull();
+    await user.click(screen.getByRole("textbox", { name: "Reason" }));
+    await user.keyboard("dup{Enter}");
+    expect(onsubmit).toHaveBeenCalledOnce();
+    expect(onsubmit.mock.lastCall?.[0].defaultPrevented).toBe(true);
+    await user.click(screen.getByRole("button", { name: "Save" }));
+    expect(onsubmit).toHaveBeenCalledTimes(2);
+    expect(screen.getByTestId("state")).toHaveTextContent("open");
+  });
+
+  it("has no form without onsubmit", async () => {
+    await openIt();
+    expect(screen.getByRole("dialog").querySelector("form")).toBeNull();
+  });
+
   it("opens a Select inside it, and Escape closes only the Select", async () => {
     const { user } = await openIt();
     await user.click(screen.getByRole("combobox", { name: /Status/ }));
