@@ -276,7 +276,8 @@
     --mica-font-size-2xl: 20px;
     --mica-font-size-3xl: 28px;
     --mica-font-size-4xl: 36px;
-    /* Text typed into fields on touch screens. Below 16px iOS zooms the page on focus. */
+    /* Touch text: text typed into fields on touch screens. Below 16px iOS
+     zooms the page on focus. */
     --mica-font-size-touch: 16px;
 
     /* Weights */
@@ -366,7 +367,7 @@
     --mica-dialog-lg: 720px;
     /* Side sheet (Sheet) width on wide screens; phones get the full screen. */
     --mica-sheet-width: 480px;
-    /* Floating layers. Popover sm and md widths; a Menu is at least
+    /* Floating layer sizes. Popover sm and md widths; a Menu is at least
      menu-min-width wide, at most popover-md, and scrolls past
      menu-max-height; a Combobox list likewise. Each also stays
      --mica-space-4 narrower than the screen. */
@@ -393,7 +394,7 @@
     --mica-duration-fast: 100ms;
     --mica-duration-base: 150ms;
     --mica-duration-slow: 200ms;
-    /* Layers open from 95% scale and fade; pressed buttons shrink to 98%. */
+    /* Scale: layers open from 95% scale and fade; pressed buttons shrink to 98%. */
     --mica-enter-scale: 0.95;
     --mica-press-scale: 0.98;
 
