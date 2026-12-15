@@ -43,6 +43,7 @@ The [guidelines](docs/guidelines.md) are the rules for how mica looks and behave
 - **Tokens only.** Colors, spacing, sizes, radii, shadows, type and motion come from `--mica-*` variables in `tokens.css`. No raw hex, pixel sizes or font stacks; a new value gets a token, with a light and a dark value for colors. Tests check that every token a component uses exists.
 - **Light and dark.** Check both themes, and contrast in both (4.5:1 for text, 3:1 for icons and focus rings).
 - **A public root class.** Every exported component's root has the class `mica-<kebab-name>` (a test checks it). Use `.mica-visually-hidden` for text only screen readers need.
+- **Attributes pass through.** Extra attributes (`id`, `data-*`, `aria-*`, handlers and the rest) go to the element with the root class; a field passes them to its native input instead. `attributes.test.ts` renders every exported component with extra attributes and fails if they don't arrive.
 - **Built on Bits UI** for anything interactive that Bits UI covers; native inputs, checkboxes and buttons stay native, styled by mica.
 - **Keyboard and screen readers.** Every action works from the keyboard, focus is visible, and everything has a name.
 - **Words are replaceable.** Built-in English words go in a `labels` prop (merged over the English defaults with `withLabels`, keys and defaults listed in its JSDoc); numbers and dates follow `locale`.
