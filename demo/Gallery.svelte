@@ -10,6 +10,7 @@
   import CopyButton from "./docs/CopyButton.svelte";
   import Pane from "./gallery/Pane.svelte";
   import { groups, type Entry, type Group } from "./gallery/registry";
+  import { markdownPath } from "./markdown";
   import { pageOf, pathOf, type Page } from "./routes";
   import { meta } from "./site";
   import logo from "../src/logo/favicon.svg";
@@ -115,6 +116,13 @@
   <title>{about.title}</title>
   <meta name="description" content={about.description} />
   <link rel="canonical" href={about.url} />
+  {#if only || group}
+    <link
+      rel="alternate"
+      type="text/markdown"
+      href={markdownPath(pathOf({ c: only, g: group }))}
+    />
+  {/if}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="mica" />
   <meta property="og:title" content={about.title} />

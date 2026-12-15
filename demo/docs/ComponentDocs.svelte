@@ -2,19 +2,13 @@
   // Usage and props for one component, under its demo on the docs site.
   import docs from "virtual:mica-props";
   import CopyButton from "./CopyButton.svelte";
-  import { usage } from "./usage";
+  import { restNote, usage } from "./usage";
 
   let { name, heading = true }: { name: string; heading?: boolean } = $props();
 
   const doc = $derived(docs.find((d) => d.name === name));
   const snippet = $derived(doc ? usage(doc) : "");
-  const rest = $derived(
-    doc?.rest.map((type) =>
-      type.startsWith("HTML")
-        ? `${type.replace(/^HTML|Attributes$/g, "").toLowerCase() || "element"} attributes (${type})`
-        : type,
-    ) ?? [],
-  );
+  const rest = $derived(doc ? restNote(doc) : undefined);
 </script>
 
 {#if doc}
@@ -60,9 +54,7 @@
     {:else}
       <p class="note">No props.</p>
     {/if}
-    {#if rest.length}
-      <p class="note">Also takes {rest.join(", ")}, passed to its element.</p>
-    {/if}
+    {#if rest}<p class="note">{rest}</p>{/if}
   </section>
 {/if}
 
