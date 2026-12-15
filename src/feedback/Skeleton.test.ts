@@ -20,7 +20,7 @@ describe("SkeletonRows", () => {
   it("says it is loading once, and hides its rows", () => {
     const { container } = render(SkeletonRows, { props: { count: 4 } });
     expect(screen.getByRole("status")).toHaveTextContent("Loading");
-    const rows = container.querySelectorAll(".row");
+    const rows = container.querySelectorAll(".mica-skeleton-rows-row");
     expect(rows).toHaveLength(4);
     rows.forEach((row) => expect(row).toHaveAttribute("aria-hidden", "true"));
   });
@@ -37,7 +37,7 @@ describe("SkeletonRows", () => {
     });
     expect(screen.getByRole("status")).toHaveTextContent("Loading posts");
     expect(container.querySelectorAll(".mica-skeleton")).toHaveLength(4);
-    expect(container.querySelector(".media")).not.toBeNull();
+    expect(container.querySelector(".mica-skeleton-rows-media")).not.toBeNull();
     expect(container.querySelector(".circle")).toBeNull();
   });
 });

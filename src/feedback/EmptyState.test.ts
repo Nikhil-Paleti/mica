@@ -14,8 +14,12 @@ describe("EmptyState", () => {
         })),
       },
     });
-    expect(screen.getByText("No tasks yet")).toHaveClass("title");
-    expect(screen.getByText(/show up here/)).toHaveClass("description");
+    expect(screen.getByText("No tasks yet")).toHaveClass(
+      "mica-empty-state-title",
+    );
+    expect(screen.getByText(/show up here/)).toHaveClass(
+      "mica-empty-state-description",
+    );
     expect(screen.getByRole("button", { name: "Create task" })).toBeTruthy();
   });
 
@@ -25,6 +29,6 @@ describe("EmptyState", () => {
     });
     expect(container.querySelector(".mica-empty-state")).toHaveClass("inline");
     expect(container.querySelectorAll("p")).toHaveLength(1);
-    expect(container.querySelector(".action")).toBeNull();
+    expect(container.querySelector(".mica-empty-state-action")).toBeNull();
   });
 });
