@@ -16,8 +16,14 @@
   type Themes = "both" | "light" | "dark";
   type Width = "full" | "phone";
 
-  const params = new URLSearchParams(location.search);
-  const start = pageOf(location.pathname, location.search);
+  // The page's address: the browser's, or the one a page is built for.
+  let { address = location.pathname + location.search }: { address?: string } =
+    $props();
+
+  // svelte-ignore state_referenced_locally
+  const at = new URL(address, "http://docs");
+  const params = at.searchParams;
+  const start = pageOf(at.pathname, at.search);
   let themes: Themes = $state((params.get("theme") as Themes) ?? "both");
   let width: Width = $state(params.get("w") === "phone" ? "phone" : "full");
   let only = $state(start.c ?? "");
