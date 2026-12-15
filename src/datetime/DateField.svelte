@@ -21,7 +21,7 @@
   } from "@internationalized/date";
   import { Calendar, Popover } from "bits-ui";
   import { tick } from "svelte";
-  import type { HTMLButtonAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLButtonAttributes } from "svelte/elements";
   import Field from "../inputs/Field.svelte";
   import Icon from "../icons/Icon.svelte";
   import { keepKey, themeHere } from "../utils/floating";
@@ -71,7 +71,9 @@
     size?: "sm" | "md" | "lg";
     onchange?: (value: string | undefined) => void;
     id?: string;
-    class?: string;
+    /** The trigger button, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLButtonElement | null;
+    class?: ClassValue;
     /**
      * Whether the calendar is open. Bindable: `bind:open` follows it, and
      * setting it opens or closes the calendar from the app.
@@ -100,7 +102,8 @@
     size = "md",
     onchange,
     id,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -217,7 +220,7 @@
     {...props}
     id={triggerId}
     type="button"
-    class="mica-date-field-trigger {size} {className}"
+    class={["mica-date-field-trigger", size, className]}
     class:mica-date-field={!labelShown}
     class:empty={!value}
     class:past
@@ -245,7 +248,7 @@
 {/snippet}
 
 <Popover.Root bind:open>
-  <Popover.Trigger {disabled} {...rest}>
+  <Popover.Trigger {disabled} {...rest} bind:ref>
     {#snippet child({ props })}
       {#if labelShown}
         <Field {label} id={triggerId} class="mica-date-field">

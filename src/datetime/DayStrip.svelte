@@ -20,7 +20,7 @@
 </script>
 
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Button from "../inputs/Button.svelte";
   import { colorValue } from "../foundations/color";
   import { addDays, fromISODate, toISODate } from "../utils/dates";
@@ -55,7 +55,9 @@
      * week"; `nextWeek`: "Next week".
      */
     labels?: Partial<DayStripLabels>;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -69,7 +71,8 @@
     onchange,
     locale,
     labels,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -167,7 +170,7 @@
   }
 </script>
 
-<div {...rest} class="mica-day-strip {className}">
+<div {...rest} bind:this={ref} class={["mica-day-strip", className]}>
   <div class="mica-day-strip-head">
     <span class="mica-day-strip-title">{title}</span>
     <Button

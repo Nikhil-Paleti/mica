@@ -16,7 +16,7 @@
 <script lang="ts">
   import "../utils/visually-hidden.css";
   import { mergeProps } from "bits-ui";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Tooltip, {
     type TooltipTriggerProps,
   } from "../overlays/Tooltip.svelte";
@@ -40,10 +40,19 @@
      * date. Left out, it says "5m ago" and writes dates the browser's way.
      */
     locale?: string;
-    class?: string;
+    /** The root element, the <time> (a <span> for a value it can't read), for measuring it: `bind:ref`. */
+    ref?: HTMLElement | null;
+    class?: ClassValue;
   }
 
-  let { value, now, locale, class: className = "", ...rest }: Props = $props();
+  let {
+    value,
+    now,
+    locale,
+    ref = $bindable(null),
+    class: className,
+    ...rest
+  }: Props = $props();
 
   const date = $derived(toInstant(value));
   const text = $derived(formatRelative(value, now ?? clock(), locale));
@@ -70,7 +79,8 @@
     {#snippet trigger(props)}
       <time
         {...quiet(props)}
-        class="mica-relative-time {className}"
+        bind:this={ref}
+        class={["mica-relative-time", className]}
         datetime={date.toISOString()}
       >
         <span aria-hidden="true">{text}</span>
@@ -79,7 +89,9 @@
     {/snippet}
   </Tooltip>
 {:else}
-  <span {...rest} class="mica-relative-time {className}">{String(value)}</span>
+  <span {...rest} bind:this={ref} class={["mica-relative-time", className]}>
+    {String(value)}
+  </span>
 {/if}
 
 <style>

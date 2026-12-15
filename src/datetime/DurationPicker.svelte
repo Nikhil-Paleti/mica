@@ -17,7 +17,7 @@
 <script lang="ts">
   import { formatDuration, parseDuration } from "../utils/duration";
   import { withLabels } from "../utils/locale";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Field from "../inputs/Field.svelte";
   import TextField from "../inputs/TextField.svelte";
   import ToggleGroup from "../inputs/ToggleGroup.svelte";
@@ -55,7 +55,9 @@
     disabled?: boolean;
     /** Called with the new minutes, or undefined when cleared. */
     onchange?: (value: number | undefined) => void;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -70,7 +72,8 @@
     size = "md",
     disabled = false,
     onchange,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -137,6 +140,7 @@
 
 <Field
   {...rest}
+  bind:ref
   {label}
   mode="group"
   {description}
@@ -148,7 +152,7 @@
           ),
         )
       : undefined)}
-  class="mica-duration-picker {className}"
+  class={["mica-duration-picker", className]}
 >
   {#snippet children()}
     <div class="mica-duration-picker-row">
