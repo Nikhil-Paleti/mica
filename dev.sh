@@ -5,6 +5,7 @@
 #   ./dev.sh verify      lint, typecheck, test and build
 #   ./dev.sh lint|check|test|build|format
 #   ./dev.sh shots [id...] screenshot gallery entries into shots/
+#   ./dev.sh readme      redraw the README's showcase pictures
 #   ./dev.sh npm ...     any npm command, e.g. ./dev.sh npm install bits-ui
 #   ./dev.sh shell       a shell inside the image
 #
@@ -72,6 +73,9 @@ case "$cmd" in
   shots)
     run "$image" node scripts/shots.mjs "$@"
     ;;
+  readme)
+    run "$image" node scripts/readme.mjs
+    ;;
   npm)
     run "$image" npm "$@"
     ;;
@@ -79,7 +83,7 @@ case "$cmd" in
     run "$image" bash
     ;;
   -h | --help | help)
-    sed -n '2,9p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
     ;;
   *)
     echo "unknown command: $cmd (try ./dev.sh help)" >&2
