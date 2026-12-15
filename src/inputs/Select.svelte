@@ -12,7 +12,7 @@
   import { reportOpen } from "../utils/open.svelte";
   import { Command, Popover, Select } from "bits-ui";
   import type { Snippet } from "svelte";
-  import type { HTMLButtonAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLButtonAttributes } from "svelte/elements";
   import Field from "./Field.svelte";
   import Icon from "../icons/Icon.svelte";
   import { themeHere } from "../utils/floating";
@@ -51,7 +51,9 @@
     labels?: Partial<SelectLabels>;
     disabled?: boolean;
     size?: "sm" | "md" | "lg";
-    class?: string;
+    /** The trigger button, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLButtonElement | null;
+    class?: ClassValue;
     /** Leading content for an option, e.g. a status ring. Shown in the list and the trigger. */
     icon?: Snippet<[Option<T>]>;
     onchange?: (value: T) => void;
@@ -79,7 +81,8 @@
     disabled = false,
     size = "md",
     id,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     icon,
     onchange,
     ...rest
@@ -289,9 +292,12 @@
     value={current >= 0 ? String(current) : ""}
     onValueChange={(next) => pick(Number(next))}
   >
-    <Select.Trigger {...rest}>
+    <Select.Trigger {...rest} bind:ref>
       {#snippet child({ props })}
-        <button {...triggerProps(props)} class="mica-select {size} {className}">
+        <button
+          {...triggerProps(props)}
+          class={["mica-select", size, className]}
+        >
           {@render face()}
         </button>
       {/snippet}
@@ -335,9 +341,12 @@
 
 {#snippet search()}
   <Popover.Root bind:open>
-    <Popover.Trigger {...rest} {disabled}>
+    <Popover.Trigger {...rest} bind:ref {disabled}>
       {#snippet child({ props })}
-        <button {...triggerProps(props)} class="mica-select {size} {className}">
+        <button
+          {...triggerProps(props)}
+          class={["mica-select", size, className]}
+        >
           {@render face()}
         </button>
       {/snippet}

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Switch } from "bits-ui";
   import type { Snippet } from "svelte";
-  import type { HTMLButtonAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLButtonAttributes } from "svelte/elements";
   import { joinIds } from "./Field.svelte";
 
   type Props = Omit<
@@ -21,7 +21,9 @@
     required?: boolean;
     /** Called with the new state after a click or Space. */
     onchange?: (checked: boolean) => void;
-    class?: string;
+    /** The switch's button, for focusing it: `bind:ref`. */
+    ref?: HTMLButtonElement | null;
+    class?: ClassValue;
   };
 
   let {
@@ -34,14 +36,15 @@
     required,
     disabled,
     onchange,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
   const uid = $props.id();
 </script>
 
-<label class="mica-switch {size} {className}">
+<label class={["mica-switch", size, className]}>
   {#if children}
     <span class="mica-switch-text">
       <span id="{uid}-label" class="mica-switch-label">
@@ -56,6 +59,7 @@
   {/if}
   <Switch.Root
     {...rest as Switch.RootProps}
+    bind:ref
     aria-labelledby={joinIds(
       children ? `${uid}-label` : undefined,
       rest["aria-labelledby"],

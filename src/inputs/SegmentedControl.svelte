@@ -2,7 +2,7 @@
   import type { Option } from "../utils/option";
   import { RadioGroup } from "bits-ui";
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Field, { joinIds } from "./Field.svelte";
 
   type Props = Omit<
@@ -35,7 +35,9 @@
     /** Show only the icon; the label becomes the segment's name. */
     iconOnly?: boolean;
     onchange?: (value: T) => void;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
+    class?: ClassValue;
   };
 
   let {
@@ -49,7 +51,8 @@
     icon,
     iconOnly = false,
     onchange,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -94,6 +97,7 @@
 {#snippet control(labelledBy?: string)}
   <RadioGroup.Root
     {...rest as RadioGroup.RootProps}
+    bind:ref
     value={current >= 0 ? String(current) : ""}
     onValueChange={choose}
     orientation="horizontal"
@@ -104,7 +108,7 @@
     {#snippet child({ props })}
       <div
         {...props}
-        class="mica-segmented-control {size} {className}"
+        class={["mica-segmented-control", size, className]}
         class:fill
       >
         {#each options as option, index (index)}

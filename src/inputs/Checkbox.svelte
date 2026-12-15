@@ -2,7 +2,7 @@
   import { Checkbox } from "bits-ui";
   import Icon from "../icons/Icon.svelte";
   import type { Snippet } from "svelte";
-  import type { HTMLButtonAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLButtonAttributes } from "svelte/elements";
 
   type Props = Omit<
     HTMLButtonAttributes,
@@ -23,7 +23,9 @@
     required?: boolean;
     /** Called with the new state after a click or Space. */
     onchange?: (checked: boolean) => void;
-    class?: string;
+    /** The checkbox's button, for focusing it: `bind:ref`. */
+    ref?: HTMLButtonElement | null;
+    class?: ClassValue;
   };
 
   let {
@@ -37,14 +39,16 @@
     required,
     disabled,
     onchange,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 </script>
 
-<label class="mica-checkbox {shape} {size} {className}" class:bare={!children}>
+<label class={["mica-checkbox", shape, size, className]} class:bare={!children}>
   <Checkbox.Root
     {...rest as Checkbox.RootProps}
+    bind:ref
     bind:checked
     bind:indeterminate
     onCheckedChange={(next) => onchange?.(next)}

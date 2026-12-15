@@ -23,7 +23,7 @@
   import { reportOpen } from "../utils/open.svelte";
   import { Combobox } from "bits-ui";
   import type { Snippet } from "svelte";
-  import type { HTMLInputAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLInputAttributes } from "svelte/elements";
   import { keepKey, themeHere } from "../utils/floating";
   import Highlight from "../display/Highlight.svelte";
   import Icon from "../icons/Icon.svelte";
@@ -66,7 +66,9 @@
     /** Leading content for an option, e.g. a color dot. */
     icon?: Snippet<[ComboboxOption<T>]>;
     onchange?: (value: T) => void;
-    class?: string;
+    /** The text input, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLInputElement | null;
+    class?: ClassValue;
     /**
      * Whether the list is open. Bindable: `bind:open` follows it, and
      * setting it opens or closes the list from the app.
@@ -92,7 +94,8 @@
     icon,
     onchange,
     id,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -229,13 +232,13 @@
   >
     <div
       bind:this={field}
-      class="mica-combobox {size} {className}"
+      class={["mica-combobox", size, className]}
       class:disabled
     >
       {#if selected && icon && !typing}
         <span class="mica-combobox-lead">{@render icon(selected)}</span>
       {/if}
-      <Combobox.Input {...rest} aria-label={label} id={inputId}>
+      <Combobox.Input {...rest} bind:ref aria-label={label} id={inputId}>
         {#snippet child({ props })}
           <input
             {...inputProps(props)}

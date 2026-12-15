@@ -16,7 +16,7 @@
 <script lang="ts">
   import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
 
   // `id` is the control's, not the root's.
   type Props = Omit<
@@ -53,7 +53,9 @@
     id?: string;
     /** The control. It gets the ids it needs. */
     children: Snippet<[FieldControl]>;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
+    class?: ClassValue;
   };
 
   let {
@@ -67,7 +69,8 @@
     labelWidth,
     id: givenId,
     children,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -92,8 +95,9 @@
 
 <div
   {...rest}
+  bind:this={ref}
   id={group ? givenId : undefined}
-  class="mica-field {className}"
+  class={["mica-field", className]}
   class:inline
   class:invalid={!!error}
   role={group ? "group" : rest.role}
