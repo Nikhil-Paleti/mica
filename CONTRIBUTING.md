@@ -56,7 +56,7 @@ The [guidelines](docs/guidelines.md) are the rules for how mica looks and behave
 - **Tests.** Add or update tests for what you change, next to the component (`Name.test.ts`). Every exported component needs a test that renders it and a demo that draws it; tests fail until both exist.
 - **Demo.** A new component gets a demo in `demo/gallery/` and a line in its group in `demo/gallery/registry.ts`. Check it with `./dev.sh` (or `./dev.sh shots <id>`) in light, dark and at phone width.
 - **Changelog.** Add a line for anything someone using mica would notice under `## Unreleased` at the top of `CHANGELOG.md` (add the heading if it isn't there). Mark anything that breaks with **Breaking**.
-- **Green checks.** Run `./dev.sh verify` and say in the PR that it passed. `./dev.sh format` fixes formatting.
+- **Green checks.** Run `./dev.sh verify` and say in the PR that it passed. GitHub runs the same command on every pull request that isn't a draft, as the CI check. `./dev.sh format` fixes formatting.
 - **Describe it plainly**: what was wrong, what changes for someone using mica, and how you did it. The pull request template has the sections.
 
 ## Reporting bugs and asking for features

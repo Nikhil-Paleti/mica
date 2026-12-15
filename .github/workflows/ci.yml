@@ -1,29 +1,27 @@
 name: CI
 
-# Manual only: Actions minutes are used up, so checks run locally with
-# `npm run verify` and the results go in each pull request. Run this by hand
-# from the Actions tab when minutes are back, or restore the push and
-# pull_request triggers.
+# Every pull request to main runs ./dev.sh verify: lint, svelte-check, tests
+# and the docs build, inside the same Docker image used locally. Drafts are
+# skipped until they are marked ready. A new push cancels the run before it.
 on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
   contents: read
 
 jobs:
-  check:
+  verify:
+    if: github.event_name != 'pull_request' || !github.event.pull_request.draft
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - name: Lint, typecheck, test and build
-        run: npm run verify
+      - name: Lint, typecheck, test and build (./dev.sh verify)
+        run: ./dev.sh verify
