@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { HTMLLiAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLLiAttributes } from "svelte/elements";
   import Kbd from "../display/Kbd.svelte";
 
   interface Props extends Omit<
@@ -22,7 +22,9 @@
     hint?: string | string[];
     /** Anything else on the right, after the count. */
     end?: Snippet;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLLIElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -34,7 +36,8 @@
     count,
     hint,
     end,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 </script>
@@ -49,7 +52,7 @@
   {#if end}{@render end()}{/if}
 {/snippet}
 
-<li {...rest} class="mica-nav-item {className}">
+<li {...rest} bind:this={ref} class={["mica-nav-item", className]}>
   {#if href !== undefined}
     <a
       class="mica-nav-item-item"

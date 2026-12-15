@@ -33,7 +33,7 @@
 
 <script lang="ts" generics="T extends string = string">
   import { mergeProps } from "bits-ui";
-  import type { HTMLButtonAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLButtonAttributes } from "svelte/elements";
   import Icon from "../icons/Icon.svelte";
   import IconChip from "../icons/IconChip.svelte";
   import Menu, { type MenuItem } from "../overlays/Menu.svelte";
@@ -76,7 +76,9 @@
     open?: boolean;
     /** Called with the new state each time the menu opens or closes. */
     onopenchange?: (open: boolean) => void;
-    class?: string;
+    /** The button that opens the menu, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLButtonElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -90,7 +92,8 @@
     onchange,
     open = $bindable(false),
     onopenchange,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -141,8 +144,9 @@
   {#snippet trigger(props)}
     <button
       {...mergeProps(rest, props, { id: rest.id })}
+      bind:this={ref}
       type="button"
-      class="mica-switcher {variant} {className}"
+      class={["mica-switcher", variant, className]}
       aria-label="{label}: {current?.label ?? words.empty}"
     >
       {#if current}
