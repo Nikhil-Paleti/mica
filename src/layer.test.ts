@@ -1,0 +1,50 @@
+// Every mica rule sits in @layer mica. CSS outside any layer beats CSS inside
+// one whatever the selector, so an app's own styles always win over mica's.
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+const read = (file: string) =>
+  readFileSync(new URL(file, import.meta.url), "utf8");
+
+/** The top-level statements of a stylesheet, comments removed. */
+export function topLevel(css: string): string[] {
+  const text = css.replace(/\/\*[\s\S]*?\*\//g, "");
+  const out: string[] = [];
+  let depth = 0;
+  let start = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === "{") depth++;
+    else if (c === "}" && --depth === 0) {
+      out.push(text.slice(start, i + 1).trim());
+      start = i + 1;
+    } else if (c === ";" && depth === 0) {
+      out.push(text.slice(start, i + 1).trim());
+      start = i + 1;
+    }
+  }
+  if (text.slice(start).trim()) out.push(text.slice(start).trim());
+  return out.filter(Boolean);
+}
+
+/** True when the statement is allowed outside the layer. */
+const outside = (statement: string) =>
+  /^@import\s/.test(statement) || /^@font-face\s*\{/.test(statement);
+
+describe("@layer mica", () => {
+  it.each([
+    "./tokens.css",
+    "./base.css",
+    "./prose.css",
+    "./fonts.css",
+    "./utils/visually-hidden.css",
+  ])("%s puts every rule in the layer", (file) => {
+    for (const statement of topLevel(read(file))) {
+      if (outside(statement)) continue;
+      expect(
+        statement.startsWith("@layer mica {"),
+        statement.slice(0, 60),
+      ).toBe(true);
+    }
+  });
+});

@@ -16,11 +16,12 @@ describe("prose.css", () => {
   it("keeps every element rule at zero specificity past the class", () => {
     // Each selector is .mica-prose (optionally .small) and then :where(...),
     // so an app's own rule on the same element still wins.
-    const selectors = [...prose.matchAll(/(?:^|\})\s*([^{}]+)\{/g)]
+    const rules = prose.replace(/\/\*[\s\S]*?\*\//g, "");
+    const selectors = [...rules.matchAll(/(?:^|[{}])\s*([^{}]+)\{/g)]
       // Split on commas outside parentheses only.
       .flatMap((m) => m[1]!.split(/,(?![^(]*\))/))
       .map((s) => s.replace(/\s+/g, " ").trim())
-      .filter(Boolean);
+      .filter((s) => s && !s.startsWith("@layer"));
     expect(selectors.length).toBeGreaterThan(10);
     for (const selector of selectors) {
       expect(selector, selector).toMatch(

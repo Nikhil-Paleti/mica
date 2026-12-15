@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **Your CSS wins.** tokens.css, base.css, prose.css and `.mica-visually-hidden` now sit in `@layer mica`. CSS outside a layer beats CSS inside one whatever its selector, so a token you set on `:root` or any element takes over wherever your stylesheet loads, and your own element rules beat mica's page defaults. If your app puts its CSS in layers too, declare mica's first: `@layer mica, app;`.
+
 ## 0.15.2
 
 Housekeeping. Nothing changes in tokens, components or their look, so apps on 0.15.1 can move to `#v0.15.2` with no edits.
