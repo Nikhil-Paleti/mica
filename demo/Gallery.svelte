@@ -1,7 +1,7 @@
 <script lang="ts">
   // The docs site: every component, grouped as in src/, light and dark side
-  // by side. URL: ?g=<group> shows one group, ?c=<id> one entry,
-  // ?theme=light|dark one theme, ?w=phone panes 375px wide. Overlays (menus,
+  // by side. Each page has its own address (see routes.ts); ?theme=light|dark
+  // shows one theme and ?w=phone makes panes 375px wide. Overlays (menus,
   // dialogs) open in the page's theme, which follows the one chosen here, or
   // the system for "Both". The search box in the sidebar filters by name, and
   // the home page has the install line and a card per group.
@@ -10,29 +10,29 @@
   import CopyButton from "./docs/CopyButton.svelte";
   import Pane from "./gallery/Pane.svelte";
   import { groups, type Entry, type Group } from "./gallery/registry";
+  import { pageOf, pathOf, type Page } from "./routes";
   import logo from "../src/logo/favicon.svg";
 
   type Themes = "both" | "light" | "dark";
   type Width = "full" | "phone";
 
   const params = new URLSearchParams(location.search);
+  const start = pageOf(location.pathname, location.search);
   let themes: Themes = $state((params.get("theme") as Themes) ?? "both");
   let width: Width = $state(params.get("w") === "phone" ? "phone" : "full");
-  let only = $state(params.get("c") ?? "");
-  let group = $state(params.get("g") ?? "");
+  let only = $state(start.c ?? "");
+  let group = $state(start.g ?? "");
   let query = $state("");
 
-  const url = (next: { c?: string; g?: string }) => {
+  const url = (next: Page) => {
     const search = new URLSearchParams();
-    if (next.c) search.set("c", next.c);
-    else if (next.g) search.set("g", next.g);
     if (themes !== "both") search.set("theme", themes);
     if (width === "phone") search.set("w", "phone");
-    return `${location.pathname}${search.size ? `?${search}` : ""}`;
+    return `${pathOf(next)}${search.size ? `?${search}` : ""}`;
   };
 
   /** Moves to a page and keeps it in history, so Back works. */
-  function go(event: MouseEvent, next: { c?: string; g?: string }) {
+  function go(event: MouseEvent, next: Page) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button)
       return;
     event.preventDefault();
@@ -53,9 +53,9 @@
   });
 
   function onpopstate() {
-    const next = new URLSearchParams(location.search);
-    only = next.get("c") ?? "";
-    group = next.get("g") ?? "";
+    const next = pageOf(location.pathname, location.search);
+    only = next.c ?? "";
+    group = next.g ?? "";
   }
 
   const shown = $derived(

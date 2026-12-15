@@ -91,7 +91,7 @@ const e = (
   components: string[] = [],
 ): Entry => ({ id, name, demo, components });
 
-/** Every demo, in the twelve groups of src/. `id` is the ?c= value. */
+/** Every demo, in the twelve groups of src/. `id` names its page: /<group>/<id>/. */
 export const groups: Group[] = [
   {
     id: "foundations",
