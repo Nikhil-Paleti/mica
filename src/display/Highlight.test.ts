@@ -19,7 +19,7 @@ describe("Highlight", () => {
     });
     expect(container.textContent).toBe("Fix sheet scroll");
     expect(marked(container)).toEqual(["Fix", "scroll"]);
-    expect(container.querySelector("mark")).toHaveClass("mica-highlight");
+    expect(container.querySelector("mark")).toHaveClass("mica-highlight-mark");
   });
 
   it("is plain text without ranges", () => {

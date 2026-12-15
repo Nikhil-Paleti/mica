@@ -21,7 +21,6 @@ const attrs = {
  */
 const todo = new Set<string>([
   "AppMark",
-  "Badge",
   "BarList",
   "CapacityMeter",
   "DurationPicker",
@@ -29,11 +28,8 @@ const todo = new Set<string>([
   "EstimateBar",
   // Takes every attribute on its root but `id`, which names its control.
   "Field",
-  "Highlight",
   "Icon",
   "IconChip",
-  "Kbd",
-  "MediaThumbnail",
   "NewItemsPill",
   "ParentLine",
   "PriorityIcon",
@@ -45,8 +41,6 @@ const todo = new Set<string>([
   "SkeletonRows",
   "SlotMeter",
   "Sparkbars",
-  "Stat",
-  "StatusDot",
   "StatusIcon",
   "TimerBar",
   "Toaster",

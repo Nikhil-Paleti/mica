@@ -9,9 +9,10 @@
 </script>
 
 <script lang="ts">
+  import type { HTMLAttributes } from "svelte/elements";
   import { withLabels } from "../utils/locale";
 
-  interface Props {
+  type Props = Omit<HTMLAttributes<HTMLElement>, "class" | "children"> & {
     /**
      * Keys in order. Each one is drawn as its own cap: ["⌘", "K"].
      * A list of lists is a sequence pressed one after another, drawn with
@@ -29,7 +30,7 @@
      */
     labels?: Partial<KbdLabels>;
     class?: string;
-  }
+  };
 
   let {
     keys,
@@ -37,6 +38,7 @@
     size = "sm",
     labels,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const steps = $derived.by((): string[][] => {
@@ -70,6 +72,7 @@
 <!-- role="img" so the spoken name is read: a bare <kbd> has no role, and
      screen readers skip an aria-label there (the caps are hidden from them). -->
 <kbd
+  {...rest}
   class="mica-kbd {variant} {size} {className}"
   role="img"
   aria-label={steps
@@ -77,57 +80,61 @@
     .join(` ${words.then} `)}
 >
   {#each steps as step, s (s)}
-    {#if s > 0}<span class="then" aria-hidden="true">{words.then}</span>{/if}
+    {#if s > 0}<span class="mica-kbd-then" aria-hidden="true">
+        {words.then}
+      </span>{/if}
     {#each step as key, index (index)}
-      <span class="cap" aria-hidden="true">{key}</span>
+      <span class="mica-kbd-cap" aria-hidden="true">{key}</span>
     {/each}
   {/each}
 </kbd>
 
 <style>
-  .mica-kbd {
-    display: inline-flex;
-    flex: none;
-    gap: 2px;
-    padding: 0;
-    border: 0;
-    background: none;
-    font: inherit;
-    vertical-align: middle;
-  }
-  .cap {
-    display: inline-grid;
-    place-items: center;
-    min-width: var(--mica-chip-sm);
-    height: var(--mica-chip-sm);
-    padding: 0 var(--mica-space-1);
-    border-radius: var(--mica-radius-xs);
-    color: var(--mica-text-2);
-    font: var(--mica-weight-medium) var(--mica-font-size-xs) / 1
-      var(--mica-font-sans);
-    font-variant-numeric: tabular-nums;
-  }
-  .then {
-    align-self: center;
-    padding: 0 2px;
-    color: var(--mica-text-3);
-    font: var(--mica-weight-regular) var(--mica-font-size-xs) / 1
-      var(--mica-font-sans);
-  }
-  .md .then {
-    font-size: var(--mica-font-size-sm);
-  }
-  .md .cap {
-    min-width: var(--mica-chip-md);
-    height: var(--mica-chip-md);
-    padding: 0 6px;
-    font-size: var(--mica-font-size-sm);
-  }
-  .solid .cap {
-    background: var(--mica-gray-4);
-  }
-  .outline .cap {
-    border: var(--mica-line-width) solid var(--mica-line-strong);
-    border-bottom-width: var(--mica-line-width-strong);
+  @layer mica {
+    .mica-kbd {
+      display: inline-flex;
+      flex: none;
+      gap: 2px;
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      vertical-align: middle;
+    }
+    .mica-kbd-cap {
+      display: inline-grid;
+      place-items: center;
+      min-width: var(--mica-chip-sm);
+      height: var(--mica-chip-sm);
+      padding: 0 var(--mica-space-1);
+      border-radius: var(--mica-radius-xs);
+      color: var(--mica-text-2);
+      font: var(--mica-weight-medium) var(--mica-font-size-xs) / 1
+        var(--mica-font-sans);
+      font-variant-numeric: tabular-nums;
+    }
+    .mica-kbd-then {
+      align-self: center;
+      padding: 0 2px;
+      color: var(--mica-text-3);
+      font: var(--mica-weight-regular) var(--mica-font-size-xs) / 1
+        var(--mica-font-sans);
+    }
+    .md .mica-kbd-then {
+      font-size: var(--mica-font-size-sm);
+    }
+    .md .mica-kbd-cap {
+      min-width: var(--mica-chip-md);
+      height: var(--mica-chip-md);
+      padding: 0 6px;
+      font-size: var(--mica-font-size-sm);
+    }
+    .solid .mica-kbd-cap {
+      background: var(--mica-gray-4);
+    }
+    .outline .mica-kbd-cap {
+      border: var(--mica-line-width) solid var(--mica-line-strong);
+      border-bottom-width: var(--mica-line-width-strong);
+    }
   }
 </style>

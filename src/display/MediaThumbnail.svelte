@@ -8,12 +8,13 @@
 
 <script lang="ts">
   import "../utils/visually-hidden.css";
+  import type { HTMLAttributes } from "svelte/elements";
   import Icon from "../icons/Icon.svelte";
   import { formatLength } from "../utils/dates";
   import type { IconName } from "../icons/icons";
   import { withLabels } from "../utils/locale";
 
-  interface Props {
+  type Props = Omit<HTMLAttributes<HTMLSpanElement>, "class" | "children"> & {
     /** The picture. Leave it out, or let it fail, and the fallback shows. */
     src?: string | null;
     /** What the picture shows; "" when the text beside it already says it. */
@@ -34,7 +35,7 @@
      */
     labels?: Partial<MediaThumbnailLabels>;
     class?: string;
-  }
+  };
 
   let {
     src,
@@ -46,6 +47,7 @@
     fallbackIcon = "camera",
     labels,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const words = $derived(withLabels({ length: "Length" }, labels));
@@ -64,6 +66,7 @@
 </script>
 
 <span
+  {...rest}
   class="mica-media-thumbnail {className}"
   style:aspect-ratio={ratio}
   style:width
@@ -78,7 +81,7 @@
     />
   {:else}
     <span
-      class="empty"
+      class="mica-media-thumbnail-empty"
       role={alt ? "img" : undefined}
       aria-label={alt || undefined}
       aria-hidden={alt ? undefined : "true"}
@@ -87,44 +90,46 @@
     </span>
   {/if}
   {#if length}
-    <span class="duration">
+    <span class="mica-media-thumbnail-duration">
       <span class="mica-visually-hidden">{`${words.length} `}</span>{length}
     </span>
   {/if}
 </span>
 
 <style>
-  .mica-media-thumbnail {
-    position: relative;
-    display: block;
-    flex: none;
-    overflow: hidden;
-    border-radius: var(--mica-radius-md);
-    background: var(--mica-muted);
-  }
-  img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .empty {
-    display: grid;
-    width: 100%;
-    height: 100%;
-    color: var(--mica-text-3);
-    place-items: center;
-  }
-  .duration {
-    position: absolute;
-    right: var(--mica-space-1);
-    bottom: var(--mica-space-1);
-    padding: 0 var(--mica-space-1);
-    border-radius: var(--mica-radius-sm);
-    background: var(--mica-scrim);
-    color: var(--mica-on-scrim);
-    font: var(--mica-type-caption);
-    font-family: var(--mica-font-mono);
-    font-variant-numeric: tabular-nums;
+  @layer mica {
+    .mica-media-thumbnail {
+      position: relative;
+      display: block;
+      flex: none;
+      overflow: hidden;
+      border-radius: var(--mica-radius-md);
+      background: var(--mica-muted);
+    }
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .mica-media-thumbnail-empty {
+      display: grid;
+      width: 100%;
+      height: 100%;
+      color: var(--mica-text-3);
+      place-items: center;
+    }
+    .mica-media-thumbnail-duration {
+      position: absolute;
+      right: var(--mica-space-1);
+      bottom: var(--mica-space-1);
+      padding: 0 var(--mica-space-1);
+      border-radius: var(--mica-radius-sm);
+      background: var(--mica-scrim);
+      color: var(--mica-on-scrim);
+      font: var(--mica-type-caption);
+      font-family: var(--mica-font-mono);
+      font-variant-numeric: tabular-nums;
+    }
   }
 </style>

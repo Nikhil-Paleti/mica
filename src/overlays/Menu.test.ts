@@ -124,10 +124,10 @@ describe("Menu", () => {
       .click(screen.getByRole("button", { name: "Actions" }));
     const archive = await screen.findByRole("menuitem", { name: /Archive/ });
     expect(archive).toHaveAttribute("aria-keyshortcuts", "Meta+Shift+A");
-    expect(archive.querySelectorAll(".cap")).toHaveLength(3);
+    expect(archive.querySelectorAll(".mica-kbd-cap")).toHaveLength(3);
     const copy = screen.getByRole("menuitem", { name: /Copy link/ });
     expect(
-      [...copy.querySelectorAll(".cap")].map((c) => c.textContent),
+      [...copy.querySelectorAll(".mica-kbd-cap")].map((c) => c.textContent),
     ).toEqual(["L"]);
   });
 
@@ -307,9 +307,9 @@ describe("Menu key sequences", () => {
       .click(screen.getByRole("button", { name: "Actions" }));
     const item = await screen.findByRole("menuitem", { name: "New project" });
     expect(
-      [...item.querySelectorAll(".cap")].map((c) => c.textContent),
+      [...item.querySelectorAll(".mica-kbd-cap")].map((c) => c.textContent),
     ).toEqual(["N", "P"]);
-    expect(item.querySelector(".then")?.textContent).toBe("then");
+    expect(item.querySelector(".mica-kbd-then")?.textContent).toBe("then");
     expect(item).not.toHaveAttribute("aria-keyshortcuts");
     expect(item).toHaveAttribute("aria-description", "Shortcut: N then P");
   });

@@ -43,7 +43,7 @@ describe("StatusDot", () => {
       const dot = container.querySelector("[data-state]") as HTMLElement;
       expect(dot).not.toHaveAttribute("tabindex");
       expect(dot).not.toHaveAttribute("data-cut");
-      const text = dot.querySelector(".text") as HTMLElement;
+      const text = dot.querySelector(".mica-status-dot-text") as HTMLElement;
       Object.defineProperty(text, "scrollWidth", { value: 200 });
       Object.defineProperty(text, "clientWidth", { value: 80 });
       resized();

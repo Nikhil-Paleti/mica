@@ -35,7 +35,7 @@ export const props: Record<string, Record<string, unknown>> = {
   Badge: { children: snippet },
   StatusDot: { state: "ok", label: "Online" },
   Stat: { label: "Done", value: 3 },
-  Highlight: { text: "mica", query: "mi" },
+  Highlight: { text: "mica", ranges: [[0, 2]] },
   MediaThumbnail: { alt: "", duration: 75 },
   EmptyState: { title: "Nothing yet" },
   Toaster: {},
