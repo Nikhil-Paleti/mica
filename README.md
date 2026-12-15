@@ -36,7 +36,7 @@
 mica installs from a GitHub tag. It is not on the npm registry.
 
 ```sh
-npm install github:Nikhil-Paleti/mica#v0.15.2
+npm install github:Nikhil-Paleti/mica#v0.16.0
 ```
 
 You need Svelte 5 and a bundler that compiles `.svelte` files, such as SvelteKit or Vite with `@sveltejs/vite-plugin-svelte`. mica ships its source, so there is nothing else to set up.
@@ -100,6 +100,35 @@ Import from `mica`, or from one group, such as `import { Button, Select } from "
 
 Every component has a page on the docs site with a live demo in light and dark, a usage snippet and its props.
 
+## Changing a component
+
+Import components as they are, and change one from your app without copying it:
+
+```svelte
+<Button
+  class={["save", { busy }]}
+  data-testid="save"
+  aria-describedby="save-hint"
+  bind:ref={saveButton}
+>
+  Save
+</Button>
+
+<style>
+  :global(.save) {
+    background: teal;
+  }
+  :global(.save .mica-button-icon) {
+    color: white;
+  }
+</style>
+```
+
+- Every component passes your attributes to its root (a field, to its input), takes `class` as a string, array or object, and binds `ref` to that element.
+- mica's CSS sits in `@layer mica`, so any CSS of yours outside a layer wins over it, whatever the selector. If your app uses layers, declare `@layer mica, app;`.
+- Inner parts have stable class names, `mica-<component>-<part>`, to style from outside.
+- For bigger changes, copy the component's file into your app and edit it: each one is a single `.svelte` file on Bits UI.
+
 ## Docs site
 
 The docs site runs in Docker, so Docker is the only thing to install:
@@ -116,7 +145,7 @@ Written docs:
 - [Guidelines](docs/guidelines.md): principles, tokens, themes, layers, motion, accessibility and writing.
 - [Interaction patterns](docs/patterns.md): creating things, navigation, empty states, confirmations and undo, forms, shortcuts.
 - [Versioning](docs/versioning.md): what each kind of release may change, and how to pin and upgrade.
-- [Changelog](CHANGELOG.md), with migration guides for [0.13](docs/migrating-to-0.13.md) and [0.14](docs/migrating-to-0.14.md).
+- [Changelog](CHANGELOG.md), with migration guides for [0.13](docs/migrating-to-0.13.md), [0.14](docs/migrating-to-0.14.md) and [0.16](docs/migrating-to-0.16.md).
 
 ## Logo
 

@@ -2,9 +2,16 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
-## Unreleased
+## 0.16.0
 
-- **Your CSS wins.** tokens.css, base.css, prose.css and `.mica-visually-hidden` now sit in `@layer mica`. CSS outside a layer beats CSS inside one whatever its selector, so a token you set on `:root` or any element takes over wherever your stylesheet loads, and your own element rules beat mica's page defaults. If your app puts its CSS in layers too, declare mica's first: `@layer mica, app;`.
+Every component can now be changed from your app without copying it. Nothing changes in how components look or behave, but three things can need edits in apps; [docs/migrating-to-0.16.md](docs/migrating-to-0.16.md) lists them.
+
+- **Your CSS wins.** All of mica's CSS (tokens, base.css, prose.css, `.mica-visually-hidden` and every component) now sits in `@layer mica`. CSS outside a layer beats CSS inside one whatever its selector, so your classes and tokens take over wherever your stylesheet loads. If your app puts its CSS in layers too, declare mica's first: `@layer mica, app;`.
+- **Breaking for global element rules.** For the same reason, a global rule in your app on a bare element, such as a `button { background: none }` reset, now beats mica's components too. Put such rules in a layer declared before mica's (`@layer reset, mica;`) or scope them.
+- **Attributes pass through.** Every component puts your attributes (`id`, `data-*`, `aria-*`, handlers…) on its root, or a field's on its native input. Handlers and `aria-describedby`/`aria-labelledby` add to the component's own. Card and the list rows drop their own `id`, `style` and `data-*` props, which now arrive as plain attributes; Field in `group` mode puts its `id` on the group.
+- **`class` and `ref` everywhere.** Every component takes `class` as a string, array or object, and binds `ref` to the element its attributes land on. Menu, CommandPalette, Toaster and Highlight take `class` for the first time.
+- **Breaking for inner class names.** Every inner part is now `mica-<component>-<part>` (Button's `.icon` is `.mica-button-icon`), a public name you can style. The old short names are gone. Highlight's marks are `.mica-highlight-mark`, under a new `display: contents` root `.mica-highlight`.
+- Tests check that every component passes attributes, takes `class` arrays and objects, binds `ref`, and has all its compiled CSS in `@layer mica`.
 
 ## 0.15.2
 
