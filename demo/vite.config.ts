@@ -8,10 +8,12 @@ const { version } = JSON.parse(
   readFileSync(new URL("../package.json", import.meta.url), "utf8"),
 ) as { version: string };
 
-// The docs site, with every mica component: ./dev.sh serves it.
+// The docs site, with every mica component: ./dev.sh serves it. Pages have
+// their own paths (/inputs/button/), so assets load from the site's root:
+// MICA_BASE sets it, e.g. /mica/ on GitHub Pages.
 export default defineConfig({
   plugins: [svelte({ configFile: "../svelte.config.js" }), micaProps()],
-  base: "./",
+  base: process.env.MICA_BASE ?? "/",
   define: { __MICA_VERSION__: JSON.stringify(version) },
   // ./dev.sh sets MICA_POLL when the repo sits on a Windows drive under WSL,
   // where file change events don't reach the container.
