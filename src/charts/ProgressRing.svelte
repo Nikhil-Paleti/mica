@@ -12,10 +12,25 @@
 <script lang="ts">
   import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes, SVGAttributes } from "svelte/elements";
   import { colorShades } from "../foundations/color";
   import { formatNumber, withLabels } from "../utils/locale";
 
-  interface Props {
+  /** The ring's own presses take these: use `onpress` and `onlongpress`. */
+  type Pressing =
+    | "onclick"
+    | "onkeydown"
+    | "oncontextmenu"
+    | "onpointerdown"
+    | "onpointermove"
+    | "onpointerup"
+    | "onpointercancel"
+    | "onpointerleave";
+
+  type Props = Omit<
+    HTMLAttributes<HTMLElement>,
+    "class" | "children" | "color" | Pressing
+  > & {
     value: number;
     max?: number;
     /** For screen readers. Without it the ring is decoration (aria-hidden). When the ring is pressable this names the button, followed by the value ("Read, 2 of 4"). */
@@ -58,7 +73,7 @@
     /** Language the value is written in when the ring is a button ("de"). */
     locale?: string;
     class?: string;
-  }
+  };
 
   let {
     value,
@@ -78,6 +93,7 @@
     labels,
     locale,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const id = $props.id();
@@ -186,7 +202,10 @@
 
 {#snippet ring(outer = false)}
   <svg
-    class={outer ? `mica-progress-ring ring ${className}` : "ring"}
+    {...outer ? (rest as SVGAttributes<SVGSVGElement>) : {}}
+    class={outer
+      ? `mica-progress-ring mica-progress-ring-ring ${className}`
+      : "mica-progress-ring-ring"}
     width={size}
     height={size}
     viewBox="0 0 {size} {size}"
@@ -199,14 +218,14 @@
     style:--fill={outer ? fill : undefined}
   >
     <circle
-      class="track"
+      class="mica-progress-ring-track"
       cx={size / 2}
       cy={size / 2}
       r={radius}
       stroke-width={stroke}
     />
     <circle
-      class="done"
+      class="mica-progress-ring-done"
       cx={size / 2}
       cy={size / 2}
       r={radius}
@@ -215,22 +234,29 @@
       transform="rotate(-90 {size / 2} {size / 2})"
     />
     {#if ticked}
-      <circle class="solid" cx={size / 2} cy={size / 2} r={size / 2} />
+      <circle
+        class="mica-progress-ring-solid"
+        cx={size / 2}
+        cy={size / 2}
+        r={size / 2}
+      />
       <path
-        class="check"
+        class="mica-progress-ring-check"
         d="M7.5 12.5l3 3L16.5 9"
         pathLength="1"
         transform="scale({size / 24})"
       />
     {/if}
   </svg>
-  {#if children && !ticked}<span class="center">{@render children()}</span>{/if}
+  {#if children && !ticked}<span class="mica-progress-ring-center">
+      {@render children()}
+    </span>{/if}
   {#if pops > 0}
     {#key pops}
-      <span class="burst" aria-hidden="true">
-        <i class="ripple"></i>
+      <span class="mica-progress-ring-burst" aria-hidden="true">
+        <i class="mica-progress-ring-ripple"></i>
         {#each Array.from({ length: 8 }, (_, i) => i) as i (i)}
-          <i class="spark" style:--turn="{i * 45}deg"></i>
+          <i class="mica-progress-ring-spark" style:--turn="{i * 45}deg"></i>
         {/each}
       </span>
     {/key}
@@ -240,6 +266,7 @@
 {#if pressable}
   <button
     type="button"
+    {...rest}
     class="mica-progress-ring press {className}"
     class:holding
     class:ticked
@@ -250,7 +277,9 @@
     style:--hold="{holdMs}ms"
     aria-label={buttonName}
     aria-pressed={toggle ? full : undefined}
-    aria-describedby={longPressLabel ? `${id}-long` : undefined}
+    aria-describedby={[rest["aria-describedby"], longPressLabel && `${id}-long`]
+      .filter(Boolean)
+      .join(" ") || undefined}
     aria-keyshortcuts={onlongpress ? "Shift+Enter" : undefined}
     {disabled}
     data-value={clamped}
@@ -272,6 +301,7 @@
   </button>
 {:else if children || doneStyle === "tick"}
   <span
+    {...rest}
     class="mica-progress-ring {className}"
     class:ticked
     class:popped={pops > 0}
@@ -286,181 +316,183 @@
 {/if}
 
 <style>
-  .ring {
-    flex: none;
-  }
-  circle {
-    fill: none;
-  }
-  .track {
-    stroke: var(--mica-gray-5);
-  }
-  .done {
-    stroke: var(--fill, var(--mica-accent));
-    stroke-linecap: round;
-    transition: stroke-dasharray var(--mica-duration-base) var(--mica-ease);
-  }
+  @layer mica {
+    .mica-progress-ring-ring {
+      flex: none;
+    }
+    circle {
+      fill: none;
+    }
+    .mica-progress-ring-track {
+      stroke: var(--mica-gray-5);
+    }
+    .mica-progress-ring-done {
+      stroke: var(--fill, var(--mica-accent));
+      stroke-linecap: round;
+      transition: stroke-dasharray var(--mica-duration-base) var(--mica-ease);
+    }
 
-  .solid {
-    fill: var(--fill, var(--mica-accent));
-  }
-  .check {
-    fill: none;
-    stroke: var(--on);
-    stroke-width: 2.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
-  }
+    .mica-progress-ring-solid {
+      fill: var(--fill, var(--mica-accent));
+    }
+    .mica-progress-ring-check {
+      fill: none;
+      stroke: var(--on);
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 0;
+    }
 
-  /* Reaching full: the ring pops, the check draws, a ripple and eight sparks
+    /* Reaching full: the ring pops, the check draws, a ripple and eight sparks
      fly out. Only after the ring has shown, never on first paint. */
-  .burst {
-    grid-area: 1 / 1;
-    position: relative;
-    width: 0;
-    height: 0;
-    pointer-events: none;
-  }
-  .ripple,
-  .spark {
-    position: absolute;
-    border-radius: 50%;
-  }
-  .ripple {
-    inset: calc(var(--size) / -2);
-    border: 2px solid var(--fill, var(--mica-accent));
-    opacity: 0;
-    animation: mica-ring-ripple 0.5s var(--mica-ease-out);
-  }
-  .spark {
-    left: -3px;
-    top: -3px;
-    width: 6px;
-    height: 6px;
-    background: var(--fill, var(--mica-accent));
-    opacity: 0;
-    animation: mica-ring-spark 0.55s var(--mica-ease-out);
-  }
-  .spark:nth-child(odd) {
-    left: -2px;
-    top: -2px;
-    width: 4px;
-    height: 4px;
-    background: var(--mica-text-2);
-  }
-  .popped .ring {
-    animation: mica-ring-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-  .popped .check {
-    animation: mica-ring-draw 0.3s var(--mica-ease-out) 0.08s backwards;
-  }
-  @keyframes mica-ring-pop {
-    from {
-      transform: scale(0.82);
+    .mica-progress-ring-burst {
+      grid-area: 1 / 1;
+      position: relative;
+      width: 0;
+      height: 0;
+      pointer-events: none;
     }
-    60% {
-      transform: scale(1.08);
+    .mica-progress-ring-ripple,
+    .mica-progress-ring-spark {
+      position: absolute;
+      border-radius: 50%;
     }
-    to {
-      transform: scale(1);
-    }
-  }
-  @keyframes mica-ring-draw {
-    from {
-      stroke-dashoffset: 1;
-    }
-  }
-  @keyframes mica-ring-ripple {
-    from {
-      opacity: 0.5;
-      transform: scale(1);
-    }
-    to {
+    .mica-progress-ring-ripple {
+      inset: calc(var(--size) / -2);
+      border: 2px solid var(--fill, var(--mica-accent));
       opacity: 0;
-      transform: scale(1.6);
+      animation: mica-ring-ripple 0.5s var(--mica-ease-out);
     }
-  }
-  @keyframes mica-ring-spark {
-    from {
-      opacity: 1;
-      transform: rotate(var(--turn)) translateY(calc(var(--size) * -0.32));
-    }
-    to {
+    .mica-progress-ring-spark {
+      left: -3px;
+      top: -3px;
+      width: 6px;
+      height: 6px;
+      background: var(--fill, var(--mica-accent));
       opacity: 0;
-      transform: rotate(var(--turn)) translateY(calc(var(--size) * -0.78));
+      animation: mica-ring-spark 0.55s var(--mica-ease-out);
     }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .burst {
-      display: none;
+    .mica-progress-ring-spark:nth-child(odd) {
+      left: -2px;
+      top: -2px;
+      width: 4px;
+      height: 4px;
+      background: var(--mica-text-2);
     }
-    .popped .ring,
-    .popped .check {
-      animation: none;
+    .popped .mica-progress-ring-ring {
+      animation: mica-ring-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-  }
+    .popped .mica-progress-ring-check {
+      animation: mica-ring-draw 0.3s var(--mica-ease-out) 0.08s backwards;
+    }
+    @keyframes mica-ring-pop {
+      from {
+        transform: scale(0.82);
+      }
+      60% {
+        transform: scale(1.08);
+      }
+      to {
+        transform: scale(1);
+      }
+    }
+    @keyframes mica-ring-draw {
+      from {
+        stroke-dashoffset: 1;
+      }
+    }
+    @keyframes mica-ring-ripple {
+      from {
+        opacity: 0.5;
+        transform: scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: scale(1.6);
+      }
+    }
+    @keyframes mica-ring-spark {
+      from {
+        opacity: 1;
+        transform: rotate(var(--turn)) translateY(calc(var(--size) * -0.32));
+      }
+      to {
+        opacity: 0;
+        transform: rotate(var(--turn)) translateY(calc(var(--size) * -0.78));
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .mica-progress-ring-burst {
+        display: none;
+      }
+      .popped .mica-progress-ring-ring,
+      .popped .mica-progress-ring-check {
+        animation: none;
+      }
+    }
 
-  span.mica-progress-ring,
-  .press {
-    position: relative;
-    display: inline-grid;
-    place-items: center;
-    flex: none;
-    width: var(--size);
-    height: var(--size);
-  }
-  span.mica-progress-ring > .ring,
-  .press > .ring {
-    grid-area: 1 / 1;
-  }
-  .center {
-    grid-area: 1 / 1;
-    display: grid;
-    place-items: center;
-    max-width: 70%;
-    font-size: calc(var(--size) * 0.36);
-    line-height: 1;
-    color: var(--mica-text-2);
-  }
+    span.mica-progress-ring,
+    .press {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+      width: var(--size);
+      height: var(--size);
+    }
+    span.mica-progress-ring > .mica-progress-ring-ring,
+    .press > .mica-progress-ring-ring {
+      grid-area: 1 / 1;
+    }
+    .mica-progress-ring-center {
+      grid-area: 1 / 1;
+      display: grid;
+      place-items: center;
+      max-width: 70%;
+      font-size: calc(var(--size) * 0.36);
+      line-height: 1;
+      color: var(--mica-text-2);
+    }
 
-  .press {
-    padding: 0;
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    color: inherit;
-    cursor: pointer;
-    touch-action: manipulation;
-    user-select: none;
-    -webkit-user-select: none;
-    -webkit-touch-callout: none;
-    transition: transform var(--hold) var(--mica-ease);
-  }
-  /* Room to tap: at least 24px whatever the ring's size. */
-  .press::after {
-    content: "";
-    position: absolute;
-    inset: min(0px, calc((var(--size) - 24px) / 2));
-    border-radius: 50%;
-  }
-  .press:hover:not(:disabled) .track {
-    stroke: var(--mica-gray-6);
-  }
-  .press.holding {
-    transform: scale(0.88);
-  }
-  .press:active:not(.holding) {
-    transform: scale(0.94);
-    transition-duration: var(--mica-duration-fast);
-  }
-  .press:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: var(--mica-focus-offset);
-  }
-  .press:disabled {
-    opacity: var(--mica-disabled-opacity);
-    cursor: not-allowed;
+    .press {
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: none;
+      color: inherit;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      transition: transform var(--hold) var(--mica-ease);
+    }
+    /* Room to tap: at least 24px whatever the ring's size. */
+    .press::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc((var(--size) - 24px) / 2));
+      border-radius: 50%;
+    }
+    .press:hover:not(:disabled) .mica-progress-ring-track {
+      stroke: var(--mica-gray-6);
+    }
+    .press.holding {
+      transform: scale(0.88);
+    }
+    .press:active:not(.holding) {
+      transform: scale(0.94);
+      transition-duration: var(--mica-duration-fast);
+    }
+    .press:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: var(--mica-focus-offset);
+    }
+    .press:disabled {
+      opacity: var(--mica-disabled-opacity);
+      cursor: not-allowed;
+    }
   }
 </style>

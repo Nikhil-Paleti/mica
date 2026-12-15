@@ -78,74 +78,76 @@
 >
   {#each parts as part (part.kind)}
     <i
-      class={part.kind}
+      class="mica-meter-track-{part.kind}"
       style:left="{at(part.from)}%"
       style:width="{at(part.to) - at(part.from)}%"
     ></i>
   {/each}
   {#if showTick && cap !== undefined}
-    <b class="limit" style:left="{at(cap)}%"></b>
+    <b class="mica-meter-track-limit" style:left="{at(cap)}%"></b>
   {/if}
 </span>
 
 <style>
-  .mica-meter-track {
-    position: relative;
-    display: block;
-    width: 100%;
-    height: var(--height);
-    border-radius: var(--mica-radius-full);
-    background: color-mix(in srgb, var(--mica-text) 10%, transparent);
-    box-shadow: var(--mica-shadow-mini-inset);
-  }
-  .unset {
-    background: transparent;
-    box-shadow: none;
-    outline: var(--mica-line-width) dashed var(--mica-line-strong);
-    outline-offset: -1px;
-  }
-  i {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    transition:
-      left var(--mica-duration-base) var(--mica-ease),
-      width var(--mica-duration-base) var(--mica-ease);
-  }
-  i:first-child {
-    border-radius: var(--mica-radius-full) 0 0 var(--mica-radius-full);
-  }
-  i:last-of-type {
-    border-top-right-radius: var(--mica-radius-full);
-    border-bottom-right-radius: var(--mica-radius-full);
-  }
-  .used {
-    background: var(--meter, var(--mica-accent));
-  }
-  .plan {
-    background: color-mix(
-      in srgb,
-      var(--meter, var(--mica-accent)) 35%,
-      var(--mica-surface)
-    );
-  }
-  .used-over {
-    background: var(--mica-danger-solid);
-  }
-  .plan-over {
-    background: color-mix(
-      in srgb,
-      var(--mica-danger-solid) 35%,
-      var(--mica-surface)
-    );
-  }
-  .limit {
-    position: absolute;
-    top: -3px;
-    bottom: -3px;
-    width: 2px;
-    margin-left: -1px;
-    border-radius: 1px;
-    background: var(--mica-text);
+  @layer mica {
+    .mica-meter-track {
+      position: relative;
+      display: block;
+      width: 100%;
+      height: var(--height);
+      border-radius: var(--mica-radius-full);
+      background: color-mix(in srgb, var(--mica-text) 10%, transparent);
+      box-shadow: var(--mica-shadow-mini-inset);
+    }
+    .unset {
+      background: transparent;
+      box-shadow: none;
+      outline: var(--mica-line-width) dashed var(--mica-line-strong);
+      outline-offset: -1px;
+    }
+    i {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      transition:
+        left var(--mica-duration-base) var(--mica-ease),
+        width var(--mica-duration-base) var(--mica-ease);
+    }
+    i:first-child {
+      border-radius: var(--mica-radius-full) 0 0 var(--mica-radius-full);
+    }
+    i:last-of-type {
+      border-top-right-radius: var(--mica-radius-full);
+      border-bottom-right-radius: var(--mica-radius-full);
+    }
+    .mica-meter-track-used {
+      background: var(--meter, var(--mica-accent));
+    }
+    .mica-meter-track-plan {
+      background: color-mix(
+        in srgb,
+        var(--meter, var(--mica-accent)) 35%,
+        var(--mica-surface)
+      );
+    }
+    .mica-meter-track-used-over {
+      background: var(--mica-danger-solid);
+    }
+    .mica-meter-track-plan-over {
+      background: color-mix(
+        in srgb,
+        var(--mica-danger-solid) 35%,
+        var(--mica-surface)
+      );
+    }
+    .mica-meter-track-limit {
+      position: absolute;
+      top: -3px;
+      bottom: -3px;
+      width: 2px;
+      margin-left: -1px;
+      border-radius: 1px;
+      background: var(--mica-text);
+    }
   }
 </style>

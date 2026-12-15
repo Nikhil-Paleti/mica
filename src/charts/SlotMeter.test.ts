@@ -44,6 +44,6 @@ describe("SlotMeter", () => {
     });
     const meter = screen.getByRole("meter");
     expect(meter).toHaveAttribute("aria-valuetext", "2 of 3 in progress");
-    expect(meter.querySelector(".count")).toBeNull();
+    expect(meter.querySelector(".mica-slot-meter-count")).toBeNull();
   });
 });

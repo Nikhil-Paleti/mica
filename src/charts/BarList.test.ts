@@ -38,8 +38,8 @@ describe("BarList", () => {
 
     const first = rows[0]!.querySelectorAll<HTMLElement>(".mica-meter-track i");
     expect([...first].map((i) => i.className.split(" ")[0])).toEqual([
-      "used",
-      "plan",
+      "mica-meter-track-used",
+      "mica-meter-track-plan",
     ]);
     expect(first[0]!.style.width).toBe("50%");
     expect(parseFloat(first[1]!.style.width)).toBeCloseTo((60 / 360) * 100);
@@ -69,7 +69,7 @@ describe("BarList", () => {
     expect(screen.getByRole("listitem")).toHaveTextContent(/^Games\s*1 of 2$/);
     const bar = screen
       .getByRole("listitem")
-      .querySelector<HTMLElement>(".used")!;
+      .querySelector<HTMLElement>(".mica-meter-track-used")!;
     expect(bar.style.width).toBe("50%");
   });
 
@@ -93,18 +93,24 @@ describe("BarList", () => {
 
     const width = (row: HTMLElement, cls: string) =>
       parseFloat(
-        row.querySelector<HTMLElement>(`.${cls}`)?.style.width ?? "NaN",
+        row.querySelector<HTMLElement>(`.mica-meter-track-${cls}`)?.style
+          .width ?? "NaN",
       );
     // Work: full is 300, so the budget sits at 80% and 20% runs over.
-    expect(rows[0]!.querySelector<HTMLElement>(".limit")!.style.left).toBe(
-      "80%",
-    );
+    expect(
+      rows[0]!.querySelector<HTMLElement>(".mica-meter-track-limit")!.style
+        .left,
+    ).toBe("80%");
     expect(width(rows[0]!, "used-over")).toBeCloseTo(20);
-    expect(rows[0]!.querySelector(".plan-over")).toBeNull();
+    expect(rows[0]!.querySelector(".mica-meter-track-plan-over")).toBeNull();
     // Home is under: no over parts.
-    expect(rows[1]!.querySelector(".used-over, .plan-over")).toBeNull();
+    expect(
+      rows[1]!.querySelector(
+        ".mica-meter-track-used-over, .mica-meter-track-plan-over",
+      ),
+    ).toBeNull();
     // Side: the solid part is under budget, the light part runs past it.
-    expect(rows[2]!.querySelector(".used-over")).toBeNull();
+    expect(rows[2]!.querySelector(".mica-meter-track-used-over")).toBeNull();
     expect(width(rows[2]!, "plan-over")).toBeCloseTo(20);
   });
 
@@ -117,7 +123,7 @@ describe("BarList", () => {
     });
     const solid = screen
       .getByRole("listitem")
-      .querySelector<HTMLElement>(".used")!;
+      .querySelector<HTMLElement>(".mica-meter-track-used")!;
     expect(solid.style.width).toBe("50%");
   });
 });

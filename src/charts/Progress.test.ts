@@ -36,7 +36,7 @@ describe("ProgressRing", () => {
       props: { value: 1, max: 4, label: "Checklist", size: 20, thickness: 2 },
     });
     expect(screen.getByRole("progressbar", { name: "Checklist" })).toBeTruthy();
-    const done = container.querySelector(".done")!;
+    const done = container.querySelector(".mica-progress-ring-done")!;
     const length = 2 * Math.PI * 9;
     const [on] = done.getAttribute("stroke-dasharray")!.split(" ").map(Number);
     expect(on).toBeCloseTo(length / 4);
@@ -47,7 +47,9 @@ describe("ProgressRing", () => {
       props: { value: 0, max: 0 },
     });
     expect(
-      container.querySelector(".done")!.getAttribute("stroke-dasharray"),
+      container
+        .querySelector(".mica-progress-ring-done")!
+        .getAttribute("stroke-dasharray"),
     ).toMatch(/^0 /);
   });
 });
@@ -160,16 +162,16 @@ describe("ProgressRing done style", () => {
     const { container } = render(ProgressRing, {
       props: { value: 1, max: 1, size: 44 },
     });
-    expect(container.querySelector(".solid")).toBeNull();
+    expect(container.querySelector(".mica-progress-ring-solid")).toBeNull();
   });
 
   it("fills and ticks when full with doneStyle tick, without a burst on first paint", () => {
     const { container } = render(ProgressRing, {
       props: { value: 1, max: 1, size: 44, doneStyle: "tick", color: "teal" },
     });
-    expect(container.querySelector(".solid")).not.toBeNull();
-    expect(container.querySelector(".check")).not.toBeNull();
-    expect(container.querySelector(".burst")).toBeNull();
+    expect(container.querySelector(".mica-progress-ring-solid")).not.toBeNull();
+    expect(container.querySelector(".mica-progress-ring-check")).not.toBeNull();
+    expect(container.querySelector(".mica-progress-ring-burst")).toBeNull();
     const root = container.querySelector(".mica-progress-ring") as HTMLElement;
     expect(root.style.getPropertyValue("--on")).toBe(
       "var(--mica-on-label-teal)",
@@ -180,10 +182,14 @@ describe("ProgressRing done style", () => {
     const { container, rerender } = render(ProgressRing, {
       props: { value: 0, max: 1, size: 44, doneStyle: "tick" },
     });
-    expect(container.querySelector(".burst")).toBeNull();
+    expect(container.querySelector(".mica-progress-ring-burst")).toBeNull();
     await rerender({ value: 1, max: 1, size: 44, doneStyle: "tick" });
-    expect(container.querySelectorAll(".burst .spark")).toHaveLength(8);
-    expect(container.querySelector(".check")).not.toBeNull();
+    expect(
+      container.querySelectorAll(
+        ".mica-progress-ring-burst .mica-progress-ring-spark",
+      ),
+    ).toHaveLength(8);
+    expect(container.querySelector(".mica-progress-ring-check")).not.toBeNull();
   });
 
   it("is a toggle button with aria-pressed when toggle is set", async () => {

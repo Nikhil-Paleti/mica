@@ -67,16 +67,6 @@ function components(): string[] {
  * fail, so each fix has to take its file out here.
  */
 const todo = new Set<string>([
-  "charts/BarList.svelte",
-  "charts/CapacityMeter.svelte",
-  "charts/EstimateBar.svelte",
-  "charts/MeterTrack.svelte",
-  "charts/ProgressBar.svelte",
-  "charts/ProgressCount.svelte",
-  "charts/ProgressRing.svelte",
-  "charts/SlotMeter.svelte",
-  "charts/Sparkbars.svelte",
-  "charts/WeekdayBars.svelte",
   "icons/AppMark.svelte",
   "icons/Icon.svelte",
   "icons/IconChip.svelte",

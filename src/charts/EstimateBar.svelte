@@ -19,10 +19,14 @@
 
 <script lang="ts">
   import { colorValue } from "../foundations/color";
+  import type { HTMLAttributes } from "svelte/elements";
   import { formatNumber, withLabels } from "../utils/locale";
   import MeterTrack from "./MeterTrack.svelte";
 
-  interface Props {
+  type Props = Omit<
+    HTMLAttributes<HTMLSpanElement>,
+    "class" | "children" | "color"
+  > & {
     /** Amount spent so far. */
     value: number;
     /** The estimate. Leave it out when there is none: the bar is an outline and the text gives the amount alone. */
@@ -44,7 +48,7 @@
      */
     labels?: Partial<EstimateBarLabels>;
     class?: string;
-  }
+  };
 
   let {
     value,
@@ -56,6 +60,7 @@
     locale,
     labels,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const format = $derived(
@@ -92,6 +97,7 @@
 </script>
 
 <span
+  {...rest}
   class="mica-estimate-bar {className}"
   class:over={over > 0}
   role={estimate === undefined ? "img" : "meter"}
@@ -102,7 +108,7 @@
   aria-valuetext={estimate === undefined ? undefined : spoken}
   style:--meter={colorValue(color)}
 >
-  <span class="track">
+  <span class="mica-estimate-bar-track">
     <MeterTrack
       value={spent}
       limit={estimate}
@@ -110,26 +116,30 @@
       height={4}
     />
   </span>
-  {#if text}<span class="amount" aria-hidden="true">{shown}</span>{/if}
+  {#if text}<span class="mica-estimate-bar-amount" aria-hidden="true">
+      {shown}
+    </span>{/if}
 </span>
 
 <style>
-  .mica-estimate-bar {
-    display: inline-flex;
-    align-items: center;
-    flex-shrink: 0;
-    gap: var(--mica-space-2);
-    color: var(--mica-text-2);
-    font: var(--mica-type-small);
-    font-size: var(--mica-font-size-xs);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .track {
-    flex: 0 0 auto;
-    width: 4rem;
-  }
-  .over .amount {
-    color: var(--mica-danger-text);
+  @layer mica {
+    .mica-estimate-bar {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+      gap: var(--mica-space-2);
+      color: var(--mica-text-2);
+      font: var(--mica-type-small);
+      font-size: var(--mica-font-size-xs);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .mica-estimate-bar-track {
+      flex: 0 0 auto;
+      width: 4rem;
+    }
+    .over .mica-estimate-bar-amount {
+      color: var(--mica-danger-text);
+    }
   }
 </style>

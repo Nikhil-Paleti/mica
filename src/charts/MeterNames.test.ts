@@ -41,6 +41,6 @@ describe("ProgressBar", () => {
       props: { value: 14, max: 10, label: "Project" },
     });
     expect(widths(container)).toEqual([100]);
-    expect(container.querySelector(".limit")).toBeNull();
+    expect(container.querySelector(".mica-meter-track-limit")).toBeNull();
   });
 });

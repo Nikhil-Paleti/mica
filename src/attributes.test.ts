@@ -21,25 +21,15 @@ const attrs = {
  */
 const todo = new Set<string>([
   "AppMark",
-  "BarList",
-  "CapacityMeter",
   "DurationPicker",
-  "EstimateBar",
-  // Takes every attribute on its root but `id`, which names its control.
   "Field",
   "Icon",
   "IconChip",
   "ParentLine",
   "PriorityIcon",
-  "ProgressBar",
-  "ProgressCount",
-  "ProgressRing",
   "SidePanel",
-  "SlotMeter",
-  "Sparkbars",
   "StatusIcon",
   "TimerBar",
-  "WeekdayBars",
 ]);
 
 const kebab = (name: string) =>
