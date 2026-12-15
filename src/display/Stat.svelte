@@ -1,7 +1,7 @@
 <script lang="ts">
   import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
 
   type Props = Omit<HTMLAttributes<HTMLDivElement>, "class" | "children"> & {
     /** What is counted ("Done this week"). */
@@ -21,7 +21,9 @@
     size?: "sm" | "md" | "lg";
     /** Drawn beside the number, e.g. a ProgressRing or an Icon. */
     aside?: Snippet;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
   };
 
   let {
@@ -34,7 +36,8 @@
     good,
     size = "md",
     aside,
-    class: className = "",
+    class: className,
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -45,7 +48,8 @@
 
 <div
   {...rest}
-  class="mica-stat {size} {className}"
+  bind:this={ref}
+  class={["mica-stat", size, className]}
   role="group"
   aria-labelledby={`${id}-label ${rest["aria-labelledby"] ?? ""}`.trim()}
 >

@@ -1,13 +1,22 @@
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
 
   type Props = Omit<HTMLAttributes<HTMLSpanElement>, "class" | "children"> & {
     text: string;
     /** [start, end) ranges to mark, from `match()`. */
     ranges?: [number, number][];
+    class?: ClassValue;
+    /** The root element, for measuring it: `bind:ref`. */
+    ref?: HTMLSpanElement | null;
   };
 
-  let { text, ranges = [], ...rest }: Props = $props();
+  let {
+    text,
+    ranges = [],
+    class: className,
+    ref = $bindable(null),
+    ...rest
+  }: Props = $props();
 
   const parts = $derived.by(() => {
     const out: { text: string; hit: boolean }[] = [];
@@ -23,7 +32,7 @@
 </script>
 
 <!-- display: contents, so the text lays out as if the span weren't there. -->
-<span {...rest} class="mica-highlight">
+<span {...rest} bind:this={ref} class={["mica-highlight", className]}>
   {#each parts as part, index (index)}{#if part.hit}<mark
         class="mica-highlight-mark"
       >

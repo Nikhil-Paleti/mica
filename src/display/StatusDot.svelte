@@ -6,7 +6,7 @@
 <script lang="ts">
   import "../utils/visually-hidden.css";
   import { mergeProps } from "bits-ui";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Tooltip, {
     type TooltipTriggerProps,
   } from "../overlays/Tooltip.svelte";
@@ -21,7 +21,9 @@
     /** Announce changes politely, for states that change on their own (sync, connection). */
     live?: boolean;
     size?: "sm" | "md";
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLSpanElement | null;
   };
 
   let {
@@ -30,7 +32,8 @@
     hideLabel = false,
     live = false,
     size = "md",
-    class: className = "",
+    class: className,
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -70,7 +73,8 @@
   {#snippet trigger(props)}
     <span
       {...mergeProps(quiet(props), rest)}
-      class="mica-status-dot {dotState} {size} {className}"
+      bind:this={ref}
+      class={["mica-status-dot", dotState, size, className]}
       role={live ? "status" : undefined}
       data-state={dotState}
       data-cut={cut || undefined}
