@@ -11,6 +11,7 @@
   import Pane from "./gallery/Pane.svelte";
   import { groups, type Entry, type Group } from "./gallery/registry";
   import { pageOf, pathOf, type Page } from "./routes";
+  import { meta } from "./site";
   import logo from "../src/logo/favicon.svg";
 
   type Themes = "both" | "light" | "dark";
@@ -105,9 +106,29 @@
           : [],
   );
   const names = (g: Group) => g.entries.flatMap((e) => e.components);
+  const about = $derived(meta({ c: only, g: group }));
 </script>
 
 <svelte:window {onpopstate} />
+
+<svelte:head>
+  <title>{about.title}</title>
+  <meta name="description" content={about.description} />
+  <link rel="canonical" href={about.url} />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="mica" />
+  <meta property="og:title" content={about.title} />
+  <meta property="og:description" content={about.description} />
+  <meta property="og:url" content={about.url} />
+  <meta property="og:image" content={about.image} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta
+    property="og:image:alt"
+    content="The mica wordmark beside a sheet of its components"
+  />
+  <meta name="twitter:card" content="summary_large_image" />
+</svelte:head>
 
 <div class="page" class:phone={width === "phone"}>
   <header class="bar">
