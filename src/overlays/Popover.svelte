@@ -7,7 +7,7 @@
   import { reportOpen } from "../utils/open.svelte";
   import { Popover } from "bits-ui";
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { keepKey, themeHere } from "../utils/floating";
 
   interface Props extends Omit<
@@ -29,7 +29,9 @@
     open?: boolean;
     /** Content width: "sm" 240px, "md" 320px, or "auto" to fit. */
     width?: "sm" | "md" | "auto";
-    class?: string;
+    class?: ClassValue;
+    /** The floating panel while it is open (null while closed): `bind:ref`. */
+    ref?: HTMLDivElement | null;
     /** Called with the new state each time the popover opens or closes. */
     onopenchange?: (open: boolean) => void;
   }
@@ -44,6 +46,7 @@
     open = $bindable(false),
     width = "md",
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -81,6 +84,7 @@
   <Popover.Portal>
     <Popover.Content
       {...rest as Popover.ContentProps}
+      bind:ref
       {side}
       {align}
       sideOffset={6}
@@ -91,7 +95,7 @@
         <div {...wrapperProps} class="mica-popover-layer">
           <div
             {...props}
-            class="mica-popover {width} {className}"
+            class={["mica-popover", width, className]}
             aria-label={label ?? rest["aria-label"]}
             data-theme={theme}
             onkeydown={(event) => {

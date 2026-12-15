@@ -7,7 +7,7 @@
   import { reportOpen } from "../utils/open.svelte";
   import { Tooltip } from "bits-ui";
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { themeHere } from "../utils/floating";
 
   interface Props extends Omit<
@@ -28,7 +28,9 @@
     /** Open state. Bindable. */
     open?: boolean;
     disabled?: boolean;
-    class?: string;
+    class?: ClassValue;
+    /** The floating panel while it is open (null while closed): `bind:ref`. */
+    ref?: HTMLDivElement | null;
     /** Called with the new state each time the tooltip opens or closes. */
     onopenchange?: (open: boolean) => void;
   }
@@ -43,6 +45,7 @@
     open = $bindable(false),
     disabled = false,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -67,6 +70,7 @@
     <Tooltip.Portal>
       <Tooltip.Content
         {...rest as Tooltip.ContentProps}
+        bind:ref
         {side}
         {align}
         sideOffset={6}
@@ -77,7 +81,7 @@
             <div
               {...props}
               role="tooltip"
-              class="mica-tooltip {className}"
+              class={["mica-tooltip", className]}
               data-theme={theme}
             >
               {#if typeof content === "string"}{content}{:else}{@render content()}{/if}
