@@ -24,9 +24,10 @@
   label="" when the status name is written beside it.
 -->
 <script lang="ts">
+  import type { SVGAttributes } from "svelte/elements";
   import { withLabels } from "../utils/locale";
 
-  interface Props {
+  type Props = Omit<SVGAttributes<SVGSVGElement>, "class" | "children"> & {
     status: ItemStatus;
     /** How far along an in-progress item is, 0 to 1. Default a half. */
     progress?: number;
@@ -40,7 +41,7 @@
     /** Diameter in px. Default 14. */
     size?: number;
     class?: string;
-  }
+  };
 
   let {
     status,
@@ -49,6 +50,7 @@
     labels,
     size = 14,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const name = $derived(label ?? withLabels(statusNames, labels)[status]);
@@ -64,6 +66,7 @@
 </script>
 
 <svg
+  {...rest}
   class="mica-status-icon {status} {className}"
   width={size}
   height={size}
@@ -73,66 +76,68 @@
   aria-hidden={name ? undefined : "true"}
 >
   {#if status === "done" || status === "canceled"}
-    <circle cx="7" cy="7" r="6.25" class="solid" />
+    <circle cx="7" cy="7" r="6.25" class="mica-status-icon-solid" />
     {#if status === "done"}
-      <path d="m4.3 7.2 1.9 1.9 3.6-3.9" class="mark" />
+      <path d="m4.3 7.2 1.9 1.9 3.6-3.9" class="mica-status-icon-mark" />
     {:else}
-      <path d="m5 5 4 4m0-4-4 4" class="mark" />
+      <path d="m5 5 4 4m0-4-4 4" class="mica-status-icon-mark" />
     {/if}
   {:else}
-    <circle cx="7" cy="7" r="5.75" class="ring" />
+    <circle cx="7" cy="7" r="5.75" class="mica-status-icon-ring" />
     {#if status === "in_progress" || status === "in_review"}
       <path
         d={status === "in_review" ? "M7 3a4 4 0 1 1 0 8a4 4 0 1 1 0-8z" : slice}
-        class="fill"
+        class="mica-status-icon-fill"
       />
     {/if}
   {/if}
 </svg>
 
 <style>
-  .mica-status-icon {
-    flex: none;
-    --tone: var(--mica-text-3);
-  }
-  .in_progress {
-    --tone: var(--mica-warn);
-  }
-  .in_review {
-    --tone: var(--mica-info);
-  }
-  .done {
-    --tone: var(--mica-ok-solid);
-    --tone-on: var(--mica-on-ok);
-  }
-  .canceled {
-    --tone: var(--mica-gray-8);
-  }
-  .ring {
-    fill: none;
-    stroke: var(--tone);
-    stroke-width: 1.5;
-  }
-  .backlog .ring {
-    stroke-dasharray: 2.4 1.6;
-  }
-  .fill {
-    fill: var(--tone);
-  }
-  .in_review .fill {
-    fill: none;
-    stroke: var(--tone);
-    stroke-width: 1.6;
-    stroke-dasharray: 3.1 1;
-  }
-  .solid {
-    fill: var(--tone);
-  }
-  .mark {
-    fill: none;
-    stroke: var(--tone-on, var(--mica-on-accent));
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
+  @layer mica {
+    .mica-status-icon {
+      flex: none;
+      --tone: var(--mica-text-3);
+    }
+    .in_progress {
+      --tone: var(--mica-warn);
+    }
+    .in_review {
+      --tone: var(--mica-info);
+    }
+    .done {
+      --tone: var(--mica-ok-solid);
+      --tone-on: var(--mica-on-ok);
+    }
+    .canceled {
+      --tone: var(--mica-gray-8);
+    }
+    .mica-status-icon-ring {
+      fill: none;
+      stroke: var(--tone);
+      stroke-width: 1.5;
+    }
+    .backlog .mica-status-icon-ring {
+      stroke-dasharray: 2.4 1.6;
+    }
+    .mica-status-icon-fill {
+      fill: var(--tone);
+    }
+    .in_review .mica-status-icon-fill {
+      fill: none;
+      stroke: var(--tone);
+      stroke-width: 1.6;
+      stroke-dasharray: 3.1 1;
+    }
+    .mica-status-icon-solid {
+      fill: var(--tone);
+    }
+    .mica-status-icon-mark {
+      fill: none;
+      stroke: var(--tone-on, var(--mica-on-accent));
+      stroke-width: 1.6;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
   }
 </style>

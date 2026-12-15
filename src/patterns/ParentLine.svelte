@@ -13,9 +13,13 @@
   where the child sits right under its parent.
 -->
 <script lang="ts">
+  import type { HTMLAttributes } from "svelte/elements";
   import { withLabels } from "../utils/locale";
 
-  interface Props {
+  type Props = Omit<
+    HTMLAttributes<HTMLElement>,
+    "class" | "children" | "title" | "onclick"
+  > & {
     /** The parent's short id ("OPS-3"). */
     tag: string;
     /** The parent's title. Cut with an ellipsis when long; the full text shows on hover. */
@@ -32,7 +36,7 @@
      */
     labels?: Partial<ParentLineLabels>;
     class?: string;
-  }
+  };
 
   let {
     tag,
@@ -42,6 +46,7 @@
     maxWidth = 240,
     labels,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const words = $derived(
@@ -57,12 +62,13 @@
   <svg viewBox="0 0 16 16" aria-hidden="true">
     <path d="M4 3v5.5A1.5 1.5 0 0 0 5.5 10H12M9.5 7.5 12 10l-2.5 2.5" />
   </svg>
-  <span class="tag">{tag}</span>
-  <span class="title">{title}</span>
+  <span class="mica-parent-line-tag">{tag}</span>
+  <span class="mica-parent-line-title">{title}</span>
 {/snippet}
 
 {#if href !== undefined}
   <a
+    {...rest}
     class="mica-parent-line open {className}"
     {href}
     {onclick}
@@ -75,6 +81,7 @@
 {:else if onclick}
   <button
     type="button"
+    {...rest}
     class="mica-parent-line open {className}"
     {onclick}
     aria-label={name}
@@ -85,6 +92,7 @@
   </button>
 {:else}
   <span
+    {...rest}
     class="mica-parent-line {className}"
     role="note"
     aria-label={name}
@@ -96,48 +104,50 @@
 {/if}
 
 <style>
-  .mica-parent-line {
-    position: relative;
-    z-index: 1;
-    display: inline-flex;
-    align-items: center;
-    gap: var(--mica-space-1);
-    min-width: 0;
-    margin: 0 calc(-1 * var(--mica-space-1));
-    padding: 0 var(--mica-space-1);
-    border: 0;
-    border-radius: var(--mica-radius-xs);
-    background: none;
-    color: var(--mica-text-3);
-    font: var(--mica-type-small);
-    text-align: left;
-    text-decoration: none;
-  }
-  .open {
-    cursor: pointer;
-  }
-  .open:hover {
-    background: var(--mica-hover);
-    color: var(--mica-text);
-  }
-  svg {
-    flex: none;
-    width: var(--mica-icon-sm);
-    height: var(--mica-icon-sm);
-    fill: none;
-    stroke: currentColor;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    stroke-width: var(--mica-icon-stroke);
-  }
-  .tag {
-    flex: none;
-    font: var(--mica-weight-medium) var(--mica-font-size-xs) / 1
-      var(--mica-font-mono);
-  }
-  .title {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  @layer mica {
+    .mica-parent-line {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--mica-space-1);
+      min-width: 0;
+      margin: 0 calc(-1 * var(--mica-space-1));
+      padding: 0 var(--mica-space-1);
+      border: 0;
+      border-radius: var(--mica-radius-xs);
+      background: none;
+      color: var(--mica-text-3);
+      font: var(--mica-type-small);
+      text-align: left;
+      text-decoration: none;
+    }
+    .open {
+      cursor: pointer;
+    }
+    .open:hover {
+      background: var(--mica-hover);
+      color: var(--mica-text);
+    }
+    svg {
+      flex: none;
+      width: var(--mica-icon-sm);
+      height: var(--mica-icon-sm);
+      fill: none;
+      stroke: currentColor;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      stroke-width: var(--mica-icon-stroke);
+    }
+    .mica-parent-line-tag {
+      flex: none;
+      font: var(--mica-weight-medium) var(--mica-font-size-xs) / 1
+        var(--mica-font-mono);
+    }
+    .mica-parent-line-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 </style>

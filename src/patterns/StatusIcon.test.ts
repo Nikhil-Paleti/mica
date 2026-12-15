@@ -24,13 +24,13 @@ describe("StatusIcon", () => {
     const { container, rerender } = render(StatusIcon, {
       props: { status: "in_progress", progress: 0.25 },
     });
-    expect(container.querySelector(".fill")!.getAttribute("d")).toBe(
-      "M7 7V3A4 4 0 0 1 11.000 7.000z",
-    );
+    expect(
+      container.querySelector(".mica-status-icon-fill")!.getAttribute("d"),
+    ).toBe("M7 7V3A4 4 0 0 1 11.000 7.000z");
     rerender({ status: "in_progress", progress: 1 });
-    expect(container.querySelector(".fill")!.getAttribute("d")).toMatch(
-      /^M7 3a4/,
-    );
+    expect(
+      container.querySelector(".mica-status-icon-fill")!.getAttribute("d"),
+    ).toMatch(/^M7 3a4/);
   });
 });
 
@@ -38,12 +38,14 @@ describe("PriorityIcon", () => {
   it("fills bars by priority", () => {
     const { container } = render(PriorityIcon, { props: { priority: 3 } });
     expect(screen.getByRole("img", { name: "Medium" })).toBeTruthy();
-    expect(container.querySelectorAll(".bar.on")).toHaveLength(2);
+    expect(
+      container.querySelectorAll(".mica-priority-icon-bar.on"),
+    ).toHaveLength(2);
   });
 
   it("draws urgent as a filled box", () => {
     const { container } = render(PriorityIcon, { props: { priority: 1 } });
     expect(screen.getByRole("img", { name: "Urgent" })).toBeTruthy();
-    expect(container.querySelector(".box")).not.toBeNull();
+    expect(container.querySelector(".mica-priority-icon-box")).not.toBeNull();
   });
 });

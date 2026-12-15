@@ -19,18 +19,7 @@ const attrs = {
  * Components that still drop attributes. Their test is expected to fail, so
  * each fix has to take its name out here.
  */
-const todo = new Set<string>([
-  "AppMark",
-  "DurationPicker",
-  "Field",
-  "Icon",
-  "IconChip",
-  "ParentLine",
-  "PriorityIcon",
-  "SidePanel",
-  "StatusIcon",
-  "TimerBar",
-]);
+const todo = new Set<string>(["DurationPicker", "Field", "SidePanel"]);
 
 const kebab = (name: string) =>
   name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();

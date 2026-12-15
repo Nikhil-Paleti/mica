@@ -18,9 +18,10 @@
   written beside it.
 -->
 <script lang="ts">
+  import type { SVGAttributes } from "svelte/elements";
   import { withLabels } from "../utils/locale";
 
-  interface Props {
+  type Props = Omit<SVGAttributes<SVGSVGElement>, "class" | "children"> & {
     priority: ItemPriority;
     /** Name read by screen readers. Defaults to the priority name; pass "" when it's written next to it. */
     label?: string;
@@ -31,7 +32,7 @@
     labels?: Partial<Record<ItemPriority, string>>;
     size?: number;
     class?: string;
-  }
+  };
 
   let {
     priority,
@@ -39,6 +40,7 @@
     labels,
     size = 14,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const name = $derived(label ?? withLabels(priorityNames, labels)[priority]);
@@ -48,6 +50,7 @@
 </script>
 
 <svg
+  {...rest}
   class="mica-priority-icon {className}"
   class:urgent={priority === 1}
   class:high={priority === 2}
@@ -60,12 +63,26 @@
   aria-hidden={name ? undefined : "true"}
 >
   {#if priority === 1}
-    <rect x="1" y="1" width="12" height="12" rx="3" class="box" />
-    <path d="M7 4v3.6" class="bang" />
-    <circle cx="7" cy="9.9" r="0.95" class="dot" />
+    <rect
+      x="1"
+      y="1"
+      width="12"
+      height="12"
+      rx="3"
+      class="mica-priority-icon-box"
+    />
+    <path d="M7 4v3.6" class="mica-priority-icon-bang" />
+    <circle cx="7" cy="9.9" r="0.95" class="mica-priority-icon-dot" />
   {:else if priority === 0}
     {#each [1.5, 5.5, 9.5] as x (x)}
-      <rect {x} y="6.25" width="3" height="1.5" rx="0.75" class="bar" />
+      <rect
+        {x}
+        y="6.25"
+        width="3"
+        height="1.5"
+        rx="0.75"
+        class="mica-priority-icon-bar"
+      />
     {/each}
   {:else}
     {#each [{ x: 1.5, h: 5 }, { x: 5.5, h: 8 }, { x: 9.5, h: 11 }] as bar, index (bar.x)}
@@ -75,7 +92,7 @@
         width="3"
         height={bar.h}
         rx="1"
-        class="bar"
+        class="mica-priority-icon-bar"
         class:on={index < filled}
       />
     {/each}
@@ -83,30 +100,32 @@
 </svg>
 
 <style>
-  .mica-priority-icon {
-    flex: none;
-  }
-  .bar {
-    fill: var(--mica-gray-6);
-  }
-  .bar.on {
-    fill: var(--mica-text-2);
-  }
-  .high .bar.on {
-    fill: var(--mica-warn);
-  }
-  .none .bar {
-    fill: var(--mica-text-3);
-  }
-  .box {
-    fill: var(--mica-danger-solid);
-  }
-  .bang {
-    stroke: var(--mica-on-danger);
-    stroke-width: 1.8;
-    stroke-linecap: round;
-  }
-  .dot {
-    fill: var(--mica-on-danger);
+  @layer mica {
+    .mica-priority-icon {
+      flex: none;
+    }
+    .mica-priority-icon-bar {
+      fill: var(--mica-gray-6);
+    }
+    .mica-priority-icon-bar.on {
+      fill: var(--mica-text-2);
+    }
+    .high .mica-priority-icon-bar.on {
+      fill: var(--mica-warn);
+    }
+    .none .mica-priority-icon-bar {
+      fill: var(--mica-text-3);
+    }
+    .mica-priority-icon-box {
+      fill: var(--mica-danger-solid);
+    }
+    .mica-priority-icon-bang {
+      stroke: var(--mica-on-danger);
+      stroke-width: 1.8;
+      stroke-linecap: round;
+    }
+    .mica-priority-icon-dot {
+      fill: var(--mica-on-danger);
+    }
   }
 </style>
