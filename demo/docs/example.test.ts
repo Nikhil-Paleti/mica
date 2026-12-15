@@ -88,6 +88,9 @@ describe("example", () => {
       // Imports only from mica and Svelte, so it runs when pasted.
       for (const [, from] of out.matchAll(/^\s*import [^"]*"([^"]+)";$/gm))
         expect(from, file).toMatch(/^(mica|svelte)(\/|$)/);
+      // Its own <style> is scoped, so a layout class on a component would
+      // do nothing once pasted.
+      expect(out, file).not.toMatch(/<[A-Z][\w.]*\b[^>]*\bclass="[^"]*demo-/);
     }
   });
 });
