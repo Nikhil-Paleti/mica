@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { setColumns, type ListColumn } from "./columns.svelte";
 
   type Props = Omit<HTMLAttributes<HTMLDivElement>, "class" | "children"> & {
@@ -17,7 +17,9 @@
     header?: boolean;
     /** The header stays at the top while the rows scroll. */
     sticky?: boolean;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
   };
 
   let {
@@ -26,7 +28,8 @@
     gap,
     header = true,
     sticky = true,
-    class: className = "",
+    class: className,
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -68,7 +71,8 @@
 
 <div
   {...rest}
-  class="mica-list-columns {className}"
+  bind:this={ref}
+  class={["mica-list-columns", className]}
   style:--columns={template}
   style:--mica-column-gap={gap}
   style:--mica-list-sticky-top={header && sticky

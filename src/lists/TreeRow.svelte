@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { HTMLLiAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLLiAttributes } from "svelte/elements";
   import ListRow from "./ListRow.svelte";
   import RowFold from "./RowFold.svelte";
   import { treeKey } from "./row";
@@ -30,7 +30,9 @@
     description?: Snippet;
     muted?: boolean;
     size?: "sm" | "md";
-    class?: string;
+    class?: ClassValue;
+    /** The row element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLLIElement | null;
   };
 
   let {
@@ -41,7 +43,8 @@
     onparent,
     ontoggle,
     leading,
-    class: className = "",
+    class: className,
+    ref = $bindable(null),
     ...row
   }: Props = $props();
 
@@ -68,7 +71,8 @@
 
 <ListRow
   {...row}
-  class="mica-tree-row {depth > 0 ? 'mica-tree-child' : ''} {className}"
+  bind:ref
+  class={["mica-tree-row", { "mica-tree-child": depth > 0 }, className]}
   style="--depth: {depth};{row.style ?? ''}"
   leading={lead}
   {onkeydown}

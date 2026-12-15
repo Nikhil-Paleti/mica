@@ -5,12 +5,15 @@
   import ColumnRow from "../ColumnRow.svelte";
   import ListColumns from "../ListColumns.svelte";
 
-  let props: Partial<ComponentProps<typeof ColumnRow>> = $props();
+  let {
+    ref = $bindable(null),
+    ...props
+  }: Partial<ComponentProps<typeof ColumnRow>> = $props();
 </script>
 
 <ListColumns columns={[{ id: "title", label: "Title" }]}>
   <ul>
-    <ColumnRow {...props}>
+    <ColumnRow bind:ref {...props}>
       {#snippet cell()}x{/snippet}
     </ColumnRow>
   </ul>

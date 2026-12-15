@@ -8,11 +8,13 @@
 -->
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { HTMLLiAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLLiAttributes } from "svelte/elements";
 
   type Props = Omit<HTMLLiAttributes, "class" | "children"> & {
     /** The root classes: mica-list-row or mica-column-row, the size and the app's class. Tree rows add mica-tree-row (and mica-tree-child below the top) with --depth in `style`. */
-    class: string;
+    class: ClassValue;
+    /** The row element. */
+    ref?: HTMLLIElement | null;
     children: Snippet;
     selected?: boolean;
     current?: boolean;
@@ -31,12 +33,14 @@
     muted = false,
     interactive = false,
     columns,
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 </script>
 
 <li
   {...rest}
+  bind:this={ref}
   class={className}
   class:selected
   class:current

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { HTMLLiAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLLiAttributes } from "svelte/elements";
   import { getColumns, type ListColumn } from "./columns.svelte";
   import RowCore from "./RowCore.svelte";
   import RowFold from "./RowFold.svelte";
@@ -43,7 +43,9 @@
     muted?: boolean;
     size?: "sm" | "md";
     /** Classes for the row element. Other attributes (`id`, `style`, `data-*`) pass through to it too. */
-    class?: string;
+    class?: ClassValue;
+    /** The row element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLLIElement | null;
   };
 
   let {
@@ -61,7 +63,8 @@
     onparent,
     muted = false,
     size = "md",
-    class: className = "",
+    class: className,
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -84,7 +87,8 @@
 
 <RowCore
   {...rest}
-  class="mica-column-row {size} {className}"
+  bind:ref
+  class={["mica-column-row", size, className]}
   {selected}
   {current}
   {muted}

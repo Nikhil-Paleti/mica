@@ -31,7 +31,7 @@
 <script lang="ts" generics="T">
   import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Sortable from "sortablejs";
   import { formatNumber, withLabels } from "../utils/locale";
   import { motionDuration } from "../utils/motion.svelte";
@@ -73,7 +73,9 @@
     locale?: string;
     /** Name of the board. */
     label?: string;
-    class?: string;
+    class?: ClassValue;
+    /** The board element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
   };
 
   let {
@@ -89,7 +91,8 @@
     labels,
     locale,
     label = "Board",
-    class: className = "",
+    class: className,
+    ref = $bindable(null),
     onfocusout,
     ...rest
   }: Props = $props();
@@ -119,7 +122,6 @@
   /** True between the end of a real drag and the click that follows it. */
   let dragged = false;
   let said = $state("");
-  let board: HTMLElement | undefined = $state();
 
   function find(itemId: string): { col: number; row: number } | null {
     for (let col = 0; col < columns.length; col++) {
@@ -131,7 +133,7 @@
 
   function focusCard(itemId: string) {
     requestAnimationFrame(() =>
-      board
+      ref
         ?.querySelector<HTMLElement>(`[data-card="${CSS.escape(itemId)}"]`)
         ?.focus(),
     );
@@ -283,7 +285,7 @@
 
   function focusHandle(itemId: string) {
     requestAnimationFrame(() =>
-      board
+      ref
         ?.querySelector<HTMLElement>(
           `[data-card="${CSS.escape(itemId)}"] [data-drag-handle]`,
         )
@@ -346,12 +348,12 @@
     onfocusout?.(event);
     if (grabbed === null) return;
     const next = event.relatedTarget as Node | null;
-    if (next && board?.contains(next)) return;
+    if (next && ref?.contains(next)) return;
     // A card that moved columns is drawn anew and refocused a frame later.
     const itemId = grabbed;
     requestAnimationFrame(() => {
       if (grabbed !== itemId) return;
-      if (board?.contains(document.activeElement)) return;
+      if (ref?.contains(document.activeElement)) return;
       grabbed = null;
       origin = null;
     });
@@ -400,8 +402,8 @@
 
 <div
   {...rest}
-  bind:this={board}
-  class="mica-board {className}"
+  bind:this={ref}
+  class={["mica-board", className]}
   class:dragging={dragging !== null}
   role="group"
   aria-label={label}
