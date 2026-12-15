@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { colorShades } from "../foundations/color";
   import Icon from "./Icon.svelte";
   import type { IconName } from "./icons";
@@ -19,7 +19,9 @@
     label?: string;
     /** Drawn in place of an icon: an emoji, a letter or a number. */
     children?: Snippet;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLSpanElement | null;
   };
 
   let {
@@ -29,6 +31,7 @@
     label,
     children,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -38,7 +41,8 @@
 
 <span
   {...rest}
-  class="mica-icon-chip {size} {className}"
+  bind:this={ref}
+  class={["mica-icon-chip", size, className]}
   style:--chip-soft={shades.soft}
   style:--chip-text={shades.text}
   role={label ? "img" : undefined}

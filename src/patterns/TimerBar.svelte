@@ -16,7 +16,7 @@
   bar on phones), never more than one; start timers with TimerToggle.
 -->
 <script lang="ts">
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { withLabels } from "../utils/locale";
 
   type Props = Omit<
@@ -41,7 +41,9 @@
      */
     labels?: Partial<TimerBarLabels>;
     size?: "sm" | "md";
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
   };
 
   let {
@@ -54,6 +56,7 @@
     labels,
     size = "sm",
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -81,7 +84,8 @@
 
 <div
   {...rest}
-  class="mica-timer-bar {size} {className}"
+  bind:this={ref}
+  class={["mica-timer-bar", size, className]}
   role="group"
   aria-label={words.running(tag)}
 >

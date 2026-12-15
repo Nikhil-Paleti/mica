@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { SVGAttributes } from "svelte/elements";
+  import type { ClassValue, SVGAttributes } from "svelte/elements";
   import { iconPath, type IconName } from "./icons";
 
   type Props = Omit<
@@ -11,7 +11,9 @@
     size?: "sm" | "md" | "lg" | "xl" | number;
     /** Name for screen readers when the icon stands alone. Without it the icon is decoration. */
     label?: string;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: SVGSVGElement | null;
   };
 
   let {
@@ -19,6 +21,7 @@
     size = "md",
     label,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -34,7 +37,8 @@
 
 <svg
   {...rest}
-  class="mica-icon {className}"
+  bind:this={ref}
+  class={["mica-icon", className]}
   viewBox="0 0 24 24"
   style:width={px}
   style:height={px}

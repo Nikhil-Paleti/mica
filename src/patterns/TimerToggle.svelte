@@ -4,7 +4,7 @@
   while running. Pair it with one TimerBar for the timer that runs.
 -->
 <script lang="ts">
-  import type { HTMLButtonAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLButtonAttributes } from "svelte/elements";
 
   type Props = Omit<
     HTMLButtonAttributes,
@@ -27,7 +27,9 @@
      */
     reveal?: boolean;
     size?: "sm" | "md";
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLButtonElement | null;
   };
 
   let {
@@ -39,6 +41,7 @@
     reveal = false,
     size = "sm",
     class: className = "",
+    ref = $bindable(null),
     onclick,
     ...rest
   }: Props = $props();
@@ -49,7 +52,8 @@
 <button
   type="button"
   {...rest}
-  class="mica-timer-toggle {size} {className}"
+  bind:this={ref}
+  class={["mica-timer-toggle", size, className]}
   class:running
   class:reveal
   aria-label={label}

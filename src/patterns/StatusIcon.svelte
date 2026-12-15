@@ -24,7 +24,7 @@
   label="" when the status name is written beside it.
 -->
 <script lang="ts">
-  import type { SVGAttributes } from "svelte/elements";
+  import type { ClassValue, SVGAttributes } from "svelte/elements";
   import { withLabels } from "../utils/locale";
 
   type Props = Omit<SVGAttributes<SVGSVGElement>, "class" | "children"> & {
@@ -40,7 +40,9 @@
     labels?: Partial<Record<ItemStatus, string>>;
     /** Diameter in px. Default 14. */
     size?: number;
-    class?: string;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: SVGSVGElement | null;
   };
 
   let {
@@ -50,6 +52,7 @@
     labels,
     size = 14,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -67,7 +70,8 @@
 
 <svg
   {...rest}
-  class="mica-status-icon {status} {className}"
+  bind:this={ref}
+  class={["mica-status-icon", status, className]}
   width={size}
   height={size}
   viewBox="0 0 14 14"
