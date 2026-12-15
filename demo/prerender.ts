@@ -4,6 +4,7 @@
 import { render } from "svelte/server";
 import guideFiles from "virtual:mica-guides";
 import docs from "virtual:mica-props";
+import { examples } from "./examples";
 import Gallery from "./Gallery.svelte";
 import { guides } from "./guides";
 import { llms, llmsFull, markdownFiles, markdownPath } from "./markdown";
@@ -24,8 +25,8 @@ export const markdown = (base: string) => [
     path: markdownPath(pathOf({ p: p.id }, base)),
     text: guideText[p.id],
   })),
-  ...markdownFiles(docs, base),
+  ...markdownFiles(docs, base, examples),
 ];
 export { llms };
-/** The guides and every entry page's Markdown in one file. */
-export const full = (base: string) => llmsFull(docs, base, guideText);
+/** The guides and every entry page's Markdown, with examples, in one file. */
+export const full = (base: string) => llmsFull(docs, base, guideText, examples);

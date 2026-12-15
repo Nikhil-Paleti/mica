@@ -57,14 +57,22 @@ export function component(doc: ComponentDoc) {
 const heading = (title: string, description: string, page: string) =>
   [`# ${title}`, "", `> ${description}`, "", `Page: ${page}`].join("\n");
 
-/** An entry page as Markdown: its components' usage and props. */
+/**
+ * An entry page as Markdown: its example, if it has one, then its
+ * components' usage and props.
+ */
 export function entryMarkdown(
   entry: Entry,
   docs: ComponentDoc[],
   base = import.meta.env.BASE_URL,
+  example?: string,
 ) {
   const about = meta({ c: entry.id }, base);
   const parts = [heading(entry.name, about.description, about.url)];
+  if (example)
+    parts.push(
+      ["## Example", "", "```svelte", example.trimEnd(), "```"].join("\n"),
+    );
   for (const name of entry.components) {
     const doc = docs.find((d) => d.name === name);
     if (doc) parts.push(component(doc));
@@ -85,6 +93,7 @@ export function groupMarkdown(group: Group, base = import.meta.env.BASE_URL) {
 export const markdownFiles = (
   docs: ComponentDoc[],
   base = import.meta.env.BASE_URL,
+  examples: Record<string, string> = {},
 ) =>
   groups.flatMap((g) => [
     {
@@ -93,7 +102,7 @@ export const markdownFiles = (
     },
     ...g.entries.map((e) => ({
       path: markdownPath(pathOf({ c: e.id }, base)),
-      text: entryMarkdown(e, docs, base),
+      text: entryMarkdown(e, docs, base, examples[e.id]),
     })),
   ]);
 
@@ -137,7 +146,7 @@ export function llms(base = import.meta.env.BASE_URL) {
     [
       "## Docs",
       "",
-      `- [Everything in one file](${origin}${base}llms-full.txt): every component's usage and props`,
+      `- [Everything in one file](${origin}${base}llms-full.txt): every component's example, usage and props`,
       ...guides.map(
         (p) =>
           `- [${p.name}](${origin}${markdownPath(pathOf({ p: p.id }, base))}): ${p.about}`,
@@ -168,12 +177,13 @@ const demote = (text: string) => {
 
 /**
  * llms-full.txt: the start, the guides (their Markdown by id), then every
- * entry page's Markdown by group.
+ * entry page's Markdown by group, with its example (by entry id).
  */
 export function llmsFull(
   docs: ComponentDoc[],
   base = import.meta.env.BASE_URL,
   guideText: Record<string, string> = {},
+  examples: Record<string, string> = {},
 ) {
   const written = guides.flatMap((p) => guideText[p.id]?.trimEnd() ?? []);
   const sections = groups.map((g) =>
@@ -182,7 +192,8 @@ export function llmsFull(
       "",
       g.about,
       ...g.entries.map(
-        (e) => `\n${demote(entryMarkdown(e, docs, base)).trimEnd()}`,
+        (e) =>
+          `\n${demote(entryMarkdown(e, docs, base, examples[e.id])).trimEnd()}`,
       ),
     ].join("\n"),
   );

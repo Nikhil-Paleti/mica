@@ -92,6 +92,18 @@ describe("Markdown twins of the docs pages", () => {
     expect(text).toContain('import { Button } from "mica/inputs";');
   });
 
+  it("puts an entry's example before its usage, in the twin and llms-full.txt", () => {
+    const example =
+      '<script lang="ts">\n  import { Button } from "mica";\n</script>\n';
+    const twin = markdownFiles(docs, "/mica/", { button: example }).find(
+      (f) => f.path === "/mica/inputs/button.md",
+    )!.text;
+    expect(twin).toContain(`## Example\n\n\`\`\`svelte\n${example}\`\`\``);
+    expect(twin.indexOf("## Example")).toBeLessThan(twin.indexOf("## Button"));
+    const text = llmsFull(docs, "/mica/", {}, { button: example });
+    expect(text).toContain("\n### Example\n");
+  });
+
   it("puts the guides in llms-full.txt before the components", () => {
     const text = llmsFull(docs, "/mica/", {
       guidelines: "# mica guidelines\n",

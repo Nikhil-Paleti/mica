@@ -5,10 +5,13 @@
   // dialogs) open in the page's theme, which follows the one chosen here, or
   // the system for "Both". The search box in the sidebar filters by name, and
   // the home page has the install line and a card per group. The guides in
-  // docs/ are pages too, read in as HTML by demo/docs/plugin.ts.
+  // docs/ are pages too, read in as HTML by demo/docs/plugin.ts, and each
+  // entry page shows its demo's source to copy (examples.ts).
   import { Button, Icon, SegmentedControl, TextField } from "../src";
   import ComponentDocs from "./docs/ComponentDocs.svelte";
   import CopyButton from "./docs/CopyButton.svelte";
+  import Example from "./docs/Example.svelte";
+  import { examples } from "./examples";
   import Pane from "./gallery/Pane.svelte";
   import { groups, type Entry, type Group } from "./gallery/registry";
   import { guides } from "./guides";
@@ -256,6 +259,8 @@
               <Pane {theme} primary={index === 0} demo={e.demo} />
             {/each}
           </article>
+          {@const source = entry && examples[e.id]}
+          {#if source}<Example {source} />{/if}
           {#if entry}
             {#each e.components as name (name)}
               <ComponentDocs {name} heading={e.components.length > 1} />
