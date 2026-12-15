@@ -2,6 +2,7 @@
   // Usage and props for one component, under its demo on the docs site.
   import docs from "virtual:mica-props";
   import CopyButton from "./CopyButton.svelte";
+  import { keyboard } from "./keyboard";
   import { restNote, usage } from "./usage";
 
   let { name, heading = true }: { name: string; heading?: boolean } = $props();
@@ -9,6 +10,7 @@
   const doc = $derived(docs.find((d) => d.name === name));
   const snippet = $derived(doc ? usage(doc) : "");
   const rest = $derived(doc ? restNote(doc) : undefined);
+  const keys = $derived(keyboard[name]);
 </script>
 
 {#if doc}
@@ -55,6 +57,28 @@
       <p class="note">No props.</p>
     {/if}
     {#if rest}<p class="note">{rest}</p>{/if}
+
+    {#if keys}
+      <h3>Keyboard</h3>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Keys</th>
+              <th scope="col">What they do</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each keys as [press, does], index (index)}
+              <tr>
+                <td class="name"><code>{press}</code></td>
+                <td class="doc">{does}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    {/if}
   </section>
 {/if}
 

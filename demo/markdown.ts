@@ -1,6 +1,7 @@
 // The docs site as Markdown, for agents and anyone who'd rather read text: a
 // .md twin of each group and entry page, built from the same registry and
 // props as the HTML pages, so the two can't drift apart.
+import { keyboard } from "./docs/keyboard";
 import type { ComponentDoc } from "./docs/props";
 import { restNote, usage } from "./docs/usage";
 import { groups, type Entry, type Group } from "./gallery/registry";
@@ -38,6 +39,18 @@ export function component(doc: ComponentDoc) {
   }
   const rest = restNote(doc, (tag) => `\`${tag}\``);
   if (rest) lines.push("", rest);
+  const keys = keyboard[doc.name];
+  if (keys) {
+    lines.push(
+      "",
+      "### Keyboard",
+      "",
+      "| Keys | What they do |",
+      "| --- | --- |",
+    );
+    for (const [press, does] of keys)
+      lines.push(`| \`${cell(press)}\` | ${cell(does)} |`);
+  }
   return lines.join("\n");
 }
 

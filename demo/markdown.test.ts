@@ -43,13 +43,23 @@ describe("Markdown twins of the docs pages", () => {
       expect(all).toContain(`\n## ${name}\n`);
   });
 
-  it("keeps each props table to four cells a row", () => {
+  it("keeps every table row as wide as its header", () => {
+    const cells = (row: string) =>
+      row.replace(/\\\|/g, "").split("|").length - 2;
     for (const { text } of files) {
-      for (const row of text.split("\n").filter((l) => l.startsWith("| "))) {
-        const cells = row.replace(/\\\|/g, "").split("|").length - 2;
-        expect(cells, row).toBe(4);
+      let width = 0;
+      for (const line of text.split("\n")) {
+        if (!line.startsWith("| ")) width = 0;
+        else if (!width) width = cells(line);
+        else expect(cells(line), line).toBe(width);
       }
     }
+  });
+
+  it("lists a component's keys under its props", () => {
+    const select = file("/mica/inputs/select.md");
+    expect(select).toContain("### Keyboard\n\n| Keys | What they do |");
+    expect(select).toContain("| `Esc` |");
   });
 
   it("links a group to its entries' twins", () => {
