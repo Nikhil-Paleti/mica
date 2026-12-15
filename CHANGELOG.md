@@ -9,6 +9,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - New `Switcher` in `mica/navigation`: the button at the top of a Sidebar that picks the workspace, account or team the app shows. It shows the current item's tile and name and opens a menu of every item as a radio, with a heading, separators and a muted `hint` such as a short key. Types `SwitcherItem` and `SwitcherSeparator`.
 - Switcher takes `actions`, commands below the items such as "New workspace" and "Manage workspaces", and says "None yet" (`labels.empty`) when no item is current. With no items its menu holds only the actions. Types `SwitcherAction` and `SwitcherLabels`.
 - Switcher `variant="title"`: as wide as its text, in heading type, for an app or page header, such as on a phone where the sidebar is hidden.
+- Patterns and guidelines say when to use a Switcher: workspaces, accounts or spaces that each have their own places, with manage actions below and an empty label.
 
 ## 0.14.0
 
