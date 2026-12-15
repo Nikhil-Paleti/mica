@@ -57,7 +57,7 @@ describe("ListRow states and attributes", () => {
   it("puts a field in the row's text without a link or button around it", () => {
     render(ListHarness);
     const field = screen.getByRole("textbox", { name: "Rename" });
-    expect(field.closest(".text")?.tagName).toBe("SPAN");
+    expect(field.closest(".mica-row-open-text")?.tagName).toBe("SPAN");
   });
 });
 

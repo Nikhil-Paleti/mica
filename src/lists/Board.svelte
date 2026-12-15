@@ -31,12 +31,17 @@
 <script lang="ts" generics="T">
   import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import Sortable from "sortablejs";
   import { formatNumber, withLabels } from "../utils/locale";
   import { motionDuration } from "../utils/motion.svelte";
   import { provideKeyboardDrag, type DragDirection } from "./drag-context";
 
-  interface Props {
+  /** Other attributes go on the board element; `id` is taken, by the item ids. */
+  type Props = Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "id"
+  > & {
     columns: BoardColumn<T>[];
     /** A stable id for an item. */
     id: (item: T) => string;
@@ -69,7 +74,7 @@
     /** Name of the board. */
     label?: string;
     class?: string;
-  }
+  };
 
   let {
     columns,
@@ -85,6 +90,8 @@
     locale,
     label = "Board",
     class: className = "",
+    onfocusout,
+    ...rest
   }: Props = $props();
 
   const words = $derived(
@@ -168,7 +175,7 @@
 
       const instance = Sortable.create(list, {
         group: uid,
-        draggable: "li.slot",
+        draggable: "li.mica-board-slot",
         // Controls inside a card keep their presses; a DragHandle drags.
         filter: (event) => {
           const target = event.target as Element;
@@ -333,7 +340,10 @@
   });
 
   /** Focus leaving the board puts a card picked up from the keyboard down. */
-  function onFocusOut(event: FocusEvent) {
+  function onFocusOut(
+    event: FocusEvent & { currentTarget: EventTarget & HTMLDivElement },
+  ) {
+    onfocusout?.(event);
     if (grabbed === null) return;
     const next = event.relatedTarget as Node | null;
     if (next && board?.contains(next)) return;
@@ -389,6 +399,7 @@
 </script>
 
 <div
+  {...rest}
   bind:this={board}
   class="mica-board {className}"
   class:dragging={dragging !== null}
@@ -399,25 +410,31 @@
   {#each columns as column, c (column.key)}
     <!-- Ids go by place, not key: a key may hold spaces or symbols. -->
     <section
-      class="column"
+      class="mica-board-column"
       class:over={dragging !== null && over === column.key}
       aria-labelledby="{uid}-col-{c}"
     >
-      <header class="head">
+      <header class="mica-board-head">
         {#if columnIcon}{@render columnIcon(column)}{/if}
-        <h3 id="{uid}-col-{c}" class="title">{column.title}</h3>
-        <span class="count">{formatNumber(column.items.length, locale)}</span>
-        {#if columnAction}<span class="action">
+        <h3 id="{uid}-col-{c}" class="mica-board-title">{column.title}</h3>
+        <span class="mica-board-count">
+          {formatNumber(column.items.length, locale)}
+        </span>
+        {#if columnAction}<span class="mica-board-action">
             {@render columnAction(column)}
           </span>{/if}
       </header>
-      <ul class="cards" data-column={column.key} {@attach sortable(column.key)}>
+      <ul
+        class="mica-board-cards"
+        data-column={column.key}
+        {@attach sortable(column.key)}
+      >
         {#each column.items as item, index (id(item))}
           {@const itemId = id(item)}
           {@const isDragged = dragging === itemId}
-          <li class="slot" data-id={itemId}>
+          <li class="mica-board-slot" data-id={itemId}>
             <div
-              class="card"
+              class="mica-board-card"
               class:selected={selected === itemId}
               class:grabbed={grabbed === itemId}
               data-card={itemId}
@@ -435,7 +452,7 @@
           </li>
         {/each}
         {#if column.items.length === 0 && over !== column.key && empty}
-          <li class="empty">{@render empty(column)}</li>
+          <li class="mica-board-empty">{@render empty(column)}</li>
         {/if}
       </ul>
     </section>
@@ -445,142 +462,147 @@
 </div>
 
 <style>
-  .mica-board {
-    display: flex;
-    flex: 1;
-    align-items: flex-start;
-    gap: 10px;
-    min-height: 0;
-    padding: var(--mica-space-3);
-    overflow: auto;
-    overscroll-behavior: contain;
-  }
-  .dragging {
-    cursor: grabbing;
-    user-select: none;
-  }
-  .column {
-    display: flex;
-    flex: 0 0 var(--mica-board-column-width);
-    flex-direction: column;
-    gap: var(--mica-space-2);
-    min-height: 120px;
-    padding: var(--mica-space-2);
-    border-radius: var(--mica-radius-xl);
-    background: var(--mica-bg-subtle);
-    transition: box-shadow var(--mica-duration-fast) var(--mica-ease);
-  }
-  .over {
-    box-shadow: inset 0 0 0 var(--mica-line-width-strong) var(--mica-accent);
-  }
-  .head {
-    display: flex;
-    align-items: center;
-    gap: var(--mica-space-2);
-    height: 28px;
-    padding: 0 var(--mica-space-1) 0 6px;
-  }
-  .title {
-    min-width: 0;
-    margin: 0;
-    overflow: hidden;
-    color: var(--mica-text);
-    font: var(--mica-type-label);
-    letter-spacing: var(--mica-tracking-normal);
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .count {
-    color: var(--mica-text-3);
-    font: var(--mica-type-small);
-    font-variant-numeric: tabular-nums;
-  }
-  .action {
-    display: flex;
-    margin-left: auto;
-  }
-  .cards {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .slot {
-    position: relative;
-  }
-  .card {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    padding: 10px var(--mica-space-3);
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-lg);
-    background: var(--mica-surface);
-    box-shadow: var(--mica-shadow-mini);
-    color: var(--mica-text);
-    font: var(--mica-type-body);
-    cursor: pointer;
-    outline: none;
-    transition:
-      border-color var(--mica-duration-fast) var(--mica-ease),
-      box-shadow var(--mica-duration-fast) var(--mica-ease);
-  }
-  .card:hover {
-    border-color: var(--mica-line-strong);
-  }
-  .card:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: 1px;
-  }
-  .card.selected {
-    border-color: var(--mica-app-accent);
-    background:
-      linear-gradient(var(--mica-app-accent-soft), var(--mica-app-accent-soft)),
-      var(--mica-surface);
-    box-shadow: 0 0 0 1px var(--mica-app-accent);
-  }
-  /* Picked up from the keyboard with its DragHandle. */
-  .card.grabbed {
-    border-color: var(--mica-accent);
-    box-shadow: var(--mica-shadow-popover);
-  }
-  /* The card's place while it is dragged: a gap that names the column. */
-  .slot:global(.ghost) {
-    display: grid;
-    place-items: center;
-    height: 44px;
-    overflow: hidden;
-    border: var(--mica-line-width) dashed var(--mica-accent);
-    border-radius: var(--mica-radius-lg);
-    background: var(--mica-accent-soft);
-  }
-  .slot:global(.ghost) > .card {
-    display: none;
-  }
-  .slot:global(.ghost)::after {
-    content: attr(data-drop);
-    color: var(--mica-accent-text);
-    font: var(--mica-type-small);
-  }
-  /* The copy that follows the pointer. */
-  .slot:global(.flying) {
-    z-index: var(--mica-z-popover) !important;
-    list-style: none;
-    opacity: 1 !important;
-    pointer-events: none;
-  }
-  .slot:global(.flying) > .card {
-    box-shadow: var(--mica-shadow-popover);
-    cursor: grabbing;
-    transform: rotate(1.5deg);
-  }
-  .empty {
-    display: flex;
-    justify-content: center;
-    padding: var(--mica-space-4) 0;
-    color: var(--mica-text-3);
-    font: var(--mica-type-small);
+  @layer mica {
+    .mica-board {
+      display: flex;
+      flex: 1;
+      align-items: flex-start;
+      gap: 10px;
+      min-height: 0;
+      padding: var(--mica-space-3);
+      overflow: auto;
+      overscroll-behavior: contain;
+    }
+    .dragging {
+      cursor: grabbing;
+      user-select: none;
+    }
+    .mica-board-column {
+      display: flex;
+      flex: 0 0 var(--mica-board-column-width);
+      flex-direction: column;
+      gap: var(--mica-space-2);
+      min-height: 120px;
+      padding: var(--mica-space-2);
+      border-radius: var(--mica-radius-xl);
+      background: var(--mica-bg-subtle);
+      transition: box-shadow var(--mica-duration-fast) var(--mica-ease);
+    }
+    .over {
+      box-shadow: inset 0 0 0 var(--mica-line-width-strong) var(--mica-accent);
+    }
+    .mica-board-head {
+      display: flex;
+      align-items: center;
+      gap: var(--mica-space-2);
+      height: 28px;
+      padding: 0 var(--mica-space-1) 0 6px;
+    }
+    .mica-board-title {
+      min-width: 0;
+      margin: 0;
+      overflow: hidden;
+      color: var(--mica-text);
+      font: var(--mica-type-label);
+      letter-spacing: var(--mica-tracking-normal);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mica-board-count {
+      color: var(--mica-text-3);
+      font: var(--mica-type-small);
+      font-variant-numeric: tabular-nums;
+    }
+    .mica-board-action {
+      display: flex;
+      margin-left: auto;
+    }
+    .mica-board-cards {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .mica-board-slot {
+      position: relative;
+    }
+    .mica-board-card {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 10px var(--mica-space-3);
+      border: var(--mica-line-width) solid var(--mica-line);
+      border-radius: var(--mica-radius-lg);
+      background: var(--mica-surface);
+      box-shadow: var(--mica-shadow-mini);
+      color: var(--mica-text);
+      font: var(--mica-type-body);
+      cursor: pointer;
+      outline: none;
+      transition:
+        border-color var(--mica-duration-fast) var(--mica-ease),
+        box-shadow var(--mica-duration-fast) var(--mica-ease);
+    }
+    .mica-board-card:hover {
+      border-color: var(--mica-line-strong);
+    }
+    .mica-board-card:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: 1px;
+    }
+    .mica-board-card.selected {
+      border-color: var(--mica-app-accent);
+      background:
+        linear-gradient(
+          var(--mica-app-accent-soft),
+          var(--mica-app-accent-soft)
+        ),
+        var(--mica-surface);
+      box-shadow: 0 0 0 1px var(--mica-app-accent);
+    }
+    /* Picked up from the keyboard with its DragHandle. */
+    .mica-board-card.grabbed {
+      border-color: var(--mica-accent);
+      box-shadow: var(--mica-shadow-popover);
+    }
+    /* The card's place while it is dragged: a gap that names the column. */
+    .mica-board-slot:global(.ghost) {
+      display: grid;
+      place-items: center;
+      height: 44px;
+      overflow: hidden;
+      border: var(--mica-line-width) dashed var(--mica-accent);
+      border-radius: var(--mica-radius-lg);
+      background: var(--mica-accent-soft);
+    }
+    .mica-board-slot:global(.ghost) > .mica-board-card {
+      display: none;
+    }
+    .mica-board-slot:global(.ghost)::after {
+      content: attr(data-drop);
+      color: var(--mica-accent-text);
+      font: var(--mica-type-small);
+    }
+    /* The copy that follows the pointer. */
+    .mica-board-slot:global(.flying) {
+      z-index: var(--mica-z-popover) !important;
+      list-style: none;
+      opacity: 1 !important;
+      pointer-events: none;
+    }
+    .mica-board-slot:global(.flying) > .mica-board-card {
+      box-shadow: var(--mica-shadow-popover);
+      cursor: grabbing;
+      transform: rotate(1.5deg);
+    }
+    .mica-board-empty {
+      display: flex;
+      justify-content: center;
+      padding: var(--mica-space-4) 0;
+      color: var(--mica-text-3);
+      font: var(--mica-type-small);
+    }
   }
 </style>

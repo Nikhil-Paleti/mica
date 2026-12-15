@@ -1,13 +1,13 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { HTMLLiAttributes } from "svelte/elements";
   import RowCore from "./RowCore.svelte";
   import RowOpen from "./RowOpen.svelte";
 
-  type DataAttributes = {
-    [key: `data-${string}`]: string | number | boolean | null | undefined;
-  };
-
-  type Props = DataAttributes & {
+  type Props = Omit<
+    HTMLLiAttributes,
+    "class" | "children" | "onclick" | "onkeydown"
+  > & {
     /** The row's main text. It becomes the link or button that opens the row. */
     children: Snippet;
     /** Opens the row as a link. */
@@ -39,11 +39,8 @@
     /** Faded, e.g. a finished task in a list of open ones. */
     muted?: boolean;
     size?: "sm" | "md";
-    /** Classes for the row element. `data-*` attributes pass through to it too. */
+    /** Classes for the row element. Other attributes (`id`, `style`, `data-*`) pass through to it too. */
     class?: string;
-    /** Inline style for the row element, e.g. custom properties. */
-    style?: string;
-    id?: string;
   };
 
   let {
@@ -59,9 +56,7 @@
     muted = false,
     size = "md",
     class: className = "",
-    style,
-    id,
-    ...data
+    ...rest
   }: Props = $props();
 
   /** The bar keeps today's look for a selected row; aria-current is `current` alone. */
@@ -69,58 +64,61 @@
 </script>
 
 <RowCore
-  {...data}
-  {id}
-  {style}
+  {...rest}
   class="mica-list-row {size} {className}"
   {selected}
   current={bar}
   {muted}
   interactive={href !== undefined || !!onclick}
 >
-  {#if leading}<span class="leading">{@render leading()}</span>{/if}
-  <span class="main">
+  {#if leading}<span class="mica-list-row-leading">
+      {@render leading()}
+    </span>{/if}
+  <span class="mica-list-row-main">
     <RowOpen {href} {onclick} {onkeydown} current={current === true} {muted}>
       {@render children()}
     </RowOpen>
-    {#if description}<span class="description">
+    {#if description}<span class="mica-list-row-description">
         {@render description()}
       </span>{/if}
   </span>
-  {#if end}<span class="end">{@render end()}</span>{/if}
+  {#if end}<span class="mica-list-row-end">{@render end()}</span>{/if}
 </RowCore>
 
 <style>
-  .leading,
-  .end {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex: none;
-    align-items: center;
-    gap: var(--mica-space-2);
-  }
-  .end {
-    margin-left: auto;
-    color: var(--mica-text-2);
-    font: var(--mica-type-small);
-  }
-  .main {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
-    padding: 7px 0;
-  }
-  /* A field in the row (renaming in place) keeps room for its focus ring. */
-  .main:global(:has(input, textarea, select, [contenteditable])) {
-    padding: 5px 0;
-  }
-  .description {
-    overflow: hidden;
-    color: var(--mica-text-2);
-    font: var(--mica-type-small);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  @layer mica {
+    .mica-list-row-leading,
+    .mica-list-row-end {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: var(--mica-space-2);
+    }
+    .mica-list-row-end {
+      margin-left: auto;
+      color: var(--mica-text-2);
+      font: var(--mica-type-small);
+    }
+    .mica-list-row-main {
+      display: flex;
+      flex: 1;
+      flex-direction: column;
+      min-width: 0;
+      padding: 7px 0;
+    }
+    /* A field in the row (renaming in place) keeps room for its focus ring. */
+    /* prettier-ignore */
+    .mica-list-row-main:global(:has(input, textarea, select, [contenteditable])) {
+      padding: 5px 0;
+    }
+    .mica-list-row-description {
+      overflow: hidden;
+      color: var(--mica-text-2);
+      font: var(--mica-type-small);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 </style>

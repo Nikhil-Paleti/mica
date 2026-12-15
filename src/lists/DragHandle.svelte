@@ -56,6 +56,8 @@
     labels,
     class: className = "",
     onkeydown,
+    onblur,
+    "aria-describedby": describedby,
     ...rest
   }: Props = $props();
 
@@ -136,7 +138,8 @@
     event.stopPropagation();
   }
 
-  function blur() {
+  function blur(event: FocusEvent & { currentTarget: HTMLButtonElement }) {
+    onblur?.(event);
     // Without a Board, leaving the handle puts the item down where it is.
     if (!inBoard && held) release();
   }
@@ -152,7 +155,9 @@
   data-drag-handle=""
   aria-label={label}
   aria-pressed={keyboard ? grabbed : undefined}
-  aria-describedby={keyboard ? `${uid}-help` : undefined}
+  aria-describedby={keyboard
+    ? `${uid}-help ${describedby ?? ""}`.trim()
+    : describedby}
   title={label}
   onkeydown={key}
   onblur={blur}
@@ -169,54 +174,56 @@
 </button>
 
 <style>
-  .mica-drag-handle {
-    position: relative;
-    display: inline-grid;
-    flex: none;
-    place-items: center;
-    width: 16px;
-    height: 22px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--mica-radius-xs);
-    background: none;
-    color: var(--mica-text-3);
-    cursor: grab;
-    touch-action: none;
-  }
-  .mica-drag-handle:hover {
-    background: var(--mica-hover);
-    color: var(--mica-text-2);
-  }
-  .mica-drag-handle:active {
-    cursor: grabbing;
-  }
-  .mica-drag-handle:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: 0;
-  }
-  /* Picked up from the keyboard. */
-  .grabbed {
-    background: var(--mica-accent-soft);
-    color: var(--mica-accent-text);
-  }
-  svg {
-    fill: currentColor;
-  }
-  .reveal {
-    opacity: 0;
-    transition: opacity var(--mica-duration-fast) var(--mica-ease);
-  }
-  :global(.mica-reveal-scope:hover) .reveal,
-  :global(.mica-reveal-scope:focus-within) .reveal,
-  .reveal:focus-visible,
-  .reveal.grabbed {
-    opacity: 1;
-  }
-  /* Touch screens can't hover, so the handle always shows there. */
-  @media (hover: none) {
+  @layer mica {
+    .mica-drag-handle {
+      position: relative;
+      display: inline-grid;
+      flex: none;
+      place-items: center;
+      width: 16px;
+      height: 22px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--mica-radius-xs);
+      background: none;
+      color: var(--mica-text-3);
+      cursor: grab;
+      touch-action: none;
+    }
+    .mica-drag-handle:hover {
+      background: var(--mica-hover);
+      color: var(--mica-text-2);
+    }
+    .mica-drag-handle:active {
+      cursor: grabbing;
+    }
+    .mica-drag-handle:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: 0;
+    }
+    /* Picked up from the keyboard. */
+    .grabbed {
+      background: var(--mica-accent-soft);
+      color: var(--mica-accent-text);
+    }
+    svg {
+      fill: currentColor;
+    }
     .reveal {
+      opacity: 0;
+      transition: opacity var(--mica-duration-fast) var(--mica-ease);
+    }
+    :global(.mica-reveal-scope:hover) .reveal,
+    :global(.mica-reveal-scope:focus-within) .reveal,
+    .reveal:focus-visible,
+    .reveal.grabbed {
       opacity: 1;
+    }
+    /* Touch screens can't hover, so the handle always shows there. */
+    @media (hover: none) {
+      .reveal {
+        opacity: 1;
+      }
     }
   }
 </style>

@@ -1,12 +1,14 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { HTMLLiAttributes } from "svelte/elements";
   import ListRow from "./ListRow.svelte";
   import RowFold from "./RowFold.svelte";
   import { treeKey } from "./row";
 
-  type Props = {
-    [key: `data-${string}`]: string | number | boolean | null | undefined;
-  } & {
+  type Props = Omit<
+    HTMLLiAttributes,
+    "class" | "children" | "onclick" | "onkeydown"
+  > & {
     /** The row's main text, as in ListRow. */
     children: Snippet;
     /** How deep the row sits: 0 for top level, 1 for its children, and so on. */
@@ -29,7 +31,6 @@
     muted?: boolean;
     size?: "sm" | "md";
     class?: string;
-    id?: string;
   };
 
   let {
@@ -68,7 +69,7 @@
 <ListRow
   {...row}
   class="mica-tree-row {depth > 0 ? 'mica-tree-child' : ''} {className}"
-  style="--depth: {depth}"
+  style="--depth: {depth};{row.style ?? ''}"
   leading={lead}
   {onkeydown}
 >

@@ -1,8 +1,9 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import { setColumns, type ListColumn } from "./columns.svelte";
 
-  interface Props {
+  type Props = Omit<HTMLAttributes<HTMLDivElement>, "class" | "children"> & {
     /** The columns, left to right. Rows draw them with `ColumnRow`'s `cell` snippet. */
     columns: ListColumn[];
     /** `ColumnRow`s, in `ListGroup`s or a plain `<ul>`. */
@@ -17,7 +18,7 @@
     /** The header stays at the top while the rows scroll. */
     sticky?: boolean;
     class?: string;
-  }
+  };
 
   let {
     columns,
@@ -26,6 +27,7 @@
     header = true,
     sticky = true,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   let width = $state(0);
@@ -65,6 +67,7 @@
 </script>
 
 <div
+  {...rest}
   class="mica-list-columns {className}"
   style:--columns={template}
   style:--mica-column-gap={gap}
@@ -74,9 +77,9 @@
   bind:clientWidth={width}
 >
   {#if header}
-    <div class="head" class:sticky aria-hidden="true">
+    <div class="mica-list-columns-head" class:sticky aria-hidden="true">
       {#each visible as column (column.id)}
-        <span class="label {column.align ?? 'start'}">
+        <span class="mica-list-columns-label {column.align ?? 'start'}">
           {#if column.head}
             {@render column.head()}
           {:else}
@@ -90,35 +93,37 @@
 </div>
 
 <style>
-  .mica-list-columns {
-    min-width: 0;
-  }
-  .head {
-    display: grid;
-    grid-template-columns: var(--columns);
-    column-gap: var(--mica-column-gap, var(--mica-space-3));
-    align-items: center;
-    height: var(--mica-row-sm);
-    padding: 0 var(--mica-space-4);
-    border-bottom: var(--mica-line-width) solid var(--mica-line);
-    background: var(--mica-raised);
-    color: var(--mica-text-3);
-    font: var(--mica-type-small);
-  }
-  .head.sticky {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-  }
-  .label {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .center {
-    text-align: center;
-  }
-  .end {
-    text-align: right;
+  @layer mica {
+    .mica-list-columns {
+      min-width: 0;
+    }
+    .mica-list-columns-head {
+      display: grid;
+      grid-template-columns: var(--columns);
+      column-gap: var(--mica-column-gap, var(--mica-space-3));
+      align-items: center;
+      height: var(--mica-row-sm);
+      padding: 0 var(--mica-space-4);
+      border-bottom: var(--mica-line-width) solid var(--mica-line);
+      background: var(--mica-raised);
+      color: var(--mica-text-3);
+      font: var(--mica-type-small);
+    }
+    .mica-list-columns-head.sticky {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .mica-list-columns-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .center {
+      text-align: center;
+    }
+    .end {
+      text-align: right;
+    }
   }
 </style>
