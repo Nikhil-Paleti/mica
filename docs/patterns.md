@@ -35,9 +35,27 @@ Every app creates things the same three ways, and each one opens the same dialog
 ## Confirmations and destructive actions
 
 - **Prefer undo to asking.** Archiving, moving, completing and deleting a single item happen at once and show a toast with "Undo" for eight seconds. Nothing is asked first.
-- **Ask only when undo can't work.** Deleting many items at once, deleting something other people use, or anything that can't be restored gets an `alert` `Dialog`: the title names the thing ("Delete 12 issues?"), one line says what is lost, and the buttons are "Cancel" and a `danger` button that repeats the verb ("Delete issues"). Focus starts on "Cancel".
+- **Ask only when undo can't work.** Deleting many items at once, deleting something other people use, or anything that can't be restored gets a `ConfirmDialog` (an `alert` `Dialog`): the title names the thing ("Delete 12 issues?"), one line says what is lost, and the buttons are "Cancel" and a `danger` button that repeats the verb ("Delete issues"). Focus starts on "Cancel". When confirming runs something slow, `onconfirm` returns a promise and the button shows loading until it is done; if it fails the dialog stays open and says why.
 - **Never ask twice.** An action confirmed in a dialog doesn't also get an undo toast saying the same thing; it gets a plain toast ("12 issues deleted") only when the result isn't visible.
 - **Failures stay.** A failed save or sync shows a `problem` toast that stays until dismissed and says what to do ("Couldn't save. Check your connection and try again", with "Retry"). The item stays as the person left it, marked as not saved.
+
+## Forms
+
+- **Enter submits.** A dialog with fields is one form: give the `Dialog` an `onsubmit` and its main button `type="submit"`, so Enter in any single-line field saves, the same as pressing the button. Multi-line fields keep Enter for new lines; Cmd+Enter saves there.
+- **Focus starts in the first field** (`autofocus`), with any text in it selected when it is an edit.
+- **Errors wait.** A field's error shows after the person leaves the field or submits, not while they type the first letter, and says what to do ("Add a name", "WRK is taken"). On submit, focus moves to the first field with an error. The error goes as soon as the value is fixed.
+- **While it saves,** the submit button shows `loading` and keeps its label; the fields stay as typed. A failure keeps the dialog open with the reason under the field it concerns, or as a line above the buttons when it concerns none.
+
+## Groups people make
+
+Workspaces, spaces, folders, lists and boards that people create themselves all work the same way.
+
+- **Pick from the top of the sidebar.** When each group has its own places, a `Switcher` at the top of the `Sidebar` shows the current one and lists the rest, with "New" and "Manage" actions below them (see Navigation). When groups are only filters, they are `NavItem`s in a `NavSection` instead.
+- **Create in a small dialog.** "New space" opens a `Dialog` with `onsubmit`: a name field with focus, and, when the app shows a short key in ids (WRK-12), a `mono` key field filled in from the name as it is typed until the person edits it. The key's help says what it is for and its rules ("Two to four letters, used in ids like WRK-12"); a key that is taken or breaks a rule gets an error that says which. The new group opens once it is made.
+- **Rename in the same dialog,** titled for the edit ("Rename Garden"), with the current values filled in and "Save" as its button. If the app lets a key change, the help says what happens to ids already in use.
+- **Delete like anything else.** Deleting a group follows Confirmations: when what goes with it can't be brought back, a `ConfirmDialog` names the group and says how much goes with it ("Its 12 tasks are deleted too"). After deleting the current group, the app moves to the next one, or to the empty state when none is left.
+- **A manage page for the list.** "Manage spaces" opens a page with a `ListRow` per group (tile, name, key) and its actions in a row `Menu`, plus "New space" in the `PageHeader`.
+- **None yet.** With no groups the Switcher says so and keeps its "New" action, and the main area shows an `EmptyState` with the same "New space" as its `primary` button.
 
 ## Keyboard
 

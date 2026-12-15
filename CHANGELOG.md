@@ -13,6 +13,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - Dialog takes `onsubmit`: its body and footer become one form, so Enter in a field submits it and a `type="submit"` button does too. mica stops the page from reloading and calls `onsubmit`; the browser's `required` checks run first.
 - TextField `mono`: the typed text is in Geist Mono, for ids, keys, codes and short prefixes.
 - New `ConfirmDialog` in `mica/overlays`: the alert dialog from the confirmation pattern, ready made. The title names the thing, one line says what is lost, Cancel has focus and a `danger` button repeats the verb. When `onconfirm` returns a promise it shows `loading` and closes once it resolves, or stays open if it fails. `disabled` blocks confirming, for example until a name is typed. Type `ConfirmDialogLabels`.
+- Patterns: forms (Enter submits, when errors show, saving) and groups people make (pick, create with a key, rename, delete, manage, none yet). Confirmations now point to `ConfirmDialog`.
 
 ## 0.14.0
 
