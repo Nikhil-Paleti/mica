@@ -1,29 +1,32 @@
 <script lang="ts">
-  // One app screen built only from mica components, for the README's
+  // A sheet of mica components with no app around them, for the README's
   // showcase pictures. Not part of the docs site. ./dev.sh readme opens the
-  // Switcher's menu before the shot, to show a floating layer.
+  // menu before the shot, to show a floating layer.
   import {
     Badge,
+    BarList,
     Button,
-    CapacityMeter,
-    Icon,
-    ListGroup,
-    ListRow,
-    NavItem,
-    NavSection,
-    PageHeader,
-    PriorityIcon,
+    Checkbox,
+    Kbd,
+    Menu,
+    MonthGrid,
+    ProgressBar,
+    ProgressRing,
+    RadioGroup,
     SegmentedControl,
-    Sidebar,
+    Select,
     Sparkbars,
     Stat,
-    StatusIcon,
-    Switcher,
+    Switch,
+    TagField,
+    Tabs,
+    TextField,
     appAccent,
-    formatDuration,
-    type ItemPriority,
-    type ItemStatus,
-    type SwitcherItem,
+    type BarItem,
+    type DayLevel,
+    type MenuItem,
+    type Option,
+    type TabItem,
   } from "../../src";
 
   const theme = new URLSearchParams(location.search).get("theme");
@@ -32,261 +35,208 @@
   }
   document.documentElement.style.cssText += appAccent("blue");
 
-  const spaces: SwitcherItem[] = [
-    { value: "studio", label: "Studio", hint: "STU", color: "blue" },
-    { value: "home", label: "Home", hint: "HOM", color: "green" },
-    { value: "club", label: "Book club", hint: "BKC", color: "amber" },
+  let name = $state("Ada Lovelace");
+  const plans: Option<string>[] = [
+    { value: "starter", label: "Starter" },
+    { value: "pro", label: "Pro" },
+    { value: "studio", label: "Studio" },
   ];
-  const actions = [
-    { label: "New space", icon: "plus", onselect: () => {} },
-    { label: "Manage spaces", icon: "settings", onselect: () => {} },
-  ];
-  let space = $state("studio");
-  let view = $state("list");
+  let plan = $state("pro");
+  let tags = $state(["design", "tokens", "svelte"]);
 
-  interface Issue {
-    id: string;
-    title: string;
-    status: ItemStatus;
-    priority: ItemPriority;
-    label?: { name: string; color: string };
-    due?: string;
+  let notify = $state(true);
+  let sync = $state(false);
+  let agree = $state(true);
+  let backup = $state(false);
+  const sizes: Option<string>[] = [
+    { value: "s", label: "Small" },
+    { value: "m", label: "Medium" },
+    { value: "l", label: "Large" },
+  ];
+  let size = $state("m");
+
+  const actions: MenuItem[] = [
+    { label: "Open", keys: "↵", onselect: () => {} },
+    { label: "Copy link", keys: ["⌘", "L"], onselect: () => {} },
+    { label: "Duplicate", keys: ["⌘", "D"], onselect: () => {} },
+    { separator: true },
+    { label: "Rename", keys: "R", onselect: () => {} },
+    { separator: true },
+    { label: "Delete", keys: ["⌘", "⌫"], danger: true, onselect: () => {} },
+  ];
+
+  const tabs: TabItem[] = [
+    { value: "overview", label: "Overview" },
+    { value: "activity", label: "Activity", count: 12 },
+    { value: "files", label: "Files", count: 3 },
+  ];
+  let tab = $state("activity");
+  let range = $state("week");
+
+  const sources: BarItem[] = [
+    { id: "direct", label: "Direct", value: 1840 },
+    { id: "search", label: "Search", value: 1210, color: "teal" },
+    { id: "social", label: "Social", value: 380, color: "purple" },
+  ];
+
+  // A fixed month, so the pictures come out the same on any day.
+  const levels: DayLevel[] = [1, 0.75, 0, 1, 0.5, "rest", 0.25];
+  function day(date: string): DayLevel {
+    return levels[Number(date.slice(8)) % levels.length] ?? 0;
   }
-  const issues: Issue[] = [
-    {
-      id: "STU-41",
-      title: "Glass menus on floating layers",
-      status: "in_progress",
-      priority: 1,
-      label: { name: "Design", color: "purple" },
-      due: "Dec 18",
-    },
-    {
-      id: "STU-42",
-      title: "Keyboard moves on the board",
-      status: "in_review",
-      priority: 2,
-      label: { name: "Feature", color: "blue" },
-      due: "Dec 19",
-    },
-    {
-      id: "STU-45",
-      title: "Write the interaction patterns page",
-      status: "todo",
-      priority: 3,
-      label: { name: "Docs", color: "teal" },
-    },
-    {
-      id: "STU-46",
-      title: "Empty states for new spaces",
-      status: "todo",
-      priority: 2,
-      due: "Jan 6",
-    },
-    {
-      id: "STU-47",
-      title: "Contrast check for faint text",
-      status: "todo",
-      priority: 4,
-      label: { name: "Bug", color: "red" },
-    },
-  ];
-  const groups: { status: ItemStatus; title: string }[] = [
-    { status: "in_progress", title: "In progress" },
-    { status: "todo", title: "Todo" },
-  ];
-  const inGroup = (status: ItemStatus) =>
-    issues.filter((issue) =>
-      status === "in_progress"
-        ? issue.status === "in_progress" || issue.status === "in_review"
-        : issue.status === status,
-    );
 </script>
 
-<main class="stage">
-  <div class="window">
-    <Sidebar>
-      {#snippet header()}
-        <Switcher
-          items={spaces}
-          bind:value={space}
-          label="Switch space"
-          heading="Spaces"
-          {actions}
-        />
-      {/snippet}
-      <NavSection label="Places">
-        <NavItem label="Inbox" count={3} onclick={() => {}}>
-          {#snippet icon()}<Icon name="inbox" />{/snippet}
-        </NavItem>
-        <NavItem label="My issues" onclick={() => {}}>
-          {#snippet icon()}<Icon name="user" />{/snippet}
-        </NavItem>
-        <NavItem label="Today" count={2} onclick={() => {}}>
-          {#snippet icon()}<Icon name="today" />{/snippet}
-        </NavItem>
-      </NavSection>
-      <NavSection title="Projects">
-        <NavItem label="Design system" active onclick={() => {}}>
-          {#snippet icon()}<Icon name="layers" />{/snippet}
-        </NavItem>
-        <NavItem label="Docs site" onclick={() => {}}>
-          {#snippet icon()}<Icon name="note" />{/snippet}
-        </NavItem>
-        <NavItem label="Mobile app" onclick={() => {}}>
-          {#snippet icon()}<Icon name="projects" />{/snippet}
-        </NavItem>
-      </NavSection>
-      {#snippet footer()}
-        <div class="meter">
-          <CapacityMeter
-            size="sm"
-            label="This week"
-            value={1210}
-            planned={2050}
-            limit={2400}
-            format={formatDuration}
-          />
-        </div>
-      {/snippet}
-    </Sidebar>
-    <section class="main">
-      <PageHeader
-        title="Design system"
-        breadcrumb={[
-          { label: "Studio", href: "#top" },
-          { label: "Projects", href: "#top" },
-        ]}
-        description="Due Jan 15 · 12 of 31 issues done"
-      >
-        {#snippet actions()}
-          <SegmentedControl
-            label="View"
-            size="sm"
-            options={[
-              { value: "list", label: "List" },
-              { value: "board", label: "Board" },
-            ]}
-            bind:value={view}
-          />
-          <Button size="sm" variant="primary" shortcut="C">New issue</Button>
-        {/snippet}
-      </PageHeader>
-      <div class="body">
-        <div class="list">
-          {#each groups as group (group.status)}
-            {@const rows = inGroup(group.status)}
-            <ListGroup title={group.title} count={rows.length}>
-              {#snippet icon()}<StatusIcon
-                  status={group.status}
-                  label=""
-                />{/snippet}
-              {#each rows as issue (issue.id)}
-                <ListRow current={issue.id === "STU-41"} onclick={() => {}}>
-                  {#snippet leading()}
-                    <PriorityIcon priority={issue.priority} />
-                    <StatusIcon status={issue.status} />
-                  {/snippet}
-                  {issue.title}
-                  {#snippet description()}{issue.id}{/snippet}
-                  {#snippet end()}
-                    {#if issue.label}
-                      <Badge color={issue.label.color}>
-                        {issue.label.name}
-                      </Badge>
-                    {/if}
-                    {#if issue.due}
-                      <span class="due">{issue.due}</span>
-                    {/if}
-                  {/snippet}
-                </ListRow>
-              {/each}
-            </ListGroup>
-          {/each}
-        </div>
-        <aside class="side">
-          <div class="stat">
-            <Stat
-              label="Done this week"
-              value="9"
-              unit="issues"
-              change="+3"
-              trend="up"
-              good
-            />
-            <Sparkbars
-              values={[3, 5, 4, 6, 5, 7, 6, 9]}
-              label="Issues done, last 8 weeks"
-              color="blue"
-            />
-          </div>
-          <CapacityMeter
-            label="Studio this week"
-            value={1210}
-            planned={2050}
-            limit={2400}
-            format={formatDuration}
-          />
-          <CapacityMeter
-            label="Home this week"
-            value={330}
-            limit={840}
-            color="teal"
-            format={formatDuration}
-          />
-        </aside>
+<main class="sheet">
+  <div class="column">
+    <section class="tile">
+      <div class="row">
+        <Button variant="primary" shortcut="⌘↵">Save</Button>
+        <Button>Cancel</Button>
+        <Button variant="ghost">Skip</Button>
+        <Button variant="danger">Delete</Button>
       </div>
+      <TextField label="Name" bind:value={name} />
+      <Select label="Plan" showLabel options={plans} bind:value={plan} />
+      <TagField label="Tags" bind:values={tags} placeholder="Add a tag" />
+    </section>
+    <section class="tile">
+      <Switch bind:checked={notify} description="A summary every morning.">
+        Daily digest
+      </Switch>
+      <Switch bind:checked={sync}>Sync on cellular</Switch>
+      <div class="row">
+        <Checkbox bind:checked={agree}>Remember me</Checkbox>
+        <Checkbox bind:checked={backup}>Back up</Checkbox>
+      </div>
+      <RadioGroup
+        label="Size"
+        options={sizes}
+        bind:value={size}
+        orientation="horizontal"
+      />
+    </section>
+  </div>
+
+  <div class="column">
+    <section class="tile menu">
+      <div class="row">
+        <Menu label="Actions" items={actions}>
+          {#snippet trigger(props)}
+            <Button {...props}>Actions</Button>
+          {/snippet}
+        </Menu>
+        <span class="hint">Press <Kbd keys={["⌘", "K"]} /> for commands</span>
+      </div>
+    </section>
+    <section class="tile">
+      <Tabs {tabs} bind:value={tab} label="Sections">
+        {#snippet panel(value)}
+          <p class="hint">
+            {value === "activity"
+              ? "12 changes since Monday."
+              : "Nothing new here."}
+          </p>
+        {/snippet}
+      </Tabs>
+      <SegmentedControl
+        label="Range"
+        options={[
+          { value: "day", label: "Day" },
+          { value: "week", label: "Week" },
+          { value: "month", label: "Month" },
+        ]}
+        bind:value={range}
+      />
+      <div class="row">
+        <Badge color="blue">New</Badge>
+        <Badge color="green">Shipped</Badge>
+        <Badge color="amber">Beta</Badge>
+        <Badge color="red">Blocked</Badge>
+        <Badge variant="outline">Draft</Badge>
+      </div>
+    </section>
+  </div>
+
+  <div class="column">
+    <section class="tile">
+      <div class="stat">
+        <Stat
+          label="Visitors"
+          value="3,430"
+          change="+12%"
+          trend="up"
+          good
+          detail="This week"
+        />
+        <Sparkbars
+          values={[1900, 2300, 2100, 2650, 2500, 2800, 3100, 3430]}
+          label="Visitors, last 8 weeks"
+          color="blue"
+          height={32}
+        />
+      </div>
+      <BarList label="Visitors by source" items={sources} />
+    </section>
+    <section class="tile">
+      <div class="rings">
+        <ProgressRing value={72} label="Upload" size={28} />
+        <ProgressRing value={45} label="Sync" size={28} color="teal" />
+        <ProgressRing value={100} label="Done" size={28} color="green" />
+      </div>
+      <ProgressBar value={62} label="Storage, 6.2 of 10 GB" />
+    </section>
+    <section class="tile">
+      <MonthGrid
+        label="Activity"
+        {day}
+        month="2026-12-01"
+        today="2026-12-15"
+        locale="en"
+        color="green"
+      />
     </section>
   </div>
 </main>
 
 <style>
-  .stage {
-    display: grid;
-    place-items: center;
-    min-height: 100vh;
-    padding: var(--mica-space-8);
-  }
-  /* The README pictures keep only the window and its shadow, so it sits on
-     GitHub's own page color. */
   :global(html, body) {
+    /* The README pictures keep only the sheet, on GitHub's page color. */
     background: transparent;
   }
-  .window {
+  .sheet {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--mica-space-6);
+    width: 1200px;
+    padding: var(--mica-space-8);
+  }
+  .column {
     display: flex;
-    width: 100%;
-    max-width: 1200px;
-    height: 500px;
-    overflow: hidden;
+    flex-direction: column;
+    gap: var(--mica-space-6);
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    gap: var(--mica-space-5);
+    padding: var(--mica-space-6);
     border: var(--mica-line-width) solid var(--mica-line);
     border-radius: var(--mica-radius-lg);
     background: var(--mica-bg);
-    box-shadow: var(--mica-shadow-popover);
+    box-shadow: var(--mica-shadow-card);
   }
-  .main {
+  .menu {
+    min-height: 330px;
+  }
+  .row {
     display: flex;
-    flex: 1;
-    flex-direction: column;
-    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--mica-space-3);
   }
-  .body {
-    display: flex;
-    flex: 1;
-    min-height: 0;
-  }
-  .list {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-  }
-  .side {
-    display: flex;
-    flex: none;
-    flex-direction: column;
-    gap: var(--mica-space-6);
-    width: 280px;
-    padding: var(--mica-space-6);
-    border-left: var(--mica-line-width) solid var(--mica-line);
+  .hint {
+    color: var(--mica-text-3);
+    font: var(--mica-type-small);
   }
   .stat {
     display: flex;
@@ -294,11 +244,8 @@
     justify-content: space-between;
     gap: var(--mica-space-4);
   }
-  .meter {
-    padding: var(--mica-space-2);
-  }
-  .due {
-    color: var(--mica-text-3);
-    font: var(--mica-type-small);
+  .rings {
+    display: flex;
+    gap: var(--mica-space-4);
   }
 </style>

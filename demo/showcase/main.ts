@@ -1,4 +1,4 @@
-// The README's showcase: one app screen made only of mica components.
+// The README's showcase: a sheet of mica components, no app around them.
 // ?theme=light|dark picks the theme; ./dev.sh readme screenshots it.
 import { mount } from "svelte";
 import "../../src/tokens.css";
