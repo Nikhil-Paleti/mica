@@ -49,7 +49,7 @@ export const props: Record<string, Record<string, unknown>> = {
   Button: { children: snippet },
   TextField: { label: "Name" },
   TagField: { label: "Tags", values: ["a"] },
-  Field: { label: "Name", children: snippet },
+  Field: { label: "Name", id: "mica-field-control", children: snippet },
   RadioGroup: { label: "Pick", options },
   Slider: { label: "Volume", value: 3 },
   Checkbox: {},

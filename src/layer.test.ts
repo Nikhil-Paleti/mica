@@ -62,21 +62,9 @@ function components(): string[] {
     .sort();
 }
 
-/**
- * Components whose styles aren't in the layer yet. Their test is expected to
- * fail, so each fix has to take its file out here.
- */
-const todo = new Set<string>([]);
-
 describe("@layer mica in components", () => {
-  const files = components();
-
-  it("lists only real files as to do", () => {
-    for (const file of todo) expect(files, file).toContain(file);
-  });
-
-  for (const file of files)
-    (todo.has(file) ? it.fails : it)(file, () => {
+  for (const file of components())
+    it(file, () => {
       // Checked on the compiled CSS, so it holds for what apps get.
       const { css } = compile(read(`./${file}`), {
         filename: file,

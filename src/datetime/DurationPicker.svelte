@@ -17,11 +17,17 @@
 <script lang="ts">
   import { formatDuration, parseDuration } from "../utils/duration";
   import { withLabels } from "../utils/locale";
+  import type { HTMLAttributes } from "svelte/elements";
   import Field from "../inputs/Field.svelte";
   import TextField from "../inputs/TextField.svelte";
   import ToggleGroup from "../inputs/ToggleGroup.svelte";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "placeholder" | "onchange" | "id"
+  > {
+    /** The root's id. */
+    id?: string;
     /** The length in minutes, or undefined when none is set. Bindable. */
     value?: number;
     /** What the length is for ("Estimate"). Names the whole picker. */
@@ -65,6 +71,7 @@
     disabled = false,
     onchange,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const words = $derived(
@@ -129,6 +136,7 @@
 </script>
 
 <Field
+  {...rest}
   {label}
   mode="group"
   {description}
