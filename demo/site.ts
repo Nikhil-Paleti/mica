@@ -2,7 +2,7 @@
 // title, a description and its address, from the same registry as the pages.
 import pkg from "../package.json";
 import { groups } from "./gallery/registry";
-import { pathOf, type Page } from "./routes";
+import { pathOf, paths, type Page } from "./routes";
 
 /** Where the site is published; addresses in previews must be absolute. */
 export const origin = "https://nikhil-paleti.github.io";
@@ -45,3 +45,17 @@ export function meta(page: Page, base = import.meta.env.BASE_URL) {
     image,
   };
 }
+
+/** Every page's address, for search engines and agents. */
+export const sitemap = (base = import.meta.env.BASE_URL) =>
+  [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    ...paths(base).map((path) => `  <url><loc>${origin}${path}</loc></url>`),
+    "</urlset>",
+    "",
+  ].join("\n");
+
+/** Lets every crawler, AI crawlers included, read the whole site. */
+export const robots = (base = import.meta.env.BASE_URL) =>
+  `User-agent: *\nAllow: /\n\nSitemap: ${origin}${base}sitemap.xml\n`;
