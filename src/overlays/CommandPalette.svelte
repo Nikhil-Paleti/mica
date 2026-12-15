@@ -52,7 +52,7 @@
 <script lang="ts">
   import { Command as Cmd } from "bits-ui";
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Dialog from "./Dialog.svelte";
   import Highlight from "../display/Highlight.svelte";
   import Kbd from "../display/Kbd.svelte";
@@ -88,7 +88,9 @@
     hints?: boolean;
     /** Your own row under the list, given the highlighted command. Replaces `hints`. */
     footer?: Snippet<[Command | undefined]>;
-    class?: string;
+    class?: ClassValue;
+    /** The floating panel while it is open (null while closed): `bind:ref`. */
+    ref?: HTMLDivElement | null;
   }
 
   let {
@@ -105,6 +107,7 @@
     hints = false,
     footer,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -213,10 +216,11 @@
 <Dialog
   {...rest}
   bind:open
+  bind:ref
   title={label}
   headerless
   glass
-  class="mica-command-palette {className}"
+  class={["mica-command-palette", className]}
 >
   <Cmd.Root shouldFilter={false} loop bind:value={current} {label}>
     {#snippet child({ props })}

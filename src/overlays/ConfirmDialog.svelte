@@ -9,7 +9,7 @@
 <script lang="ts">
   import { withLabels } from "../utils/locale";
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Button from "../inputs/Button.svelte";
   import Dialog from "./Dialog.svelte";
 
@@ -47,7 +47,9 @@
      * `cancel`: "Cancel".
      */
     labels?: Partial<ConfirmDialogLabels>;
-    class?: string;
+    class?: ClassValue;
+    /** The floating panel while it is open (null while closed): `bind:ref`. */
+    ref?: HTMLDivElement | null;
   }
 
   let {
@@ -63,6 +65,7 @@
     onopenchange,
     labels,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -92,13 +95,14 @@
 <Dialog
   {...rest}
   bind:open
+  bind:ref
   alert
   size="sm"
   {title}
   {description}
   {onclose}
   {onopenchange}
-  class="mica-confirm-dialog {className}"
+  class={["mica-confirm-dialog", className]}
 >
   {#if children}{@render children()}{/if}
   {#snippet footer()}

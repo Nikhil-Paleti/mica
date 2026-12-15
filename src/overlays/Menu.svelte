@@ -71,7 +71,7 @@
   import { reportOpen } from "../utils/open.svelte";
   import { ContextMenu, DropdownMenu } from "bits-ui";
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { keepKey, themeHere } from "../utils/floating";
   import Kbd from "../display/Kbd.svelte";
   import Icon from "../icons/Icon.svelte";
@@ -113,7 +113,9 @@
      * "then".
      */
     labels?: Partial<MenuLabels>;
-    class?: string;
+    class?: ClassValue;
+    /** The floating panel while it is open (null while closed): `bind:ref`. */
+    ref?: HTMLDivElement | null;
   }
 
   let {
@@ -126,6 +128,7 @@
     trigger,
     labels,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -148,7 +151,6 @@
   /** The two kinds share every part but the root, trigger and content. */
   const Kind = $derived(context ? ContextMenu : DropdownMenu);
 
-  let content: HTMLElement | null = $state(null);
   /** Opened with ArrowUp: start on the last item, as menus on macOS do. */
   let fromEnd = false;
   /** Theme of the section it opened from, kept while it is open. */
@@ -205,7 +207,7 @@
     if (!fromEnd) return;
     fromEnd = false;
     event.preventDefault();
-    const enabled = content?.querySelectorAll<HTMLElement>(
+    const enabled = ref?.querySelectorAll<HTMLElement>(
       "[role^='menuitem']:not([data-disabled])",
     );
     enabled?.[enabled.length - 1]?.focus();
@@ -389,7 +391,7 @@
   <Kind.Portal>
     <Kind.Content
       {...rest as DropdownMenu.ContentProps}
-      bind:ref={content}
+      bind:ref
       {onOpenAutoFocus}
       align={context ? "start" : align}
       sideOffset={context ? 2 : 6}
@@ -400,7 +402,7 @@
         <div {...wrapperProps} class="mica-menu-layer">
           <div
             {...props}
-            class="mica-menu {className}"
+            class={["mica-menu", className]}
             data-theme={theme}
             onkeydown={(event) => {
               (props.onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(

@@ -10,7 +10,7 @@
   import { reportOpen } from "../utils/open.svelte";
   import { withLabels } from "../utils/locale";
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { MediaQuery } from "svelte/reactivity";
   import { breakpoints } from "../foundations/breakpoints";
   import ModalCore from "./ModalCore.svelte";
@@ -58,7 +58,7 @@
      * `close`: "Close".
      */
     labels?: Partial<SheetLabels>;
-    class?: string;
+    class?: ClassValue;
     /** Called with the new state each time the sheet opens or closes. */
     onopenchange?: (open: boolean) => void;
   }
@@ -110,7 +110,7 @@
   {#snippet surface({ props })}
     <div
       {...props}
-      class="mica-sheet {className}"
+      class={["mica-sheet", className]}
       class:modal
       class:full={phone.current}
       aria-modal={modal ? "true" : undefined}

@@ -12,7 +12,7 @@
   import "../utils/visually-hidden.css";
   import { Dialog } from "bits-ui";
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Button from "../inputs/Button.svelte";
   import ModalCore from "./ModalCore.svelte";
 
@@ -60,7 +60,9 @@
     placement?: "center" | "top";
     /** Glass surface, for floating tools like the command palette. */
     glass?: boolean;
-    class?: string;
+    class?: ClassValue;
+    /** The floating panel while it is open (null while closed): `bind:ref`. */
+    ref?: HTMLDivElement | null;
     /** Called with the new state each time the dialog opens or closes. */
     onopenchange?: (open: boolean) => void;
   }
@@ -81,6 +83,7 @@
     placement,
     glass = false,
     class: className = "",
+    ref = $bindable(null),
     ...rest
   }: Props = $props();
 
@@ -103,11 +106,17 @@
   }
 </script>
 
-<ModalCore {...rest} bind:open {onclose} outside={alert ? "ignore" : "close"}>
+<ModalCore
+  {...rest}
+  bind:open
+  bind:ref
+  {onclose}
+  outside={alert ? "ignore" : "close"}
+>
   {#snippet surface({ props })}
     <div
       {...props}
-      class="mica-dialog {size} {where} {className}"
+      class={["mica-dialog", size, where, className]}
       class:headerless
       class:glass
       role={alert ? "alertdialog" : "dialog"}
