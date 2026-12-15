@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { svelte } from "@sveltejs/vite-plugin-svelte";
 import { defineConfig } from "vite";
-import { micaProps } from "./docs/plugin.ts";
+import { micaGuides, micaProps } from "./docs/plugin.ts";
 
 // mica's version, read from package.json when the site builds or serves.
 const { version } = JSON.parse(
@@ -12,7 +12,11 @@ const { version } = JSON.parse(
 // their own paths (/inputs/button/), so assets load from the site's root:
 // MICA_BASE sets it, e.g. /mica/ on GitHub Pages.
 export default defineConfig({
-  plugins: [svelte({ configFile: "../svelte.config.js" }), micaProps()],
+  plugins: [
+    svelte({ configFile: "../svelte.config.js" }),
+    micaProps(),
+    micaGuides(),
+  ],
   base: process.env.MICA_BASE ?? "/",
   define: { __MICA_VERSION__: JSON.stringify(version) },
   // ./dev.sh sets MICA_POLL when the repo sits on a Windows drive under WSL,

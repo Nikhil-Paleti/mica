@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { groups } from "./gallery/registry";
+import { guides } from "./guides";
 import { meta, robots, sitemap } from "./site";
 
 const pages = [
   {},
+  ...guides.map((p) => ({ p: p.id })),
   ...groups.flatMap((g) => [
     { g: g.id },
     ...g.entries.map((e) => ({ c: e.id })),
