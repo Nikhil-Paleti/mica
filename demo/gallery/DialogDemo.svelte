@@ -22,7 +22,11 @@
   <Dialog
     bind:open={editing}
     title="Edit ENG-41"
-    description="Changes save when you press Save."
+    description="Enter or Save keeps the changes."
+    onsubmit={() => {
+      editing = false;
+      last = `Saved "${draft}"`;
+    }}
   >
     <div class="v3-stack">
       <TextField label="Title" bind:value={draft} autofocus />
@@ -39,16 +43,7 @@
     </div>
     {#snippet footer()}
       <Button onclick={() => (editing = false)}>Cancel</Button>
-      <Button
-        variant="primary"
-        shortcut="⌘↵"
-        onclick={() => {
-          editing = false;
-          last = `Saved "${draft}"`;
-        }}
-      >
-        Save
-      </Button>
+      <Button variant="primary" type="submit">Save</Button>
     {/snippet}
   </Dialog>
   <Dialog
