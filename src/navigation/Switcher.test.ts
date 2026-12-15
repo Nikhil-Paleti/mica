@@ -25,7 +25,9 @@ describe("Switcher", () => {
     const tile = trigger.querySelector(".mica-icon-chip")!;
     expect(tile).toHaveClass("xs");
     expect(tile).toHaveTextContent("H");
-    expect(trigger.querySelector(".name")).toHaveTextContent("Home");
+    expect(trigger.querySelector(".mica-switcher-name")).toHaveTextContent(
+      "Home",
+    );
   });
 
   it("lists every item as a radio, with a heading, separator, tile and hint", async () => {
@@ -83,8 +85,10 @@ describe("Switcher", () => {
     const { trigger } = setup("gone");
     expect(trigger).toHaveAccessibleName("Switch place: None yet");
     expect(trigger.querySelector(".mica-icon-chip")).toBeNull();
-    expect(trigger.querySelector(".placeholder")).not.toBeNull();
-    expect(trigger.querySelector(".name")).toHaveTextContent("None yet");
+    expect(trigger.querySelector(".mica-switcher-placeholder")).not.toBeNull();
+    expect(trigger.querySelector(".mica-switcher-name")).toHaveTextContent(
+      "None yet",
+    );
   });
 
   it("puts actions after the items, below a line, and runs them", async () => {

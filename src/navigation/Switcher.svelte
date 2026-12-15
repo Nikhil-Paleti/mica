@@ -32,12 +32,17 @@
 </script>
 
 <script lang="ts" generics="T extends string = string">
+  import { mergeProps } from "bits-ui";
+  import type { HTMLButtonAttributes } from "svelte/elements";
   import Icon from "../icons/Icon.svelte";
   import IconChip from "../icons/IconChip.svelte";
   import Menu, { type MenuItem } from "../overlays/Menu.svelte";
   import { withLabels } from "../utils/locale";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLButtonAttributes,
+    "class" | "children" | "value" | "onchange"
+  > {
     /** The places to switch between, in order. Separators split them into groups. */
     items: (SwitcherItem<T> | SwitcherSeparator)[];
     /** The current item's value. Bindable. */
@@ -86,6 +91,7 @@
     open = $bindable(false),
     onopenchange,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const words = $derived(withLabels({ empty: "None yet" }, labels));
@@ -134,7 +140,7 @@
 <Menu {label} items={menuItems} bind:open {onopenchange}>
   {#snippet trigger(props)}
     <button
-      {...props}
+      {...mergeProps(rest, props, { id: rest.id })}
       type="button"
       class="mica-switcher {variant} {className}"
       aria-label="{label}: {current?.label ?? words.empty}"
@@ -143,12 +149,12 @@
         <IconChip size="xs" icon={current.icon} color={current.color}>
           {current.label.trim().charAt(0).toUpperCase()}
         </IconChip>
-        <span class="name">{current.label}</span>
+        <span class="mica-switcher-name">{current.label}</span>
       {:else}
-        <span class="placeholder" aria-hidden="true"></span>
-        <span class="name empty">{words.empty}</span>
+        <span class="mica-switcher-placeholder" aria-hidden="true"></span>
+        <span class="mica-switcher-name empty">{words.empty}</span>
       {/if}
-      <span class="chevron" aria-hidden="true">
+      <span class="mica-switcher-chevron" aria-hidden="true">
         <Icon name="chevron-down" size="sm" />
       </span>
     </button>
@@ -156,59 +162,61 @@
 </Menu>
 
 <style>
-  .mica-switcher {
-    display: flex;
-    align-items: center;
-    gap: var(--mica-space-2);
-    width: 100%;
-    min-width: 0;
-    height: var(--mica-row);
-    padding: 0 var(--mica-space-2);
-    border: 0;
-    border-radius: var(--mica-radius-sm);
-    background: transparent;
-    color: var(--mica-text);
-    font: var(--mica-type-label);
-    text-align: left;
-    cursor: pointer;
-    transition: background-color var(--mica-duration-fast) var(--mica-ease);
-  }
-  .title {
-    width: auto;
-    max-width: 100%;
-    font: var(--mica-type-h4);
-  }
-  .mica-switcher:hover {
-    background: var(--mica-hover);
-  }
-  .mica-switcher[aria-expanded="true"] {
-    background: var(--mica-press);
-  }
-  .mica-switcher:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: -2px;
-  }
-  .name {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .empty {
-    color: var(--mica-text-2);
-    font-weight: var(--mica-weight-regular);
-  }
-  .placeholder {
-    flex: none;
-    width: var(--mica-tile-xs);
-    height: var(--mica-tile-xs);
-    border: var(--mica-line-width) dashed var(--mica-line-strong);
-    border-radius: var(--mica-radius-xs);
-  }
-  .chevron {
-    display: inline-flex;
-    flex: none;
-    color: var(--mica-text-3);
+  @layer mica {
+    .mica-switcher {
+      display: flex;
+      align-items: center;
+      gap: var(--mica-space-2);
+      width: 100%;
+      min-width: 0;
+      height: var(--mica-row);
+      padding: 0 var(--mica-space-2);
+      border: 0;
+      border-radius: var(--mica-radius-sm);
+      background: transparent;
+      color: var(--mica-text);
+      font: var(--mica-type-label);
+      text-align: left;
+      cursor: pointer;
+      transition: background-color var(--mica-duration-fast) var(--mica-ease);
+    }
+    .title {
+      width: auto;
+      max-width: 100%;
+      font: var(--mica-type-h4);
+    }
+    .mica-switcher:hover {
+      background: var(--mica-hover);
+    }
+    .mica-switcher[aria-expanded="true"] {
+      background: var(--mica-press);
+    }
+    .mica-switcher:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: -2px;
+    }
+    .mica-switcher-name {
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .empty {
+      color: var(--mica-text-2);
+      font-weight: var(--mica-weight-regular);
+    }
+    .mica-switcher-placeholder {
+      flex: none;
+      width: var(--mica-tile-xs);
+      height: var(--mica-tile-xs);
+      border: var(--mica-line-width) dashed var(--mica-line-strong);
+      border-radius: var(--mica-radius-xs);
+    }
+    .mica-switcher-chevron {
+      display: inline-flex;
+      flex: none;
+      color: var(--mica-text-3);
+    }
   }
 </style>

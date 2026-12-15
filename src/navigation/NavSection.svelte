@@ -5,9 +5,13 @@
 -->
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import { insideNav } from "./nav-context";
 
-  interface Props {
+  interface Props extends Omit<
+    HTMLAttributes<HTMLElement>,
+    "class" | "children" | "title"
+  > {
     /** Small caption above the items, e.g. "Projects". Names the group. */
     title?: string;
     /** Name for a group with no caption. */
@@ -24,20 +28,27 @@
     action,
     children,
     class: className = "",
+    ...rest
   }: Props = $props();
   const uid = $props.id();
   const grouped = insideNav();
+  const labelledby = $derived(
+    [title && `${uid}-title`, rest["aria-labelledby"]]
+      .filter(Boolean)
+      .join(" ") || undefined,
+  );
 </script>
 
 <svelte:element
   this={grouped ? "div" : "nav"}
+  {...rest}
   class="mica-nav-section {className}"
   role={grouped ? "group" : undefined}
-  aria-labelledby={title ? `${uid}-title` : undefined}
+  aria-labelledby={labelledby}
   aria-label={title ? undefined : label}
 >
   {#if title}
-    <div class="caption">
+    <div class="mica-nav-section-caption">
       <span id="{uid}-title">{title}</span>
       {#if action}{@render action()}{/if}
     </div>
@@ -48,27 +59,29 @@
 </svelte:element>
 
 <style>
-  .mica-nav-section {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-  .caption {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 24px;
-    padding: 0 var(--mica-space-1) 0 10px;
-    color: var(--mica-text-3);
-    font: var(--mica-type-caption);
-    font-weight: var(--mica-weight-semibold);
-  }
-  ul {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  @layer mica {
+    .mica-nav-section {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .mica-nav-section-caption {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 24px;
+      padding: 0 var(--mica-space-1) 0 10px;
+      color: var(--mica-text-3);
+      font: var(--mica-type-caption);
+      font-weight: var(--mica-weight-semibold);
+    }
+    ul {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
   }
 </style>
