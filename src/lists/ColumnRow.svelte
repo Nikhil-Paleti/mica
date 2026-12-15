@@ -1,16 +1,16 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { HTMLLiAttributes } from "svelte/elements";
   import { getColumns, type ListColumn } from "./columns.svelte";
   import RowCore from "./RowCore.svelte";
   import RowFold from "./RowFold.svelte";
   import RowOpen from "./RowOpen.svelte";
   import { treeKey } from "./row";
 
-  type DataAttributes = {
-    [key: `data-${string}`]: string | number | boolean | null | undefined;
-  };
-
-  type Props = DataAttributes & {
+  type Props = Omit<
+    HTMLLiAttributes,
+    "class" | "children" | "onclick" | "onkeydown"
+  > & {
     /**
      * Draws one cell: called for each column shown, with that column. The main
      * column's cell becomes the link or button that opens the row, so give it
@@ -42,10 +42,8 @@
     /** Faded, e.g. a finished task in a list of open ones. */
     muted?: boolean;
     size?: "sm" | "md";
-    /** Classes for the row element. `data-*` attributes pass through to it too. */
+    /** Classes for the row element. Other attributes (`id`, `style`, `data-*`) pass through to it too. */
     class?: string;
-    style?: string;
-    id?: string;
   };
 
   let {
@@ -64,9 +62,7 @@
     muted = false,
     size = "md",
     class: className = "",
-    style,
-    id,
-    ...data
+    ...rest
   }: Props = $props();
 
   const columns = getColumns();
@@ -87,9 +83,7 @@
 </script>
 
 <RowCore
-  {...data}
-  {id}
-  {style}
+  {...rest}
   class="mica-column-row {size} {className}"
   {selected}
   {current}
@@ -99,7 +93,7 @@
 >
   {#each columns.visible as column (column.id)}
     {#if column.id === columns.main}
-      <span class="cell main" class:tree style:--depth={depth}>
+      <span class="mica-column-row-cell main" class:tree style:--depth={depth}>
         {#if tree}
           <RowFold
             {expanded}
@@ -108,17 +102,20 @@
             onkeydown={keys}
           />
         {/if}
-        <span class="lines">
+        <span class="mica-column-row-lines">
           <RowOpen {href} {onclick} onkeydown={keys} {current} {muted}>
             {@render cell(column)}
           </RowOpen>
-          {#if description}<span class="description">
+          {#if description}<span class="mica-column-row-description">
               {@render description()}
             </span>{/if}
         </span>
       </span>
     {:else}
-      <span class="cell {column.align ?? 'start'}" data-column={column.id}>
+      <span
+        class="mica-column-row-cell {column.align ?? 'start'}"
+        data-column={column.id}
+      >
         {@render cell(column)}
       </span>
     {/if}
@@ -126,84 +123,86 @@
 </RowCore>
 
 <style>
-  /* Cells other than the main one sit above its link or button, so controls
-     in them work; a press anywhere else in them still opens the row. */
-  .cell {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    align-items: center;
-    gap: var(--mica-space-2);
-    min-width: 0;
-    overflow: clip;
-    overflow-clip-margin: 4px;
-    pointer-events: none;
-    color: var(--mica-text-2);
-    font: var(--mica-type-small);
-    white-space: nowrap;
-  }
-  .cell
-    :global(
-      :is(
-        a,
-        button,
-        input,
-        select,
-        textarea,
-        label,
-        [role="button"],
-        [role="checkbox"],
-        [tabindex]
-      )
-    ),
-  .description
-    :global(
-      :is(
-        a,
-        button,
-        input,
-        select,
-        textarea,
-        label,
-        [role="button"],
-        [role="checkbox"],
-        [tabindex]
-      )
-    ) {
-    pointer-events: auto;
-  }
-  .cell.center {
-    justify-content: center;
-  }
-  .cell.end {
-    justify-content: flex-end;
-  }
-  .cell.main {
-    position: static;
-    z-index: auto;
-    pointer-events: auto;
-    gap: var(--mica-space-1);
-    padding: 7px 0;
-    color: inherit;
-    font: inherit;
-  }
-  /* In a tree, children step in under their parent's fold button. */
-  .cell.main.tree {
-    padding-left: calc(var(--depth) * var(--mica-tree-indent));
-  }
-  .lines {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-  }
-  .description {
-    position: relative;
-    z-index: 1;
-    pointer-events: none;
-    overflow: hidden;
-    color: var(--mica-text-2);
-    font: var(--mica-type-small);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+  @layer mica {
+    /* Cells other than the main one sit above its link or button, so controls
+       in them work; a press anywhere else in them still opens the row. */
+    .mica-column-row-cell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      gap: var(--mica-space-2);
+      min-width: 0;
+      overflow: clip;
+      overflow-clip-margin: 4px;
+      pointer-events: none;
+      color: var(--mica-text-2);
+      font: var(--mica-type-small);
+      white-space: nowrap;
+    }
+    .mica-column-row-cell
+      :global(
+        :is(
+          a,
+          button,
+          input,
+          select,
+          textarea,
+          label,
+          [role="button"],
+          [role="checkbox"],
+          [tabindex]
+        )
+      ),
+    .mica-column-row-description
+      :global(
+        :is(
+          a,
+          button,
+          input,
+          select,
+          textarea,
+          label,
+          [role="button"],
+          [role="checkbox"],
+          [tabindex]
+        )
+      ) {
+      pointer-events: auto;
+    }
+    .mica-column-row-cell.center {
+      justify-content: center;
+    }
+    .mica-column-row-cell.end {
+      justify-content: flex-end;
+    }
+    .mica-column-row-cell.main {
+      position: static;
+      z-index: auto;
+      pointer-events: auto;
+      gap: var(--mica-space-1);
+      padding: 7px 0;
+      color: inherit;
+      font: inherit;
+    }
+    /* In a tree, children step in under their parent's fold button. */
+    .mica-column-row-cell.main.tree {
+      padding-left: calc(var(--depth) * var(--mica-tree-indent));
+    }
+    .mica-column-row-lines {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .mica-column-row-description {
+      position: relative;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+      color: var(--mica-text-2);
+      font: var(--mica-type-small);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 </style>

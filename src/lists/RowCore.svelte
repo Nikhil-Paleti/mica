@@ -8,12 +8,9 @@
 -->
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { HTMLLiAttributes } from "svelte/elements";
 
-  type DataAttributes = {
-    [key: `data-${string}`]: string | number | boolean | null | undefined;
-  };
-
-  type Props = DataAttributes & {
+  type Props = Omit<HTMLLiAttributes, "class" | "children"> & {
     /** The root classes: mica-list-row or mica-column-row, the size and the app's class. Tree rows add mica-tree-row (and mica-tree-child below the top) with --depth in `style`. */
     class: string;
     children: Snippet;
@@ -24,8 +21,6 @@
     interactive?: boolean;
     /** A ColumnRow's grid template. */
     columns?: string;
-    style?: string;
-    id?: string;
   };
 
   let {
@@ -36,16 +31,12 @@
     muted = false,
     interactive = false,
     columns,
-    style,
-    id,
-    ...data
+    ...rest
   }: Props = $props();
 </script>
 
 <li
-  {...data}
-  {id}
-  {style}
+  {...rest}
   class={className}
   class:selected
   class:current
@@ -57,75 +48,77 @@
 </li>
 
 <style>
-  li {
-    position: relative;
-    align-items: center;
-    min-height: var(--mica-row);
-    padding: 0 var(--mica-space-4);
-    border-bottom: var(--mica-line-width) solid var(--mica-line);
-    color: var(--mica-text);
-    font: var(--mica-type-body);
-  }
-  .sm {
-    min-height: var(--mica-row-sm);
-  }
-  .interactive:hover {
-    background: var(--mica-hover);
-  }
-  .selected,
-  .current,
-  .selected.interactive:hover,
-  .current.interactive:hover {
-    background: var(--mica-app-accent-soft);
-  }
-  .current::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 0;
-    width: var(--mica-line-width-strong);
-    background: var(--mica-app-accent);
-  }
+  @layer mica {
+    li {
+      position: relative;
+      align-items: center;
+      min-height: var(--mica-row);
+      padding: 0 var(--mica-space-4);
+      border-bottom: var(--mica-line-width) solid var(--mica-line);
+      color: var(--mica-text);
+      font: var(--mica-type-body);
+    }
+    .sm {
+      min-height: var(--mica-row-sm);
+    }
+    .interactive:hover {
+      background: var(--mica-hover);
+    }
+    .selected,
+    .current,
+    .selected.interactive:hover,
+    .current.interactive:hover {
+      background: var(--mica-app-accent-soft);
+    }
+    .current::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      width: var(--mica-line-width-strong);
+      background: var(--mica-app-accent);
+    }
 
-  /* ListRow: leading, text and end in a line. */
-  .mica-list-row {
-    display: flex;
-    gap: var(--mica-space-3);
-  }
-  .mica-list-row.sm {
-    gap: 10px;
-    padding: 0 var(--mica-space-3);
-  }
+    /* ListRow: leading, text and end in a line. */
+    .mica-list-row {
+      display: flex;
+      gap: var(--mica-space-3);
+    }
+    .mica-list-row.sm {
+      gap: 10px;
+      padding: 0 var(--mica-space-3);
+    }
 
-  /* ColumnRow: one cell per column, on its ListColumns' grid. */
-  .mica-column-row {
-    display: grid;
-    grid-template-columns: var(--row-columns);
-    column-gap: var(--mica-column-gap, var(--mica-space-3));
-  }
+    /* ColumnRow: one cell per column, on its ListColumns' grid. */
+    .mica-column-row {
+      display: grid;
+      grid-template-columns: var(--row-columns);
+      column-gap: var(--mica-column-gap, var(--mica-space-3));
+    }
 
-  /* TreeRow: each level steps in under its parent's fold button. */
-  .mica-list-row.mica-tree-row {
-    --step: var(--mica-tree-indent);
-    --start: 10px;
-    padding-left: calc(var(--start) + var(--depth) * var(--step));
-  }
-  /* The guide: a line down from the parent's fold button, with an elbow
-     into this row. Top-level rows have none. */
-  .mica-list-row.mica-tree-child::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: calc(var(--start) + (var(--depth) - 1) * var(--step) + 9.5px);
-    width: 12px;
-    border-left: var(--mica-line-width) solid var(--mica-line-strong);
-    background: linear-gradient(
-        var(--mica-line-strong),
-        var(--mica-line-strong)
-      )
-      left 50% / 100% var(--mica-line-width) no-repeat;
-    pointer-events: none;
+    /* TreeRow: each level steps in under its parent's fold button. */
+    .mica-list-row.mica-tree-row {
+      --step: var(--mica-tree-indent);
+      --start: 10px;
+      padding-left: calc(var(--start) + var(--depth) * var(--step));
+    }
+    /* The guide: a line down from the parent's fold button, with an elbow
+       into this row. Top-level rows have none. */
+    .mica-list-row.mica-tree-child::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: calc(var(--start) + (var(--depth) - 1) * var(--step) + 9.5px);
+      width: 12px;
+      border-left: var(--mica-line-width) solid var(--mica-line-strong);
+      background: linear-gradient(
+          var(--mica-line-strong),
+          var(--mica-line-strong)
+        )
+        left 50% / 100% var(--mica-line-width) no-repeat;
+      pointer-events: none;
+    }
   }
 </style>

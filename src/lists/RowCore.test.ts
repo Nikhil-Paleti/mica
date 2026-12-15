@@ -37,7 +37,7 @@ describe("row core", () => {
       expect(row).toHaveClass(name);
     }
     expect(open).toHaveAttribute("aria-current", "true");
-    expect(open).toHaveClass("text", "open", "muted");
+    expect(open).toHaveClass("mica-row-open-text", "open", "muted");
   });
 
   it("marks tree rows on the row itself, with no reach-in", () => {
@@ -51,7 +51,7 @@ describe("row core", () => {
 
   it("draws a static row's text without a link or button", () => {
     render(TreeRow, { props: { children: text("Plain") } });
-    const label = screen.getByText("Plain").closest(".text")!;
+    const label = screen.getByText("Plain").closest(".mica-row-open-text")!;
     expect(label.tagName).toBe("SPAN");
     expect(label.closest("li")).not.toHaveClass("interactive");
   });

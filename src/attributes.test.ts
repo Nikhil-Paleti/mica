@@ -7,6 +7,7 @@ import type { Component } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import { exported, props } from "./fixtures/props";
 import * as mica from "./index";
+import ColumnRowAttrs from "./lists/fixtures/ColumnRowAttrs.svelte";
 
 const attrs = {
   id: "mica-attr-test",
@@ -22,10 +23,7 @@ const todo = new Set<string>([
   "AppMark",
   "Badge",
   "BarList",
-  "Board",
   "CapacityMeter",
-  "ColumnRow",
-  "DragHandle",
   "DurationPicker",
   "EmptyState",
   "EstimateBar",
@@ -35,8 +33,6 @@ const todo = new Set<string>([
   "Icon",
   "IconChip",
   "Kbd",
-  "ListColumns",
-  "ListGroup",
   "MediaThumbnail",
   "NewItemsPill",
   "ParentLine",
@@ -73,17 +69,29 @@ describe("attributes pass through", () => {
     (todo.has(name) ? it.fails : it)(name, () => check(name));
 });
 
+/** Components that need others around them render in a fixture. */
+const fixtures: Record<string, unknown> = { ColumnRow: ColumnRowAttrs };
+
 async function check(name: string) {
-  const component = (mica as Record<string, unknown>)[name] as Component<
+  const component = (fixtures[name] ??
+    (mica as Record<string, unknown>)[name]) as Component<
     Record<string, unknown>
   >;
-  render(component, { props: { ...props[name], ...attrs } });
+  // A component whose own `id` prop means something else (Board's item ids)
+  // takes every other attribute.
+  const idTaken = "id" in props[name]!;
+  const { id, ...others } = attrs;
+  render(component, {
+    props: { ...props[name], ...(idTaken ? others : attrs) },
+  });
   const root = await waitFor(() => {
     const el = document.querySelector(`.mica-${kebab(name)}`);
     if (!el) throw new Error(`no .mica-${kebab(name)}`);
     return el;
   });
-  const el = document.getElementById(attrs.id);
+  const el = idTaken
+    ? document.querySelector('[data-test="passed"]')
+    : document.getElementById(id);
   expect(el, "id").not.toBeNull();
   expect(el === root || root.contains(el), "inside the root").toBe(true);
   expect(el!.getAttribute("data-test")).toBe("passed");

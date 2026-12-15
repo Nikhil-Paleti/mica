@@ -18,7 +18,7 @@ function listWidth(px: number) {
 afterEach(() => vi.restoreAllMocks());
 
 const header = () =>
-  document.querySelector(".mica-list-columns .head") as HTMLElement;
+  document.querySelector(".mica-list-columns-head") as HTMLElement;
 
 describe("ListColumns and ColumnRow", () => {
   it("lines up a header and every row on one grid", () => {
@@ -39,7 +39,7 @@ describe("ListColumns and ColumnRow", () => {
         "--columns",
       ),
     ).toBe(template);
-    expect(row.querySelectorAll(".cell")).toHaveLength(5);
+    expect(row.querySelectorAll(".mica-column-row-cell")).toHaveLength(5);
   });
 
   it("drops a column while the list is narrower than its hideBelow", () => {
@@ -78,7 +78,7 @@ describe("ListColumns and ColumnRow", () => {
     const fold = screen.getByRole("button", { name: "Subtasks of ENG-50" });
     expect(fold).toHaveAttribute("aria-expanded", "true");
     const child = screen.getByRole("button", { name: "Child" });
-    const cell = child.closest(".cell") as HTMLElement;
+    const cell = child.closest(".mica-column-row-cell") as HTMLElement;
     expect(cell.style.getPropertyValue("--depth")).toBe("1");
     expect(screen.getByRole("button", { name: "In ENG-50" })).toBeTruthy();
     child.focus();

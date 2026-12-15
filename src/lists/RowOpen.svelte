@@ -23,7 +23,7 @@
 
 {#if href !== undefined}
   <a
-    class="text open"
+    class="mica-row-open-text open"
     class:muted
     {href}
     {onclick}
@@ -35,7 +35,7 @@
 {:else if onclick}
   <button
     type="button"
-    class="text open"
+    class="mica-row-open-text open"
     class:muted
     {onclick}
     {onkeydown}
@@ -44,41 +44,44 @@
     {@render children()}
   </button>
 {:else}
-  <span class="text" class:muted>{@render children()}</span>
+  <span class="mica-row-open-text" class:muted>{@render children()}</span>
 {/if}
 
 <style>
-  .text {
-    overflow: hidden;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    text-decoration: none;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .muted {
-    color: var(--mica-text-3);
-  }
-  .open {
-    cursor: pointer;
-    outline: none;
-  }
-  /* The link or button covers the whole row; what sits above it stays pressable. */
-  .open::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-  }
-  .open:focus-visible::after {
-    outline: var(--mica-focus-outline);
-    outline-offset: -2px;
-  }
-  /* A field in the row (renaming in place) keeps its focus ring. */
-  .text:global(:has(input, textarea, select, [contenteditable])) {
-    overflow: visible;
+  @layer mica {
+    .mica-row-open-text {
+      overflow: hidden;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      text-decoration: none;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .muted {
+      color: var(--mica-text-3);
+    }
+    .open {
+      cursor: pointer;
+      outline: none;
+    }
+    /* The link or button covers the whole row; what sits above it stays pressable. */
+    .open::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+    .open:focus-visible::after {
+      outline: var(--mica-focus-outline);
+      outline-offset: -2px;
+    }
+    /* A field in the row (renaming in place) keeps its focus ring. */
+    /* prettier-ignore */
+    .mica-row-open-text:global(:has(input, textarea, select, [contenteditable])) {
+      overflow: visible;
+    }
   }
 </style>

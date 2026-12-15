@@ -1,12 +1,16 @@
 <script lang="ts">
   import { Collapsible } from "bits-ui";
   import type { Snippet } from "svelte";
+  import type { HTMLAttributes } from "svelte/elements";
   import { slide } from "svelte/transition";
   import { motionSafe } from "../utils/motion.svelte";
   import Icon from "../icons/Icon.svelte";
   import { formatNumber } from "../utils/locale";
 
-  interface Props {
+  type Props = Omit<
+    HTMLAttributes<HTMLElement>,
+    "class" | "children" | "title"
+  > & {
     /** The group's name: "In progress", "Today". */
     title: string;
     /** A number after the title, usually the row count. */
@@ -26,7 +30,7 @@
     /** Language the count is written in ("de": 1.234). */
     locale?: string;
     class?: string;
-  }
+  };
 
   let {
     title,
@@ -39,6 +43,7 @@
     sticky = false,
     locale,
     class: className = "",
+    ...rest
   }: Props = $props();
 
   const fold = motionSafe(slide);
@@ -47,16 +52,18 @@
 </script>
 
 {#snippet heading()}
-  {#if icon}<span class="icon" aria-hidden="true">
+  {#if icon}<span class="mica-list-group-icon" aria-hidden="true">
       {@render icon()}
     </span>{/if}
-  <span id="{uid}-title" class="title">{title}</span>
-  {#if count !== undefined}<span class="count">
+  <span id="{uid}-title" class="mica-list-group-title">{title}</span>
+  {#if count !== undefined}<span class="mica-list-group-count">
       {formatNumber(count, locale)}
     </span>{/if}
 {/snippet}
 
 <Collapsible.Root
+  {...rest}
+  id={rest.id ?? undefined}
   bind:open={() => !collapsed, (open) => (collapsed = !open)}
   disabled={!collapsible}
 >
@@ -64,27 +71,37 @@
     <section
       {...props}
       class="mica-list-group {className}"
-      aria-labelledby="{uid}-title"
+      aria-labelledby={`${uid}-title ${rest["aria-labelledby"] ?? ""}`.trim()}
     >
-      <header class="head" class:sticky>
+      <header class="mica-list-group-head" class:sticky>
         {#if collapsible}
           <Collapsible.Trigger>
             {#snippet child({ props })}
-              <button {...props} class="toggle">
-                <Icon name="chevron-down" size={12} class="chevron" />
+              <button {...props} class="mica-list-group-toggle">
+                <Icon
+                  name="chevron-down"
+                  size={12}
+                  class="mica-list-group-chevron"
+                />
                 {@render heading()}
               </button>
             {/snippet}
           </Collapsible.Trigger>
         {:else}
-          <span class="toggle static">{@render heading()}</span>
+          <span class="mica-list-group-toggle static">{@render heading()}</span>
         {/if}
-        {#if actions}<span class="actions">{@render actions()}</span>{/if}
+        {#if actions}<span class="mica-list-group-actions">
+            {@render actions()}
+          </span>{/if}
       </header>
       <Collapsible.Content forceMount>
         {#snippet child({ props, open })}
           {#if open}
-            <ul {...props} class="rows" transition:fold={{ duration: 160 }}>
+            <ul
+              {...props}
+              class="mica-list-group-rows"
+              transition:fold={{ duration: 160 }}
+            >
               {@render children()}
             </ul>
           {/if}
@@ -95,76 +112,79 @@
 </Collapsible.Root>
 
 <style>
-  .head {
-    display: flex;
-    align-items: center;
-    gap: var(--mica-space-2);
-    height: var(--mica-row-sm);
-    padding: 0 var(--mica-space-3) 0 var(--mica-space-2);
-    border-bottom: var(--mica-line-width) solid var(--mica-line);
-    background: var(--mica-bg-subtle);
-  }
-  /* Below a ListColumns header when there is one. */
-  .sticky {
-    position: sticky;
-    top: var(--mica-list-sticky-top, 0);
-    z-index: 2;
-  }
-  .toggle {
-    display: flex;
-    flex: 1;
-    align-items: center;
-    gap: var(--mica-space-2);
-    min-width: 0;
-    height: 26px;
-    padding: 0 var(--mica-space-2);
-    border: 0;
-    border-radius: var(--mica-radius-sm);
-    background: none;
-    color: var(--mica-text);
-    font: var(--mica-type-label);
-    text-align: left;
-    cursor: pointer;
-  }
-  .toggle.static {
-    cursor: default;
-  }
-  button.toggle:hover {
-    background: var(--mica-hover);
-  }
-  .toggle:focus-visible {
-    outline: var(--mica-focus-outline);
-    outline-offset: 0;
-  }
-  .toggle :global(.chevron) {
-    color: var(--mica-text-3);
-    transition: transform var(--mica-duration-fast) var(--mica-ease);
-  }
-  .toggle[aria-expanded="false"] :global(.chevron) {
-    transform: rotate(-90deg);
-  }
-  .icon {
-    display: inline-flex;
-    flex: none;
-  }
-  .title {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .count {
-    color: var(--mica-text-3);
-    font-weight: var(--mica-weight-regular);
-    font-variant-numeric: tabular-nums;
-  }
-  .actions {
-    display: flex;
-    flex: none;
-    gap: var(--mica-space-1);
-  }
-  .rows {
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  @layer mica {
+    .mica-list-group-head {
+      display: flex;
+      align-items: center;
+      gap: var(--mica-space-2);
+      height: var(--mica-row-sm);
+      padding: 0 var(--mica-space-3) 0 var(--mica-space-2);
+      border-bottom: var(--mica-line-width) solid var(--mica-line);
+      background: var(--mica-bg-subtle);
+    }
+    /* Below a ListColumns header when there is one. */
+    .sticky {
+      position: sticky;
+      top: var(--mica-list-sticky-top, 0);
+      z-index: 2;
+    }
+    .mica-list-group-toggle {
+      display: flex;
+      flex: 1;
+      align-items: center;
+      gap: var(--mica-space-2);
+      min-width: 0;
+      height: 26px;
+      padding: 0 var(--mica-space-2);
+      border: 0;
+      border-radius: var(--mica-radius-sm);
+      background: none;
+      color: var(--mica-text);
+      font: var(--mica-type-label);
+      text-align: left;
+      cursor: pointer;
+    }
+    .mica-list-group-toggle.static {
+      cursor: default;
+    }
+    button.mica-list-group-toggle:hover {
+      background: var(--mica-hover);
+    }
+    .mica-list-group-toggle:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: 0;
+    }
+    .mica-list-group-toggle :global(.mica-list-group-chevron) {
+      color: var(--mica-text-3);
+      transition: transform var(--mica-duration-fast) var(--mica-ease);
+    }
+    .mica-list-group-toggle[aria-expanded="false"]
+      :global(.mica-list-group-chevron) {
+      transform: rotate(-90deg);
+    }
+    .mica-list-group-icon {
+      display: inline-flex;
+      flex: none;
+    }
+    .mica-list-group-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mica-list-group-count {
+      color: var(--mica-text-3);
+      font-weight: var(--mica-weight-regular);
+      font-variant-numeric: tabular-nums;
+    }
+    .mica-list-group-actions {
+      display: flex;
+      flex: none;
+      gap: var(--mica-space-1);
+    }
+    .mica-list-group-rows {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
   }
 </style>

@@ -142,7 +142,7 @@
       border-bottom: 0;
       border-radius: var(--mica-radius-sm);
     }
-    .mica-card-disclosure-items :global(li.mica-list-row .main) {
+    .mica-card-disclosure-items :global(li.mica-list-row .mica-list-row-main) {
       padding: 4px 0;
     }
   }
