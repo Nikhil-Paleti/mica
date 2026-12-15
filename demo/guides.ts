@@ -13,6 +13,13 @@ export type Guide = {
 
 export const guides: Guide[] = [
   {
+    id: "getting-started",
+    name: "Getting started",
+    file: "getting-started.md",
+    about:
+      "Install mica, import its styles, use a component, set light, dark and your app's color, and change a component from your app.",
+  },
+  {
     id: "guidelines",
     name: "Guidelines",
     file: "guidelines.md",
