@@ -1,152 +1,155 @@
 /*
  * Base styles. Import after tokens.css to get mica's fonts and the page,
  * heading, text and code defaults. Element rules use :where() so they carry
- * no specificity and any app or component style wins over them.
+ * no specificity and any app or component style wins over them, and every
+ * rule sits in @layer mica, so an app's own CSS wins whatever its selector.
  */
 
 @import "./fonts.css";
 /* .mica-visually-hidden: hides text on screen, keeps it for screen readers. */
 @import "./utils/visually-hidden.css";
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+@layer mica {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
 
-html {
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
-}
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
 
-body {
-  margin: 0;
-  background: var(--mica-bg);
-  color: var(--mica-text);
-  font: var(--mica-type-body);
-  font-optical-sizing: auto;
-  letter-spacing: var(--mica-tracking-normal);
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-}
+  body {
+    margin: 0;
+    background: var(--mica-bg);
+    color: var(--mica-text);
+    font: var(--mica-type-body);
+    font-optical-sizing: auto;
+    letter-spacing: var(--mica-tracking-normal);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
 
-/* Headings: no margins, so layouts own spacing. */
-:where(h1, h2, h3, h4, h5, h6) {
-  margin: 0;
-  color: var(--mica-text);
-  text-wrap: balance;
-}
-:where(h1) {
-  font: var(--mica-type-h1);
-  letter-spacing: var(--mica-tracking-tighter);
-}
-:where(h2) {
-  font: var(--mica-type-h2);
-  letter-spacing: var(--mica-tracking-tight);
-}
-:where(h3) {
-  font: var(--mica-type-h3);
-  letter-spacing: var(--mica-tracking-tight);
-}
-:where(h4, h5, h6) {
-  font: var(--mica-type-h4);
-}
+  /* Headings: no margins, so layouts own spacing. */
+  :where(h1, h2, h3, h4, h5, h6) {
+    margin: 0;
+    color: var(--mica-text);
+    text-wrap: balance;
+  }
+  :where(h1) {
+    font: var(--mica-type-h1);
+    letter-spacing: var(--mica-tracking-tighter);
+  }
+  :where(h2) {
+    font: var(--mica-type-h2);
+    letter-spacing: var(--mica-tracking-tight);
+  }
+  :where(h3) {
+    font: var(--mica-type-h3);
+    letter-spacing: var(--mica-tracking-tight);
+  }
+  :where(h4, h5, h6) {
+    font: var(--mica-type-h4);
+  }
 
-:where(p, ul, ol, dl, blockquote, figure) {
-  margin: 0;
-}
-:where(p) {
-  text-wrap: pretty;
-}
+  :where(p, ul, ol, dl, blockquote, figure) {
+    margin: 0;
+  }
+  :where(p) {
+    text-wrap: pretty;
+  }
 
-:where(small) {
-  font-size: var(--mica-font-size-sm);
-}
-:where(strong, b) {
-  font-weight: var(--mica-weight-semibold);
-}
+  :where(small) {
+    font-size: var(--mica-font-size-sm);
+  }
+  :where(strong, b) {
+    font-weight: var(--mica-weight-semibold);
+  }
 
-:where(a) {
-  color: var(--mica-accent-text);
-  text-decoration-line: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
-}
+  :where(a) {
+    color: var(--mica-accent-text);
+    text-decoration-line: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
 
-/* Form controls take the page font instead of the browser's. */
-:where(button, input, select, textarea) {
-  font: inherit;
-  letter-spacing: inherit;
-  color: inherit;
-}
+  /* Form controls take the page font instead of the browser's. */
+  :where(button, input, select, textarea) {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+  }
 
-/* Disabled native controls fade the same way mica's components do. */
-:where(button, input, select, textarea):disabled {
-  opacity: var(--mica-disabled-opacity);
-  cursor: not-allowed;
-}
+  /* Disabled native controls fade the same way mica's components do. */
+  :where(button, input, select, textarea):disabled {
+    opacity: var(--mica-disabled-opacity);
+    cursor: not-allowed;
+  }
 
-/* Code */
-:where(code, kbd, samp, pre) {
-  font: var(--mica-type-code);
-  font-variant-ligatures: none;
-}
-:where(:not(pre) > code) {
-  padding: 1px 4px;
-  border-radius: var(--mica-radius-xs);
-  background: var(--mica-hover);
-}
-:where(pre) {
-  margin: 0;
-  padding: var(--mica-space-3) var(--mica-space-4);
-  overflow-x: auto;
-  border: var(--mica-line-width) solid var(--mica-line);
-  border-radius: var(--mica-radius-lg);
-  background: var(--mica-bg-subtle);
-  tab-size: 2;
-}
-:where(kbd) {
-  display: inline-block;
-  min-width: 20px;
-  padding: 3px 5px;
-  border: var(--mica-line-width) solid var(--mica-line);
-  border-radius: var(--mica-radius-xs);
-  background: var(--mica-surface);
-  box-shadow: var(--mica-shadow-kbd);
-  color: var(--mica-text-3);
-  font: var(--mica-weight-medium) var(--mica-font-size-xs) /
-    var(--mica-leading-none) var(--mica-font-sans);
-  text-align: center;
-}
+  /* Code */
+  :where(code, kbd, samp, pre) {
+    font: var(--mica-type-code);
+    font-variant-ligatures: none;
+  }
+  :where(:not(pre) > code) {
+    padding: 1px 4px;
+    border-radius: var(--mica-radius-xs);
+    background: var(--mica-hover);
+  }
+  :where(pre) {
+    margin: 0;
+    padding: var(--mica-space-3) var(--mica-space-4);
+    overflow-x: auto;
+    border: var(--mica-line-width) solid var(--mica-line);
+    border-radius: var(--mica-radius-lg);
+    background: var(--mica-bg-subtle);
+    tab-size: 2;
+  }
+  :where(kbd) {
+    display: inline-block;
+    min-width: 20px;
+    padding: 3px 5px;
+    border: var(--mica-line-width) solid var(--mica-line);
+    border-radius: var(--mica-radius-xs);
+    background: var(--mica-surface);
+    box-shadow: var(--mica-shadow-kbd);
+    color: var(--mica-text-3);
+    font: var(--mica-weight-medium) var(--mica-font-size-xs) /
+      var(--mica-leading-none) var(--mica-font-sans);
+    text-align: center;
+  }
 
-:where(hr) {
-  height: var(--mica-line-width);
-  margin: 0;
-  border: 0;
-  background: var(--mica-line);
-}
+  :where(hr) {
+    height: var(--mica-line-width);
+    margin: 0;
+    border: 0;
+    background: var(--mica-line);
+  }
 
-:focus-visible {
-  outline: var(--mica-focus-outline);
-  outline-offset: var(--mica-focus-offset);
-}
+  :focus-visible {
+    outline: var(--mica-focus-outline);
+    outline-offset: var(--mica-focus-offset);
+  }
 
-::selection {
-  background: var(--mica-selection);
-  color: var(--mica-on-selection);
-}
+  ::selection {
+    background: var(--mica-selection);
+    color: var(--mica-on-selection);
+  }
 
-/*
+  /*
  * Touch screens: text typed into a field is at least 16px, or iOS zooms the
  * whole page when the field gets focus. Covers an app's own fields too.
  */
-@media (pointer: coarse) {
-  :where(
-    input:not([type="checkbox"], [type="radio"], [type="range"]),
-    textarea,
-    select
-  ) {
-    font-size: max(var(--mica-font-size-touch), 1em);
+  @media (pointer: coarse) {
+    :where(
+      input:not([type="checkbox"], [type="radio"], [type="range"]),
+      textarea,
+      select
+    ) {
+      font-size: max(var(--mica-font-size-touch), 1em);
+    }
   }
 }
