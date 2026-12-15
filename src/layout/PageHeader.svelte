@@ -15,7 +15,7 @@
 
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Icon from "../icons/Icon.svelte";
   import { withLabels } from "../utils/locale";
 
@@ -39,7 +39,9 @@
      * `breadcrumb`: "Breadcrumb".
      */
     labels?: Partial<PageHeaderLabels>;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -51,14 +53,20 @@
     below,
     sticky = false,
     labels,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
   const words = $derived(withLabels({ breadcrumb: "Breadcrumb" }, labels));
 </script>
 
-<header {...rest} class="mica-page-header {className}" class:sticky>
+<header
+  {...rest}
+  bind:this={ref}
+  class={["mica-page-header", className]}
+  class:sticky
+>
   <div class="mica-page-header-bar">
     <div class="mica-page-header-heading">
       {#if breadcrumb.length}

@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
 
   interface Props extends Omit<
     HTMLAttributes<HTMLDivElement>,
@@ -14,7 +14,9 @@
     actions?: Snippet;
     /** Heading level for the outline. Default 2. */
     level?: 2 | 3 | 4;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -22,12 +24,13 @@
     count,
     actions,
     level = 2,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 </script>
 
-<div {...rest} class="mica-subhead {className}">
+<div {...rest} bind:this={ref} class={["mica-subhead", className]}>
   <svelte:element this={`h${level}`} class="mica-subhead-title">
     {title}{#if count !== undefined}<span class="mica-subhead-count">
         {count}

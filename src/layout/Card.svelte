@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { colorShades } from "../foundations/color";
 
   interface Props extends Omit<
@@ -25,7 +25,9 @@
     size?: "sm" | "md";
     /** li in a list of cards, article for a card that stands on its own. */
     element?: "div" | "li" | "article";
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -38,7 +40,8 @@
     color,
     size = "md",
     element = "div",
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -49,7 +52,8 @@
 <svelte:element
   this={element}
   {...rest}
-  class="mica-card {size} {className}"
+  bind:this={ref}
+  class={["mica-card", size, className]}
   class:interactive
   class:selected
   style:--card-ring={shades?.fill}

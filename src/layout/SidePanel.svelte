@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack, type Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Panel from "./Panel.svelte";
   import Sheet from "../overlays/Sheet.svelte";
   import { getSplit } from "./split.svelte";
@@ -37,7 +37,7 @@
     /** Called after the panel closes, however it closed. */
     onclose?: () => void;
     closeLabel?: string;
-    class?: string;
+    class?: ClassValue;
   }
 
   let {
@@ -56,7 +56,7 @@
     ref = $bindable(null),
     onclose,
     closeLabel = "Close",
-    class: className = "",
+    class: className,
     ...rest
   }: Props = $props();
 
@@ -111,7 +111,7 @@
     <div
       {...rest}
       bind:this={ref}
-      class="mica-side-panel {className}"
+      class={["mica-side-panel", className]}
       tabindex="-1"
       onkeydown={(event) => {
         rest.onkeydown?.(event);

@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Collapsible } from "bits-ui";
   import type { Snippet } from "svelte";
-  import type { HTMLAttributes } from "svelte/elements";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import ProgressCount from "../charts/ProgressCount.svelte";
   import Icon from "../icons/Icon.svelte";
 
@@ -20,7 +20,9 @@
     /** The sub-items, shown under the bar when open: ListRows with size "sm". */
     children?: Snippet;
     ontoggle?: (open: boolean) => void;
-    class?: string;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
+    class?: ClassValue;
   }
 
   let {
@@ -30,12 +32,18 @@
     open = $bindable(false),
     children,
     ontoggle,
-    class: className = "",
+    ref = $bindable(null),
+    class: className,
     ...rest
   }: Props = $props();
 </script>
 
-<div {...rest} class="mica-card-disclosure {className}" data-no-drag>
+<div
+  {...rest}
+  bind:this={ref}
+  class={["mica-card-disclosure", className]}
+  data-no-drag
+>
   {#if children}
     <Collapsible.Root bind:open onOpenChange={(next) => ontoggle?.(next)}>
       <Collapsible.Trigger>
