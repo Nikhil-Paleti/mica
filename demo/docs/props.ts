@@ -18,7 +18,7 @@ export type ComponentDoc = {
   name: string;
   group: string;
   props: Prop[];
-  /** Types whose attributes the component passes on, e.g. HTMLButtonAttributes. */
+  /** Types whose attributes the component passes on, e.g. HTMLButtonAttributes or HTMLAttributes<HTMLDivElement>. */
   rest: string[];
 };
 
@@ -138,7 +138,7 @@ export function readProps(
       if (decl && ts.isTypeAliasDeclaration(decl))
         return walk(decl.type, optional, skip);
       if (decl) return declaration(decl, optional);
-      rest.add(name);
+      rest.add(squash(node.getText(file)));
     }
   };
 
@@ -146,11 +146,17 @@ export function readProps(
     for (const clause of decl.heritageClauses ?? [])
       for (const type of clause.types) {
         const name = type.expression.getText(file);
+        const [first] = type.typeArguments ?? [];
+        // extends Omit<HTMLAttributes<HTMLDivElement>, "title">: still passed on.
+        if ((name === "Omit" || name === "Pick") && first) {
+          walk(first, optional);
+          continue;
+        }
         const found = local.get(name);
         if (found && ts.isInterfaceDeclaration(found))
           declaration(found, optional);
         else if (found) walk(found.type, optional);
-        else rest.add(name);
+        else rest.add(squash(type.getText(file)));
       }
     decl.members.forEach((m) => member(m, optional));
   };

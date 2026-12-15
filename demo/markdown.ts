@@ -36,7 +36,7 @@ export function component(doc: ComponentDoc) {
   } else {
     lines.push("No props.");
   }
-  const rest = restNote(doc);
+  const rest = restNote(doc, (tag) => `\`${tag}\``);
   if (rest) lines.push("", rest);
   return lines.join("\n");
 }

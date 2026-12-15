@@ -44,13 +44,30 @@ export function usage(doc: ComponentDoc) {
 }
 
 /** What else a component takes and passes on, e.g. button attributes. */
-export function restNote(doc: ComponentDoc) {
-  const types = doc.rest.map((type) =>
-    type.startsWith("HTML")
-      ? `${type.replace(/^HTML|Attributes$/g, "").toLowerCase() || "element"} attributes (${type})`
-      : type,
-  );
-  return types.length
-    ? `Also takes ${types.join(", ")}, passed to its element.`
-    : undefined;
+// The element an attributes type belongs to: HTMLButtonAttributes is a
+// <button>, HTMLAttributes<HTMLDivElement> a <div>.
+const TAGS: Record<string, string> = { anchor: "a", ulist: "ul", olist: "ol" };
+function elementOf(type: string) {
+  const name =
+    /<(?:HTML|SVG)(\w*?)Element>/.exec(type)?.[1] ??
+    /^HTML(\w+)Attributes$/.exec(type)?.[1];
+  if (!name) return undefined;
+  const tag = name.toLowerCase();
+  return TAGS[tag] ?? tag;
+}
+
+/**
+ * Where a component's other attributes (id, aria-*, data-*, handlers) go, as
+ * a sentence. `code` wraps a tag name, for Markdown.
+ */
+export function restNote(doc: ComponentDoc, code = (text: string) => text) {
+  if (!doc.rest.length) return undefined;
+  const tags = [
+    ...new Set(doc.rest.map(elementOf).filter((t) => t !== undefined)),
+  ].map((t) => code(`<${t}>`));
+  const what = doc.rest.every((t) => t === "data-* attributes")
+    ? "Also takes data-* attributes"
+    : "Other attributes, such as id, aria-*, data-* and event handlers,";
+  const where = tags.length ? `its ${tags.join(" or ")}` : "its outer element";
+  return `${what.startsWith("Also") ? `${what}, passed to` : `${what} go to`} ${where}.`;
 }
