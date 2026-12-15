@@ -1,0 +1,56 @@
+// The written guides from docs/, each a page of the docs site at /<id>/.
+// An id must not be a group's, since groups have addresses of the same shape.
+import { repo } from "./links";
+
+// demo/docs/plugin.ts turns their Markdown into HTML when the site builds.
+export type Guide = {
+  id: string;
+  name: string;
+  /** The file in docs/. */
+  file: string;
+  about: string;
+};
+
+export const guides: Guide[] = [
+  {
+    id: "guidelines",
+    name: "Guidelines",
+    file: "guidelines.md",
+    about:
+      "The rules every app on mica follows on type, color, layout, motion, accessibility and writing.",
+  },
+  {
+    id: "interaction-patterns",
+    name: "Interaction patterns",
+    file: "patterns.md",
+    about:
+      "Where actions go and how they behave in every app built on mica, from creating things to confirmations.",
+  },
+];
+
+/**
+ * GitHub's anchor for a heading's Markdown: lower case, punctuation dropped,
+ * - for each space.
+ */
+export const slug = (text: string) =>
+  text
+    .toLowerCase()
+    .replace(/[^\w\- ]/g, "")
+    .replace(/ /g, "-");
+
+/**
+ * Points a guide's links into the site: another guide becomes its page (or
+ * its Markdown twin, for agents), any other file in the repo its page on
+ * GitHub. Web addresses and anchors stay as they are.
+ */
+export function relink(markdown: string, toGuide: (id: string) => string) {
+  return markdown.replace(/\]\(([^)\s]+)\)/g, (match, target: string) => {
+    if (/^([a-z]+:|#)/.test(target)) return match;
+    const [file = "", hash] = target.split("#");
+    const guide = guides.find((g) => g.file === file);
+    const anchor = hash ? `#${hash}` : "";
+    if (guide) return `](${toGuide(guide.id)}${anchor})`;
+    const path = new URL(file, "https://x/docs/").pathname.slice(1);
+    return `](${repo}/blob/main/${path}${anchor})`;
+  });
+}

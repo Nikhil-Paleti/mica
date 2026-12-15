@@ -4,6 +4,7 @@
 import type { ComponentDoc } from "./docs/props";
 import { restNote, usage } from "./docs/usage";
 import { groups, type Entry, type Group } from "./gallery/registry";
+import { guides } from "./guides";
 import { pathOf } from "./routes";
 import { install, meta, origin, repo, setup, summary } from "./site";
 
@@ -124,8 +125,10 @@ export function llms(base = import.meta.env.BASE_URL) {
       "## Docs",
       "",
       `- [Everything in one file](${origin}${base}llms-full.txt): every component's usage and props`,
-      `- [Guidelines](${docsLink("docs/guidelines.md")}): the rules every app follows on type, color, layout, motion, accessibility and writing`,
-      `- [Patterns](${docsLink("docs/patterns.md")}): where actions go and how they behave`,
+      ...guides.map(
+        (p) =>
+          `- [${p.name}](${origin}${markdownPath(pathOf({ p: p.id }, base))}): ${p.about}`,
+      ),
       `- [Versioning](${docsLink("docs/versioning.md")}): semantic versioning, pinning a tag and upgrading`,
     ].join("\n"),
     ...sections,
@@ -150,11 +153,16 @@ const demote = (text: string) => {
     .join("\n");
 };
 
-/** llms-full.txt: the start, then every entry page's Markdown by group. */
+/**
+ * llms-full.txt: the start, the guides (their Markdown by id), then every
+ * entry page's Markdown by group.
+ */
 export function llmsFull(
   docs: ComponentDoc[],
   base = import.meta.env.BASE_URL,
+  guideText: Record<string, string> = {},
 ) {
+  const written = guides.flatMap((p) => guideText[p.id]?.trimEnd() ?? []);
   const sections = groups.map((g) =>
     [
       `# ${g.name}`,
@@ -165,5 +173,5 @@ export function llmsFull(
       ),
     ].join("\n"),
   );
-  return `${[start(), ...sections].join("\n\n")}\n`;
+  return `${[start(), ...written, ...sections].join("\n\n")}\n`;
 }

@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { readAll } from "./docs/props";
 import { groups } from "./gallery/registry";
+import { guides } from "./guides";
 import { llms, llmsFull, markdownFiles, markdownPath } from "./markdown";
 import { paths } from "./routes";
 
@@ -13,7 +14,10 @@ const file = (path: string) => files.find((f) => f.path === path)!.text;
 
 describe("Markdown twins of the docs pages", () => {
   it("has one for each group and entry page", () => {
-    const pages = paths("/mica/").filter((p) => p !== "/mica/");
+    const guidePaths = guides.map((p) => `/mica/${p.id}/`);
+    const pages = paths("/mica/").filter(
+      (p) => p !== "/mica/" && !guidePaths.includes(p),
+    );
     expect(files.map((f) => f.path).sort()).toEqual(
       pages.map(markdownPath).sort(),
     );
@@ -63,6 +67,10 @@ describe("Markdown twins of the docs pages", () => {
     );
     for (const { path } of files.filter((f) => f.path.split("/").length > 3))
       expect(text).toContain(`(https://nikhil-paleti.github.io${path})`);
+    for (const p of guides)
+      expect(text).toContain(
+        `(https://nikhil-paleti.github.io/mica/${p.id}.md)`,
+      );
   });
 
   it("puts every entry page in llms-full.txt, a level down", () => {
@@ -72,5 +80,14 @@ describe("Markdown twins of the docs pages", () => {
       for (const e of g.entries) expect(text).toContain(`\n## ${e.name}\n`);
     }
     expect(text).toContain('import { Button } from "mica/inputs";');
+  });
+
+  it("puts the guides in llms-full.txt before the components", () => {
+    const text = llmsFull(docs, "/mica/", {
+      guidelines: "# mica guidelines\n",
+    });
+    expect(text.indexOf("# mica guidelines")).toBeLessThan(
+      text.indexOf("\n# Inputs\n"),
+    );
   });
 });

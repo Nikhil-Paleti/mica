@@ -4,12 +4,16 @@
   // shows one theme and ?w=phone makes panes 375px wide. Overlays (menus,
   // dialogs) open in the page's theme, which follows the one chosen here, or
   // the system for "Both". The search box in the sidebar filters by name, and
-  // the home page has the install line and a card per group.
+  // the home page has the install line and a card per group. The guides in
+  // docs/ are pages too, read in as HTML by demo/docs/plugin.ts.
   import { Button, Icon, SegmentedControl, TextField } from "../src";
   import ComponentDocs from "./docs/ComponentDocs.svelte";
   import CopyButton from "./docs/CopyButton.svelte";
   import Pane from "./gallery/Pane.svelte";
   import { groups, type Entry, type Group } from "./gallery/registry";
+  import { guides } from "./guides";
+  import written from "virtual:mica-guides";
+  import "../src/prose.css";
   import { markdownPath } from "./markdown";
   import { pageOf, pathOf, type Page } from "./routes";
   import { install, meta, repo, setup } from "./site";
@@ -30,6 +34,7 @@
   let width: Width = $state(params.get("w") === "phone" ? "phone" : "full");
   let only = $state(start.c ?? "");
   let group = $state(start.g ?? "");
+  let guide = $state(start.p ?? "");
   let query = $state("");
 
   const url = (next: Page) => {
@@ -46,12 +51,14 @@
     event.preventDefault();
     only = next.c ?? "";
     group = next.c ? "" : (next.g ?? "");
+    guide = next.p ?? "";
     history.pushState(null, "", url(next));
     scrollTo(0, 0);
   }
 
   $effect(() => {
-    history.replaceState(null, "", url({ c: only, g: group }));
+    const next = url({ c: only, g: group, p: guide });
+    history.replaceState(null, "", next + location.hash);
   });
 
   $effect(() => {
@@ -64,6 +71,7 @@
     const next = pageOf(location.pathname, location.search);
     only = next.c ?? "";
     group = next.g ?? "";
+    guide = next.p ?? "";
   }
 
   const shown = $derived(
@@ -101,7 +109,8 @@
           : [],
   );
   const names = (g: Group) => g.entries.flatMap((e) => e.components);
-  const about = $derived(meta({ c: only, g: group }));
+  const about = $derived(meta({ c: only, g: group, p: guide }));
+  const text = $derived(written[guide]);
 </script>
 
 <svelte:window {onpopstate} />
@@ -113,8 +122,8 @@
   <link
     rel="alternate"
     type="text/markdown"
-    href={only || group
-      ? markdownPath(pathOf({ c: only, g: group }))
+    href={only || group || guide
+      ? markdownPath(pathOf({ c: only, g: group, p: guide }))
       : `${base}llms.txt`}
   />
   <meta property="og:type" content="website" />
@@ -179,7 +188,19 @@
         {#snippet icon()}<Icon name="search" size="sm" />{/snippet}
       </TextField>
     </div>
-    <nav aria-label="Components">
+    <nav aria-label="Docs">
+      {#if !query.trim()}
+        <span class="label">Guides</span>
+        {#each guides as p (p.id)}
+          <a
+            href={url({ p: p.id })}
+            aria-current={guide === p.id ? "page" : undefined}
+            onclick={(event) => go(event, { p: p.id })}
+          >
+            {p.name}
+          </a>
+        {/each}
+      {/if}
       {#each filtered as g (g.id)}
         <a
           class="group-link"
@@ -244,6 +265,10 @@
       {/each}
     {:else if query.trim()}
       <p class="none">No component matches “{query}”.</p>
+    {:else if text}
+      <article class="guide mica-prose">
+        {@html text.html}
+      </article>
     {:else}
       <div class="heading">
         <h1>mica</h1>
@@ -272,7 +297,14 @@
         </div>
         <p class="links">
           <a href={repo}>GitHub</a>
-          <a href="{repo}/blob/main/docs/guidelines.md">Guidelines</a>
+          {#each guides as p (p.id)}
+            <a
+              href={url({ p: p.id })}
+              onclick={(event) => go(event, { p: p.id })}
+            >
+              {p.name}
+            </a>
+          {/each}
           <a href="{repo}/blob/main/CHANGELOG.md">Changelog</a>
           <a href="{base}llms.txt">llms.txt</a>
         </p>
@@ -381,6 +413,12 @@
   nav .group-link:first-child {
     margin-top: 0;
   }
+  nav .label {
+    padding: 5px var(--mica-space-2);
+    color: var(--mica-text-3);
+    font: var(--mica-type-small);
+    font-weight: var(--mica-weight-medium);
+  }
   nav a {
     padding: 5px var(--mica-space-2);
     border-radius: var(--mica-radius-md);
@@ -443,6 +481,18 @@
   h2 {
     margin: 0;
     font: var(--mica-type-h3);
+  }
+  .guide {
+    max-width: var(--mica-content-width);
+  }
+  /* The same title size as every other page. */
+  .guide :global(h1) {
+    font: var(--mica-type-h2);
+    letter-spacing: var(--mica-tracking-tight);
+  }
+  /* A heading opened by its anchor shows below the sticky bar. */
+  .guide :global([id]) {
+    scroll-margin-top: calc(57px + var(--mica-space-4));
   }
   .start {
     display: grid;

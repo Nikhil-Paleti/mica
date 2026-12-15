@@ -2,13 +2,14 @@
 // title, a description and its address, from the same registry as the pages.
 import pkg from "../package.json";
 import { groups } from "./gallery/registry";
+import { guides } from "./guides";
+import { origin } from "./links";
 import { pathOf, paths, type Page } from "./routes";
 
-/** Where the site is published; addresses in previews must be absolute. */
-export const origin = "https://nikhil-paleti.github.io";
+export { origin, repo } from "./links";
+
 /** mica in one sentence, from package.json. */
 export const summary = pkg.description;
-export const repo = "https://github.com/Nikhil-Paleti/mica";
 /** How to install this version and start using it. */
 export const install = `npm install github:Nikhil-Paleti/mica#v${pkg.version}`;
 export const setup = [
@@ -29,6 +30,7 @@ export function meta(page: Page, base = import.meta.env.BASE_URL) {
     (g) => g.id === page.g || g.entries.some((e) => e.id === page.c),
   );
   const entry = group?.entries.find((e) => e.id === page.c);
+  const guide = guides.find((p) => p.id === page.p);
   if (group && entry) {
     const names = list(entry.components) || entry.name;
     return {
@@ -42,6 +44,14 @@ export function meta(page: Page, base = import.meta.env.BASE_URL) {
     return {
       title: `${group.name} · mica`,
       description: `${group.name} in mica, a design system for Svelte 5. ${group.about}`,
+      url,
+      image,
+    };
+  }
+  if (guide) {
+    return {
+      title: `${guide.name} · mica`,
+      description: `${guide.about.replace(/\.$/, "")}, in mica, a design system for Svelte 5.`,
       url,
       image,
     };
