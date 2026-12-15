@@ -16,10 +16,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/assets/showcase-dark.png" />
-  <img src=".github/assets/showcase-light.png" alt="An issue tracker screen built only from mica components: a sidebar with a space switcher open, a page header, grouped issue rows with status and priority icons and badges, and weekly charts." />
+  <img src=".github/assets/showcase-light.png" alt="A sheet of mica components: buttons, a text field, a select, a tag field, switches, checkboxes and radios, an open menu with shortcuts, tabs, a segmented control, badges, a stat with bars, a bar list, progress rings and bar, and a month calendar." />
 </picture>
 
-<p align="center"><sub>One screen, only mica components, in light and dark. Drawn with <code>./dev.sh readme</code>.</sub></p>
+<p align="center"><sub>A few of mica's components, in light and dark. Drawn with <code>./dev.sh readme</code>.</sub></p>
 
 ## Why mica
 

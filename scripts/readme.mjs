@@ -28,25 +28,17 @@ try {
     });
     page.on("pageerror", (error) => errors.push(`${theme}: ${error.message}`));
     await page.goto(`${base}showcase.html?theme=${theme}`);
-    await page.locator(".window").waitFor();
+    await page.locator(".sheet").waitFor();
     await page.evaluate(() => document.fonts.ready);
-    // Open the Switcher's menu, to show a floating layer.
-    await page.locator(".mica-switcher").click();
+    // Open the menu, to show a floating layer.
+    await page.getByRole("button", { name: "Actions" }).click();
     await page.getByRole("menu").waitFor();
     await page.waitForTimeout(300);
-    // The window and a margin around it, on a transparent background.
-    const box = await page.locator(".window").boundingBox();
-    const margin = 32;
-    await page.screenshot({
+    // The sheet, its margin included, on a transparent background.
+    await page.locator(".sheet").screenshot({
       path: `${out}/showcase-${theme}.png`,
       animations: "disabled",
       omitBackground: true,
-      clip: {
-        x: box.x - margin,
-        y: box.y - margin,
-        width: box.width + margin * 2,
-        height: box.height + margin * 2,
-      },
     });
     await page.close();
   }
