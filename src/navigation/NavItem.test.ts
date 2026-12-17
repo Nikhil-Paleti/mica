@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { createRawSnippet } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 import NavItem from "./NavItem.svelte";
+import NavFoldHarness from "./fixtures/NavFoldHarness.svelte";
 
 describe("NavItem", () => {
   it("is a link with href, marked as the page when active", () => {
@@ -54,5 +55,57 @@ describe("NavItem", () => {
     expect(holder).toHaveAttribute("aria-hidden", "true");
     expect(container.querySelector("[data-end]")).not.toBeNull();
     expect(screen.getByRole("link")).toHaveAccessibleName(/^Projects/);
+  });
+});
+
+describe("NavItem with nested items", () => {
+  it("keeps a plain item's markup when it has no children", () => {
+    const { container } = render(NavItem, {
+      props: { label: "Inbox", href: "#" },
+    });
+    expect(container.querySelector(".mica-nav-item-fold")).toBeNull();
+    expect(container.querySelector(".mica-nav-item-children")).toBeNull();
+  });
+
+  it("folds its children with an arrow that reports aria-expanded", async () => {
+    const ontoggle = vi.fn();
+    render(NavFoldHarness, { props: { ontoggle } });
+    const fold = screen.getByRole("button", { name: "Items in Projects" });
+    const list = document.getElementById(fold.getAttribute("aria-controls")!)!;
+    expect(fold).toHaveAttribute("aria-expanded", "false");
+    expect(list).toHaveAttribute("hidden");
+    expect(screen.queryByRole("link", { name: "Website" })).toBeNull();
+
+    await userEvent.setup().click(fold);
+    expect(fold).toHaveAttribute("aria-expanded", "true");
+    expect(list).not.toHaveAttribute("hidden");
+    expect(screen.getByRole("link", { name: "Website" })).toBeVisible();
+    expect(ontoggle).toHaveBeenLastCalledWith(true);
+  });
+
+  it("opens from the keyboard, and the label still goes to its page", async () => {
+    const user = userEvent.setup();
+    const ontoggle = vi.fn();
+    render(NavFoldHarness, {
+      props: { ontoggle, toggleLabel: "Show projects" },
+    });
+    const link = screen.getByRole("link", { name: "Projects" });
+    await user.click(link);
+    expect(ontoggle).not.toHaveBeenCalled();
+    const fold = screen.getByRole("button", { name: "Show projects" });
+    fold.focus();
+    await user.keyboard("{Enter}");
+    expect(fold).toHaveAttribute("aria-expanded", "true");
+    await user.keyboard(" ");
+    expect(fold).toHaveAttribute("aria-expanded", "false");
+    expect(ontoggle).toHaveBeenLastCalledWith(false);
+  });
+
+  it("follows an open state the app keeps", () => {
+    render(NavFoldHarness, { props: { open: true } });
+    expect(
+      screen.getByRole("button", { name: "Items in Projects" }),
+    ).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByRole("link", { name: "Launch" })).toBeVisible();
   });
 });
