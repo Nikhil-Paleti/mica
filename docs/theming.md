@@ -42,6 +42,26 @@ mica's CSS sits in `@layer mica`, and CSS outside a layer always wins over it. S
 
 A token set on an element applies to everything inside it. If your app puts its own CSS in layers, declare mica's first: `@layer mica, app;`.
 
+## Scrollbars
+
+`base.css` gives every scrolling area a thin bar in mica's gray on a clear track, and the thumb gets stronger while the pointer is over the area. Four tokens set it, on `:root` for the whole app or on any element for the bars inside it:
+
+```css
+:root {
+  --mica-scrollbar-thumb: rgb(0 144 255 / 35%);
+}
+
+.code-view {
+  --mica-scrollbar-width: auto; /* the browser's full-width bar */
+}
+
+.carousel {
+  --mica-scrollbar-width: none; /* hidden; it still scrolls */
+}
+```
+
+`--mica-scrollbar-thumb-hover` and `--mica-scrollbar-track` set the hovered thumb and the track. Chrome, Edge and Firefox draw these bars; Safari keeps its own thin bars where it doesn't support them.
+
 ## Use tokens in your CSS
 
 Use tokens, not raw colors or pixel sizes, so your screens follow the theme and match the components:
