@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **Scrollbars.** `base.css` now draws every scrollbar thin, in mica's gray, on a clear track, with a thumb that darkens while the pointer is over what scrolls, in light and dark. Four new tokens set it: `--mica-scrollbar-width` (`thin`, `auto` or `none`), `--mica-scrollbar-thumb`, `--mica-scrollbar-thumb-hover` and `--mica-scrollbar-track`, on `:root` or on any element for the bars inside it. Chrome, Edge and Firefox draw it; Safari keeps its own bars where it doesn't support these properties. Tabs still hides its bar.
+
 ## 0.16.1
 
 A new component, `LinkChip`, for links people keep, such as pinned links at the top of a page. Nothing breaks, so apps on 0.16.0 can move to `#v0.16.1` with no edits.

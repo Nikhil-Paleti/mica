@@ -221,6 +221,18 @@
     --mica-selection: #fdffa4;
     --mica-on-selection: #000000;
 
+    /* Scrollbars: a thin bar in mica's gray on a clear track; the thumb
+     darkens while the pointer is over what scrolls. Width takes thin, auto
+     (the browser's full bar) or none (hidden, still scrolls). Set them on
+     :root, or on any element for the bars inside it. */
+    --mica-scrollbar-width: thin;
+    --mica-scrollbar-thumb: light-dark(
+      rgb(24 24 27 / 22%),
+      rgb(245 245 245 / 22%)
+    );
+    --mica-scrollbar-thumb-hover: var(--mica-line-hover);
+    --mica-scrollbar-track: transparent;
+
     /* Line widths: hairlines everywhere, strong for selected or dragged things */
     --mica-line-width: 1px;
     --mica-line-width-strong: 2px;

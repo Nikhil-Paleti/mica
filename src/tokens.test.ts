@@ -384,4 +384,16 @@ describe("component sizes", () => {
       for (const name of names)
         expect(read(file), `${file}: ${name}`).toContain(`var(${name})`);
   });
+
+  it("styles every scrollbar from the scrollbar tokens", () => {
+    for (const name of [
+      "--mica-scrollbar-width",
+      "--mica-scrollbar-thumb",
+      "--mica-scrollbar-thumb-hover",
+      "--mica-scrollbar-track",
+    ])
+      expect(used(base), name).toContain(name);
+    expect(base).toMatch(/:where\(\*\) \{[^}]*scrollbar-width:/);
+    expect(base).toMatch(/:where\(:hover\) \{[^}]*scrollbar-color:/);
+  });
 });
