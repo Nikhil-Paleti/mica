@@ -29,12 +29,17 @@
     { label: "My issues", count: 0 },
     { label: "Today", count: 2 },
   ];
-  const projects = ["Website redesign", "Beta launch", "Mobile app"];
+  // A nested group folds with its arrow; the app keeps whether it is open.
+  const areas = [
+    { label: "Product", projects: ["Website redesign", "Beta launch"] },
+    { label: "Mobile app", projects: [] },
+  ];
+  let open = $state<Record<string, boolean>>({ Product: true });
 </script>
 
 <Section
   title="Sidebar, NavSection and NavItem"
-  note="One global New menu at the top, as the interaction patterns say."
+  note="One global New menu at the top, as the interaction patterns say. Product holds nested items: its arrow folds them, and its name still opens its page."
 >
   <div class="frame">
     <Sidebar>
@@ -56,13 +61,31 @@
         {/each}
       </NavSection>
       <NavSection title="Projects">
-        {#each projects as project, index (project)}
-          <NavItem
-            label={project}
-            hint={index === 0 ? ["G", "1"] : undefined}
-            active={page === project}
-            onclick={() => (page = project)}
-          />
+        {#each areas as area, index (area.label)}
+          {#if area.projects.length}
+            <NavItem
+              label={area.label}
+              hint={index === 0 ? ["G", "1"] : undefined}
+              active={page === area.label}
+              onclick={() => (page = area.label)}
+              open={open[area.label]}
+              ontoggle={(next) => (open[area.label] = next)}
+            >
+              {#each area.projects as project (project)}
+                <NavItem
+                  label={project}
+                  active={page === project}
+                  onclick={() => (page = project)}
+                />
+              {/each}
+            </NavItem>
+          {:else}
+            <NavItem
+              label={area.label}
+              active={page === area.label}
+              onclick={() => (page = area.label)}
+            />
+          {/if}
         {/each}
       </NavSection>
       {#snippet footer()}
@@ -85,7 +108,7 @@
 <style>
   .frame {
     display: flex;
-    height: 380px;
+    height: 500px;
     overflow: hidden;
     border: var(--mica-line-width) solid var(--mica-line);
     border-radius: var(--mica-radius-lg);
