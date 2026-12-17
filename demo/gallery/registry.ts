@@ -27,6 +27,7 @@ import HistoryDemo from "./HistoryDemo.svelte";
 import IconChipDemo from "./IconChipDemo.svelte";
 import IconDemo from "./IconDemo.svelte";
 import KbdDemo from "./KbdDemo.svelte";
+import LinkChipDemo from "./LinkChipDemo.svelte";
 import ListDemo from "./ListDemo.svelte";
 import MediaThumbnailDemo from "./MediaThumbnailDemo.svelte";
 import MenuCheckDemo from "./MenuCheckDemo.svelte";
@@ -218,7 +219,8 @@ export const groups: Group[] = [
   {
     id: "display",
     name: "Display",
-    about: "Badges, keys, stats, status dots, media and highlights.",
+    about:
+      "Badges, keys, stats, status dots, media, link chips and highlights.",
     entries: [
       e("badge", "Badge", BadgeDemo, ["Badge"]),
       e("kbd", "Kbd", KbdDemo, ["Kbd"]),
@@ -226,6 +228,7 @@ export const groups: Group[] = [
       e("media-thumbnail", "MediaThumbnail", MediaThumbnailDemo, [
         "MediaThumbnail",
       ]),
+      e("link-chip", "LinkChip", LinkChipDemo, ["LinkChip"]),
       e("highlight", "Highlight", HighlightDemo, ["Highlight"]),
     ],
   },

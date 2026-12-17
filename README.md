@@ -93,7 +93,7 @@ Import from `mica`, or from one group, such as `import { Button, Select } from "
 | `mica/layout`                    | Accordion, Card, CardDisclosure, PageHeader, Panel, SidePanel, SplitView, Subhead                                                       |
 | `mica/navigation`                | NavItem, NavSection, Sidebar, Switcher, TabBar, Tabs                                                                                    |
 | `mica/lists`                     | Board, ColumnRow, DragHandle, ListColumns, ListGroup, ListRow, TreeRow                                                                  |
-| `mica/display`                   | Badge, Highlight, Kbd, MediaThumbnail, Stat, StatusDot                                                                                  |
+| `mica/display`                   | Badge, Highlight, Kbd, LinkChip, MediaThumbnail, Stat, StatusDot                                                                        |
 | `mica/feedback`                  | EmptyState, NewItemsPill, Skeleton, SkeletonRows, Toaster                                                                               |
 | `mica/charts`                    | BarList, CapacityMeter, EstimateBar, ProgressBar, ProgressCount, ProgressRing, SlotMeter, Sparkbars, WeekdayBars                        |
 | `mica/icons`                     | AppMark, Icon, IconChip, plus extra activity icons in `mica/icons/extra`                                                                |
