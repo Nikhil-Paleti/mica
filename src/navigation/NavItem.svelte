@@ -2,10 +2,11 @@
   import type { Snippet } from "svelte";
   import type { ClassValue, HTMLLiAttributes } from "svelte/elements";
   import Kbd from "../display/Kbd.svelte";
+  import Icon from "../icons/Icon.svelte";
 
   interface Props extends Omit<
     HTMLLiAttributes,
-    "class" | "children" | "onclick"
+    "class" | "children" | "onclick" | "ontoggle"
   > {
     /** The item's name. */
     label: string;
@@ -22,6 +23,14 @@
     hint?: string | string[];
     /** Anything else on the right, after the count. */
     end?: Snippet;
+    /** Nested NavItems, shown indented under this one while `open`. */
+    children?: Snippet;
+    /** Whether the nested items show. Bindable, or keep it in the app with `ontoggle`. */
+    open?: boolean;
+    /** Called when the fold arrow opens or closes the nested items. */
+    ontoggle?: (open: boolean) => void;
+    /** The fold arrow's name. Defaults to "Items in" and the label. */
+    toggleLabel?: string;
     /** The root element, for focusing or measuring it: `bind:ref`. */
     ref?: HTMLLIElement | null;
     class?: ClassValue;
@@ -36,10 +45,20 @@
     count,
     hint,
     end,
+    children,
+    open = $bindable(false),
+    ontoggle,
+    toggleLabel,
     ref = $bindable(null),
     class: className,
     ...rest
   }: Props = $props();
+  const uid = $props.id();
+
+  function toggle() {
+    open = !open;
+    ontoggle?.(open);
+  }
 </script>
 
 {#snippet body()}
@@ -52,7 +71,7 @@
   {#if end}{@render end()}{/if}
 {/snippet}
 
-<li {...rest} bind:this={ref} class={["mica-nav-item", className]}>
+{#snippet item()}
   {#if href !== undefined}
     <a
       class="mica-nav-item-item"
@@ -73,6 +92,30 @@
     >
       {@render body()}
     </button>
+  {/if}
+{/snippet}
+
+<li {...rest} bind:this={ref} class={["mica-nav-item", className]}>
+  {#if children}
+    <div class="mica-nav-item-row">
+      {@render item()}
+      <button
+        type="button"
+        class="mica-nav-item-fold"
+        class:open
+        aria-expanded={open}
+        aria-controls="{uid}-children"
+        aria-label={toggleLabel ?? `Items in ${label}`}
+        onclick={toggle}
+      >
+        <Icon name="chevron-right" size="sm" />
+      </button>
+    </div>
+    <ul id="{uid}-children" class="mica-nav-item-children" hidden={!open}>
+      {@render children()}
+    </ul>
+  {:else}
+    {@render item()}
   {/if}
 </li>
 
@@ -131,6 +174,54 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+    .mica-nav-item-row {
+      position: relative;
+    }
+    /* Room on the right for the fold arrow, after any count or hint. */
+    .mica-nav-item-row > .mica-nav-item-item {
+      padding-right: var(--mica-space-8);
+    }
+    .mica-nav-item-fold {
+      position: absolute;
+      top: 50%;
+      right: var(--mica-space-2);
+      display: inline-grid;
+      place-items: center;
+      width: var(--mica-space-5);
+      height: var(--mica-space-5);
+      padding: 0;
+      border: 0;
+      border-radius: var(--mica-radius-xs);
+      background: none;
+      color: var(--mica-text-3);
+      cursor: pointer;
+      transform: translateY(-50%);
+    }
+    .mica-nav-item-fold:hover {
+      background: var(--mica-hover);
+      color: var(--mica-text);
+    }
+    .mica-nav-item-fold:focus-visible {
+      outline: var(--mica-focus-outline);
+    }
+    .mica-nav-item-fold :global(.mica-icon) {
+      transition: transform var(--mica-duration-base) var(--mica-ease);
+    }
+    .mica-nav-item-fold.open :global(.mica-icon) {
+      transform: rotate(90deg);
+    }
+    /* Nested items step in under the parent's label. */
+    .mica-nav-item-children {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      margin: 1px 0 0;
+      padding: 0 0 0 var(--mica-space-4);
+      list-style: none;
+    }
+    .mica-nav-item-children[hidden] {
+      display: none;
     }
     .mica-nav-item-count {
       flex: none;
