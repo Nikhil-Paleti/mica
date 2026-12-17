@@ -2,9 +2,12 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
-## Unreleased
+## 0.16.1
+
+A new component, `LinkChip`, for links people keep, such as pinned links at the top of a page. Nothing breaks, so apps on 0.16.0 can move to `#v0.16.1` with no edits.
 
 - New `LinkChip` in `mica/display`: a link as a chip, with the site's icon (`iconSrc`, falling back to `fallbackIcon`), a name (`label`) and the domain or a `site` name, muted. It opens in a new tab with `rel="noopener noreferrer"` (`newTab={false}` stays in the tab), renders inert for any scheme but http(s), mailto, tel and relative links, and takes an `onremove` x, an `sm` size and `labels`. Chips wrap in any flex row with a gap. Attributes and `ref` go to its link, `class` to its outer element. Type `LinkChipLabels`.
+- The guidelines say when to use a `LinkChip`: links people keep, in a wrapping row at the top of their page.
 
 ## 0.16.0
 
