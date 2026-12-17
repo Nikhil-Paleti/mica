@@ -7,6 +7,8 @@
   <p><strong>A quiet, dense design system for Svelte 5.</strong><br />
   Design tokens, guidelines and more than seventy accessible components, built on <a href="https://bits-ui.com">Bits UI</a>.</p>
 
+  <p><a href="https://nikhil-paleti.github.io/mica/"><strong>Docs and live demos</strong></a></p>
+
   <p>
     <a href="https://github.com/Nikhil-Paleti/mica/releases"><img alt="Latest release" src="https://img.shields.io/github/v/release/Nikhil-Paleti/mica?style=flat-square&label=release&color=18181b" /></a>
     <a href="LICENSE"><img alt="MIT licence" src="https://img.shields.io/github/license/Nikhil-Paleti/mica?style=flat-square&color=18181b" /></a>
@@ -98,7 +100,7 @@ Import from `mica`, or from one group, such as `import { Button, Select } from "
 | `mica/patterns`                  | ParentLine, PriorityIcon, StatusIcon, TimerBar, TimerToggle                                                                             |
 | `mica/foundations`, `mica/utils` | Color helpers, breakpoints, `appAccent`, and the formatting and matching helpers the components share                                   |
 
-Every component has a page on the docs site with a live demo in light and dark, a usage snippet and its props.
+Every component has a page on the [docs site](https://nikhil-paleti.github.io/mica/) with a live demo in light and dark, example source to copy, a usage snippet and its props.
 
 ## Changing a component
 
@@ -131,7 +133,9 @@ Import components as they are, and change one from your app without copying it:
 
 ## Docs site
 
-The docs site runs in Docker, so Docker is the only thing to install:
+The docs are at [nikhil-paleti.github.io/mica](https://nikhil-paleti.github.io/mica/), published from main. For AI agents, [llms.txt](https://nikhil-paleti.github.io/mica/llms.txt) lists every page as Markdown and [llms-full.txt](https://nikhil-paleti.github.io/mica/llms-full.txt) has every component's example, usage and props in one file.
+
+To run the site locally, Docker is the only thing to install:
 
 ```sh
 git clone https://github.com/Nikhil-Paleti/mica.git && cd mica
