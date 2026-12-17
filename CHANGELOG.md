@@ -2,9 +2,13 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
-## Unreleased
+## 0.16.2
+
+Thin gray scrollbars everywhere, and nav items that hold nested items and fold. Nothing breaks, so apps on 0.16.1 can move to `#v0.16.2` with no edits.
 
 - **Scrollbars.** `base.css` now draws every scrollbar thin, in mica's gray, on a clear track, with a thumb that darkens while the pointer is over what scrolls, in light and dark. Four new tokens set it: `--mica-scrollbar-width` (`thin`, `auto` or `none`), `--mica-scrollbar-thumb`, `--mica-scrollbar-thumb-hover` and `--mica-scrollbar-track`, on `:root` or on any element for the bars inside it. Chrome, Edge and Firefox draw it; Safari keeps its own bars where it doesn't support these properties. Tabs still hides its bar.
+- **Nested nav items.** A `NavItem` can hold nested `NavItem`s as its children, shown indented under it, with a fold arrow on the row's right. The arrow is its own button (`aria-expanded`, `aria-controls`, Enter and Space), so clicking the item's name still opens its page. `open` is bindable, and `ontoggle(open)` lets an app keep the folded state itself; `toggleLabel` names the arrow (default "Items in" and the label). New part classes `mica-nav-item-row`, `mica-nav-item-fold` and `mica-nav-item-children`. A `NavItem` without children renders as before.
+- The Theming page has a Scrollbars section with the four tokens and how to recolor, widen or hide a bar. The interaction patterns say when to nest nav items, and the Sidebar demo shows it.
 
 ## 0.16.1
 
