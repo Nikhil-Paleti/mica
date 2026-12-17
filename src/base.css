@@ -129,6 +129,17 @@
     background: var(--mica-line);
   }
 
+  /* Scrollbars, from the --mica-scrollbar-* tokens. Set on every element so
+   a token set on a wrapper reaches the bars inside it. */
+  :where(*) {
+    scrollbar-width: var(--mica-scrollbar-width);
+    scrollbar-color: var(--mica-scrollbar-thumb) var(--mica-scrollbar-track);
+  }
+  :where(:hover) {
+    scrollbar-color: var(--mica-scrollbar-thumb-hover)
+      var(--mica-scrollbar-track);
+  }
+
   :focus-visible {
     outline: var(--mica-focus-outline);
     outline-offset: var(--mica-focus-offset);
