@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- New `LinkChip` in `mica/display`: a link as a chip, with the site's icon (`iconSrc`, falling back to `fallbackIcon`), a name (`label`) and the domain or a `site` name, muted. It opens in a new tab with `rel="noopener noreferrer"` (`newTab={false}` stays in the tab), renders inert for any scheme but http(s), mailto, tel and relative links, and takes an `onremove` x, an `sm` size and `labels`. Chips wrap in any flex row with a gap. Attributes and `ref` go to its link, `class` to its outer element. Type `LinkChipLabels`.
+
 ## 0.16.0
 
 Every component can now be changed from your app without copying it. Nothing changes in how components look or behave, but three things can need edits in apps; [docs/migrating-to-0.16.md](docs/migrating-to-0.16.md) lists them.

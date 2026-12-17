@@ -37,6 +37,7 @@ export const props: Record<string, Record<string, unknown>> = {
   Stat: { label: "Done", value: 3 },
   Highlight: { text: "mica", ranges: [[0, 2]] },
   MediaThumbnail: { alt: "", duration: 75 },
+  LinkChip: { href: "https://example.com/guide", label: "Guide" },
   EmptyState: { title: "Nothing yet" },
   Toaster: {},
   NewItemsPill: { count: 2, onclick: () => {} },
