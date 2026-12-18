@@ -3,6 +3,7 @@
   import { RadioGroup } from "bits-ui";
   import type { Snippet } from "svelte";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
+  import Kbd from "../display/Kbd.svelte";
   import Field, { joinIds } from "./Field.svelte";
 
   type Props = Omit<
@@ -129,12 +130,11 @@
                 {#if !iconOnly}<span class="mica-segmented-control-text">
                     {option.label}
                   </span>{/if}
-                {#if option.hint && !iconOnly}<span
+                {#if option.hint && !iconOnly}<Kbd
+                    keys={option.hint}
                     class="mica-segmented-control-hint"
                     aria-hidden="true"
-                  >
-                    {option.hint}
-                  </span>{/if}
+                  />{/if}
               </button>
             {/snippet}
           </RadioGroup.Item>
@@ -229,9 +229,15 @@
       width: 100%;
       height: 100%;
     }
-    .mica-segmented-control-hint {
-      color: var(--mica-text-3);
-      font-size: var(--mica-font-size-xs);
+    /* The hint is the segment's key, a cap like NavItem's; no keyboard on touch screens. */
+    .mica-segmented-control :global(.mica-segmented-control-hint) {
+      margin-right: -4px;
+      box-shadow: none;
+    }
+    @media (hover: none) {
+      .mica-segmented-control :global(.mica-segmented-control-hint) {
+        display: none;
+      }
     }
   }
 </style>
