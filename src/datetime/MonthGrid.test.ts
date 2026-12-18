@@ -51,4 +51,71 @@ describe("MonthGrid", () => {
     expect(screen.getByText("November 2026")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Next month" })).toBeEnabled();
   });
+
+  describe("a second action", () => {
+    const props = (onselect = vi.fn(), onalternate = vi.fn()) => ({
+      label: "Reading",
+      day,
+      today: "2026-12-07",
+      onselect,
+      onalternate,
+      alternateLabel: "Skip",
+    });
+    const dayButton = () =>
+      screen.getByRole("button", { name: "Thu, Dec 3: nothing" });
+
+    it("runs on Alt-click, and a plain click selects", async () => {
+      const onselect = vi.fn();
+      const onalternate = vi.fn();
+      render(MonthGrid, { props: props(onselect, onalternate) });
+      await fireEvent.click(dayButton(), { altKey: true });
+      expect(onalternate).toHaveBeenCalledWith("2026-12-03");
+      expect(onselect).not.toHaveBeenCalled();
+      await fireEvent.click(dayButton());
+      expect(onselect).toHaveBeenCalledWith("2026-12-03");
+      expect(onalternate).toHaveBeenCalledTimes(1);
+    });
+
+    it("runs on Alt+Enter and says so to screen readers", async () => {
+      const onalternate = vi.fn();
+      render(MonthGrid, { props: props(vi.fn(), onalternate) });
+      expect(dayButton()).toHaveAttribute("aria-keyshortcuts", "Alt+Enter");
+      expect(dayButton()).toHaveAccessibleDescription("Alt-click: Skip");
+      await fireEvent.keyDown(dayButton(), { key: "Enter", altKey: true });
+      expect(onalternate).toHaveBeenCalledWith("2026-12-03");
+    });
+
+    it("runs on a long press on a touch screen, without a select after", async () => {
+      vi.useFakeTimers();
+      const onselect = vi.fn();
+      const onalternate = vi.fn();
+      render(MonthGrid, { props: props(onselect, onalternate) });
+      await fireEvent.pointerDown(dayButton(), { pointerType: "touch" });
+      vi.advanceTimersByTime(500);
+      expect(onalternate).toHaveBeenCalledWith("2026-12-03");
+      await fireEvent.pointerUp(dayButton(), { pointerType: "touch" });
+      await fireEvent.click(dayButton());
+      expect(onselect).not.toHaveBeenCalled();
+      // A short tap selects.
+      await fireEvent.pointerDown(dayButton(), { pointerType: "touch" });
+      vi.advanceTimersByTime(200);
+      await fireEvent.pointerUp(dayButton(), { pointerType: "touch" });
+      await fireEvent.click(dayButton());
+      expect(onselect).toHaveBeenCalledWith("2026-12-03");
+      expect(onalternate).toHaveBeenCalledTimes(1);
+      vi.useRealTimers();
+    });
+
+    it("makes the days buttons on its own", () => {
+      render(MonthGrid, {
+        props: {
+          label: "Reading",
+          day,
+          today: "2026-12-07",
+          onalternate: vi.fn(),
+        },
+      });
+      expect(dayButton()).toBeTruthy();
+    });
+  });
 });

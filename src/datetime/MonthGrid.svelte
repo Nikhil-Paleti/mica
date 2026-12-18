@@ -52,6 +52,13 @@
     describeDay?: (day: GridDay) => string;
     /** Called when a day is pressed. With it, days are buttons you move between with the arrow keys. */
     onselect?: (date: string) => void;
+    /**
+     * A second action on a day, like skipping it: Alt-click, Alt+Enter, or a
+     * long press on a touch screen. With it, days are buttons too.
+     */
+    onalternate?: (date: string) => void;
+    /** What `onalternate` does, for screen readers and the hover tooltip ("Skip"). */
+    alternateLabel?: string;
     /** Language for month and weekday names and percents ("de"). Default the browser's. */
     locale?: string;
     /**
@@ -77,6 +84,8 @@
     color,
     describeDay,
     onselect,
+    onalternate,
+    alternateLabel,
     locale,
     labels,
     ref = $bindable(null),
@@ -145,6 +154,39 @@
   let grid = $state<HTMLElement>();
   const days = $derived(weeks.flat().filter(inMonth));
   const pressable = $derived(days.filter((d) => !later(d)));
+  // A long press on a touch screen is the second action; the click that
+  // follows it is dropped.
+  let timer = 0;
+  let held = false;
+  let touch = false;
+  function hold(event: PointerEvent, date: string) {
+    held = false;
+    touch = event.pointerType === "touch";
+    if (!touch || !onalternate) return;
+    timer = window.setTimeout(() => {
+      held = true;
+      nav.focused = date;
+      onalternate(date);
+    }, 500);
+  }
+  const letGo = () => clearTimeout(timer);
+  function press(event: MouseEvent, date: string) {
+    nav.focused = date;
+    if (held) held = false;
+    else if (event.altKey && onalternate) onalternate(date);
+    else onselect?.(date);
+  }
+  function keys(event: KeyboardEvent, date: string) {
+    if (event.altKey && event.key === "Enter" && onalternate) {
+      event.preventDefault();
+      onalternate(date);
+    } else nav.keydown(event, date);
+  }
+  const uid = $props.id();
+  const alternate = $derived(
+    onalternate && alternateLabel ? `Alt-click: ${alternateLabel}` : undefined,
+  );
+
   const nav = new DayNav({
     range: () =>
       pressable.length ? [pressable[0]!, pressable.at(-1)!] : undefined,
@@ -194,7 +236,7 @@
         {@const cell = given === undefined ? undefined : cellOf(levelOf(given))}
         {@const text = name(date, given)}
         {@const n = fromISODate(date)!.getDate()}
-        {#if onselect}
+        {#if onselect || onalternate}
           <button
             type="button"
             class="mica-month-grid-cell {cell?.kind ?? 'future'}"
@@ -202,13 +244,20 @@
             style:--level={cell?.level}
             data-date={date}
             aria-label={text}
-            title={text}
+            aria-keyshortcuts={onalternate ? "Alt+Enter" : undefined}
+            aria-describedby={alternate ? `${uid}-alternate` : undefined}
+            title={alternate ? `${text}\n${alternate}` : text}
             disabled={future}
             tabindex={date === nav.current ? 0 : -1}
-            onkeydown={(event) => nav.keydown(event, date)}
-            onclick={() => {
-              nav.focused = date;
-              onselect(date);
+            onkeydown={(event) => keys(event, date)}
+            onclick={(event) => press(event, date)}
+            onpointerdown={(event) => hold(event, date)}
+            onpointerup={letGo}
+            onpointercancel={letGo}
+            onpointerleave={letGo}
+            oncontextmenu={(event) => {
+              // A long press opens no menu over the day.
+              if (touch && onalternate) event.preventDefault();
             }}
           >
             {n}
@@ -229,6 +278,7 @@
       {/if}
     {/each}
   </div>
+  {#if alternate}<span id="{uid}-alternate" hidden>{alternate}</span>{/if}
 </div>
 
 <style>
@@ -280,6 +330,8 @@
       background: none;
     }
     button.mica-month-grid-cell {
+      -webkit-touch-callout: none;
+      user-select: none;
       cursor: pointer;
       transition: background var(--mica-duration-fast) var(--mica-ease);
     }
