@@ -481,7 +481,10 @@
     }
     .mica-board-column {
       display: flex;
-      flex: 0 0 var(--mica-board-column-width);
+      /* Columns shrink to share a narrow board, down to the least width;
+         past that the board scrolls. */
+      flex: 0 1 var(--mica-board-column-width);
+      min-width: var(--mica-board-column-min-width);
       flex-direction: column;
       gap: var(--mica-space-2);
       min-height: 120px;

@@ -59,7 +59,7 @@
 
 <Section
   title="Board"
-  note="Drag cards with the mouse, or hold one on touch; tap or click to open; or focus one and press Shift with the arrow keys. Escape cancels a drag."
+  note="Drag cards with the mouse, or hold one on touch; tap or click to open; or focus one and press Shift with the arrow keys. Escape cancels a drag. Columns shrink to share a narrow board, down to --mica-board-column-min-width, then it scrolls."
 >
   <div class="frame">
     <Board
@@ -89,6 +89,7 @@
 
 <style>
   .frame {
+    max-width: 960px;
     height: 320px;
     overflow: auto;
   }

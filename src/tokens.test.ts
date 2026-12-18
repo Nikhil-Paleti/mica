@@ -340,6 +340,7 @@ describe("component sizes", () => {
     "--mica-combobox-max-width": "360px",
     "--mica-combobox-max-height": "280px",
     "--mica-board-column-width": "264px",
+    "--mica-board-column-min-width": "200px",
     "--mica-tree-indent": "22px",
     "--mica-tab-bar-height": "52px",
     "--mica-tab-bar-action": "60px",
@@ -372,7 +373,10 @@ describe("component sizes", () => {
         "--mica-combobox-min-width",
         "--mica-combobox-max-height",
       ],
-      "./lists/Board.svelte": ["--mica-board-column-width"],
+      "./lists/Board.svelte": [
+        "--mica-board-column-width",
+        "--mica-board-column-min-width",
+      ],
       "./navigation/TabBar.svelte": [
         "--mica-tab-bar-height",
         "--mica-tab-bar-action",
