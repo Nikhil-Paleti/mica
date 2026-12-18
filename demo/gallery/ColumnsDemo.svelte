@@ -48,7 +48,7 @@
       status: "todo",
       priority: 3,
       label: "Docs",
-      project: "beta",
+      project: "infrastructure",
     },
     {
       id: "ENG-46",
@@ -75,7 +75,7 @@
 
 <Section
   title="ListColumns and ColumnRow"
-  note="Rows that share one column grid under a row of column names. Each column can drop out below a list width (hideBelow), the least important first: narrow the window to watch Labels, Subtasks, Project and ID go."
+  note="Rows that share one column grid under a row of column names. Each column can drop out below a list width (hideBelow), the least important first: narrow the window to watch Labels, Subtasks, Project and ID go. Text too long for its column ends in an ellipsis."
 >
   <div class="list">
     <ListColumns {columns}>
