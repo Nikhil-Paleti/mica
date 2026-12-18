@@ -10,7 +10,10 @@ export interface Option<T = string> {
   value: T;
   /** Visible text. Also the accessible name when only the icon shows. */
   label: string;
-  /** Muted text on the right: a key hint ("1") or a short value. */
+  /**
+   * Muted text on the right: a key hint ("1") or a short value. A
+   * SegmentedControl draws it as a key cap, hidden on touch screens.
+   */
   hint?: string;
   /** One line under the label, where the control has room (RadioGroup). */
   description?: string;

@@ -1,5 +1,8 @@
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import SegmentedControl from "./SegmentedControl.svelte";
 
@@ -47,5 +50,24 @@ describe("SegmentedControl", () => {
       props: { options, value: "all", label: "Space", iconOnly: true },
     });
     expect(screen.getByRole("radio", { name: "All" })).toBeTruthy();
+  });
+
+  it("draws a hint as a key cap, kept out of the segment's name", () => {
+    render(SegmentedControl, {
+      props: { options, value: "work", label: "Space" },
+    });
+    const work = screen.getByRole("radio", { name: "Work" });
+    const hint = work.querySelector(".mica-segmented-control-hint");
+    expect(hint).toHaveClass("mica-kbd");
+    expect(hint).toHaveAttribute("aria-hidden", "true");
+    expect(hint!.querySelector(".mica-kbd-cap")).toHaveTextContent("1");
+  });
+
+  it("hides hints on touch screens", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const source = readFileSync(join(here, "SegmentedControl.svelte"), "utf8");
+    expect(source).toMatch(
+      /@media \(hover: none\) \{\s*\.mica-segmented-control :global\(\.mica-segmented-control-hint\) \{\s*display: none;/,
+    );
   });
 });

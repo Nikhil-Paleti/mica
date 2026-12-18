@@ -13,11 +13,20 @@
     { value: "month", label: "Month" },
     { value: "year", label: "Year", disabled: true },
   ];
+  const spaces: Option<string>[] = [
+    { value: "work", label: "Work", hint: "1" },
+    { value: "personal", label: "Personal", hint: "2" },
+    { value: "all", label: "All", hint: "3" },
+  ];
   let view: View = $state("list");
+  let space = $state("work");
   let range = $state("week");
 </script>
 
-<Section title="SegmentedControl" note="Arrow keys move between segments.">
+<Section
+  title="SegmentedControl"
+  note="Arrow keys move between segments. A hint draws as the segment's key cap, hidden on touch screens."
+>
   <div class="v3-stack" style="max-width: 360px">
     <div class="v3-row">
       <SegmentedControl
@@ -64,5 +73,8 @@
       <span class="v3-muted">{view}</span>
     </div>
     <SegmentedControl label="Range" options={ranges} bind:value={range} fill />
+    <div class="v3-row">
+      <SegmentedControl label="Space" options={spaces} bind:value={space} />
+    </div>
   </div>
 </Section>
