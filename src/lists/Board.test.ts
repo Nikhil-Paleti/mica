@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -159,5 +162,13 @@ describe("Board keyboard dragging with a DragHandle", () => {
     );
     expect(order("High")).toEqual(["a", "b"]);
     expect(screen.getByText("Put back in High, position 1")).toBeTruthy();
+  });
+
+  it("shrinks its columns to fit, down to the least width", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const source = readFileSync(join(here, "Board.svelte"), "utf8");
+    const column = source.match(/\.mica-board-column \{([^}]*)\}/)![1]!;
+    expect(column).toContain("flex: 0 1 var(--mica-board-column-width);");
+    expect(column).toContain("min-width: var(--mica-board-column-min-width);");
   });
 });

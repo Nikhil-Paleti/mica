@@ -390,9 +390,11 @@
     --mica-combobox-min-width: 180px;
     --mica-combobox-max-width: 360px;
     --mica-combobox-max-height: 280px;
-    /* Lists: a Board column's width and the step a tree level indents by,
-     which lines a child up under its parent's fold button. */
+    /* Lists: a Board column's width, and the least it shrinks to when the
+     board is narrow, and the step a tree level indents by, which lines a
+     child up under its parent's fold button. */
     --mica-board-column-width: 264px;
+    --mica-board-column-min-width: 200px;
     --mica-tree-indent: 22px;
     /* TabBar: the height of a tab and the size of its round action. */
     --mica-tab-bar-height: 52px;
