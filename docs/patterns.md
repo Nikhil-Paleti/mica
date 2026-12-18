@@ -44,6 +44,7 @@ Every app creates things the same three ways, and each one opens the same dialog
 - **Enter submits.** A dialog with fields is one form: give the `Dialog` an `onsubmit` and its main button `type="submit"`, so Enter in any single-line field saves, the same as pressing the button. Multi-line fields keep Enter for new lines; Cmd+Enter saves there.
 - **Focus starts in the first field** (`autofocus`), with any text in it selected when it is an edit.
 - **Errors wait.** A field's error shows after the person leaves the field or submits, not while they type the first letter, and says what to do ("Add a name", "WRK is taken"). On submit, focus moves to the first field with an error. The error goes as soon as the value is fixed.
+- **Live edits, one Done button.** When each change stands on its own and is easy to undo, like a project's name or a settings toggle, save it as it happens and give the dialog one primary `Done` button, with no Cancel and no `onsubmit`. Escape, the close button and Done all just close it, since nothing is waiting to be saved. Use Save and Cancel instead when changes only make sense together or cost something to make, like a new item or an import.
 - **While it saves,** the submit button shows `loading` and keeps its label; the fields stay as typed. A failure keeps the dialog open with the reason under the field it concerns, or as a line above the buttons when it concerns none.
 
 ## Groups people make

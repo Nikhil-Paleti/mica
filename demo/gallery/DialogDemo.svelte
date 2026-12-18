@@ -1,22 +1,29 @@
 <script lang="ts">
-  import { Button, Dialog, Select, TextField } from "../../src";
+  import { Button, Dialog, Select, Switch, TextField } from "../../src";
   import Section from "./Section.svelte";
 
   let editing = $state(false);
   let confirming = $state(false);
   let large = $state(false);
+  let settings = $state(false);
+  let project = $state("mica");
+  let archived = $state(false);
   let draft = $state("Opaque issue panel");
   let status = $state("todo");
   let last = $state("Nothing yet");
 </script>
 
-<Section title="Dialog" note="A form dialog, an alert dialog and a large one.">
+<Section
+  title="Dialog"
+  note="A form dialog, an alert dialog, a large one, and settings that save as they change, closed with one Done button."
+>
   <div class="v3-row">
     <Button onclick={() => (editing = true)}>Edit issue</Button>
     <Button variant="danger" onclick={() => (confirming = true)}>
       Delete issue
     </Button>
     <Button variant="ghost" onclick={() => (large = true)}>Large</Button>
+    <Button variant="ghost" onclick={() => (settings = true)}>Settings</Button>
     <span class="v3-muted">Last action: {last}</span>
   </div>
   <Dialog
@@ -64,6 +71,30 @@
       >
         Delete
       </Button>
+    {/snippet}
+  </Dialog>
+  <!-- Each change saves as it happens, so the dialog only needs Done. -->
+  <Dialog
+    bind:open={settings}
+    size="sm"
+    title="Project settings"
+    description="Changes save as you make them."
+  >
+    <div class="v3-stack">
+      <TextField
+        label="Name"
+        bind:value={project}
+        oninput={() => (last = `Renamed to "${project}"`)}
+      />
+      <Switch
+        bind:checked={archived}
+        onchange={(on) => (last = on ? "Archived" : "Unarchived")}
+      >
+        Archived
+      </Switch>
+    </div>
+    {#snippet footer()}
+      <Button variant="primary" onclick={() => (settings = false)}>Done</Button>
     {/snippet}
   </Dialog>
   <Dialog bind:open={large} size="lg" title="Keyboard shortcuts">
