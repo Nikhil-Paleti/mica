@@ -1,5 +1,8 @@
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import ButtonHarness from "./fixtures/ButtonHarness.svelte";
 
@@ -12,6 +15,25 @@ describe("Button", () => {
     expect(save).toHaveClass("secondary", "md");
     await userEvent.setup().click(save);
     expect(onclick).toHaveBeenCalledOnce();
+  });
+
+  it("draws its shortcut as key caps, kept out of its name", () => {
+    render(ButtonHarness);
+    const save = screen.getByRole("button", { name: "Save" });
+    const keys = save.querySelector(".mica-button-shortcut");
+    expect(keys).toHaveClass("mica-kbd");
+    expect(keys).toHaveAttribute("aria-hidden", "true");
+    expect(
+      [...keys!.querySelectorAll(".mica-kbd-cap")].map((c) => c.textContent),
+    ).toEqual(["⌘", "↵"]);
+  });
+
+  it("hides its shortcut on touch screens", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const source = readFileSync(join(here, "Button.svelte"), "utf8");
+    expect(source).toMatch(
+      /@media \(hover: none\) \{\s*\.mica-button :global\(\.mica-button-shortcut\) \{\s*display: none;/,
+    );
   });
 
   it("takes a variant and size", () => {

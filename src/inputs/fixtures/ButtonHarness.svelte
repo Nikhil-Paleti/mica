@@ -24,7 +24,7 @@
 {#if href}
   <Button {href} {variant}>Open docs</Button>
 {:else}
-  <Button {variant} {size} {disabled} {loading} {onclick} shortcut="⌘↵">
+  <Button {variant} {size} {disabled} {loading} {onclick} shortcut={["⌘", "↵"]}>
     Save
   </Button>
   <Button label="Settings" variant="ghost" {onclick}>
