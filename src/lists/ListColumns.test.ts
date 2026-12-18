@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -99,5 +102,15 @@ describe("ListColumns and ColumnRow", () => {
         "--mica-list-sticky-top",
       ),
     ).toBe("var(--mica-row-sm)");
+  });
+
+  it("ends text too long for a side column in an ellipsis", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const source = readFileSync(join(here, "ColumnRow.svelte"), "utf8");
+    const cell = source.match(/\.mica-column-row-cell \{([^}]*)\}/)![1]!;
+    expect(cell).toContain("text-overflow: ellipsis;");
+    expect(cell).toContain("white-space: nowrap;");
+    // A flex cell can't put an ellipsis on its text; only the main cell is one.
+    expect(cell).not.toContain("display: flex");
   });
 });

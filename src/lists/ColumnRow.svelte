@@ -133,16 +133,19 @@
     .mica-column-row-cell {
       position: relative;
       z-index: 1;
-      display: flex;
-      align-items: center;
-      gap: var(--mica-space-2);
       min-width: 0;
       overflow: clip;
       overflow-clip-margin: 4px;
       pointer-events: none;
       color: var(--mica-text-2);
       font: var(--mica-type-small);
+      text-overflow: ellipsis;
       white-space: nowrap;
+    }
+    /* One line, so text too long for its column ends in an ellipsis; what
+       sits in it lines up on the middle of the line. */
+    .mica-column-row-cell > :global(*) {
+      vertical-align: middle;
     }
     .mica-column-row-cell
       :global(
@@ -175,14 +178,16 @@
       pointer-events: auto;
     }
     .mica-column-row-cell.center {
-      justify-content: center;
+      text-align: center;
     }
     .mica-column-row-cell.end {
-      justify-content: flex-end;
+      text-align: right;
     }
     .mica-column-row-cell.main {
       position: static;
       z-index: auto;
+      display: flex;
+      align-items: center;
       pointer-events: auto;
       gap: var(--mica-space-1);
       padding: 7px 0;
