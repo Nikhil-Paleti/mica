@@ -5,6 +5,7 @@ import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ColumnsHarness from "./fixtures/ColumnsHarness.svelte";
+import ContentColumnsHarness from "./fixtures/ContentColumnsHarness.svelte";
 
 // jsdom lays nothing out: give the list a box of the width under test.
 function listWidth(px: number) {
@@ -112,5 +113,57 @@ describe("ListColumns and ColumnRow", () => {
     expect(cell).toContain("white-space: nowrap;");
     // A flex cell can't put an ellipsis on its text; only the main cell is one.
     expect(cell).not.toContain("display: flex");
+  });
+
+  describe('a width: "content" column', () => {
+    // jsdom lays nothing out: while let out to its full width, a cell is
+    // 8px a letter.
+    function textWidths() {
+      vi.spyOn(
+        HTMLElement.prototype,
+        "getBoundingClientRect",
+      ).mockImplementation(function (this: HTMLElement) {
+        const out = this.closest("[data-measuring]") !== null;
+        const width = out ? (this.textContent ?? "").trim().length * 8 : 0;
+        return new DOMRect(0, 0, width, 20);
+      });
+    }
+    const template = () =>
+      (header().parentElement as HTMLElement).style.getPropertyValue(
+        "--columns",
+      );
+
+    it("fits its widest cell or header", () => {
+      textWidths();
+      render(ContentColumnsHarness, { projects: ["mica", "infrastructure"] });
+      expect(template()).toBe("minmax(0, 1fr) 112px");
+      expect(document.querySelector("[data-measuring]")).toBeNull();
+    });
+
+    it("is never narrower than its header", () => {
+      textWidths();
+      render(ContentColumnsHarness, { projects: ["a", "b"] });
+      // "Project" is 7 letters.
+      expect(template()).toBe("minmax(0, 1fr) 56px");
+    });
+
+    it("grows no wider than its maxWidth", () => {
+      textWidths();
+      render(ContentColumnsHarness, {
+        projects: ["infrastructure"],
+        maxWidth: "6rem",
+      });
+      expect(template()).toBe("minmax(0, 1fr) min(112px, 6rem)");
+    });
+
+    it("measures again when its rows change", async () => {
+      textWidths();
+      const view = render(ContentColumnsHarness, { projects: ["mica"] });
+      expect(template()).toBe("minmax(0, 1fr) 56px");
+      await view.rerender({ projects: ["mica", "infrastructure"] });
+      await new Promise((done) => requestAnimationFrame(() => done(null)));
+      await Promise.resolve();
+      expect(template()).toBe("minmax(0, 1fr) 112px");
+    });
   });
 });
