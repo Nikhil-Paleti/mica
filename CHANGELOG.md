@@ -2,6 +2,17 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.16.3
+
+Fixes from slate's UI audit, for every app: shortcuts drawn as key caps, side columns that end in an ellipsis and can fit their content, board columns that shrink, a second action on calendar days, and a pattern for dialogs that save as you go. Nothing breaks, so apps on 0.16.2 can move to `#v0.16.3` with no edits.
+
+- **Shortcuts as key caps.** `Button`'s `shortcut` and a `SegmentedControl` option's `hint` are now drawn as `Kbd` key caps, like `NavItem`'s, and hidden on touch screens (`hover: none`), where nobody has the keys. `shortcut` also takes an array, one cap each: `["⌘", "↵"]`. Both stay display only and out of the accessible name.
+- **Ellipsis in side columns.** A `ColumnRow` cell other than the main one now ends text too long for its column in an ellipsis instead of cutting it mid-letter. Side cells are one line of inline content now, so several elements in one cell sit a space apart rather than in a flex row with a gap.
+- **Content-sized columns.** A `ListColumns` column can take `width: "content"`: it is as wide as its widest cell or header, measured as rows and their text change, and `maxWidth` caps it. Labels, projects and other cells that vary no longer need a guessed fixed width.
+- **Board columns shrink.** `Board` columns now shrink to fit narrow screens, down to the new token `--mica-board-column-min-width` (200px), before the board scrolls sideways. `--mica-board-column-width` is still their width when there is room.
+- **A second action on a day.** `MonthGrid` takes `onalternate(date)`, run on Alt-click, Alt+Enter and a long press on a touch screen, for something like skipping a day. `alternateLabel` names it for screen readers and the tooltip. With either `onselect` or `onalternate`, days are buttons.
+- The interaction patterns say when a dialog should save each change as it happens and close with one Done button, and the Dialog demo shows one.
+
 ## 0.16.2
 
 Thin gray scrollbars everywhere, and nav items that hold nested items and fold. Nothing breaks, so apps on 0.16.1 can move to `#v0.16.2` with no edits.
