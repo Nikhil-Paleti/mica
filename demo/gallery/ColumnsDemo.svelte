@@ -65,8 +65,15 @@
     { id: "key", label: "ID", width: "64px", hideBelow: 420 },
     { id: "status", width: "16px" },
     { id: "title", label: "Title" },
-    { id: "label", label: "Labels", width: "80px", hideBelow: 620 },
-    { id: "project", label: "Project", width: "64px", hideBelow: 520 },
+    // "content" fits the widest cell, so short labels take little room.
+    { id: "label", label: "Labels", width: "content", hideBelow: 620 },
+    {
+      id: "project",
+      label: "Project",
+      width: "content",
+      maxWidth: "4rem",
+      hideBelow: 520,
+    },
     { id: "subtasks", label: "Subtasks", width: "64px", hideBelow: 560 },
     { id: "due", label: "Due", width: "48px", align: "end" },
   ];
@@ -75,7 +82,7 @@
 
 <Section
   title="ListColumns and ColumnRow"
-  note="Rows that share one column grid under a row of column names. Each column can drop out below a list width (hideBelow), the least important first: narrow the window to watch Labels, Subtasks, Project and ID go. Text too long for its column ends in an ellipsis."
+  note="Rows that share one column grid under a row of column names. Each column can drop out below a list width (hideBelow), the least important first: narrow the window to watch Labels, Subtasks, Project and ID go. Labels and Project use a content width: each is as wide as its widest cell or header, Project up to 4rem, past which its text ends in an ellipsis."
 >
   <div class="list">
     <ListColumns {columns}>
