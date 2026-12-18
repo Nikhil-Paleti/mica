@@ -5,6 +5,7 @@
 
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import Kbd from "../display/Kbd.svelte";
   import type {
     ClassValue,
     HTMLAnchorAttributes,
@@ -17,8 +18,12 @@
     size?: ButtonSize;
     /** Icon before the text. With no children the button is icon-only and needs `label`. */
     icon?: Snippet;
-    /** Shown on the right, e.g. "⌘↵". Display only: the app owns the shortcut. */
-    shortcut?: string;
+    /**
+     * Its shortcut, drawn as key caps on the right: "C" or ["⌘", "↵"]. One
+     * string is one cap. Hidden on touch screens. Display only: the app owns
+     * the shortcut.
+     */
+    shortcut?: string | string[];
     /** Shows a spinner and blocks presses; the text stays so the width holds. */
     loading?: boolean;
     /** Accessible name. Required for icon-only buttons. */
@@ -63,9 +68,11 @@
     <span class="mica-button-icon" aria-hidden="true">{@render icon()}</span>
   {/if}
   {#if children}<span class="mica-button-text">{@render children()}</span>{/if}
-  {#if shortcut}<kbd class="mica-button-shortcut" aria-hidden="true">
-      {shortcut}
-    </kbd>{/if}
+  {#if shortcut}<Kbd
+      keys={shortcut}
+      class="mica-button-shortcut"
+      aria-hidden="true"
+    />{/if}
 {/snippet}
 
 {#if rest.href !== undefined}
@@ -210,15 +217,20 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .mica-button-shortcut {
-      margin-left: var(--mica-space-1);
-      padding: 0;
-      border: 0;
-      background: none;
+    /* Caps tinted from the button's own text color, so they read on every variant. */
+    .mica-button :global(.mica-button-shortcut) {
+      margin-right: -2px;
       color: inherit;
-      font: inherit;
-      font-size: var(--mica-font-size-xs);
-      opacity: 0.65;
+    }
+    .mica-button :global(.mica-button-shortcut .mica-kbd-cap) {
+      background: color-mix(in srgb, currentColor 14%, transparent);
+      color: inherit;
+    }
+    /* No keyboard to press it on. */
+    @media (hover: none) {
+      .mica-button :global(.mica-button-shortcut) {
+        display: none;
+      }
     }
 
     .mica-button-spinner {

@@ -15,7 +15,12 @@
 >
   <div class="v3-stack">
     <div class="v3-row">
-      <Button variant="primary" shortcut="⌘↵" loading={saving} onclick={save}>
+      <Button
+        variant="primary"
+        shortcut={["⌘", "↵"]}
+        loading={saving}
+        onclick={save}
+      >
         Save
       </Button>
       <Button>Secondary</Button>
