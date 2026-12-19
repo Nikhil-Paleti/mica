@@ -18,7 +18,7 @@
     keywords?: string;
     /** Its shortcut, shown on the right: ["C"] or ["⌘", "K"]. */
     keys?: string[];
-    /** A second, quieter text after the label, e.g. a task's key. */
+    /** A second, quieter text after the label, e.g. a task's key. Kept whole when the row is narrow: the label is cut first. */
     detail?: string;
     /** A muted note at the end of the row, before its shortcut: a state or a count ("Active", "3 open"). */
     hint?: string;
@@ -470,10 +470,15 @@
       white-space: nowrap;
     }
     .mica-command-palette-title {
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    /* The detail (often an id) keeps its width and the label is cut first;
+       only a detail longer than half the row is cut too. */
     .mica-command-palette-detail {
+      flex: none;
+      max-width: 50%;
       overflow: hidden;
       color: var(--mica-text-3);
       text-overflow: ellipsis;
