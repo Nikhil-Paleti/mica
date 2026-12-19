@@ -10,7 +10,7 @@
     title: string;
     /** A count after the title. */
     count?: number;
-    /** Small actions on the right (a ghost button, a menu). */
+    /** Small actions on the right (a ghost button, a menu, a short note), centered on the row. */
     actions?: Snippet;
     /** Heading level for the outline. Default 2. */
     level?: 2 | 3 | 4;
@@ -66,6 +66,7 @@
     }
     .mica-subhead-actions {
       display: flex;
+      align-items: center;
       gap: var(--mica-space-1);
     }
   }
