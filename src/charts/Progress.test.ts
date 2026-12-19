@@ -52,6 +52,17 @@ describe("ProgressRing", () => {
         .getAttribute("stroke-dasharray"),
     ).toMatch(/^0 /);
   });
+
+  it("draws only its track when empty, with no dot from the arc's round cap", () => {
+    const { container, rerender } = render(ProgressRing, {
+      props: { value: 0, max: 4 },
+    });
+    const done = container.querySelector(".mica-progress-ring-done")!;
+    expect(done).toHaveAttribute("visibility", "hidden");
+    expect(container.querySelector(".mica-progress-ring-track")).toBeTruthy();
+    rerender({ value: 1, max: 4 });
+    expect(done).not.toHaveAttribute("visibility");
+  });
 });
 
 describe("ProgressRing with press actions", () => {
