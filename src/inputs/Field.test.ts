@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
@@ -67,5 +70,12 @@ describe("visible labels", () => {
       .getByRole("textbox", { name: "Estimate" })
       .closest<HTMLElement>(".mica-field")!;
     expect(field.style.getPropertyValue("--label-width")).toBe("96px");
+  });
+
+  it("centers an inline label on its control, with or without labelWidth", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const source = readFileSync(join(here, "Field.svelte"), "utf8");
+    const inline = source.match(/\n\s*\.inline \{([^}]*)\}/)![1]!;
+    expect(inline).toContain("align-items: center;");
   });
 });
