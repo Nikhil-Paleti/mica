@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -165,5 +168,19 @@ describe("CommandPalette", () => {
     expect(
       document.querySelector(".mica-command-palette-footer"),
     ).toHaveTextContent("On: New task");
+  });
+});
+
+describe("CommandPalette rows", () => {
+  it("keeps the detail whole and cuts the label first", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const source = readFileSync(join(here, "CommandPalette.svelte"), "utf8");
+    const rule = (name: string) =>
+      source.match(
+        new RegExp(`\\.mica-command-palette-${name} \\{([^}]*)\\}`),
+      )![1]!;
+    expect(rule("detail")).toContain("flex: none;");
+    expect(rule("detail")).toContain("max-width: 50%;");
+    expect(rule("title")).toContain("text-overflow: ellipsis;");
   });
 });
