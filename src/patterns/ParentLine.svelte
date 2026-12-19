@@ -28,7 +28,7 @@
     href?: string;
     /** Opens the parent. With neither href nor onclick the line is plain text. */
     onclick?: (event: MouseEvent) => void;
-    /** Longest it may grow, in px. */
+    /** Longest it may grow, in px. It also never grows past the element that holds it. */
     maxWidth?: number;
     /**
      * Its own words, for another language; each one left out stays English.
@@ -78,7 +78,7 @@
     {onclick}
     aria-label={name}
     title={name}
-    style:max-width="{maxWidth}px"
+    style:--max-width="{maxWidth}px"
   >
     {@render line()}
   </a>
@@ -91,7 +91,7 @@
     {onclick}
     aria-label={name}
     title={name}
-    style:max-width="{maxWidth}px"
+    style:--max-width="{maxWidth}px"
   >
     {@render line()}
   </button>
@@ -103,7 +103,7 @@
     role="note"
     aria-label={name}
     title={name}
-    style:max-width="{maxWidth}px"
+    style:--max-width="{maxWidth}px"
   >
     {@render line()}
   </span>
@@ -111,6 +111,8 @@
 
 <style>
   @layer mica {
+    /* Never wider than what holds it, so a long title ends in an ellipsis
+       there instead of running past its edge and being cut mid-letter. */
     .mica-parent-line {
       position: relative;
       z-index: 1;
@@ -118,6 +120,7 @@
       align-items: center;
       gap: var(--mica-space-1);
       min-width: 0;
+      max-width: min(var(--max-width), 100%);
       margin: 0 calc(-1 * var(--mica-space-1));
       padding: 0 var(--mica-space-1);
       border: 0;
@@ -151,6 +154,7 @@
         var(--mica-font-mono);
     }
     .mica-parent-line-title {
+      min-width: 0;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
