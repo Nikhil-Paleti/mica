@@ -2,6 +2,17 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.16.4
+
+Fixes from slate's visual review, for every app: a line under the sidebar header, empty rings that no longer look like spinners, parent lines that end in an ellipsis, palette rows that keep their key, and centered subhead actions and inline field labels. Nothing breaks, so apps on 0.16.3 can move to `#v0.16.4` with no edits.
+
+- **Sidebar header line.** `Sidebar`'s header now has a line under it, like the footer's above it, so the sections scroll up to an edge instead of slipping under the top controls.
+- **Empty rings.** A `ProgressRing` at 0 draws only its gray track. Before, the done arc's round cap drew a dot at the top, so an empty ring looked like a loading spinner.
+- **Parent line ellipsis.** A `ParentLine` never grows past what holds it, so a long title ends in an ellipsis instead of being cut mid-letter, for example in a `ListRow` or `ColumnRow` description. `maxWidth` still caps it; it is now set as a local `--max-width` property instead of an inline `max-width`.
+- **Palette details stay whole.** In `CommandPalette`, a row's `detail` (such as a task's key) keeps its width, up to half the row, and the label ends in an ellipsis first. On a phone the key was squeezed to "WR…".
+- **Subhead actions centered.** `Subhead`'s actions are centered on the row, so text beside a button lines up with it.
+- **Inline field labels centered.** An inline `Field` without `labelWidth` now centers its label on the control, with the same gaps as one with `labelWidth` (12px between label and control, up from 6px).
+
 ## 0.16.3
 
 Fixes from slate's UI audit, for every app: shortcuts drawn as key caps, side columns that end in an ellipsis and can fit their content, board columns that shrink, a second action on calendar days, and a pattern for dialogs that save as you go. Nothing breaks, so apps on 0.16.2 can move to `#v0.16.3` with no edits.
