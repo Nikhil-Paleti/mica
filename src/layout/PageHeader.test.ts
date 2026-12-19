@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { createRawSnippet } from "svelte";
@@ -41,5 +44,12 @@ describe("Subhead", () => {
     expect(
       screen.getByRole("heading", { level: 3, name: /Due this week\s*4/ }),
     ).toBeTruthy();
+  });
+
+  it("centers its actions on the row, whatever their heights", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const source = readFileSync(join(here, "Subhead.svelte"), "utf8");
+    const actions = source.match(/\.mica-subhead-actions \{([^}]*)\}/)![1]!;
+    expect(actions).toContain("align-items: center;");
   });
 });
