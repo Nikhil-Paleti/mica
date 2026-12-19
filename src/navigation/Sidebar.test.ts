@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
@@ -71,5 +74,25 @@ describe("Sidebar", () => {
     expect(last).toHaveFocus();
     await user.keyboard("{Escape}");
     expect(menu).toHaveFocus();
+  });
+
+  it("draws a line under the header, as above the footer", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const source = readFileSync(join(here, "Sidebar.svelte"), "utf8");
+    const line = "solid var(--mica-line)";
+    const rule = (name: string) =>
+      [
+        ...source.matchAll(
+          new RegExp(`\\.mica-sidebar-${name} \\{([^}]*)\\}`, "g"),
+        ),
+      ]
+        .map((match) => match[1])
+        .join("");
+    expect(rule("header")).toContain(
+      `border-bottom: var(--mica-line-width) ${line}`,
+    );
+    expect(rule("footer")).toContain(
+      `border-top: var(--mica-line-width) ${line}`,
+    );
   });
 });

@@ -7,7 +7,7 @@
     HTMLAttributes<HTMLElement>,
     "class" | "children"
   > {
-    /** Top: the space switch and the one global "New" (see patterns). */
+    /** Top: the space switch and the one global "New" (see patterns). A line sets it off from the sections, which scroll under it. */
     header?: Snippet;
     /** Nav sections. Scrolls on its own. */
     children: Snippet;
@@ -179,8 +179,11 @@
       gap: var(--mica-space-2);
       padding: var(--mica-space-3) var(--mica-space-2);
     }
+    /* A line under the header, like the footer's above it, so the list
+       scrolls up to an edge instead of slipping under the top controls. */
     .mica-sidebar-header {
       padding-top: max(var(--mica-space-3), env(safe-area-inset-top));
+      border-bottom: var(--mica-line-width) solid var(--mica-line);
     }
     .mica-sidebar-footer {
       padding-bottom: max(var(--mica-space-3), env(safe-area-inset-bottom));
