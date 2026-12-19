@@ -143,14 +143,16 @@
       gap: 6px;
       min-width: 0;
     }
+    /* The label sits on the control's middle line, with or without a
+       labelWidth. */
     .inline {
       display: grid;
       grid-template-columns: minmax(6rem, 1fr) minmax(0, 2fr);
+      align-items: center;
+      gap: var(--mica-space-1) var(--mica-space-3);
     }
     .inline[style*="--label-width"] {
       grid-template-columns: var(--label-width) minmax(0, 1fr);
-      align-items: center;
-      gap: var(--mica-space-1) var(--mica-space-3);
     }
     .inline .mica-field-note {
       grid-column: 2;
