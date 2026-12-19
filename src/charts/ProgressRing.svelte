@@ -35,6 +35,7 @@
     HTMLAttributes<HTMLElement>,
     "class" | "children" | "color" | Pressing
   > & {
+    /** How much is done. At 0 the ring is only its gray track. */
     value: number;
     max?: number;
     /** For screen readers. Without it the ring is decoration (aria-hidden). When the ring is pressable this names the button, followed by the value ("Read, 2 of 4"). */
@@ -240,6 +241,7 @@
       stroke-width={stroke}
       stroke-dasharray="{ratio * length} {length}"
       transform="rotate(-90 {size / 2} {size / 2})"
+      visibility={ratio > 0 ? undefined : "hidden"}
     />
     {#if ticked}
       <circle
@@ -336,6 +338,8 @@
     .mica-progress-ring-track {
       stroke: var(--mica-gray-5);
     }
+    /* Hidden at 0: a round cap on an empty arc draws a dot, which reads as
+       a loading spinner. */
     .mica-progress-ring-done {
       stroke: var(--fill, var(--mica-accent));
       stroke-linecap: round;
