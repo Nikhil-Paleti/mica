@@ -14,6 +14,7 @@ import ColorsDemo from "./ColorsDemo.svelte";
 import ColumnsDemo from "./ColumnsDemo.svelte";
 import ComboboxDemo from "./ComboboxDemo.svelte";
 import ConfirmDialogDemo from "./ConfirmDialogDemo.svelte";
+import CalendarBlockDemo from "./CalendarBlockDemo.svelte";
 import DateDemo from "./DateDemo.svelte";
 import DurationDemo from "./DurationDemo.svelte";
 import DayStripDemo from "./DayStripDemo.svelte";
@@ -143,6 +144,9 @@ export const groups: Group[] = [
       e("month-grid", "MonthGrid", MonthGridDemo, ["MonthGrid"]),
       e("year-grid", "YearGrid", YearDemo, ["YearGrid"]),
       e("history-strip", "HistoryStrip", HistoryDemo, ["HistoryStrip"]),
+      e("calendar-block", "CalendarBlock", CalendarBlockDemo, [
+        "CalendarBlock",
+      ]),
     ],
   },
   {

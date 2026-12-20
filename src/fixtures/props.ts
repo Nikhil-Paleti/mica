@@ -29,6 +29,7 @@ export const props: Record<string, Record<string, unknown>> = {
   RelativeTime: { value: "2026-12-07T10:00:00Z" },
   YearGrid: { label: "Year", day },
   DayStrip: { label: "Day" },
+  CalendarBlock: { title: "Design review", start: "10:00", end: "11:00" },
   MonthGrid: { label: "Month", day },
   HistoryStrip: { label: "History", day, weeks: 4 },
   Kbd: { keys: ["⌘", "K"] },
