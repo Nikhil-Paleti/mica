@@ -26,6 +26,7 @@
 <script lang="ts">
   import type { ClassValue, SVGAttributes } from "svelte/elements";
   import { withLabels } from "../utils/locale";
+  import type { ItemPriority } from "./PriorityIcon.svelte";
 
   type Props = Omit<SVGAttributes<SVGSVGElement>, "class" | "children"> & {
     status: ItemStatus;
@@ -38,6 +39,13 @@
      * English (`statusNames`): `{ done: "Erledigt" }`.
      */
     labels?: Partial<Record<ItemStatus, string>>;
+    /**
+     * Tints the ring, and an in-progress fill, by the item's priority:
+     * urgent red, high orange, medium dark gray, low and none light gray.
+     * Done and canceled keep their own colors. Leave it out for the
+     * status colors.
+     */
+    priority?: ItemPriority;
     /** Diameter in px. Default 14. */
     size?: number;
     class?: ClassValue;
@@ -50,6 +58,7 @@
     progress = 0.5,
     label,
     labels,
+    priority,
     size = 14,
     class: className = "",
     ref = $bindable(null),
@@ -57,6 +66,11 @@
   }: Props = $props();
 
   const name = $derived(label ?? withLabels(statusNames, labels)[status]);
+  const tint = $derived(
+    priority === undefined || status === "done" || status === "canceled"
+      ? undefined
+      : `p${priority}`,
+  );
   const share = $derived(Math.max(0, Math.min(progress, 1)));
   // A pie slice from 12 o'clock, inside a 14-unit box.
   const slice = $derived.by(() => {
@@ -71,7 +85,7 @@
 <svg
   {...rest}
   bind:this={ref}
-  class={["mica-status-icon", status, className]}
+  class={["mica-status-icon", status, tint, className]}
   width={size}
   height={size}
   viewBox="0 0 14 14"
@@ -115,6 +129,19 @@
     }
     .canceled {
       --tone: var(--mica-gray-8);
+    }
+    .p1 {
+      --tone: var(--mica-priority-urgent);
+    }
+    .p2 {
+      --tone: var(--mica-priority-high);
+    }
+    .p3 {
+      --tone: var(--mica-priority-medium);
+    }
+    .p0,
+    .p4 {
+      --tone: var(--mica-priority-low);
     }
     .mica-status-icon-ring {
       fill: none;

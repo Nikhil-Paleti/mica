@@ -128,6 +128,13 @@
     --mica-info-text: light-dark(#0c6abc, #70b8ff);
     --mica-info-soft: light-dark(rgb(0 144 255 / 11%), rgb(0 144 255 / 20%));
 
+    /* Priority colors: a StatusIcon's ring when it is given a priority.
+     the same red and orange as PriorityIcon, and grays for the rest. */
+    --mica-priority-urgent: var(--mica-danger-solid);
+    --mica-priority-high: var(--mica-warn);
+    --mica-priority-medium: var(--mica-text-2);
+    --mica-priority-low: var(--mica-text-3);
+
     /* Label colors: tags, projects, avatars. Not for state. A label is a dot
      in --mica-label-<hue> on --mica-label-<hue>-soft with normal text. */
     --mica-label-gray: #8b8d98;

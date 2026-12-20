@@ -4,6 +4,20 @@ import PriorityIcon from "./PriorityIcon.svelte";
 import StatusIcon from "./StatusIcon.svelte";
 
 describe("StatusIcon", () => {
+  it("tints by priority, but not when done", () => {
+    const { container, rerender } = render(StatusIcon, {
+      props: { status: "todo", priority: 1 },
+    });
+    const svg = () => container.querySelector("svg")!;
+    expect(svg()).toHaveClass("p1");
+    rerender({ status: "in_progress", priority: 0 });
+    expect(svg()).toHaveClass("p0");
+    rerender({ status: "done", priority: 1 });
+    expect(svg()).not.toHaveClass("p1");
+    rerender({ status: "todo", priority: undefined });
+    expect(svg().getAttribute("class")).not.toMatch(/\bp\d\b/);
+  });
+
   it("is an image named by its status", () => {
     render(StatusIcon, { props: { status: "in_progress" } });
     expect(screen.getByRole("img", { name: "In progress" })).toBeTruthy();

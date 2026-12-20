@@ -15,13 +15,24 @@
 
 <Section
   title="Status and priority icons"
-  note="A tracked item's status (ItemStatus) and priority (ItemPriority), wherever they show: rows, cards, menus. Pass label=&quot;&quot; when the name is written beside the icon."
+  note="A tracked item's status (ItemStatus) and priority (ItemPriority), wherever they show: rows, cards, menus. Pass label=&quot;&quot; when the name is written beside the icon. Give StatusIcon a priority to tint its ring by it."
 >
   <div class="v3-stack">
     <div class="v3-row">
       {#each statuses as status (status)}
         <span class="item">
           <StatusIcon {status} label="" />{statusNames[status]}
+        </span>
+      {/each}
+    </div>
+    <div class="v3-row">
+      {#each priorities as priority (priority)}
+        <span class="item">
+          <StatusIcon status="todo" {priority} label="" /><StatusIcon
+            status="in_progress"
+            {priority}
+            label=""
+          />{priorityNames[priority]}
         </span>
       {/each}
     </div>
