@@ -2,6 +2,21 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.18.0
+
+Calendar pieces for every app: a `TimeGrid` of days on an hour axis that moves, resizes and takes drops, a `CalendarBlock` for each span of time, DayStrip days that take drops, a waiting status, and a TimeField that writes 9:15 AM. Everything new is opt-in. One type change can need an edit: `ItemStatus` has a seventh state, so a `Record<ItemStatus, …>` in an app needs a `waiting` entry; nothing else changes for apps on 0.17.1.
+
+- **TimeGrid.** New in `mica/datetime`: days as columns (`dates`, so one component is a day, 3-day or week view) on an hour axis (`startHour`, `endHour`), with a line at now in today's column. `items` with `id`, `place` (each item's `TimeGridSlot`: `date`, `start` "HH:MM", `minutes`) and `title`. Timed items are blocks as tall as their length, side by side where they overlap; items with no `start` sit in an all-day lane. It scrolls inside the height the app gives it, to `scrollTo` or an hour before now. `onopen` and `selected` open and mark items; the `block` snippet draws your own block and `dayHeader` your own header.
+- **Moving and resizing.** With `onmove(item, { date, start })`, drag a block to another time or day (a hold first on touch screens), or use Shift and the arrows; with `onresize(item, minutes)`, drag its bottom edge, or Alt, Shift and Up or Down. Both snap to `step` (15 minutes) and only call back: the app moves the item.
+- **Drops onto the grid.** `ondropslot(slot, event)` and `canDrop(event)` make the grid a target for the browser's own drag and drop, so items dragged from a list or inbox can be scheduled at a time, or in the all-day lane for a day alone.
+- **layoutTimeBlocks.** The side-by-side layout TimeGrid uses, exported for agendas and custom views: each item's lane as `{ column, columns }`. Types `MinuteSpan` and `BlockLane`.
+- **CalendarBlock.** New in `mica/datetime`: a span of time as a block, with its title and times ("10:00 – 11:30 AM", or `time` text of your own), a `color` fill and bar, an `outline` variant for tracked or tentative time, `short`, `overdue`, `selected` and an `icon` snippet. In a short or narrow size container, as in a TimeGrid, it goes to one line or to its title alone by itself.
+- **Tokens.** `--mica-time-grid-hour` (48px), `--mica-time-grid-axis-width` (48px) and `--mica-time-grid-now` (the now line and today's header, the danger red).
+- **DayStrip drops.** `ondropday(date, event)` and `canDrop(event)` make a DayStrip's days drop targets, ringing the day under the drag, so an item dragged onto a day can be planned for it. Days that can't be chosen take no drops; pass `max=""` for a strip that plans ahead.
+- **Waiting status.** `ItemStatus` gains `waiting` ("Waiting" in `statusNames`), for an item set aside until a date or an answer. `StatusIcon` draws it as clock hands in the ring; a `priority` tints the ring, as for todo, and the hands keep the status gray. A `Record<ItemStatus, …>` in an app needs a `waiting` entry to keep type-checking.
+- **TimeField.** A 12-hour `TimeField` writes 9:15 AM instead of 09:15 AM, matching rows and labels; a 24-hour one keeps 09:15. An empty field shows only `--:--` until someone is in it, without a stray AM, and its root carries `data-empty`.
+- The interaction patterns have a Calendars section, and the docs site has CalendarBlock and TimeGrid pages under Date and time.
+
 ## 0.17.1
 
 Follow-ups to the 0.17.0 frame look, from slate and kite moving to it: large titles line up with the rows, status rings keep their color and show priority clearly, a scrolling sidebar fades above its footer, and the frame gets layouts for a side panel and for a phone's tab bar. Nothing breaks, so apps on 0.17.0 can move to `#v0.17.1` with no edits, and an app's own rule that set a large title 16px from the edge can go.
