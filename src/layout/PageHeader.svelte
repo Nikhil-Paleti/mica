@@ -37,8 +37,8 @@
     /**
      * `md`: a slim bar with a line under it, for most pages. `lg`: a large
      * title with the description under it and no line, for a page set in a
-     * Panel, such as a day page in an app frame. Both line their title up
-     * with the text of the ListRows under them. Default `md`.
+     * Panel, such as a day page in an app frame. Both start their title
+     * 16px in, where the ListRows under them start. Default `md`.
      */
     size?: "md" | "lg";
     /**
