@@ -2,6 +2,18 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.17.1
+
+Follow-ups to the 0.17.0 frame look, from slate and kite moving to it: large titles line up with the rows, status rings keep their color and show priority clearly, a scrolling sidebar fades above its footer, and the frame gets layouts for a side panel and for a phone's tab bar. Nothing breaks, so apps on 0.17.0 can move to `#v0.17.1` with no edits, and an app's own rule that set a large title 16px from the edge can go.
+
+- **Large titles line up with rows.** `PageHeader size="lg"` sits its title, description and `below` row 16px in, the same as a `ListRow`, instead of 24px. The top padding stays 24px.
+- **In-progress fill keeps its color.** A `StatusIcon` with a `priority` tints only its ring; an in-progress fill stays orange and an in-review fill blue at every priority. Before, the fill turned gray for medium, low and no priority.
+- **Clearer priority rings.** Medium, low and no priority are three clearly different grays: medium as dark as text (`--mica-text`), low a mid gray (`--mica-gray-11`) and none the lightest (`--mica-gray-9`, new token `--mica-priority-none`). Each is 1.8:1 or more from the next and 3:1 or more on the page, in light and dark. `--mica-priority-low` no longer sets the no-priority ring.
+- **Sidebar fade.** When a `Sidebar`'s sections scroll, the last ones fade out over 24px above the footer instead of being cut at its line. With nothing to scroll the fade covers only padding.
+- **Side panel on the frame.** A `SplitView` set straight in `.mica-frame` docks its `SidePanel` as a Panel of its own: rounded and edged like the page, with the frame gap between them and the drag handle in that gap. Below `dockFrom` it is a Sheet as before.
+- **Tab bar on the frame.** A `TabBar` set straight in `.mica-frame`, after the pages, makes the frame stack the pages over it, and the bar sits on the frame in the layout instead of floating over the last rows, clear of the phone's home indicator. Render it only on phones.
+- The Theming page's App frame section shows the side panel and tab bar layouts, and the App frame demo opens a task's detail beside the page and shows the TabBar at phone width.
+
 ## 0.17.0
 
 A new look for apps with a sidebar: the sidebar sits on a frame and each page is a rounded panel inset on it, with large page titles, two-line rows and status rings tinted by priority. All of it is opt-in, so nothing changes until an app adds `.mica-frame`, `size="lg"` or `priority`, and apps on 0.16.4 can move to `#v0.17.0` with no edits. One thing looks different without opting in: a `ListRow` with a `description` lines its leading icon up with the first line.
