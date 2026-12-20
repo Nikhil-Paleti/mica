@@ -32,7 +32,9 @@
             status="in_progress"
             {priority}
             label=""
-          />{priorityNames[priority]}
+          /><StatusIcon status="waiting" {priority} label="" />{priorityNames[
+            priority
+          ]}
         </span>
       {/each}
     </div>
