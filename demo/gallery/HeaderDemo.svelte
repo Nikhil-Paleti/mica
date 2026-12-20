@@ -7,7 +7,7 @@
 
 <Section
   title="PageHeader and Subhead"
-  note="Actions: view controls first, the page's New X last."
+  note="Actions: view controls first, the page's New X last. The large size suits a page set in a Panel."
 >
   <div class="v3-stack">
     <PageHeader
@@ -29,6 +29,11 @@
           bind:value={view}
         />
         <Button size="sm" shortcut="C">New issue</Button>
+      {/snippet}
+    </PageHeader>
+    <PageHeader title="Today" description="Sunday, December 20" size="lg">
+      {#snippet actions()}
+        <Button size="sm">New task</Button>
       {/snippet}
     </PageHeader>
     <Subhead title="In progress" count={4}>

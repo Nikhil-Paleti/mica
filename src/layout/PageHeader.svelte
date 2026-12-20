@@ -35,6 +35,12 @@
     /** Sticks to the top of its scroll container. */
     sticky?: boolean;
     /**
+     * `md`: a slim bar with a line under it, for most pages. `lg`: a large
+     * title with the description under it and no line, for a page set in a
+     * Panel, such as a day page in an app frame. Default `md`.
+     */
+    size?: "md" | "lg";
+    /**
      * Its own words, for another language; each one left out stays English.
      * `breadcrumb`: "Breadcrumb".
      */
@@ -52,6 +58,7 @@
     actions,
     below,
     sticky = false,
+    size = "md",
     labels,
     ref = $bindable(null),
     class: className,
@@ -64,7 +71,7 @@
 <header
   {...rest}
   bind:this={ref}
-  class={["mica-page-header", className]}
+  class={["mica-page-header", size, className]}
   class:sticky
 >
   <div class="mica-page-header-bar">
@@ -237,6 +244,42 @@
     }
     .mica-page-header-below {
       padding: 0 var(--mica-space-4) var(--mica-space-2);
+    }
+
+    /* lg: a large title, the description under it, no line or fill. */
+    .lg {
+      border-bottom: 0;
+      background: transparent;
+    }
+    .lg .mica-page-header-bar {
+      align-items: flex-start;
+      padding: var(--mica-space-6) var(--mica-space-6) var(--mica-space-2);
+    }
+    .lg ol {
+      flex-wrap: wrap;
+    }
+    /* The breadcrumb sits on its own line above the title. */
+    .lg li.mica-page-header-current {
+      flex-basis: 100%;
+      padding-left: 0;
+    }
+    .lg li:nth-last-child(2) :global(.mica-page-header-sep) {
+      display: none;
+    }
+    .lg .mica-page-header-title {
+      font: var(--mica-type-h1);
+      letter-spacing: var(--mica-tracking-tighter);
+    }
+    .lg .mica-page-header-icon {
+      width: var(--mica-icon-xl);
+      height: var(--mica-icon-xl);
+    }
+    .lg .mica-page-header-description {
+      margin-top: var(--mica-space-1);
+      color: var(--mica-text-3);
+    }
+    .lg .mica-page-header-below {
+      padding: 0 var(--mica-space-6) var(--mica-space-2);
     }
   }
 </style>
