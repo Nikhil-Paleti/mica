@@ -40,6 +40,20 @@ For an app with a sidebar, put `.mica-frame` (from `base.css`) on the element th
 </div>
 ```
 
+For a side panel that opens and closes, like a task's detail, put a `SplitView` straight in the frame with the page's Panel inside it. While docked, its `SidePanel` is a Panel of its own on the frame, with the frame gap between it and the page and the drag handle in that gap; on narrower screens it opens as a Sheet, as anywhere else.
+
+```svelte
+<div class="mica-frame">
+  <Sidebar>…</Sidebar>
+  <SplitView>
+    <Panel padded={false} label="Today" style="flex: 1">…</Panel>
+    {#snippet panel()}
+      <SidePanel bind:open title="Draft the launch post">…</SidePanel>
+    {/snippet}
+  </SplitView>
+</div>
+```
+
 `PageHeader size="lg"` gives a page its large title, and `StatusIcon`'s `priority` tints a row's ring. To make the frame dark in light mode too, theme the frame and the panels apart:
 
 ```svelte
