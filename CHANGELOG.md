@@ -10,6 +10,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - **Large page titles.** `PageHeader` takes `size="lg"`: a 28px title (the `h1` type role) with the description on its own line under it, no line or fill, and a breadcrumb on its own line above. For a page set in a Panel, such as a day page in an app frame. `md`, the slim bar, stays the default.
 - **Two-line rows.** A `ListRow` with a `description` lines its leading icon or checkbox up with the first line instead of the middle of both, so a status ring sits beside the title with the date, time and labels under it.
 - **Priority rings.** `StatusIcon` takes `priority`: the ring, and an in-progress fill, take the item's priority color (urgent red, high orange, medium dark gray, low and none light gray), so one icon shows both. Done and canceled keep their colors. Four new tokens set the colors: `--mica-priority-urgent`, `--mica-priority-high`, `--mica-priority-medium` and `--mica-priority-low`. Without `priority` the icon looks as before.
+- The Theming page has an App frame section, with how to keep the frame dark in light mode, and the docs site has an App frame demo under Layout.
 
 ## 0.16.4
 

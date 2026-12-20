@@ -25,6 +25,32 @@ document.documentElement.style.cssText += appAccent("teal");
 
 Set it on a wrapper instead of `<html>` to give one part of the page another color.
 
+## App frame
+
+For an app with a sidebar, put `.mica-frame` (from `base.css`) on the element that holds the `Sidebar` and the pages, and put each page in a `Panel`. The frame fills the screen with `--mica-frame`, sets the panels in with `--mica-frame-gap` (8px) around and between them and rounds them to 16px, and the Sidebar sits on the frame with no fill or edge. Below the `sm` breakpoint the panels go edge to edge.
+
+```svelte
+<div class="mica-frame">
+  <Sidebar>…</Sidebar>
+  <Panel padded={false} label="Today" style="flex: 1">
+    <PageHeader title="Today" description="Sunday, December 20" size="lg" />
+    …
+  </Panel>
+  <Panel padded={false} label="Task" style="width: 360px">…</Panel>
+</div>
+```
+
+`PageHeader size="lg"` gives a page its large title, and `StatusIcon`'s `priority` tints a row's ring. To make the frame dark in light mode too, theme the frame and the panels apart:
+
+```svelte
+<div class="mica-frame" data-theme="dark">
+  <Sidebar>…</Sidebar>
+  <Panel data-theme="light">…</Panel>
+</div>
+```
+
+Menus and popovers open in the page's theme, so ones opened from that sidebar stay light.
+
 ## Change a token
 
 mica's CSS sits in `@layer mica`, and CSS outside a layer always wins over it. So set a token in your own CSS, wherever it loads, and every component follows:
