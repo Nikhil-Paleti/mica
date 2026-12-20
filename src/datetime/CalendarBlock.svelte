@@ -1,0 +1,217 @@
+<!--
+  A span of time on a calendar: a task, an event or tracked time, as a block
+  with its title and times. TimeGrid draws its items with it; it also works
+  alone, in an agenda or a popover. It fills the height it is given, and
+  inside a size container under 38px tall it puts the time beside the title
+  by itself, as `short` does; under 88px wide only the title shows, wrapped at words when there is room.
+-->
+<script lang="ts">
+  import type { Snippet } from "svelte";
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
+  import { colorShades } from "../foundations/color";
+  import { splitTime } from "../utils/dates";
+  import { dateTimeFormat } from "../utils/locale";
+
+  type Props = Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "color" | "title"
+  > & {
+    title: string;
+    /** Start, "HH:MM" 24-hour. Written under the title in the field's clock. */
+    start?: string;
+    /** End, "HH:MM". With `start`, written as a range: "9:00 – 10:30 AM". */
+    end?: string;
+    /** Replaces the written times, e.g. "All day" or "1h 20m tracked". */
+    time?: string;
+    /** A label hue, a state (ok, warn, danger, info) or any CSS color: a soft fill and a bar down the left edge. Default gray, with no bar. */
+    color?: string;
+    /** filled (default): a soft fill. outline: a dashed edge and no fill, for time that isn't a plan, such as tracked or tentative time. */
+    variant?: "filled" | "outline";
+    /** Title and time on one line, for a short block. */
+    short?: boolean;
+    /** Writes the time in the danger color, for something late. */
+    overdue?: boolean;
+    /** Marks the block as the open or picked one. */
+    selected?: boolean;
+    /** 12 writes 9:30 PM, 24 writes 21:30. Default: the clock `locale` uses, or 12 with no locale. */
+    hourCycle?: 12 | 24;
+    /** Language for the times ("de"). Default English. */
+    locale?: string;
+    /** Before the title, e.g. a StatusIcon or a Checkbox. */
+    icon?: Snippet;
+    /** More under the title and time, e.g. a place or labels. */
+    children?: Snippet;
+    class?: ClassValue;
+    /** The root element, for focusing or measuring it: `bind:ref`. */
+    ref?: HTMLDivElement | null;
+  };
+
+  let {
+    title,
+    start,
+    end,
+    time,
+    color,
+    variant = "filled",
+    short = false,
+    overdue = false,
+    selected = false,
+    hourCycle,
+    locale,
+    icon,
+    children,
+    class: className,
+    ref = $bindable(null),
+    ...rest
+  }: Props = $props();
+
+  const shades = $derived(color ? colorShades(color) : undefined);
+
+  const at = (hhmm: string | undefined) => {
+    const parts = splitTime(hhmm);
+    return parts ? new Date(2000, 0, 1, ...parts) : undefined;
+  };
+
+  /** "9:00 – 10:30 AM", "9:00 AM" or "09:00 – 10:30", in the locale's way. */
+  const written = $derived.by(() => {
+    if (time !== undefined) return time;
+    const from = at(start);
+    if (!from) return "";
+    const format = dateTimeFormat(locale ?? "en", {
+      hour: "numeric",
+      minute: "2-digit",
+      ...(hourCycle && { hourCycle: hourCycle === 12 ? "h12" : "h23" }),
+    });
+    const to = at(end);
+    return to && to > from ? format.formatRange(from, to) : format.format(from);
+  });
+</script>
+
+<div
+  {...rest}
+  bind:this={ref}
+  class={["mica-calendar-block", variant, className]}
+  class:short
+  class:selected
+  class:bar={!!shades}
+  style:--hue={shades?.fill}
+  style:--hue-soft={shades?.soft}
+>
+  {#if icon}
+    <span class="mica-calendar-block-icon">{@render icon()}</span>
+  {/if}
+  <span class="mica-calendar-block-text">
+    <span class="mica-calendar-block-title">{title}</span>
+    {#if written}
+      <span class="mica-calendar-block-time" class:overdue>{written}</span>
+    {/if}
+    {#if children}{@render children()}{/if}
+  </span>
+</div>
+
+<style>
+  @layer mica {
+    .mica-calendar-block {
+      --hue-soft: var(--mica-muted);
+      display: flex;
+      gap: 6px;
+      box-sizing: border-box;
+      height: 100%;
+      min-height: 0;
+      padding: 5px var(--mica-space-2);
+      overflow: hidden;
+      border-radius: var(--mica-radius-sm);
+      background: var(--hue-soft);
+      color: var(--mica-text);
+      font: var(--mica-weight-medium) var(--mica-font-size-xs) / 16px
+        var(--mica-font-sans);
+    }
+    .bar {
+      box-shadow: inset 3px 0 0 var(--hue);
+      padding-left: calc(var(--mica-space-2) + 3px);
+    }
+    .outline {
+      background: none;
+      box-shadow: none;
+      outline: var(--mica-line-width) dashed var(--hue, var(--mica-line-strong));
+      outline-offset: calc(-1 * var(--mica-line-width));
+      color: var(--mica-text-2);
+    }
+    .selected {
+      outline: 2px solid var(--mica-accent);
+      outline-offset: -2px;
+    }
+    .short {
+      padding-block: 2px;
+    }
+    .mica-calendar-block-icon {
+      display: flex;
+      flex: none;
+      align-items: center;
+      height: 16px;
+    }
+    .mica-calendar-block-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .short .mica-calendar-block-text {
+      flex-direction: row;
+      gap: 6px;
+      align-items: baseline;
+    }
+    .mica-calendar-block-title,
+    .mica-calendar-block-time {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mica-calendar-block-time {
+      flex: none;
+      color: var(--mica-text-3);
+      font-weight: var(--mica-weight-regular);
+      font-variant-numeric: tabular-nums;
+    }
+    .short .mica-calendar-block-time {
+      flex: 0 1 auto;
+    }
+    .mica-calendar-block-time.overdue {
+      color: var(--mica-danger-text);
+    }
+    /*
+     * In a box too short for two lines, such as a short item in a TimeGrid
+     * (a size container), the block lays out as short on its own.
+     */
+    @container (max-height: 38px) {
+      .mica-calendar-block {
+        padding-block: 2px;
+      }
+      .mica-calendar-block-text {
+        flex-direction: row;
+        gap: 6px;
+        align-items: baseline;
+      }
+      .mica-calendar-block-time {
+        flex: 0 1 auto;
+      }
+    }
+    /* Too narrow for both: the title wraps and the time and icon step aside. */
+    @container (max-width: 88px) {
+      .mica-calendar-block {
+        padding-inline: var(--mica-space-1);
+      }
+      .bar {
+        padding-left: calc(var(--mica-space-1) + 3px);
+      }
+      .mica-calendar-block-icon,
+      .mica-calendar-block-time {
+        display: none;
+      }
+    }
+    @container (max-width: 88px) and (min-height: 38px) {
+      .mica-calendar-block-title {
+        white-space: normal;
+      }
+    }
+  }
+</style>

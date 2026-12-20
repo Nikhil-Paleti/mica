@@ -1,0 +1,53 @@
+import { render, screen } from "@testing-library/svelte";
+import { describe, expect, it } from "vitest";
+import CalendarBlock from "./CalendarBlock.svelte";
+
+describe("CalendarBlock", () => {
+  it("writes its title and a time range on the 12-hour clock", () => {
+    const { container } = render(CalendarBlock, {
+      props: { title: "Design review", start: "10:00", end: "11:30" },
+    });
+    expect(screen.getByText("Design review")).toBeTruthy();
+    const time = container.querySelector(".mica-calendar-block-time")!;
+    expect(time.textContent?.replace(/\s/g, " ")).toMatch(
+      /^10:00\s?[–-]\s?11:30\sAM$/,
+    );
+  });
+
+  it("writes a start alone, a 24-hour clock and a time of its own", () => {
+    const { container, rerender } = render(CalendarBlock, {
+      props: { title: "Run", start: "09:00" },
+    });
+    const time = () =>
+      container
+        .querySelector(".mica-calendar-block-time")
+        ?.textContent?.replace(/\s/g, " ");
+    expect(time()).toBe("9:00 AM");
+    rerender({ title: "Run", start: "09:00", hourCycle: 24 });
+    expect(time()).toBe("09:00");
+    rerender({ title: "Run", start: "09:00", time: "All day" });
+    expect(time()).toBe("All day");
+    rerender({ title: "Run", start: "nope", time: undefined });
+    expect(time()).toBeUndefined();
+  });
+
+  it("takes a color as a fill and bar, and its states as classes", () => {
+    const { container } = render(CalendarBlock, {
+      props: {
+        title: "Lunch",
+        color: "blue",
+        variant: "outline",
+        short: true,
+        selected: true,
+        overdue: true,
+        start: "12:30",
+      },
+    });
+    const root = container.querySelector(".mica-calendar-block") as HTMLElement;
+    expect(root).toHaveClass("bar", "outline", "short", "selected");
+    expect(root.style.getPropertyValue("--hue")).toBe("var(--mica-label-blue)");
+    expect(container.querySelector(".mica-calendar-block-time")).toHaveClass(
+      "overdue",
+    );
+  });
+});
