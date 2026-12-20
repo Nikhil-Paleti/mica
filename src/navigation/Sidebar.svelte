@@ -9,7 +9,7 @@
   > {
     /** Top: the space switch and the one global "New" (see patterns). A line sets it off from the sections, which scroll under it. */
     header?: Snippet;
-    /** Nav sections. Scrolls on its own. */
+    /** Nav sections. Scrolls on its own, fading out above the footer. */
     children: Snippet;
     /** Bottom: sync state, settings, a running timer. */
     footer?: Snippet;
@@ -189,14 +189,25 @@
       padding-bottom: max(var(--mica-space-3), env(safe-area-inset-bottom));
       border-top: var(--mica-line-width) solid var(--mica-line);
     }
+    /* When the sections scroll, the last ones fade out above the footer
+       instead of being cut at its line. The fade sits over the body's own
+       bottom padding, so with nothing to scroll it covers nothing, and the
+       last item scrolls fully clear of it. */
     .mica-sidebar-body {
+      --fade: var(--mica-space-6);
       display: flex;
       flex: 1;
       flex-direction: column;
       gap: var(--mica-space-4);
       min-height: 0;
-      padding: var(--mica-space-1) var(--mica-space-2) var(--mica-space-3);
+      padding: var(--mica-space-1) var(--mica-space-2) var(--fade);
       overflow-y: auto;
+      scroll-padding-bottom: var(--fade);
+      mask-image: linear-gradient(
+        to bottom,
+        black calc(100% - var(--fade)),
+        transparent
+      );
     }
   }
 </style>
