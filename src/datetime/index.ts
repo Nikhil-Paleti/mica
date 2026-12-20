@@ -15,6 +15,11 @@ export {
 export { default as MonthGrid, type MonthGridLabels } from "./MonthGrid.svelte";
 export { default as HistoryStrip } from "./HistoryStrip.svelte";
 export { default as CalendarBlock } from "./CalendarBlock.svelte";
+export {
+  layoutTimeBlocks,
+  type BlockLane,
+  type MinuteSpan,
+} from "./time-layout";
 export type {
   DayLabels,
   DayLevel,
