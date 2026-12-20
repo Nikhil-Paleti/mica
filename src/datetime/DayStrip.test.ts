@@ -64,3 +64,41 @@ describe("DayStrip", () => {
     expect(screen.getAllByRole("radio")[0]).toHaveAccessibleName(/Dec 6/);
   });
 });
+
+describe("DayStrip as a drop target", () => {
+  it("takes a drop on a day it can choose and marks the day while over it", async () => {
+    const ondropday = vi.fn();
+    render(DayStrip, {
+      props: { label: "Day", today: "2026-12-07", max: "", ondropday },
+    });
+    const day = screen.getByRole("radio", { name: /Wed, Dec 9/ });
+    await fireEvent.dragEnter(day);
+    expect(day).toHaveAttribute("data-drop-over");
+    await fireEvent.drop(day);
+    expect(day).not.toHaveAttribute("data-drop-over");
+    expect(ondropday).toHaveBeenCalledWith("2026-12-09", expect.anything());
+  });
+
+  it("refuses days that can't be chosen and drags canDrop turns down", async () => {
+    const ondropday = vi.fn();
+    const { rerender } = render(DayStrip, {
+      props: { label: "Day", today: "2026-12-07", ondropday },
+    });
+    const later = screen.getByRole("radio", { name: /Wed, Dec 9/ });
+    await fireEvent.dragOver(later);
+    await fireEvent.drop(later);
+    expect(later).not.toHaveAttribute("data-drop-over");
+    await rerender({ canDrop: () => false });
+    const today = screen.getByRole("radio", { name: /Today/ });
+    await fireEvent.dragOver(today);
+    await fireEvent.drop(today);
+    expect(ondropday).not.toHaveBeenCalled();
+  });
+
+  it("is no drop target without ondropday", async () => {
+    render(DayStrip, { props: { label: "Day", today: "2026-12-07" } });
+    const today = screen.getByRole("radio", { name: /Today/ });
+    await fireEvent.dragOver(today);
+    expect(today).not.toHaveAttribute("data-drop-over");
+  });
+});
