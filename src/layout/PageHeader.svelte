@@ -37,7 +37,8 @@
     /**
      * `md`: a slim bar with a line under it, for most pages. `lg`: a large
      * title with the description under it and no line, for a page set in a
-     * Panel, such as a day page in an app frame. Default `md`.
+     * Panel, such as a day page in an app frame. Both line their title up
+     * with the text of the ListRows under them. Default `md`.
      */
     size?: "md" | "lg";
     /**
@@ -251,9 +252,11 @@
       border-bottom: 0;
       background: transparent;
     }
+    /* Same side padding as a ListRow, so the title lines up with the
+       rows' text below it. */
     .lg .mica-page-header-bar {
       align-items: flex-start;
-      padding: var(--mica-space-6) var(--mica-space-6) var(--mica-space-2);
+      padding: var(--mica-space-6) var(--mica-space-4) var(--mica-space-2);
     }
     .lg ol {
       flex-wrap: wrap;
@@ -279,7 +282,7 @@
       color: var(--mica-text-3);
     }
     .lg .mica-page-header-below {
-      padding: 0 var(--mica-space-6) var(--mica-space-2);
+      padding: 0 var(--mica-space-4) var(--mica-space-2);
     }
   }
 </style>

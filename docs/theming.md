@@ -40,7 +40,7 @@ For an app with a sidebar, put `.mica-frame` (from `base.css`) on the element th
 </div>
 ```
 
-`PageHeader size="lg"` gives a page its large title, and `StatusIcon`'s `priority` tints a row's ring. To make the frame dark in light mode too, theme the frame and the panels apart:
+`PageHeader size="lg"` gives a page its large title, lined up with the text of the rows under it, and `StatusIcon`'s `priority` tints a row's ring. To make the frame dark in light mode too, theme the frame and the panels apart:
 
 ```svelte
 <div class="mica-frame" data-theme="dark">
