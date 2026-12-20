@@ -41,7 +41,7 @@
     labels?: Partial<Record<ItemStatus, string>>;
     /**
      * Tints the ring by the item's priority: urgent red, high orange,
-     * medium dark gray, low and none light gray. The fill inside keeps its
+     * medium as dark as text, low mid gray, none light gray. The fill keeps its
      * status color, and done and canceled keep their own colors. Leave it
      * out for the status colors.
      */
@@ -142,9 +142,11 @@
     .p3 {
       --ring: var(--mica-priority-medium);
     }
-    .p0,
     .p4 {
       --ring: var(--mica-priority-low);
+    }
+    .p0 {
+      --ring: var(--mica-priority-none);
     }
     .mica-status-icon-ring {
       fill: none;
