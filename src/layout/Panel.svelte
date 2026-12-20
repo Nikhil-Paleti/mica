@@ -137,15 +137,14 @@
       min-height: 0;
       overflow: hidden;
       isolation: isolate;
-      border: var(--mica-line-width) solid var(--mica-line);
-      border-radius: var(--mica-radius-xl);
-      background: var(--mica-surface);
+      border: var(--mica-line-width) solid var(--mica-panel-line);
+      border-radius: var(--mica-panel-radius);
+      background: var(--mica-panel);
       color: var(--mica-text);
     }
     .mica-panel.tinted {
       border-color: color-mix(in srgb, var(--tint-fill) 35%, transparent);
-      background:
-        linear-gradient(var(--tint), var(--tint)), var(--mica-surface);
+      background: linear-gradient(var(--tint), var(--tint)), var(--mica-panel);
     }
     .mica-panel.flush {
       border-width: 0 0 0 1px;

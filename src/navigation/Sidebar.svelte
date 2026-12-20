@@ -132,8 +132,8 @@
       width: var(--mica-sidebar-width);
       height: 100%;
       min-height: 0;
-      border-right: var(--mica-line-width) solid var(--mica-line);
-      background: var(--mica-bg-subtle);
+      border-right: var(--mica-line-width) solid var(--mica-sidebar-line);
+      background: var(--mica-sidebar-bg);
       color: var(--mica-text);
       font: var(--mica-type-body);
       outline: none;
