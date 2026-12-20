@@ -1,15 +1,23 @@
 <script lang="ts" module>
   /**
    * Where a tracked item (a task, an issue, a request) is in its workflow.
-   * The same six states in every app, so they look the same everywhere.
+   * The same seven states in every app, so they look the same everywhere.
+   * `waiting` is an item set aside until a date or an answer.
    */
   export type ItemStatus =
-    "backlog" | "todo" | "in_progress" | "in_review" | "done" | "canceled";
+    | "backlog"
+    | "todo"
+    | "in_progress"
+    | "waiting"
+    | "in_review"
+    | "done"
+    | "canceled";
 
   export const statusNames: Record<ItemStatus, string> = {
     backlog: "Backlog",
     todo: "Todo",
     in_progress: "In progress",
+    waiting: "Waiting",
     in_review: "In review",
     done: "Done",
     canceled: "Canceled",
@@ -18,7 +26,7 @@
 
 <!--
   The status of a tracked item as a small icon: a ring for backlog and
-  todo, a filling pie in progress, a full disc in review, a check when
+  todo, a filling pie in progress, clock hands while waiting, a full disc in review, a check when
   done and a cross when canceled.
   Use it wherever an item's status shows (rows, cards, menus), with
   label="" when the status name is written beside it.
@@ -107,6 +115,8 @@
         d={status === "in_review" ? "M7 3a4 4 0 1 1 0 8a4 4 0 1 1 0-8z" : slice}
         class="mica-status-icon-fill"
       />
+    {:else if status === "waiting"}
+      <path d="M7 4.4V7l1.9 1.2" class="mica-status-icon-hands" />
     {/if}
   {/if}
 </svg>
@@ -158,6 +168,13 @@
     }
     .mica-status-icon-fill {
       fill: var(--tone);
+    }
+    .mica-status-icon-hands {
+      fill: none;
+      stroke: var(--tone);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
     .in_review .mica-status-icon-fill {
       fill: none;

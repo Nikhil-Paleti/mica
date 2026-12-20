@@ -36,6 +36,17 @@ describe("StatusIcon", () => {
     expect(rule(".mica-status-icon-fill")).toContain("fill: var(--tone)");
   });
 
+  it("draws clock hands in its ring while waiting; a priority tints the ring", () => {
+    const { container } = render(StatusIcon, {
+      props: { status: "waiting", priority: 2 },
+    });
+    expect(screen.getByRole("img", { name: "Waiting" })).toBeTruthy();
+    expect(container.querySelector(".mica-status-icon-ring")).toBeTruthy();
+    expect(container.querySelector(".mica-status-icon-hands")).toBeTruthy();
+    expect(container.querySelector(".mica-status-icon-fill")).toBeNull();
+    expect(container.querySelector("svg")).toHaveClass("p2");
+  });
+
   it("is an image named by its status", () => {
     render(StatusIcon, { props: { status: "in_progress" } });
     expect(screen.getByRole("img", { name: "In progress" })).toBeTruthy();
