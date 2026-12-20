@@ -68,4 +68,13 @@ describe("Subhead", () => {
     expect(header).toHaveClass("lg");
     expect(screen.getByText("Sunday, December 20")).toBeTruthy();
   });
+
+  it("lines a large title up with the rows below it", () => {
+    const dir = dirname(fileURLToPath(import.meta.url));
+    const header = readFileSync(join(dir, "PageHeader.svelte"), "utf8");
+    const row = readFileSync(join(dir, "../lists/RowCore.svelte"), "utf8");
+    const rowSide = row.match(/padding: 0 (var\(--mica-space-\d\))/)![1]!;
+    const bar = header.match(/\.lg \.mica-page-header-bar \{([^}]*)\}/)![1]!;
+    expect(bar).toContain(`padding: var(--mica-space-6) ${rowSide} `);
+  });
 });
