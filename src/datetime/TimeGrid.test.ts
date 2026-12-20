@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/svelte";
+import { fireEvent, render, screen, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Component } from "svelte";
@@ -79,7 +79,9 @@ describe("TimeGrid", () => {
 
   it("names today's header and writes a 24-hour axis", () => {
     render(TimeGrid, { props: { ...base, hourCycle: 24 } });
-    expect(screen.getByLabelText("Today, Mon, Dec 7")).toBeTruthy();
+    expect(
+      screen.getByRole("group", { name: "Today, Mon, Dec 7" }),
+    ).toBeTruthy();
     expect(screen.getByText("09")).toBeTruthy();
   });
 
@@ -98,5 +100,79 @@ describe("TimeGrid", () => {
   it("has no buttons without onopen", () => {
     render(TimeGrid, { props: base });
     expect(screen.queryByRole("button")).toBeNull();
+  });
+});
+
+describe("TimeGrid moving and resizing", () => {
+  it("moves an item with Shift and the arrows, and says where", async () => {
+    const onmove = vi.fn();
+    render(TimeGrid, { props: { ...base, onmove } });
+    const user = userEvent.setup();
+    const review = screen.getByRole("button", { name: /Review/ });
+    expect(review).toHaveAccessibleDescription(/Shift and arrow keys/);
+    review.focus();
+    await user.keyboard("{Shift>}{ArrowDown}{/Shift}");
+    expect(onmove).toHaveBeenLastCalledWith(items[0], {
+      date: "2026-12-07",
+      start: "09:15",
+    });
+    await user.keyboard("{Shift>}{ArrowRight}{/Shift}");
+    expect(onmove).toHaveBeenLastCalledWith(items[0], {
+      date: "2026-12-08",
+      start: "09:00",
+    });
+    expect(screen.getByText(/Moved to Tue, Dec 8, 9:00/)).toBeTruthy();
+  });
+
+  it("changes an item's length with Alt, Shift and Up or Down", async () => {
+    const onresize = vi.fn();
+    render(TimeGrid, { props: { ...base, onresize, step: 30 } });
+    const user = userEvent.setup();
+    screen.getByRole("button", { name: /Review/ }).focus();
+    await user.keyboard("{Alt>}{Shift>}{ArrowDown}{/Shift}{/Alt}");
+    expect(onresize).toHaveBeenLastCalledWith(items[0], 90);
+    await user.keyboard("{Alt>}{Shift>}{ArrowUp}{/Shift}{/Alt}");
+    expect(onresize).toHaveBeenLastCalledWith(items[0], 30);
+  });
+
+  it("draws a resize edge only with onresize", () => {
+    const { container, rerender } = render(TimeGrid, {
+      props: { ...base, onmove: () => {} },
+    });
+    expect(container.querySelector(".mica-time-grid-resize")).toBeNull();
+    rerender({ onresize: () => {} });
+    expect(container.querySelector(".mica-time-grid-resize")).toBeTruthy();
+  });
+});
+
+describe("TimeGrid as a drop target", () => {
+  it("takes a drop in the all-day lane as a day alone", async () => {
+    const ondropslot = vi.fn();
+    const { container } = render(TimeGrid, {
+      props: { ...base, items: [], ondropslot },
+    });
+    const lane = container.querySelector<HTMLElement>(
+      '.mica-time-grid-all-day[data-date="2026-12-08"]',
+    )!;
+    await fireEvent.dragOver(lane);
+    expect(lane).toHaveClass("drop-over");
+    await fireEvent.drop(lane);
+    expect(ondropslot).toHaveBeenCalledWith(
+      { date: "2026-12-08" },
+      expect.anything(),
+    );
+  });
+
+  it("turns away drags canDrop refuses", async () => {
+    const ondropslot = vi.fn();
+    const { container } = render(TimeGrid, {
+      props: { ...base, ondropslot, canDrop: () => false },
+    });
+    const lane = container.querySelector<HTMLElement>(
+      ".mica-time-grid-all-day",
+    )!;
+    await fireEvent.dragOver(lane);
+    await fireEvent.drop(lane);
+    expect(ondropslot).not.toHaveBeenCalled();
   });
 });
