@@ -1,6 +1,7 @@
 import type { Component } from "svelte";
 import AccordionDemo from "./AccordionDemo.svelte";
 import AppAccentDemo from "./AppAccentDemo.svelte";
+import AppFrameDemo from "./AppFrameDemo.svelte";
 import BadgeDemo from "./BadgeDemo.svelte";
 import BarListDemo from "./BarListDemo.svelte";
 import CapacityDemo from "./CapacityDemo.svelte";
@@ -169,6 +170,7 @@ export const groups: Group[] = [
     about: "Panels, cards, split views, headers and disclosures.",
     entries: [
       e("panel", "Panel", PanelDemo, ["Panel"]),
+      e("app-frame", "App frame", AppFrameDemo),
       e("card", "Card", CardDemo, ["Card"]),
       e("split-view", "SplitView and SidePanel", SplitDemo, [
         "SplitView",
