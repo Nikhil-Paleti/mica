@@ -55,6 +55,17 @@
     /* Text on the scrim, like a video's length over its picture. */
     --mica-on-scrim: #ffffff;
 
+    /* App frame: the ground an app's sidebar sits on, with its pages as
+     inset panels on it (base.css's .mica-frame). frame: the ground. panel:
+     a page or side panel on it, and panel-line its edge. sidebar-bg and
+     sidebar-line: a Sidebar's fill and its edge line, which .mica-frame
+     turns clear so the sidebar sits on the frame. */
+    --mica-frame: light-dark(#ececee, #060607);
+    --mica-panel: var(--mica-surface);
+    --mica-panel-line: var(--mica-line);
+    --mica-sidebar-bg: var(--mica-bg-subtle);
+    --mica-sidebar-line: var(--mica-line);
+
     /* Lines */
     /* Lines are see-through, so they read the same on any surface. line:
      cards, dividers and floating layers. strong: field and control borders.
@@ -257,6 +268,8 @@
     --mica-radius-2xl: 16px;
     --mica-radius-3xl: 20px;
     --mica-radius-full: 999px;
+    /* Panel corners: a Panel's radius, radius-2xl inside .mica-frame. */
+    --mica-panel-radius: var(--mica-radius-xl);
 
     /* Spacing, 4px steps */
     --mica-space-1: 4px;
@@ -371,6 +384,8 @@
 
     /* Layout */
     --mica-sidebar-width: 240px;
+    /* Frame gap: the space around and between the panels of .mica-frame. */
+    --mica-frame-gap: var(--mica-space-2);
     --mica-header-height: 48px;
     --mica-content-width: 720px;
     --mica-page-width: 1200px;

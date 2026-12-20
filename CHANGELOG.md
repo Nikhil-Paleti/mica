@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **App frame tokens.** New tokens for an app laid out as inset panels on a ground: `--mica-frame` (the ground), `--mica-panel` and `--mica-panel-line` (a panel's fill and edge), `--mica-panel-radius` (a Panel's corners, 12px as now), `--mica-frame-gap` (8px around and between panels), and `--mica-sidebar-bg` and `--mica-sidebar-line` (a Sidebar's fill and edge). They default to today's values, so nothing looks different yet.
+
 ## 0.16.4
 
 Fixes from slate's visual review, for every app: a line under the sidebar header, empty rings that no longer look like spinners, parent lines that end in an ellipsis, palette rows that keep their key, and centered subhead actions and inline field labels. Nothing breaks, so apps on 0.16.3 can move to `#v0.16.4` with no edits.
