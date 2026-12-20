@@ -78,6 +78,13 @@ The same keys do the same things in every app. Single-letter shortcuts only fire
 - Show shortcuts where people look for actions: in `Menu` items, in the "New" menu, in the palette and on `Button` `shortcut` hints, drawn with `Kbd`. Use the platform's symbols (⌘ on Apple devices, Ctrl elsewhere).
 - Every shortcut has a visible way to do the same thing with a pointer. A shortcut is a faster path, never the only one.
 
+## Calendars
+
+- **One grid for every range.** Day, 3-day and week views are one `TimeGrid` with a different `dates` list; a `SegmentedControl` in the page header switches them, and the header's arrows step by the range shown. A month is a `MonthGrid`. On phones, show one day, or three in landscape.
+- **Blocks for what's planned, outlines for what happened.** Tasks and events are filled `CalendarBlock`s, an event in its calendar's color, a task with its `StatusIcon`. Time that is a record rather than a plan, such as tracked time, is an `outline` block beside the plan.
+- **Untimed things on top.** Items with a day but no time sit in the all-day lane, not at midnight.
+- **Every drag has another way.** Moving, resizing and scheduling by drag also work from the keyboard (Shift and arrows, Alt and Shift for length) or from the item's panel, where its day, time and length are fields. Dropping from a list onto a `DayStrip` day or a `TimeGrid` slot is a shortcut for setting the day or time there.
+
 ## Sub-tasks
 
 A sub-task is a task that belongs to another one. People turn sub-tasks on as a view option with two settings, **Nested** and **Separate**, and every list, board and search follows the same rules.
