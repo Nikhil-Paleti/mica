@@ -1,7 +1,9 @@
 <!--
   A span of time on a calendar: a task, an event or tracked time, as a block
   with its title and times. TimeGrid draws its items with it; it also works
-  alone, in an agenda or a popover. It fills the height it is given.
+  alone, in an agenda or a popover. It fills the height it is given, and
+  inside a size container under 38px tall it puts the time beside the title
+  by itself, as `short` does.
 -->
 <script lang="ts">
   import type { Snippet } from "svelte";
@@ -175,6 +177,23 @@
     }
     .mica-calendar-block-time.overdue {
       color: var(--mica-danger-text);
+    }
+    /*
+     * In a box too short for two lines, such as a short item in a TimeGrid
+     * (a size container), the block lays out as short on its own.
+     */
+    @container (max-height: 38px) {
+      .mica-calendar-block {
+        padding-block: 2px;
+      }
+      .mica-calendar-block-text {
+        flex-direction: row;
+        gap: 6px;
+        align-items: baseline;
+      }
+      .mica-calendar-block-time {
+        flex: 0 1 auto;
+      }
     }
   }
 </style>
