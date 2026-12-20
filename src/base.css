@@ -140,6 +140,35 @@
       var(--mica-scrollbar-track);
   }
 
+  /*
+   * App frame: put .mica-frame on the element that holds an app's Sidebar
+   * and its pages. It fills the screen with the frame color, sets the
+   * pages, as Panels, in with --mica-frame-gap around and between them, and
+   * rounds them to radius-2xl. A Sidebar on it drops its fill and edge and
+   * sits on the frame, except as an overlay. Below the sm breakpoint the
+   * panels fill the screen edge to edge.
+   */
+  .mica-frame {
+    --mica-panel-radius: var(--mica-radius-2xl);
+    display: flex;
+    gap: var(--mica-frame-gap);
+    height: 100dvh;
+    padding: var(--mica-frame-gap);
+    background: var(--mica-frame);
+  }
+  .mica-frame .mica-sidebar:not(.overlay) {
+    --mica-sidebar-bg: transparent;
+    --mica-sidebar-line: transparent;
+  }
+  @media (max-width: 639.98px) {
+    .mica-frame {
+      --mica-panel-radius: 0;
+      --mica-panel-line: transparent;
+      gap: 0;
+      padding: 0;
+    }
+  }
+
   :focus-visible {
     outline: var(--mica-focus-outline);
     outline-offset: var(--mica-focus-offset);

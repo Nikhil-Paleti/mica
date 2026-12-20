@@ -6,6 +6,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 
 - **App frame tokens.** New tokens for an app laid out as inset panels on a ground: `--mica-frame` (the ground), `--mica-panel` and `--mica-panel-line` (a panel's fill and edge), `--mica-panel-radius` (a Panel's corners, 12px as now), `--mica-frame-gap` (8px around and between panels), and `--mica-sidebar-bg` and `--mica-sidebar-line` (a Sidebar's fill and edge). They default to today's values, so nothing looks different yet.
 - `Sidebar` takes its fill and right edge from `--mica-sidebar-bg` and `--mica-sidebar-line`, and `Panel` its fill, edge and corners from `--mica-panel`, `--mica-panel-line` and `--mica-panel-radius`. Set them on any wrapper to restyle the sidebars and panels inside it.
+- **App frame.** `base.css` has a new class, `.mica-frame`, for the element that holds an app's `Sidebar` and its pages. It fills the screen with `--mica-frame`, sets each page in as a `Panel` with 8px around and between them, and rounds them to 16px. The Sidebar drops its fill and edge and sits on the frame (an overlay Sidebar keeps its own). Below the `sm` breakpoint the panels go edge to edge. Nothing changes until you add the class.
 
 ## 0.16.4
 
