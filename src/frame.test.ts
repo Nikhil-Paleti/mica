@@ -47,4 +47,16 @@ describe("the app frame", () => {
     expect(rule).toContain("border-radius: var(--mica-panel-radius)");
     expect(rule).toContain("background: var(--mica-panel)");
   });
+
+  it("stacks the pages over a TabBar set in the frame, in the layout", () => {
+    expect(rule(".mica-frame:has(> .mica-tab-bar)")).toContain(
+      "flex-direction: column",
+    );
+    expect(rule(".mica-frame > .mica-tab-bar.floating")).toContain(
+      "position: static",
+    );
+    expect(base).toMatch(
+      /\.mica-frame > \.mica-tab-bar \{\s*padding:[^}]*env\(safe-area-inset-bottom\)/,
+    );
+  });
 });

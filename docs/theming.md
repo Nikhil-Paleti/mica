@@ -54,6 +54,16 @@ For a side panel that opens and closes, like a task's detail, put a `SplitView` 
 </div>
 ```
 
+On phones an app shows its places in a `TabBar` instead of the Sidebar. Put the TabBar straight in the frame, after the pages: the frame then stacks the pages over it, and the bar sits on the frame in the layout, clear of the home indicator, instead of floating over the last rows. Render it only on phones, since the frame stacks whenever it holds one.
+
+```svelte
+<div class="mica-frame">
+  {#if !phone}<Sidebar>…</Sidebar>{/if}
+  <Panel padded={false} label="Today" style="flex: 1">…</Panel>
+  {#if phone}<TabBar {tabs} bind:value />{/if}
+</div>
+```
+
 `PageHeader size="lg"` gives a page its large title, and `StatusIcon`'s `priority` tints a row's ring. To make the frame dark in light mode too, theme the frame and the panels apart:
 
 ```svelte

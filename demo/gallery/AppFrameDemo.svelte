@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { MediaQuery } from "svelte/reactivity";
   import {
     Badge,
     Button,
@@ -12,6 +13,7 @@
     Sidebar,
     SplitView,
     StatusIcon,
+    TabBar,
     TextField,
     breakpoints,
     media,
@@ -80,7 +82,10 @@
       ],
     },
   ];
+  const places = ["Today", "Upcoming", "Inbox"];
   let page = $state("Today");
+  // Phones get the places in a TabBar in the frame, not the Sidebar.
+  const phone = new MediaQuery("max-width: 639.98px", false);
   let open = $state("Draft the launch post");
   // The task's detail starts open where it docks, not as a Sheet on a phone.
   let detail = $state(false);
@@ -91,20 +96,22 @@
 
 <Section
   title="App frame"
-  note="Add .mica-frame to the element that holds the Sidebar and the pages: the sidebar sits on the frame and each page is a Panel inset on it. A SplitView set straight in the frame docks its SidePanel as a Panel of its own; apps dock from 1400 px, this demo from 900. Below the sm breakpoint the panels go edge to edge."
+  note="Add .mica-frame to the element that holds the Sidebar and the pages: the sidebar sits on the frame and each page is a Panel inset on it. A SplitView set straight in the frame docks its SidePanel as a Panel of its own; apps dock from 1400 px, this demo from 900. Below the sm breakpoint the panels go edge to edge, and a TabBar set in the frame sits under them in place of the Sidebar."
 >
   <div class="mica-frame frame">
-    <Sidebar label="App">
-      <NavSection label="Places">
-        {#each ["Today", "Upcoming", "Inbox"] as place (place)}
-          <NavItem
-            label={place}
-            active={page === place}
-            onclick={() => (page = place)}
-          />
-        {/each}
-      </NavSection>
-    </Sidebar>
+    {#if !phone.current}
+      <Sidebar label="App">
+        <NavSection label="Places">
+          {#each places as place (place)}
+            <NavItem
+              label={place}
+              active={page === place}
+              onclick={() => (page = place)}
+            />
+          {/each}
+        </NavSection>
+      </Sidebar>
+    {/if}
     <SplitView dockFrom={breakpoints.md} width={300}>
       <Panel element="div" label={page} padded={false} class="page">
         <PageHeader title={page} description="Sunday, December 20" size="lg">
@@ -148,6 +155,27 @@
         {/if}
       {/snippet}
     </SplitView>
+    {#if phone.current}
+      <TabBar
+        tabs={places.map((place) => ({ value: place, label: place }))}
+        bind:value={page}
+        label="Places"
+      >
+        {#snippet icon(_, selected)}
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill={selected ? "currentColor" : "none"}
+            stroke="currentColor"
+            stroke-width="1.5"
+            aria-hidden="true"
+          >
+            <circle cx="10" cy="10" r="6.5" />
+          </svg>
+        {/snippet}
+      </TabBar>
+    {/if}
   </div>
 </Section>
 
@@ -160,11 +188,5 @@
   }
   .frame :global(.page) {
     flex: 1;
-  }
-  /* On a phone an app shows its Sidebar as an overlay; this demo leaves it out. */
-  @media (max-width: 639.98px) {
-    .frame :global(.mica-sidebar) {
-      display: none;
-    }
   }
 </style>
