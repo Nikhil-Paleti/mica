@@ -144,8 +144,7 @@
     }
     .mica-panel.tinted {
       border-color: color-mix(in srgb, var(--tint-fill) 35%, transparent);
-      background:
-        linear-gradient(var(--tint), var(--tint)), var(--mica-panel);
+      background: linear-gradient(var(--tint), var(--tint)), var(--mica-panel);
     }
     .mica-panel.flush {
       border-width: 0 0 0 1px;
