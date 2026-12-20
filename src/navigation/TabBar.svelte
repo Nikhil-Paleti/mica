@@ -31,7 +31,11 @@
     label?: string;
     /** A round action on the right, e.g. New. Name it with `actionLabel`. */
     action?: Snippet;
-    /** Floats above the page bottom (default). Off: sits in the layout. */
+    /**
+     * Floats above the page bottom (default). Off: sits in the layout.
+     * Set straight in `.mica-frame` it always sits in the layout, under the
+     * pages.
+     */
     floating?: boolean;
     onchange?: (value: T) => void;
     /** The root element, for focusing or measuring it: `bind:ref`. */
