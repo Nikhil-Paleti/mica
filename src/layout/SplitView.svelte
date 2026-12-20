@@ -13,7 +13,9 @@
     children: Snippet;
     /**
      * Where `SidePanel`s go. On wide screens an open one sits beside the
-     * content; on narrower ones it opens as a `Sheet` over it.
+     * content; on narrower ones it opens as a `Sheet` over it. With the
+     * SplitView set straight in `.mica-frame`, the docked one is a Panel of
+     * its own on the frame, beside the page's Panel.
      */
     panel?: Snippet;
     /** The panel's width in px while it sits beside the content. Bind it to keep the width someone dragged to. */
@@ -142,6 +144,15 @@
     }
     .mica-split-view.open {
       grid-template-columns: minmax(0, 1fr) 0 var(--panel);
+    }
+    /* Set straight in an app frame (.mica-frame), the content and the
+       docked panel are Panels of their own, with the frame gap between
+       them and the handle in its middle. */
+    :global(.mica-frame) > .mica-split-view.open {
+      grid-template-columns: minmax(0, 1fr) var(--mica-frame-gap) var(--panel);
+    }
+    :global(.mica-frame) > .mica-split-view .mica-split-view-handle {
+      justify-self: center;
     }
     /* A row, as in most app shells: content with flex 1 fills the width. */
     .mica-split-view-content {

@@ -34,4 +34,17 @@ describe("the app frame", () => {
     expect(panel).toContain("border-radius: var(--mica-panel-radius)");
     expect(panel).toContain("background: var(--mica-panel)");
   });
+
+  it("sets a SplitView's docked SidePanel on the frame as its own Panel", () => {
+    const split = read("layout/SplitView.svelte");
+    expect(split).toMatch(
+      /:global\(\.mica-frame\) > \.mica-split-view\.open \{\s*grid-template-columns: minmax\(0, 1fr\) var\(--mica-frame-gap\) var\(--panel\);/,
+    );
+    const side = read("layout/SidePanel.svelte");
+    const rule = side.match(
+      /:global\(\.mica-frame > \.mica-split-view\)\s+\.mica-side-panel\s+:global\(\.mica-side-panel-panel\) \{([^}]*)\}/,
+    )![1]!;
+    expect(rule).toContain("border-radius: var(--mica-panel-radius)");
+    expect(rule).toContain("background: var(--mica-panel)");
+  });
 });

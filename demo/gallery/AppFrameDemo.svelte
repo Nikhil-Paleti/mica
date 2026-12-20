@@ -8,8 +8,13 @@
     NavSection,
     PageHeader,
     Panel,
+    SidePanel,
     Sidebar,
+    SplitView,
     StatusIcon,
+    TextField,
+    breakpoints,
+    media,
     type ItemPriority,
     type ItemStatus,
   } from "../../src";
@@ -77,11 +82,16 @@
   ];
   let page = $state("Today");
   let open = $state("Draft the launch post");
+  // The task's detail starts open where it docks, not as a Sheet on a phone.
+  let detail = $state(false);
+  $effect(() => {
+    detail = matchMedia(media("md")).matches;
+  });
 </script>
 
 <Section
   title="App frame"
-  note="Add .mica-frame to the element that holds the Sidebar and the pages: the sidebar sits on the frame and each page is a Panel inset on it. Below the sm breakpoint the panels go edge to edge."
+  note="Add .mica-frame to the element that holds the Sidebar and the pages: the sidebar sits on the frame and each page is a Panel inset on it. A SplitView set straight in the frame docks its SidePanel as a Panel of its own; apps dock from 1400 px, this demo from 900. Below the sm breakpoint the panels go edge to edge."
 >
   <div class="mica-frame frame">
     <Sidebar label="App">
@@ -95,32 +105,49 @@
         {/each}
       </NavSection>
     </Sidebar>
-    <Panel element="div" label={page} padded={false} class="page">
-      <PageHeader title={page} description="Sunday, December 20" size="lg">
-        {#snippet actions()}
-          <Button size="sm">New task</Button>
-        {/snippet}
-      </PageHeader>
-      {#each groups as group (group.title)}
-        <ListGroup title={group.title} count={group.tasks.length}>
-          {#each group.tasks as task (task.title)}
-            <ListRow
-              current={open === task.title}
-              onclick={() => (open = task.title)}
-            >
-              {#snippet leading()}
-                <StatusIcon status={task.status} priority={task.priority} />
-              {/snippet}
-              {task.title}
-              {#snippet description()}
-                {task.when}
-                <Badge size="sm" color={task.color}>{task.label}</Badge>
-              {/snippet}
-            </ListRow>
-          {/each}
-        </ListGroup>
-      {/each}
-    </Panel>
+    <SplitView dockFrom={breakpoints.md} width={300}>
+      <Panel element="div" label={page} padded={false} class="page">
+        <PageHeader title={page} description="Sunday, December 20" size="lg">
+          {#snippet actions()}
+            <Button size="sm">New task</Button>
+          {/snippet}
+        </PageHeader>
+        {#each groups as group (group.title)}
+          <ListGroup title={group.title} count={group.tasks.length}>
+            {#each group.tasks as task (task.title)}
+              <ListRow
+                current={open === task.title}
+                onclick={() => {
+                  open = task.title;
+                  detail = true;
+                }}
+              >
+                {#snippet leading()}
+                  <StatusIcon status={task.status} priority={task.priority} />
+                {/snippet}
+                {task.title}
+                {#snippet description()}
+                  {task.when}
+                  <Badge size="sm" color={task.color}>{task.label}</Badge>
+                {/snippet}
+              </ListRow>
+            {/each}
+          </ListGroup>
+        {/each}
+      </Panel>
+      {#snippet panel()}
+        {#if detail}
+          <SidePanel
+            open
+            title={open}
+            focusOnOpen={false}
+            onclose={() => (detail = false)}
+          >
+            <TextField label="Title" value={open} />
+          </SidePanel>
+        {/if}
+      {/snippet}
+    </SplitView>
   </div>
 </Section>
 
