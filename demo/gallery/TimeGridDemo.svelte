@@ -77,21 +77,43 @@
     ),
   );
   let selected = $state<string>();
+
+  // Unscheduled things to drag onto the grid.
+  let inbox = $state([
+    { id: "i1", title: "Call the bank" },
+    { id: "i2", title: "Plan the offsite" },
+  ]);
+  const type = "text/x-inbox-item";
+  const find = (id: string) => items.find((i) => i.id === id)!;
 </script>
 
 {#snippet todo()}<StatusIcon status="todo" label="" />{/snippet}
 
 <Section
   title="TimeGrid"
-  note="Days as columns on an hour axis, with a line at now. Timed items are blocks as tall as their length, side by side where they overlap; items with no start sit in the all-day lane. It scrolls inside the height you give it, on mount to scrollTo or an hour before now."
+  note="Days as columns on an hour axis, with a line at now. Timed items are blocks as tall as their length, side by side where they overlap; items with no start sit in the all-day lane. It scrolls inside the height you give it, on mount to scrollTo or an hour before now. Drag a block to move it, its bottom edge to change its length (or Shift and the arrows, and Alt, Shift and Up or Down), and drag a chip onto the grid to schedule it."
 >
   <div class="v3-stack">
-    <SegmentedControl
-      label="View"
-      options={views}
-      bind:value={view}
-      size="sm"
-    />
+    <div class="v3-row">
+      <div>
+        <SegmentedControl
+          label="View"
+          options={views}
+          bind:value={view}
+          size="sm"
+        />
+      </div>
+      {#each inbox as item (item.id)}
+        <span
+          class="chip"
+          role="listitem"
+          draggable="true"
+          ondragstart={(event) => event.dataTransfer?.setData(type, item.id)}
+        >
+          {item.title}
+        </span>
+      {/each}
+    </div>
     <TimeGrid
       label="Calendar"
       class="grid"
@@ -103,14 +125,24 @@
       place={(item) => item}
       title={(item) => item.title}
       onopen={(item) => (selected = item.id)}
+      onmove={(item, to) => Object.assign(find(item.id), to)}
+      onresize={(item, minutes) => (find(item.id).minutes = minutes)}
+      canDrop={(event) => !!event.dataTransfer?.types.includes(type)}
+      ondropslot={(slot, event) => {
+        const id = event.dataTransfer?.getData(type);
+        const from = inbox.find((i) => i.id === id);
+        if (!from) return;
+        inbox = inbox.filter((i) => i !== from);
+        items.push({ ...from, ...slot, minutes: slot.start ? 30 : undefined });
+      }}
     >
       {#snippet block(item, state)}
         <CalendarBlock
           title={item.title}
-          start={state.allDay ? undefined : item.start}
-          end={state.allDay || !item.minutes
-            ? undefined
-            : addMinutes(item.start!, item.minutes)}
+          start={state.slot.start}
+          end={state.slot.start
+            ? addMinutes(state.slot.start, state.slot.minutes ?? 30)
+            : undefined}
           color={item.color}
           short={state.short}
           selected={state.selected}
@@ -122,6 +154,14 @@
 </Section>
 
 <style>
+  .chip {
+    padding: var(--mica-space-1) var(--mica-space-2);
+    border: var(--mica-line-width) solid var(--mica-line);
+    border-radius: var(--mica-radius-md);
+    background: var(--mica-surface);
+    font: var(--mica-type-small);
+    cursor: grab;
+  }
   .v3-stack :global(.grid) {
     height: 420px;
     border: var(--mica-line-width) solid var(--mica-line);

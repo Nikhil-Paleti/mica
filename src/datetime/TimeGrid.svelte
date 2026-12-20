@@ -30,6 +30,12 @@
     allDay: string;
     /** Today's header, for screen readers, given its date ("Mon, Dec 7"). */
     today: (date: string) => string;
+    /** How to move an item from the keyboard, read with each movable item. */
+    help: string;
+    /** Said after an item moves, given its new day and time ("Tue, Dec 8, 10:30 AM"). */
+    moved: (when: string) => string;
+    /** Said after an item's length changes, given its new end ("11:00 AM"). */
+    resized: (end: string) => string;
   }
 </script>
 
@@ -37,13 +43,14 @@
   import { onMount, type Snippet } from "svelte";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import CalendarBlock from "./CalendarBlock.svelte";
-  import { fromISODate, splitTime, toISODate } from "../utils/dates";
+  import "../utils/visually-hidden.css";
+  import { addDays, fromISODate, splitTime, toISODate } from "../utils/dates";
   import { dateTimeFormat, withLabels } from "../utils/locale";
   import { fromMinutes, layoutTimeBlocks, toMinutes } from "./time-layout";
 
   type Props = Omit<
     HTMLAttributes<HTMLDivElement>,
-    "class" | "children" | "title" | "id"
+    "class" | "children" | "title" | "id" | "onresize"
   > & {
     /** Name of the grid, for screen readers ("Calendar"). */
     label: string;
@@ -64,6 +71,32 @@
     onopen?: (item: T) => void;
     /** The open or picked item, by id. */
     selected?: string;
+    /**
+     * Makes timed items movable: drag one (a long press first on a touch
+     * screen), or Shift and the arrow keys (Up and Down by `step`, Left and
+     * Right by a day). Called with the item and its new day and start; the
+     * app moves the item, so nothing changes until it does.
+     */
+    onmove?: (item: T, to: { date: string; start: string }) => void;
+    /**
+     * Makes timed items resizable: drag a block's bottom edge, or Alt, Shift
+     * and Up or Down. Called with the item and its new length in minutes.
+     */
+    onresize?: (item: T, minutes: number) => void;
+    /**
+     * Makes the grid a drop target for things dragged with the browser's own
+     * drag and drop (`draggable="true"` and `dataTransfer` in `ondragstart`).
+     * Called with the slot dropped on (a day and a start, or a day alone in
+     * the all-day lane) and the drop event, to read its `dataTransfer`.
+     */
+    ondropslot?: (slot: TimeGridSlot, event: DragEvent) => void;
+    /**
+     * Whether what is being dragged can drop here; its data can't be read
+     * until the drop, but `dataTransfer.types` can. Default: anything.
+     */
+    canDrop?: (event: DragEvent) => boolean;
+    /** Minutes that moving, resizing and drops snap to. Default 15. */
+    step?: number;
     /** First hour shown, 0 to 23. Default 0. */
     startHour?: number;
     /** Hour the grid ends at, 1 to 24. Default 24. */
@@ -99,6 +132,11 @@
     dayHeader,
     onopen,
     selected,
+    onmove,
+    onresize,
+    ondropslot,
+    canDrop,
+    step = 15,
     startHour = 0,
     endHour = 24,
     scrollTo,
@@ -114,7 +152,13 @@
 
   const words = $derived(
     withLabels<TimeGridLabels>(
-      { allDay: "All day", today: (date) => `Today, ${date}` },
+      {
+        allDay: "All day",
+        today: (date) => `Today, ${date}`,
+        help: "Shift and arrow keys move it. Alt, Shift, Up and Down change its length.",
+        moved: (when) => `Moved to ${when}`,
+        resized: (end) => `Now ends at ${end}`,
+      },
       labels,
     ),
   );
@@ -227,6 +271,241 @@
     return () => clearInterval(timer);
   });
 
+  const uid = $props.id();
+  let said = $state("");
+  const snap = (minutes: number) => Math.round(minutes / step) * step;
+  const timeText = (minutes: number) =>
+    dateTimeFormat(lang, {
+      hour: "numeric",
+      minute: "2-digit",
+      ...clock,
+    }).format(new Date(2000, 0, 1, 0, minutes));
+  const whenText = (date: string, minutes: number) =>
+    `${fromISODate(date)!.toLocaleDateString(lang, {
+      weekday: "short",
+      month: "short",
+      day: "numeric",
+    })}, ${timeText(minutes)}`;
+
+  /** The day column under a point, and the minute of the day at its height. */
+  function slotAt(x: number, y: number) {
+    if (!body) return undefined;
+    const box = body.getBoundingClientRect();
+    const minute = first + ((y - box.top) / box.height) * (last - first);
+    const columns = body.querySelectorAll<HTMLElement>(
+      ".mica-time-grid-column",
+    );
+    let date: string | undefined;
+    for (const column of columns) {
+      const r = column.getBoundingClientRect();
+      if (x >= r.left && x < r.right) date = column.dataset.date;
+    }
+    // Past either side, the nearest day.
+    if (!date && columns.length) {
+      const firstBox = columns[0]!.getBoundingClientRect();
+      date = (x < firstBox.left ? columns[0] : columns[columns.length - 1])!
+        .dataset.date;
+    }
+    return date ? { date, minute } : undefined;
+  }
+
+  /** A move or resize under way by pointer, drawn as a ghost until release. */
+  type Drag = {
+    key: string;
+    item: T;
+    mode: "move" | "resize";
+    date: string;
+    start: number;
+    minutes: number;
+    from: { date: string; start: number; minutes: number };
+    /** Minutes between the item's start and the point it was grabbed at. */
+    grab: number;
+    x: number;
+    y: number;
+    live: boolean;
+  };
+  let drag = $state<Drag | null>(null);
+  /** True between the end of a real drag and the click that follows it. */
+  let dragged = false;
+  let hold: ReturnType<typeof setTimeout> | undefined;
+
+  function press(event: PointerEvent, p: Placed, mode: "move" | "resize") {
+    if (event.button !== 0 || (mode === "move" ? !onmove : !onresize)) return;
+    const start = toMinutes(p.slot.start!);
+    const at = slotAt(event.clientX, event.clientY);
+    if (!at) return;
+    if (mode === "resize") event.stopPropagation();
+    const minutes = Math.max(p.slot.minutes ?? 30, step);
+    drag = {
+      key: p.key,
+      item: p.item,
+      mode,
+      date: p.slot.date,
+      start,
+      minutes,
+      from: { date: p.slot.date, start, minutes },
+      grab: at.minute - start,
+      x: event.clientX,
+      y: event.clientY,
+      live: false,
+    };
+    // On touch a hold starts the drag, so a swipe still scrolls.
+    if (event.pointerType === "touch")
+      hold = setTimeout(() => {
+        if (drag) drag.live = true;
+      }, 350);
+    window.addEventListener("pointermove", follow);
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", cancel);
+    window.addEventListener("keydown", escape, true);
+    window.addEventListener("touchmove", still, { passive: false });
+  }
+
+  function follow(event: PointerEvent) {
+    if (!drag) return;
+    if (!drag.live) {
+      const far = Math.hypot(event.clientX - drag.x, event.clientY - drag.y);
+      if (event.pointerType === "touch") {
+        if (far > 8) cancel();
+        return;
+      }
+      if (far < 4) return;
+      drag.live = true;
+    }
+    // Near the top or bottom edge, scroll the grid along.
+    if (ref) {
+      const box = ref.getBoundingClientRect();
+      if (event.clientY > box.bottom - 24) ref.scrollTop += 12;
+      else if (event.clientY < box.top + 24) ref.scrollTop -= 12;
+    }
+    const at = slotAt(event.clientX, event.clientY);
+    if (!at) return;
+    if (drag.mode === "move") {
+      drag.date = at.date;
+      drag.start = Math.max(
+        first,
+        Math.min(snap(at.minute - drag.grab), last - drag.minutes),
+      );
+    } else {
+      const end = Math.min(snap(at.minute), last);
+      drag.minutes = Math.max(step, end - drag.start);
+    }
+  }
+
+  function stop() {
+    clearTimeout(hold);
+    window.removeEventListener("pointermove", follow);
+    window.removeEventListener("pointerup", release);
+    window.removeEventListener("pointercancel", cancel);
+    window.removeEventListener("keydown", escape, true);
+    window.removeEventListener("touchmove", still);
+    const was = drag;
+    drag = null;
+    return was;
+  }
+
+  function cancel() {
+    if (stop()?.live) holdClick();
+  }
+
+  function release() {
+    const d = stop();
+    if (!d?.live) return;
+    holdClick();
+    if (d.mode === "move") {
+      if (d.date !== d.from.date || d.start !== d.from.start)
+        onmove?.(d.item, { date: d.date, start: fromMinutes(d.start) });
+    } else if (d.minutes !== d.from.minutes) {
+      onresize?.(d.item, d.minutes);
+    }
+  }
+
+  /** The click that ends a drag doesn't open the item. */
+  function holdClick() {
+    dragged = true;
+    setTimeout(() => (dragged = false));
+  }
+
+  function escape(event: KeyboardEvent) {
+    if (event.key !== "Escape" || !drag) return;
+    event.preventDefault();
+    event.stopPropagation();
+    cancel();
+  }
+
+  /** While a touch drag is live, the page doesn't scroll under it. */
+  function still(event: TouchEvent) {
+    if (drag?.live) event.preventDefault();
+  }
+
+  function refocus(key: string) {
+    requestAnimationFrame(() =>
+      ref
+        ?.querySelector<HTMLElement>(`[data-item="${CSS.escape(key)}"]`)
+        ?.focus(),
+    );
+  }
+
+  /** Shift and arrows move; Alt, Shift and Up or Down resize. */
+  function nudge(event: KeyboardEvent, p: Placed) {
+    if (!event.shiftKey || event.metaKey || event.ctrlKey) return false;
+    const start = toMinutes(p.slot.start!);
+    const minutes = Math.max(p.slot.minutes ?? 30, step);
+    const vertical = { ArrowUp: -step, ArrowDown: step }[event.key];
+    if (event.altKey) {
+      if (!onresize || vertical === undefined) return false;
+      const next = Math.max(step, Math.min(minutes + vertical, last - start));
+      if (next !== minutes) {
+        onresize(p.item, next);
+        said = words.resized(timeText(start + next));
+      }
+      return true;
+    }
+    if (!onmove) return false;
+    const days = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    if (vertical === undefined && days === undefined) return false;
+    const date = days ? addDays(p.slot.date, days) : p.slot.date;
+    const to = vertical
+      ? Math.max(first, Math.min(start + vertical, last - minutes))
+      : start;
+    if (date !== p.slot.date || to !== start) {
+      onmove(p.item, { date, start: fromMinutes(to) });
+      said = words.moved(whenText(date, to));
+      refocus(p.key);
+    }
+    return true;
+  }
+
+  /** A drag from outside over a day: where it would land. */
+  let dropAt = $state<TimeGridSlot | null>(null);
+
+  function dragOver(event: DragEvent, date: string, allDay: boolean) {
+    if (!ondropslot || !(canDrop?.(event) ?? true)) return;
+    event.preventDefault();
+    if (allDay) {
+      dropAt = { date };
+      return;
+    }
+    const at = slotAt(event.clientX, event.clientY);
+    if (!at) return;
+    const start = Math.max(first, Math.min(snap(at.minute), last - step));
+    dropAt = { date, start: fromMinutes(start), minutes: 30 };
+  }
+
+  function dragLeave(event: DragEvent) {
+    const to = event.relatedTarget as Node | null;
+    if (to && (event.currentTarget as Node).contains(to)) return;
+    dropAt = null;
+  }
+
+  function drop(event: DragEvent) {
+    if (!dropAt) return;
+    event.preventDefault();
+    const { date, start } = dropAt;
+    dropAt = null;
+    ondropslot?.(start ? { date, start } : { date }, event);
+  }
+
   function dayName(date: string) {
     const d = fromISODate(date)!;
     const text = d.toLocaleDateString(lang, {
@@ -237,11 +516,17 @@
     return date === today ? words.today(text) : text;
   }
 
-  function keydown(event: KeyboardEvent, item: T) {
+  function keydown(event: KeyboardEvent, item: T, p?: Placed) {
+    if (p && nudge(event, p)) {
+      event.preventDefault();
+      return;
+    }
     if (event.key !== "Enter" && event.key !== " ") return;
     event.preventDefault();
     onopen?.(item);
   }
+
+  const movable = $derived(!!(onmove || onresize));
 </script>
 
 {#snippet drawn(item: T, state: TimeGridBlockState)}
@@ -267,22 +552,41 @@
   key: string,
   state: TimeGridBlockState,
   style: string,
+  p?: Placed,
 )}
-  {#if onopen}
+  {#snippet inside()}
+    {@render drawn(item, state)}
+    {#if p && onresize}
+      <span
+        class="mica-time-grid-resize"
+        aria-hidden="true"
+        onpointerdown={(event) => press(event, p, "resize")}
+      ></span>
+    {/if}
+  {/snippet}
+  {#if onopen || (p && movable)}
     <div
       class="mica-time-grid-item"
+      class:dragging={drag?.live && drag.key === key}
+      class:movable={!!p && !!onmove}
       role="button"
       tabindex="0"
+      aria-describedby={p && movable ? `${uid}-help` : undefined}
       data-item={key}
       {style}
-      onclick={() => onopen?.(item)}
-      onkeydown={(event) => keydown(event, item)}
+      onclick={() => {
+        if (!dragged) onopen?.(item);
+      }}
+      onkeydown={(event) => keydown(event, item, p)}
+      onpointerdown={p && onmove
+        ? (event) => press(event, p, "move")
+        : undefined}
     >
-      {@render drawn(item, state)}
+      {@render inside()}
     </div>
   {:else}
     <div class="mica-time-grid-item" data-item={key} {style}>
-      {@render drawn(item, state)}
+      {@render inside()}
     </div>
   {/if}
 {/snippet}
@@ -316,10 +620,20 @@
         {/if}
       </div>
     {/each}
-    {#if hasAllDay}
+    {#if hasAllDay || ondropslot}
       <span class="mica-time-grid-all-day-label">{words.allDay}</span>
       {#each dates as date (date)}
-        <div class="mica-time-grid-all-day" data-date={date}>
+        <div
+          class="mica-time-grid-all-day"
+          role="group"
+          aria-label="{words.allDay}, {dayName(date)}"
+          class:drop-over={dropAt?.date === date && !dropAt.start}
+          data-date={date}
+          ondragenter={(event) => dragOver(event, date, true)}
+          ondragover={(event) => dragOver(event, date, true)}
+          ondragleave={dragLeave}
+          ondrop={drop}
+        >
           {#each allDay.get(date) ?? [] as { item, key, slot: s } (key)}
             {@render itemBox(
               item,
@@ -355,7 +669,13 @@
       <div
         class="mica-time-grid-column"
         class:today={date === today}
+        role="group"
+        aria-label={dayName(date)}
         data-date={date}
+        ondragenter={(event) => dragOver(event, date, false)}
+        ondragover={(event) => dragOver(event, date, false)}
+        ondragleave={dragLeave}
+        ondrop={drop}
       >
         {#each timed.get(date) ?? [] as p (p.key)}
           {@render itemBox(
@@ -368,8 +688,37 @@
               allDay: false,
             },
             `--top: ${p.top}; --length: ${p.length}; --column: ${p.column}; --columns: ${p.columns}`,
+            p,
           )}
         {/each}
+        {#if drag?.live && drag.date === date}
+          {@const top = (drag.start - first) / 60}
+          {@const length = drag.minutes / 60}
+          <div
+            class="mica-time-grid-item mica-time-grid-ghost"
+            aria-hidden="true"
+            style="--top: {top}; --length: {length}; --column: 0; --columns: 1"
+          >
+            {@render drawn(drag.item, {
+              slot: {
+                date,
+                start: fromMinutes(drag.start),
+                minutes: drag.minutes,
+              },
+              selected: true,
+              short: drag.minutes < 40,
+              allDay: false,
+            })}
+          </div>
+        {/if}
+        {#if dropAt?.date === date && dropAt.start}
+          <span
+            class="mica-time-grid-drop"
+            aria-hidden="true"
+            style="--top: {(toMinutes(dropAt.start) - first) /
+              60}; --length: 0.5"
+          ></span>
+        {/if}
         {#if nowAt !== undefined && current && date === toISODate(current)}
           <span class="mica-time-grid-now" style:--at={nowAt} aria-hidden="true"
           ></span>
@@ -377,6 +726,10 @@
       </div>
     {/each}
   </div>
+  {#if movable}
+    <p id="{uid}-help" class="mica-visually-hidden">{words.help}</p>
+    <p class="mica-visually-hidden" aria-live="polite">{said}</p>
+  {/if}
 </div>
 
 <style>
@@ -490,6 +843,44 @@
     }
     .mica-time-grid-item[role="button"] {
       cursor: pointer;
+    }
+    .mica-time-grid-item.movable {
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .mica-time-grid-item.dragging {
+      opacity: 0.4;
+    }
+    .mica-time-grid-ghost {
+      z-index: 3;
+      box-shadow: var(--mica-shadow-popover);
+      pointer-events: none;
+    }
+    .mica-time-grid-resize {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 6px;
+      cursor: ns-resize;
+      touch-action: none;
+    }
+    .mica-time-grid-drop {
+      position: absolute;
+      top: calc(var(--hour) * var(--top));
+      right: 2px;
+      left: 2px;
+      height: calc(var(--hour) * var(--length));
+      border: 2px dashed var(--mica-accent);
+      border-radius: var(--mica-radius-sm);
+      background: var(--mica-accent-soft);
+      pointer-events: none;
+    }
+    .mica-time-grid-all-day.drop-over {
+      background: var(--mica-accent-soft);
+      box-shadow: inset 0 0 0 2px var(--mica-accent);
     }
     .mica-time-grid-item:focus-visible {
       outline: var(--mica-focus-outline);
