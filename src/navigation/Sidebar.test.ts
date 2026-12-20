@@ -95,4 +95,17 @@ describe("Sidebar", () => {
       `border-top: var(--mica-line-width) ${line}`,
     );
   });
+
+  it("fades the sections out above the footer, over its own padding", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const source = readFileSync(join(here, "Sidebar.svelte"), "utf8");
+    const body = source.match(/\.mica-sidebar-body \{([^}]*)\}/)![1]!;
+    expect(body).toContain(
+      "padding: var(--mica-space-1) var(--mica-space-2) var(--fade)",
+    );
+    expect(body).toContain("scroll-padding-bottom: var(--fade)");
+    expect(body).toMatch(
+      /mask-image: linear-gradient\(\s*to bottom,\s*black calc\(100% - var\(--fade\)\),\s*transparent\s*\)/,
+    );
+  });
 });
