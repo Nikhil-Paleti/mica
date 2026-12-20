@@ -16,6 +16,12 @@ export { default as MonthGrid, type MonthGridLabels } from "./MonthGrid.svelte";
 export { default as HistoryStrip } from "./HistoryStrip.svelte";
 export { default as CalendarBlock } from "./CalendarBlock.svelte";
 export {
+  default as TimeGrid,
+  type TimeGridBlockState,
+  type TimeGridLabels,
+  type TimeGridSlot,
+} from "./TimeGrid.svelte";
+export {
   layoutTimeBlocks,
   type BlockLane,
   type MinuteSpan,

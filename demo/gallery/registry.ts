@@ -16,6 +16,7 @@ import ComboboxDemo from "./ComboboxDemo.svelte";
 import ConfirmDialogDemo from "./ConfirmDialogDemo.svelte";
 import CalendarBlockDemo from "./CalendarBlockDemo.svelte";
 import DateDemo from "./DateDemo.svelte";
+import TimeGridDemo from "./TimeGridDemo.svelte";
 import DurationDemo from "./DurationDemo.svelte";
 import DayStripDemo from "./DayStripDemo.svelte";
 import DialogDemo from "./DialogDemo.svelte";
@@ -147,6 +148,7 @@ export const groups: Group[] = [
       e("calendar-block", "CalendarBlock", CalendarBlockDemo, [
         "CalendarBlock",
       ]),
+      e("time-grid", "TimeGrid", TimeGridDemo, ["TimeGrid"]),
     ],
   },
   {
