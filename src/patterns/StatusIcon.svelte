@@ -40,10 +40,10 @@
      */
     labels?: Partial<Record<ItemStatus, string>>;
     /**
-     * Tints the ring, and an in-progress fill, by the item's priority:
-     * urgent red, high orange, medium dark gray, low and none light gray.
-     * Done and canceled keep their own colors. Leave it out for the
-     * status colors.
+     * Tints the ring by the item's priority: urgent red, high orange,
+     * medium dark gray, low and none light gray. The fill inside keeps its
+     * status color, and done and canceled keep their own colors. Leave it
+     * out for the status colors.
      */
     priority?: ItemPriority;
     /** Diameter in px. Default 14. */
@@ -113,9 +113,12 @@
 
 <style>
   @layer mica {
+    /* tone: the status color. ring: the ring's, which a priority sets
+       alone, so an in-progress or in-review fill keeps its status. */
     .mica-status-icon {
       flex: none;
       --tone: var(--mica-text-3);
+      --ring: var(--tone);
     }
     .in_progress {
       --tone: var(--mica-warn);
@@ -131,21 +134,21 @@
       --tone: var(--mica-gray-8);
     }
     .p1 {
-      --tone: var(--mica-priority-urgent);
+      --ring: var(--mica-priority-urgent);
     }
     .p2 {
-      --tone: var(--mica-priority-high);
+      --ring: var(--mica-priority-high);
     }
     .p3 {
-      --tone: var(--mica-priority-medium);
+      --ring: var(--mica-priority-medium);
     }
     .p0,
     .p4 {
-      --tone: var(--mica-priority-low);
+      --ring: var(--mica-priority-low);
     }
     .mica-status-icon-ring {
       fill: none;
-      stroke: var(--tone);
+      stroke: var(--ring);
       stroke-width: 1.5;
     }
     .backlog .mica-status-icon-ring {

@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { render, screen } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
 import PriorityIcon from "./PriorityIcon.svelte";
@@ -16,6 +19,21 @@ describe("StatusIcon", () => {
     expect(svg()).not.toHaveClass("p1");
     rerender({ status: "todo", priority: undefined });
     expect(svg().getAttribute("class")).not.toMatch(/\bp\d\b/);
+  });
+
+  it("keeps the in-progress fill in its status color under a priority", () => {
+    const source = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "StatusIcon.svelte"),
+      "utf8",
+    );
+    const rule = (selector: string) =>
+      source.match(new RegExp(`\\${selector} \\{([^}]*)\\}`))![1]!;
+    for (const level of ["p1", "p2", "p3", "p4"]) {
+      expect(rule(`.${level}`)).toContain("--ring:");
+      expect(rule(`.${level}`)).not.toContain("--tone:");
+    }
+    expect(rule(".mica-status-icon-ring")).toContain("stroke: var(--ring)");
+    expect(rule(".mica-status-icon-fill")).toContain("fill: var(--tone)");
   });
 
   it("is an image named by its status", () => {
