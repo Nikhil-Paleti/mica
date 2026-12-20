@@ -96,6 +96,20 @@
     onchange?.(next);
   }
 
+  /**
+   * Bits UI pads a 12-hour hour to two digits ("09"); lists and labels write
+   * "9:15 AM", so the field does too. A 24-hour clock keeps "09:15".
+   */
+  const segmentText = (part: string, text: string) =>
+    part === "hour" && cycle === 12 ? text.replace(/^0(?=\d)/, "") : text;
+
+  /** No digit typed in the hour or minutes yet: the field reads as empty. */
+  const isEmpty = (segments: { part: string; value: string }[]) =>
+    segments.every(
+      (s) =>
+        (s.part !== "hour" && s.part !== "minute") || !/\p{Nd}/u.test(s.value),
+    );
+
   /** Arrows on the minutes move by `step`; other keys are Bits UI's. */
   function onSegmentKey(
     event: KeyboardEvent,
@@ -141,6 +155,7 @@
           {...props}
           {id}
           aria-label={label}
+          data-empty={isEmpty(segments) ? "" : undefined}
           class={["mica-time-field", size, className]}
         >
           <svg
@@ -171,7 +186,7 @@
                           ((e: KeyboardEvent) => void) | undefined,
                       )}
                   >
-                    {text}
+                    {segmentText(part, text)}
                   </span>
                 {/snippet}
               </TimeField.Segment>
@@ -256,6 +271,14 @@
     }
     .mica-time-field-segment[data-segment="dayPeriod"] {
       margin-left: 2px;
+    }
+    /*
+     * An empty field reads "--:--": the AM/PM it would default to shows once
+     * someone is in the field, so it can still be set from the keyboard.
+     */
+    .mica-time-field[data-empty]:not(:focus-within)
+      .mica-time-field-segment[data-segment="dayPeriod"] {
+      display: none;
     }
     .mica-time-field-segment[aria-valuetext="Empty"],
     .mica-time-field-segment[data-placeholder] {
