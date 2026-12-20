@@ -52,4 +52,20 @@ describe("Subhead", () => {
     const actions = source.match(/\.mica-subhead-actions \{([^}]*)\}/)![1]!;
     expect(actions).toContain("align-items: center;");
   });
+
+  it("takes a large size, md by default", () => {
+    const { container, unmount } = render(PageHeader, {
+      props: { title: "Today" },
+    });
+    expect(container.querySelector(".mica-page-header")).toHaveClass("md");
+    unmount();
+    render(PageHeader, {
+      props: { title: "Today", description: "Sunday, December 20", size: "lg" },
+    });
+    const header = screen
+      .getByRole("heading", { level: 1, name: "Today" })
+      .closest(".mica-page-header");
+    expect(header).toHaveClass("lg");
+    expect(screen.getByText("Sunday, December 20")).toBeTruthy();
+  });
 });
