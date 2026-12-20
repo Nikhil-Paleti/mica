@@ -46,6 +46,21 @@
     /** Each day's name for screen readers. Default: "Mon, Dec 7, 2 of 3 done". */
     describe?: (date: string, marks: DayMark[]) => string;
     onchange?: (date: string) => void;
+    /**
+     * Makes the days drop targets for things dragged with the browser's own
+     * drag and drop (an element with `draggable="true"` that sets
+     * `dataTransfer` in `ondragstart`). Called with the day dropped on and
+     * the drop event, to read its `dataTransfer`. Days that can't be chosen
+     * take no drops. Dragging is pointer only, so offer another way to move
+     * an item to a day too, such as a menu.
+     */
+    ondropday?: (date: string, event: DragEvent) => void;
+    /**
+     * Whether what is being dragged can drop here, from the drag event; its
+     * data can't be read until the drop, but `dataTransfer.types` can.
+     * Default: anything.
+     */
+    canDrop?: (event: DragEvent) => boolean;
     /** Language for month and weekday names and numbers ("de"). Default the browser's. */
     locale?: string;
     /**
@@ -69,6 +84,8 @@
     marks,
     describe,
     onchange,
+    ondropday,
+    canDrop,
     locale,
     labels,
     ref = $bindable(null),
@@ -132,6 +149,28 @@
     const parts = [date === today ? words.todayName(when) : when];
     if (list.length) parts.push(words.done(done, list.length));
     return parts.join(", ");
+  }
+
+  /** The day a drag is over, while it can drop there. */
+  let dropOver = $state<string | undefined>();
+
+  function dragOver(event: DragEvent, date: string) {
+    if (!ondropday || !allowed(date) || !(canDrop?.(event) ?? true)) return;
+    event.preventDefault();
+    dropOver = date;
+  }
+
+  function dragLeave(event: DragEvent, date: string) {
+    const to = event.relatedTarget as Node | null;
+    if (to && (event.currentTarget as Node).contains(to)) return;
+    if (dropOver === date) dropOver = undefined;
+  }
+
+  function drop(event: DragEvent, date: string) {
+    if (dropOver !== date) return;
+    event.preventDefault();
+    dropOver = undefined;
+    ondropday?.(date, event);
   }
 
   let strip = $state<HTMLElement>();
@@ -205,6 +244,7 @@
         role="radio"
         class="mica-day-strip-day"
         class:today={date === today}
+        data-drop-over={dropOver === date ? "" : undefined}
         aria-checked={date === chosen}
         aria-label={name(date, list)}
         disabled={!allowed(date)}
@@ -212,6 +252,10 @@
         data-date={date}
         onclick={() => pick(date)}
         onkeydown={(event) => onkeydown(event, date)}
+        ondragenter={(event) => dragOver(event, date)}
+        ondragover={(event) => dragOver(event, date)}
+        ondragleave={(event) => dragLeave(event, date)}
+        ondrop={(event) => drop(event, date)}
       >
         <span class="mica-day-strip-weekday" aria-hidden="true">
           {date === today
@@ -282,6 +326,10 @@
     }
     .mica-day-strip-day:hover:not(:disabled) .mica-day-strip-disc {
       background: var(--mica-hover);
+    }
+    .mica-day-strip-day[data-drop-over] .mica-day-strip-disc {
+      background: var(--mica-accent-soft);
+      box-shadow: inset 0 0 0 2px var(--mica-accent);
     }
     .mica-day-strip-day:focus-visible {
       outline: var(--mica-focus-outline);
