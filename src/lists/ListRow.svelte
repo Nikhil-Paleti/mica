@@ -100,6 +100,13 @@
       align-items: center;
       gap: var(--mica-space-2);
     }
+    /* Two lines: the leading icon lines up with the first, not the middle. */
+    .mica-list-row-leading:has(
+      + .mica-list-row-main > .mica-list-row-description
+    ) {
+      align-self: flex-start;
+      height: calc(7px * 2 + 1lh);
+    }
     .mica-list-row-end {
       margin-left: auto;
       color: var(--mica-text-2);

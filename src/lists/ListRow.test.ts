@@ -1,5 +1,8 @@
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import ListHarness from "./fixtures/ListHarness.svelte";
 
@@ -76,5 +79,15 @@ describe("ListGroup", () => {
     render(ListHarness);
     expect(screen.queryByRole("button", { name: /Notes/ })).toBeNull();
     expect(screen.getByRole("region", { name: "Notes" })).toBeTruthy();
+  });
+
+  it("lines the leading icon up with the first of two lines", () => {
+    const css = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "ListRow.svelte"),
+      "utf8",
+    );
+    expect(css).toMatch(
+      /\.mica-list-row-leading:has\(\s*\+ \.mica-list-row-main > \.mica-list-row-description\s*\)\s*\{\s*align-self: flex-start;/,
+    );
   });
 });
