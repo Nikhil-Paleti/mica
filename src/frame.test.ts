@@ -1,0 +1,37 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const read = (file: string) => readFileSync(join(here, file), "utf8");
+const base = read("base.css");
+const rule = (selector: string) =>
+  base.match(
+    new RegExp(`${selector.replace(/[.()]/g, "\\$&")} \\{([^}]*)\\}`),
+  )?.[1] ?? "";
+
+describe("the app frame", () => {
+  it("fills the screen with the frame color and spaces the panels", () => {
+    const frame = rule(".mica-frame");
+    expect(frame).toContain("background: var(--mica-frame)");
+    expect(frame).toContain("gap: var(--mica-frame-gap)");
+    expect(frame).toContain("padding: var(--mica-frame-gap)");
+    expect(frame).toContain("--mica-panel-radius: var(--mica-radius-2xl)");
+  });
+
+  it("lets a sidebar sit on the frame, but not an overlay one", () => {
+    const sidebar = rule(".mica-frame .mica-sidebar:not(.overlay)");
+    expect(sidebar).toContain("--mica-sidebar-bg: transparent");
+    expect(sidebar).toContain("--mica-sidebar-line: transparent");
+  });
+
+  it("is read by Sidebar and Panel", () => {
+    expect(read("navigation/Sidebar.svelte")).toContain(
+      "background: var(--mica-sidebar-bg)",
+    );
+    const panel = read("layout/Panel.svelte");
+    expect(panel).toContain("border-radius: var(--mica-panel-radius)");
+    expect(panel).toContain("background: var(--mica-panel)");
+  });
+});
