@@ -52,3 +52,30 @@ describe("TimeField", () => {
       expect(part).toHaveAttribute("aria-disabled", "true");
   });
 });
+
+describe("TimeField display", () => {
+  it("writes a 12-hour time without a leading zero, like 9:15 AM", () => {
+    render(TimeField, { props: { label: "Start", value: "09:15" } });
+    const group = screen.getByRole("group", { name: "Start" });
+    expect(group.textContent?.replace(/\s/g, "")).toBe("9:15AM");
+    expect(group).not.toHaveAttribute("data-empty");
+  });
+
+  it("keeps two digits on a 24-hour clock", () => {
+    render(TimeField, {
+      props: { label: "Start", value: "09:15", hourCycle: 24 },
+    });
+    const group = screen.getByRole("group", { name: "Start" });
+    expect(group.textContent?.replace(/\s/g, "")).toBe("09:15");
+  });
+
+  it("marks an empty field so its AM/PM hides until focused", async () => {
+    render(TimeField, { props: { label: "End" } });
+    const group = screen.getByRole("group", { name: "End" });
+    expect(group).toHaveAttribute("data-empty");
+    const [hour] = within(group).getAllByRole("spinbutton");
+    await userEvent.setup().click(hour!);
+    await userEvent.keyboard("9");
+    expect(group).not.toHaveAttribute("data-empty");
+  });
+});

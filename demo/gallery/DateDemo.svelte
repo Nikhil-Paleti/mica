@@ -4,6 +4,7 @@
 
   let due = $state<string | undefined>();
   let start = $state<string | undefined>("09:30");
+  let end = $state<string | undefined>();
 </script>
 
 <Section
@@ -17,6 +18,11 @@
     <div style="width: 140px">
       <TimeField label="Start" bind:value={start} />
     </div>
-    <span class="v3-muted">due {due ?? "none"} · start {start ?? "none"}</span>
+    <div style="width: 140px">
+      <TimeField label="End" bind:value={end} />
+    </div>
+    <span class="v3-muted">
+      due {due ?? "none"} · start {start ?? "none"} · end {end ?? "none"}
+    </span>
   </div>
 </Section>
