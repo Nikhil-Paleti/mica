@@ -3,7 +3,7 @@
   with its title and times. TimeGrid draws its items with it; it also works
   alone, in an agenda or a popover. It fills the height it is given, and
   inside a size container under 38px tall it puts the time beside the title
-  by itself, as `short` does.
+  by itself, as `short` does; under 88px wide only the title shows, wrapped at words when there is room.
 -->
 <script lang="ts">
   import type { Snippet } from "svelte";
@@ -193,6 +193,24 @@
       }
       .mica-calendar-block-time {
         flex: 0 1 auto;
+      }
+    }
+    /* Too narrow for both: the title wraps and the time and icon step aside. */
+    @container (max-width: 88px) {
+      .mica-calendar-block {
+        padding-inline: var(--mica-space-1);
+      }
+      .bar {
+        padding-left: calc(var(--mica-space-1) + 3px);
+      }
+      .mica-calendar-block-icon,
+      .mica-calendar-block-time {
+        display: none;
+      }
+    }
+    @container (max-width: 88px) and (min-height: 38px) {
+      .mica-calendar-block-title {
+        white-space: normal;
       }
     }
   }
