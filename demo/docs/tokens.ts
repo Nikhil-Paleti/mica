@@ -38,6 +38,8 @@ export function readTokens(css: string): Section[] {
   for (const [, comment, name = "", value = ""] of body.matchAll(part)) {
     if (comment !== undefined) {
       const note = squash(comment);
+      // The markers around the seed's colors, which ./dev.sh theme rewrites.
+      if (/^seed:(start|end)$/.test(note)) continue;
       const previous = sections.at(-1);
       // A bare heading comment ("Radius") followed by its description.
       if (last === "comment" && previous && !previous.tokens.length) {

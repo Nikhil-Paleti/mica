@@ -2,6 +2,11 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **Breaking: Material 3 color roles.** Every color now comes from one Material 3 scheme, made from a seed color by Google's material-color-utilities (the Tonal Spot scheme, Material's default), light and dark. New tokens for each role: `--mica-primary`, `--mica-on-primary`, `--mica-primary-container`, `--mica-secondary-container`, `--mica-tertiary`, `--mica-error`, `--mica-surface` and its containers (`--mica-surface-container-lowest` to `-highest`), `--mica-on-surface`, `--mica-on-surface-variant`, `--mica-outline`, `--mica-outline-variant`, the inverse roles and the rest. mica's own color tokens now point at them: text is on-surface, secondary text (`--mica-text-2` and `--mica-text-3`) is on-surface-variant, lines are outline-variant and outline, the accent is primary, a selected item's fill is secondary-container, hover and press are on-surface at 8% and 12%, the scrim is black at 32%, disabled fades to 38%. The gray scale is the scheme's neutral palette. **Breaking:** `--mica-surface` is now Material's surface, the page, as in Material; cards and fields that used it for a white fill now sit on the page color until their own PRs move them to a container.
+- **`./dev.sh theme '#hex'`.** Prints an app's whole color scheme from its seed, as a `:root` block to paste into the app's CSS; `--tokens` rewrites mica's own defaults (seed `#0b57d0`). The color library is a dev dependency only: apps ship no color code.
+
 ## 0.21.0
 
 Drag and drop for list rows, a tint for canvas cards, a muted Card, and fixes from slate's canvas on 0.20.0. Nothing breaks, so apps on 0.20.0 can move to `#v0.21.0` with no edits. Gzipped, the root `mica` import grows by about 2.1 KB and `mica/canvas` by about 1.6 KB (CSS included, Svelte left out).

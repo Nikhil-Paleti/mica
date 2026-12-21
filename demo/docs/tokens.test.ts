@@ -32,11 +32,11 @@ describe("the token list in the Theming guide", () => {
     expect(tokens.find((t) => t.name === "--mica-gray-1")).toEqual({
       name: "--mica-gray-1",
       light: "#ffffff",
-      dark: "#0d0d0d",
+      dark: "#0d0e13",
     });
-    const accent = tokens.find((t) => t.name === "--mica-accent-hover");
-    expect(accent?.light).toBe("rgb(24 24 27 / 92%)");
-    expect(accent?.dark).toBe("rgb(245 245 245 / 92%)");
+    const thumb = tokens.find((t) => t.name === "--mica-scrollbar-thumb");
+    expect(thumb?.light).toBe("rgb(24 24 27 / 22%)");
+    expect(thumb?.dark).toBe("rgb(245 245 245 / 22%)");
     expect(tokens.find((t) => t.name === "--mica-space-1")).toEqual({
       name: "--mica-space-1",
       light: "4px",

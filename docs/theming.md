@@ -15,15 +15,17 @@ Each color token holds both values with `light-dark()`, so one variable works in
 
 ## Your app's color
 
-Actions (primary buttons, checked controls, focus) use a monochrome accent: near-black in light, near-white in dark. Each app also has its own color, `--mica-app-accent`, for its mark and for "you are here" marks such as the current nav item. It follows the monochrome accent until you set it. `appAccent` gives all four app accent tokens for a label hue such as `"teal"` or `"blue"`, whose shades are tuned for both themes, or for any CSS color, mixed but not checked for contrast:
+mica's colors are Material 3's color roles, made from one seed color by Google's [material-color-utilities](https://github.com/material-foundation/material-color-utilities), light and dark. mica's own seed is `#0b57d0`. Give your app its own by printing its scheme and pasting it into your app's CSS:
 
-```ts
-import { appAccent } from "mica/foundations";
-
-document.documentElement.style.cssText += appAccent("teal");
+```sh
+./dev.sh theme '#12a594'
 ```
 
-Set it on a wrapper instead of `<html>` to give one part of the page another color.
+That prints a `:root { … }` block with every role (`--mica-primary`, `--mica-secondary-container`, `--mica-surface-container-high` and the rest), the gray scale and the priority grays. Your CSS sits outside mica's layer, so it wins wherever it loads.
+
+The roles, as Material uses them: **primary** for filled buttons, checked controls and links; **secondary-container** for selected and current items, such as the current nav item; **surface** for the page and its five **containers**, lowest to highest, for what sits on it; **on-surface** for text and **on-surface-variant** for secondary text and icons; **outline** for field and control borders and **outline-variant** for dividers.
+
+`--mica-app-accent` and `appAccent()` still work for an app's mark and "you are here" marks, but with a seed of your own most apps leave them alone.
 
 ## App frame
 
