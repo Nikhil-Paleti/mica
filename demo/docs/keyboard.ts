@@ -254,8 +254,12 @@ export const keyboard: Record<string, Keys> = {
   CanvasItem: [
     ["↑ ↓ ← →", "Moves to the nearest item that way"],
     ["Space", "Adds the item to the selection, or takes it out"],
+    [
+      "Shift+↑ ↓ ← →",
+      "Moves the item and the selection it is in a grid step; let go of Shift to place it",
+    ],
     ["Enter", "Opens the item, with onopen"],
-    ["Esc", "Clears the selection, or a selection box being drawn"],
+    ["Esc", "Puts a moving item back, or clears the selection"],
   ],
 
   // Charts

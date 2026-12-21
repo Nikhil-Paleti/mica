@@ -24,6 +24,9 @@ export const touch: Record<string, Gestures> = {
     ["Click, tap", "Selects the item alone"],
     ["Shift-click", "Adds the item to the selection, or takes it out"],
     ["Double click", "Opens the item, with onopen"],
-    ["Finger on an item", "Moves the view, as on the ground"],
+    ["Drag", "Moves the item and the selection it is in, snapped to the grid"],
+    ["Alt while dragging", "Places it freely, off the grid"],
+    ["Long press, then drag", "Moves the item on a touch screen"],
+    ["Finger on an item", "Moves the view, until a long press picks it up"],
   ],
 };

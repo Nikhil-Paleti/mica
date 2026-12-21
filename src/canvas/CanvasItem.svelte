@@ -3,6 +3,8 @@
   export interface CanvasItemState {
     /** The item is in the surface's selection. */
     selected: boolean;
+    /** The item is being moved: a drag or the keys, not yet committed. */
+    moving: boolean;
   }
 </script>
 
@@ -55,7 +57,19 @@
 
   /** The content's own height, for an item with no `height`. */
   let measured = $state(0);
-  const rect = $derived({ x, y, width, height: height ?? measured });
+  /** A move under way that takes this item along. */
+  const moved = $derived(
+    canvas?.moving?.live && canvas.moving.ids.includes(id)
+      ? canvas.moving
+      : null,
+  );
+  /** Where the item is drawn: its place, plus a move under way. */
+  const rect = $derived({
+    x: x + (moved?.dx ?? 0),
+    y: y + (moved?.dy ?? 0),
+    width,
+    height: height ?? measured,
+  });
   const selected = $derived(canvas?.selected.includes(id) ?? false);
   let focused = $state(false);
   // Off screen, only the box stays: its content isn't drawn.
@@ -97,7 +111,18 @@
     if (event.defaultPrevented || event.target !== ref || !canvas) return;
     const plain = !event.shiftKey && !event.altKey;
     const direction = directions[event.key];
-    if (direction && plain && !event.metaKey && !event.ctrlKey) {
+    const modified = event.metaKey || event.ctrlKey;
+    if (direction && event.shiftKey && !event.altKey && !modified) {
+      const step = canvas.grid > 0 ? canvas.grid : 8;
+      const [dx, dy] = {
+        up: [0, -step],
+        down: [0, step],
+        left: [-step, 0],
+        right: [step, 0],
+      }[direction];
+      if (!canvas.nudge(id, dx!, dy!)) return;
+      canvas.reveal(rect);
+    } else if (direction && plain && !modified) {
       const others = [...canvas.items]
         .filter(([key]) => key !== id)
         .map(([key, entry]) => [key, entry.rect] as const);
@@ -121,19 +146,21 @@
   bind:this={ref}
   class={["mica-canvas-item", className]}
   class:selected
+  class:moving={!!moved}
   data-id={id}
   role="button"
   tabindex="0"
   aria-label={label}
   aria-pressed={selected}
-  style:left="{x}px"
-  style:top="{y}px"
+  style:left="{rect.x}px"
+  style:top="{rect.y}px"
   style:width="{width}px"
   style:height={height !== undefined
     ? `${height}px`
     : shown
       ? undefined
       : `${measured}px`}
+  onpointerdown={(event) => canvas?.grab(id, event)}
   onclick={click}
   ondblclick={() => onopen?.(id)}
   onkeydown={keydown}
@@ -143,7 +170,7 @@
   }}
   onblur={() => (focused = false)}
 >
-  {#if shown}{@render children?.({ selected })}{/if}
+  {#if shown}{@render children?.({ selected, moving: !!moved })}{/if}
 </div>
 
 <style>
@@ -161,6 +188,10 @@
     .mica-canvas-item.selected {
       box-shadow: 0 0 0 calc(2px / var(--mica-canvas-zoom, 1))
         var(--mica-app-accent);
+    }
+    .mica-canvas-item.moving {
+      z-index: 1;
+      filter: drop-shadow(var(--mica-canvas-lift));
     }
     .mica-canvas-item:focus-visible {
       outline: var(--mica-focus-outline);

@@ -139,9 +139,12 @@
     --mica-priority-none: var(--mica-gray-9);
     /* Now line: a TimeGrid's line at the current time, and today's header. */
     --mica-time-grid-now: var(--mica-danger-solid);
-    /* Canvas: a CanvasSurface's ground and the dots on it. */
+    /* Canvas: a CanvasSurface's ground and the dots on it, and the shadow
+     under items being moved (a drop-shadow, so it follows their shape). */
     --mica-canvas-ground: var(--mica-surface);
     --mica-canvas-dot: var(--mica-line-strong);
+    --mica-canvas-lift: 0 6px 10px
+      light-dark(rgb(24 24 27 / 16%), rgb(0 0 0 / 45%));
 
     /* Label colors: tags, projects, avatars. Not for state. A label is a dot
      in --mica-label-<hue> on --mica-label-<hue>-soft with normal text. */

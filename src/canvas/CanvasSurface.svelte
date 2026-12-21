@@ -5,6 +5,15 @@
     help: string;
     /** Said after the zoom changes from the keyboard, given the zoom ("50%"). */
     zoomed: (percent: string) => string;
+    /** Said after items move, given how many. */
+    moved: (count: number) => string;
+  }
+
+  /** Where an item moved to: its new top-left, in canvas units. */
+  export interface CanvasMove {
+    id: string;
+    x: number;
+    y: number;
   }
 </script>
 
@@ -19,6 +28,7 @@
     boundsOf,
     clamp,
     intersects,
+    snapTo,
     fitView,
     grow,
     toCanvas as pointAt,
@@ -60,6 +70,24 @@
      * button or the wheel moves the view. Default "pan".
      */
     ground?: "pan" | "select";
+    /**
+     * Makes items movable: drag one (a long press first on a touch screen),
+     * or Shift and the arrow keys. The selected items move together. Called
+     * once per drag, or once the keys are let go, with each item's new
+     * top-left; the app moves them, so nothing changes until it does.
+     */
+    onmove?: (moves: CanvasMove[]) => void;
+    /** Moves snap to the grid; hold Alt while dragging to place freely. Default true. */
+    snap?: boolean;
+    /**
+     * Makes the canvas a drop target for things dragged with the browser's own
+     * drag and drop (`draggable="true"` and `dataTransfer` in `ondragstart`),
+     * such as a list of things not yet placed. Called with the canvas point
+     * dropped on and the drop event, to read its `dataTransfer`.
+     */
+    ondropat?: (point: CanvasPoint, event: DragEvent) => void;
+    /** Whether what is being dragged can drop here; `dataTransfer.types` can be read. Default: anything. */
+    canDrop?: (event: DragEvent) => boolean;
     /** Fits everything in view once the surface has a size. */
     fitOnMount?: boolean;
     /** What sits on the canvas: CanvasItems, or anything placed in canvas units. */
@@ -68,7 +96,8 @@
     overlay?: Snippet;
     /**
      * Its own words, for another language; each one left out stays English.
-     * `zoomed`: (percent) => `Zoom ${percent}`.
+     * `zoomed`: (percent) => `Zoom ${percent}`; `moved`: (count) => "Moved" or
+     * `Moved ${count} items`.
      */
     labels?: Partial<CanvasSurfaceLabels>;
     class?: ClassValue;
@@ -88,6 +117,10 @@
     wheel = "pan",
     selected = $bindable([]),
     ground = "pan",
+    onmove,
+    snap = true,
+    ondropat,
+    canDrop,
     fitOnMount = false,
     children,
     overlay,
@@ -100,8 +133,9 @@
   const words = $derived(
     withLabels<CanvasSurfaceLabels>(
       {
-        help: "Arrow keys move the view, or go to the nearest item from an item. Space selects an item, Enter opens it. Plus and minus zoom, 0 goes to 100%, F fits everything.",
+        help: "Arrow keys move the view, or go to the nearest item from an item. Space selects an item, Shift and arrows move it, Enter opens it. Plus and minus zoom, 0 goes to 100%, F fits everything.",
         zoomed: (percent) => `Zoom ${percent}`,
+        moved: (count) => (count === 1 ? "Moved" : `Moved ${count} items`),
       },
       labels,
     ),
@@ -184,6 +218,9 @@
     get visible() {
       return visible;
     },
+    get grid() {
+      return grid;
+    },
     items,
     register(id, entry) {
       items.set(id, entry);
@@ -195,6 +232,11 @@
       return selected;
     },
     select,
+    get moving() {
+      return moving;
+    },
+    grab,
+    nudge,
     panTo,
     reveal,
     zoomTo,
@@ -214,6 +256,196 @@
         ...selected.filter((s) => !ids.includes(s)),
         ...ids.filter((s) => !selected.includes(s)),
       ];
+  }
+
+  /** A move under way: the items, where each began, and how far they've gone. */
+  type Moving = {
+    ids: string[];
+    from: Record<string, CanvasPoint>;
+    dx: number;
+    dy: number;
+    live: boolean;
+    keys: boolean;
+    /** The grabbed item, which snaps to the grid; the rest keep their places around it. */
+    lead: string;
+    /** Where the pointer went down, on screen and in canvas units. */
+    client?: CanvasPoint;
+    start?: CanvasPoint;
+    pointerId?: number;
+    touch?: boolean;
+    add?: boolean;
+  };
+  let moving = $state<Moving | null>(null);
+  let hold: ReturnType<typeof setTimeout> | undefined;
+
+  function begin(id: string, extra: Partial<Moving>): boolean {
+    if (!onmove || moving || !items.has(id)) return false;
+    const ids = selected.includes(id) ? [...selected] : [id];
+    const from: Record<string, CanvasPoint> = {};
+    for (const key of ids) {
+      const r = items.get(key)?.rect;
+      if (r) from[key] = { x: r.x, y: r.y };
+    }
+    moving = {
+      ids,
+      from,
+      dx: 0,
+      dy: 0,
+      live: false,
+      keys: false,
+      lead: id,
+      ...extra,
+    };
+    return true;
+  }
+
+  /** The drag is real: the grabbed item joins the selection, or becomes it. */
+  function lift() {
+    if (!moving) return;
+    moving.live = true;
+    if (!selected.includes(moving.lead))
+      selected = moving.add ? [...selected, moving.lead] : [moving.lead];
+  }
+
+  /** Starts a pointer drag of an item (and the selection it is in). */
+  export function grab(id: string, event: PointerEvent): boolean {
+    const touch = event.pointerType === "touch";
+    if (!touch && event.button !== 0) return false;
+    const started = begin(id, {
+      client: { x: event.clientX, y: event.clientY },
+      start: toCanvas(event.clientX, event.clientY),
+      pointerId: event.pointerId,
+      touch,
+      add: event.shiftKey,
+    });
+    if (!started) return false;
+    // On touch a long press picks the item up; until then the finger pans.
+    if (touch)
+      hold = setTimeout(() => {
+        if (!moving || moving.live) return;
+        pointers.delete(event.pointerId);
+        pan = null;
+        pressed = null;
+        lift();
+      }, 350);
+    window.addEventListener("pointermove", follow);
+    window.addEventListener("pointerup", release);
+    window.addEventListener("pointercancel", drop_);
+    return true;
+  }
+
+  function follow(event: PointerEvent) {
+    const m = moving;
+    if (!m || m.keys || event.pointerId !== m.pointerId) return;
+    if (!m.live) {
+      const far = Math.hypot(
+        event.clientX - m.client!.x,
+        event.clientY - m.client!.y,
+      );
+      if (m.touch) {
+        if (far > 8) drop_();
+        return;
+      }
+      if (far < 4) return;
+      lift();
+    }
+    // Near an edge, the view moves along.
+    const box = ref?.getBoundingClientRect();
+    if (box) {
+      const edge = 24;
+      const step = 8 / scale;
+      const sx =
+        event.clientX < box.left + edge
+          ? -step
+          : event.clientX > box.right - edge
+            ? step
+            : 0;
+      const sy =
+        event.clientY < box.top + edge
+          ? -step
+          : event.clientY > box.bottom - edge
+            ? step
+            : 0;
+      if (sx || sy) setView({ x: x + sx, y: y + sy, scale });
+    }
+    const at = toCanvas(event.clientX, event.clientY);
+    let dx = at.x - m.start!.x;
+    let dy = at.y - m.start!.y;
+    const lead = m.from[m.lead];
+    if (snap && !event.altKey && lead) {
+      dx = snapTo(lead.x + dx, grid) - lead.x;
+      dy = snapTo(lead.y + dy, grid) - lead.y;
+    }
+    m.dx = dx;
+    m.dy = dy;
+  }
+
+  /** Ends a move, without committing it. */
+  function drop_() {
+    clearTimeout(hold);
+    window.removeEventListener("pointermove", follow);
+    window.removeEventListener("pointerup", release);
+    window.removeEventListener("pointercancel", drop_);
+    window.removeEventListener("keyup", shiftUp);
+    const was = moving;
+    moving = null;
+    return was;
+  }
+
+  /** Commits a move: one call for the whole drag or run of key presses. */
+  function commit(m: Moving | null) {
+    if (!m?.live || (!m.dx && !m.dy)) return;
+    const moves = m.ids
+      .filter((id) => m.from[id])
+      .map((id) => ({ id, x: m.from[id]!.x + m.dx, y: m.from[id]!.y + m.dy }));
+    onmove?.(moves);
+    said = words.moved(moves.length);
+  }
+
+  function release() {
+    const m = drop_();
+    if (!m?.live) return;
+    // The click that ends a drag doesn't select or open what it lands on.
+    const swallow = (event: Event) => event.stopPropagation();
+    window.addEventListener("click", swallow, { capture: true, once: true });
+    setTimeout(() => window.removeEventListener("click", swallow, true));
+    commit(m);
+  }
+
+  /** Moves an item (and the selection it is in) a step from the keyboard. */
+  export function nudge(id: string, dx: number, dy: number): boolean {
+    if (moving && !moving.keys) return false;
+    if (!moving) {
+      if (!begin(id, { keys: true })) return false;
+      lift();
+      window.addEventListener("keyup", shiftUp);
+    }
+    moving!.dx += dx;
+    moving!.dy += dy;
+    return true;
+  }
+
+  function shiftUp(event: KeyboardEvent) {
+    if (event.key === "Shift") commit(drop_());
+  }
+
+  /** A drag from outside the canvas, over it. */
+  let dropping = $state(false);
+  function dragOver(event: DragEvent) {
+    if (!ondropat || !(canDrop?.(event) ?? true)) return;
+    event.preventDefault();
+    dropping = true;
+  }
+  function dragLeave(event: DragEvent) {
+    const to = event.relatedTarget as Node | null;
+    if (to && ref?.contains(to)) return;
+    dropping = false;
+  }
+  function dropped(event: DragEvent) {
+    if (!dropping) return;
+    event.preventDefault();
+    dropping = false;
+    ondropat?.(toCanvas(event.clientX, event.clientY), event);
   }
 
   /** A selection box being drawn, in canvas units, and the selection it started from. */
@@ -386,6 +618,11 @@
 
   function keydown(event: KeyboardEvent) {
     if (event.defaultPrevented || event.altKey || typing(event.target)) return;
+    if (event.key === "Escape" && moving) {
+      drop_();
+      event.preventDefault();
+      return;
+    }
     if (event.key === "Escape" && (box || selected.length)) {
       if (box) selected = box.base;
       else selected = [];
@@ -438,6 +675,7 @@
     root.addEventListener("gesturestart", gestureStart);
     root.addEventListener("gesturechange", gestureChange);
     return () => {
+      drop_();
       observer.disconnect();
       root.removeEventListener("wheel", wheeled);
       root.removeEventListener("gesturestart", gestureStart);
@@ -468,6 +706,8 @@
   class={["mica-canvas-surface", className]}
   class:dotted={dots && gap > 0}
   class:panning={!!pan}
+  class:moving={!!moving?.live && !moving.keys}
+  class:drop-over={dropping}
   style:--gap="{gap}px"
   style:--gap-x="{gap ? ((-x * scale) % gap) - gap / 2 : 0}px"
   style:--gap-y="{gap ? ((-y * scale) % gap) - gap / 2 : 0}px"
@@ -476,6 +716,15 @@
   onpointerup={up}
   onpointercancel={up}
   onkeydown={keydown}
+  onfocusout={(event) => {
+    // Keys let go of, in effect, when focus leaves the canvas.
+    const to = event.relatedTarget as Node | null;
+    if (moving?.keys && !(to && ref?.contains(to))) commit(drop_());
+  }}
+  ondragenter={dragOver}
+  ondragover={dragOver}
+  ondragleave={dragLeave}
+  ondrop={dropped}
 >
   <div
     class="mica-canvas-surface-world"
@@ -527,8 +776,12 @@
       outline: var(--mica-focus-outline);
       outline-offset: -2px;
     }
-    .mica-canvas-surface.panning {
+    .mica-canvas-surface.panning,
+    .mica-canvas-surface.moving {
       cursor: grabbing;
+    }
+    .mica-canvas-surface.drop-over {
+      box-shadow: inset 0 0 0 2px var(--mica-accent);
     }
     .mica-canvas-surface-world {
       position: absolute;
