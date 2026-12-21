@@ -70,4 +70,5 @@ export {
   type CanvasRect,
   type CanvasSide,
   type CanvasView,
+  type CanvasInsets,
 } from "./geometry";

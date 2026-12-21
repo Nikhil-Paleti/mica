@@ -27,6 +27,14 @@ export interface CanvasView {
 }
 
 /** How much an item shows at the current zoom. */
+/** Screen pixels in from each edge of the view. */
+export interface CanvasInsets {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
 export type CanvasDetail = "full" | "compact" | "overview";
 
 /** The zooms below which items go compact, then to an overview. */
@@ -145,17 +153,26 @@ export const grow = (r: CanvasRect, by: number): CanvasRect => ({
 
 /**
  * The view that shows all of `bounds` centered in a view of `size` screen
- * pixels, `padding` pixels in from each edge, at a zoom between `min` and
+ * pixels, `padding` pixels in from each edge (or `CanvasInsets` for each
+ * edge its own), at a zoom between `min` and
  * `max` (default 0.1 and 1, so fitting never blows small content up).
  */
 export function fitView(
   bounds: CanvasRect,
   size: { width: number; height: number },
-  { padding = 48, min = 0.1, max = 1 } = {},
+  {
+    padding = 48 as number | CanvasInsets,
+    min = 0.1,
+    max = 1,
+  }: { padding?: number | CanvasInsets; min?: number; max?: number } = {},
 ): CanvasView {
+  const pad =
+    typeof padding === "number"
+      ? { top: padding, right: padding, bottom: padding, left: padding }
+      : padding;
   const room = {
-    width: Math.max(1, size.width - padding * 2),
-    height: Math.max(1, size.height - padding * 2),
+    width: Math.max(1, size.width - pad.left - pad.right),
+    height: Math.max(1, size.height - pad.top - pad.bottom),
   };
   const scale = clamp(
     Math.min(
@@ -165,9 +182,10 @@ export function fitView(
     min,
     max,
   );
+  // Centered in the room the padding leaves.
   return {
-    x: bounds.x + bounds.width / 2 - size.width / 2 / scale,
-    y: bounds.y + bounds.height / 2 - size.height / 2 / scale,
+    x: bounds.x + bounds.width / 2 - (pad.left + room.width / 2) / scale,
+    y: bounds.y + bounds.height / 2 - (pad.top + room.height / 2) / scale,
     scale,
   };
 }

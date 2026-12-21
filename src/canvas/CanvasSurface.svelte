@@ -276,25 +276,60 @@
   export function reveal(rect: CanvasRect) {
     if (!size.width) return;
     const shown = viewRect(view, size);
-    const pad = 24 / scale;
-    const along = (at: number, length: number, from: number, room: number) =>
-      at - pad < from || length + pad * 2 > room
-        ? at - pad
-        : at + length + pad > from + room
-          ? at + length + pad - room
+    // Room from each edge, in canvas units: past the overlay's bars, if any.
+    const room = overlay ? clearance() : undefined;
+    const top = (room?.top ?? 24) / scale;
+    const bottom = (room?.bottom ?? 24) / scale;
+    const side = 24 / scale;
+    const along = (
+      at: number,
+      length: number,
+      from: number,
+      room: number,
+      before: number,
+      after: number,
+    ) =>
+      at - before < from || length + before + after > room
+        ? at - before
+        : at + length + after > from + room
+          ? at + length + after - room
           : from;
     setView({
-      x: along(rect.x, rect.width, shown.x, shown.width),
-      y: along(rect.y, rect.height, shown.y, shown.height),
+      x: along(rect.x, rect.width, shown.x, shown.width, side, side),
+      y: along(rect.y, rect.height, shown.y, shown.height, top, bottom),
       scale,
     });
+  }
+
+  /**
+   * With an overlay, fitting and revealing keep clear of what it holds: room
+   * for a CanvasSelectionBar at the top and a CanvasToolbar at the bottom,
+   * and more for anything taller shown at an edge, such as a minimap.
+   */
+  function clearance() {
+    const room = { top: 80, right: 48, bottom: 88, left: 48 };
+    const layer = ref?.querySelector(".mica-canvas-surface-overlay");
+    if (!layer || !ref) return room;
+    const box = ref.getBoundingClientRect();
+    for (const child of layer.children) {
+      const r = child.getBoundingClientRect();
+      if (!r.height || r.height > box.height / 2) continue;
+      if (r.top - box.top < box.height / 2)
+        room.top = Math.max(room.top, r.bottom - box.top + 16);
+      else room.bottom = Math.max(room.bottom, box.bottom - r.top + 16);
+    }
+    return room;
   }
 
   /** The view `fit` would set, or undefined with nothing to fit. */
   export function fitted(rect?: CanvasRect): CanvasView | undefined {
     const bounds = rect ?? boundsOf([...items.values()].map((i) => i.rect));
     if (!bounds || !size.width) return;
-    return fitView(bounds, size, { min: fix(0), max: fix(1) });
+    return fitView(bounds, size, {
+      padding: overlay ? clearance() : 48,
+      min: fix(0),
+      max: fix(1),
+    });
   }
 
   /** Fits `rect`, or every item when left out, in the view. */
