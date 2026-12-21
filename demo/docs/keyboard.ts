@@ -268,6 +268,19 @@ export const keyboard: Record<string, Keys> = {
     ["Enter", "Opens the item, with onopen"],
     ["Esc", "Puts a moving item back, or clears the selection"],
   ],
+  CanvasFrame: [
+    [
+      "Tab",
+      "Moves to a frame; the arrows go from item to item and skip frames",
+    ],
+    [
+      "Shift+↑ ↓ ← →",
+      "Moves the frame and what sits in it a grid step; let go of Shift to place them",
+    ],
+    ["Alt+Shift+↑ ↓ ← →", "Resizes the frame from its right and bottom edges"],
+    ["Space", "Adds the frame to the selection, or takes it out"],
+    ["Enter", "Opens the frame, with onopen"],
+  ],
   CanvasConnector: [
     ["Tab", "Moves to a connector with an id, in page order"],
     ["Space", "Adds the connector to the selection, or takes it out"],
