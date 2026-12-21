@@ -2,7 +2,9 @@
 export { default as EmptyState } from "./EmptyState.svelte";
 export {
   dismiss,
+  keepToastsClear,
   toast,
+  toastClearance,
   toasts,
   type Toast,
   type ToastAction,

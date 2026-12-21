@@ -25,6 +25,7 @@
 <script lang="ts">
   import { Toolbar } from "bits-ui";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
+  import { keepToastsClear } from "../feedback/toast.svelte";
   import Icon from "../icons/Icon.svelte";
   import { withLabels } from "../utils/locale";
   import type { Option } from "../utils/option";
@@ -133,6 +134,7 @@
       {...props}
       class={["mica-canvas-toolbar", className]}
       aria-label={words.toolbar}
+      {@attach keepToastsClear}
     >
       <Toolbar.Group
         type="single"

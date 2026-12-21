@@ -14,12 +14,12 @@
   import { motionSafe } from "../utils/motion.svelte";
   import { withLabels } from "../utils/locale";
   import { portal } from "../utils/floating";
-  import { dismiss, toasts, type Toast } from "./toast.svelte";
+  import { dismiss, toastClearance, toasts, type Toast } from "./toast.svelte";
 
   type Props = Omit<HTMLAttributes<HTMLElement>, "class" | "children"> & {
     /** Where the stack sits. Default bottom center; phones keep it above a tab bar with `offset`. */
     position?: "bottom" | "bottom-end" | "top";
-    /** Extra space from the edge, e.g. a tab bar's height. */
+    /** Extra space from the edge, e.g. a tab bar's height. Toasts at the bottom also stack above anything marked with `keepToastsClear`, such as a CanvasToolbar. */
     offset?: number;
     /**
      * Its own words, for another language; each one left out stays English.
@@ -50,6 +50,16 @@
 
   const flyIn = motionSafe(fly);
 
+  /** Room kept under the stack for what `keepToastsClear` marks, such as a toolbar. */
+  let lift = $state(0);
+  $effect(() => {
+    if (position === "top" || !toasts.length) return;
+    const measure = () => (lift = toastClearance(position === "bottom-end"));
+    measure();
+    window.addEventListener("resize", measure);
+    return () => window.removeEventListener("resize", measure);
+  });
+
   let paused = $state(false);
 
   // One timer per toast; hovering or focusing the stack pauses them all.
@@ -79,6 +89,7 @@
   bind:this={ref}
   class={["mica-toaster", position, className]}
   style:--offset="{offset}px"
+  style:--lift="{lift}px"
   aria-label={words.region}
   {@attach portal}
   onpointerenter={(event) => {
@@ -170,10 +181,14 @@
       transform: translateX(-50%);
       pointer-events: none;
     }
+    /* Above a toolbar or tab bar marked with keepToastsClear, too. */
     .bottom,
     .bottom-end {
-      bottom: calc(
-        max(var(--mica-space-4), env(safe-area-inset-bottom)) + var(--offset)
+      bottom: max(
+        calc(
+          max(var(--mica-space-4), env(safe-area-inset-bottom)) + var(--offset)
+        ),
+        calc(var(--lift) + var(--mica-space-2))
       );
       flex-direction: column-reverse;
     }
