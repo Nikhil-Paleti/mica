@@ -4,10 +4,12 @@
   alone, in an agenda or a popover. It fills the height it is given, and
   inside a size container under 38px tall it goes to one line by itself, as
   `short` does: the title, then the start time in smaller type, the title
-  giving way to keep the time. Inside a container under 100px wide the time
-  leaves that line; screen readers still read the whole range. A `time` of
-  its own stays beside the title only when both fit whole. Under 88px wide
-  only the title shows. The title stays on one line and ends in an
+  giving way to keep the time. Inside a container under 100px wide, such as
+  two blocks side by side in a week, a block with room for two lines writes
+  the start alone under the title, and a one-line block keeps only its
+  title; screen readers still read the whole range. A `time` of its own
+  stays beside the title only when both fit whole, and under 88px wide
+  steps aside for the title. The title stays on one line and ends in an
   ellipsis when it doesn't fit; hovering shows it whole.
 -->
 <script lang="ts">
@@ -199,7 +201,8 @@
       overflow: hidden;
     }
     .mica-calendar-block-title,
-    .mica-calendar-block-time {
+    .mica-calendar-block-time,
+    .mica-calendar-block-start {
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -259,10 +262,30 @@
         display: none;
       }
     }
-    /* Too narrow to keep a few letters of the title beside the start. */
+    /*
+     * Narrow, such as two blocks side by side in a week: the range doesn't
+     * fit, so the start alone goes under the title. On one line there is no
+     * room to keep a few letters of the title beside it, so the title stays.
+     */
     @container (max-width: 100px) {
-      .timed .mica-calendar-block-start,
+      .timed .mica-calendar-block-time {
+        display: none;
+      }
+      .timed .mica-calendar-block-start {
+        display: block;
+      }
       .short.timed .mica-calendar-block-start {
+        display: none;
+      }
+    }
+    /* One line, or too narrow for the start to read: the title alone. */
+    @container (max-width: 100px) and (max-height: 38px) {
+      .timed .mica-calendar-block-start {
+        display: none;
+      }
+    }
+    @container (max-width: 56px) {
+      .timed .mica-calendar-block-start {
         display: none;
       }
     }
