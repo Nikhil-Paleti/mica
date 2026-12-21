@@ -61,6 +61,15 @@
       start: "15:00",
       task: true,
     },
+    {
+      id: "10",
+      title: "Dentist check-up",
+      date: today,
+      start: "13:00",
+      minutes: 30,
+      color: "teal",
+    },
+    { id: "11", title: "Pay rent", date: addDays(today, 1), start: "08:00" },
     { id: "8", title: "Release day", date: today },
     { id: "9", title: "Read last year's brief", date: addDays(today, 1) },
   ]);
