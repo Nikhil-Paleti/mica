@@ -71,8 +71,8 @@
       gap: var(--mica-space-3);
       min-height: var(--mica-row);
       padding: 0 var(--mica-space-4);
-      border-bottom: var(--mica-line-width) solid var(--mica-line);
-      font: var(--mica-type-body);
+      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
+      font: var(--mica-type-body-large);
     }
     .sm .mica-skeleton-rows-row {
       gap: 10px;
@@ -88,16 +88,16 @@
       padding: 12px 0;
     }
     .mica-skeleton-rows-main :global(.mica-skeleton-rows-second) {
-      font: var(--mica-type-small);
+      font: var(--mica-type-body-medium);
     }
     .mica-skeleton-rows-row :global(.mica-skeleton-rows-media) {
       width: 64px;
       height: 36px;
       margin: var(--mica-space-2) 0;
-      border-radius: var(--mica-radius-sm);
+      border-radius: var(--mica-shape-small);
     }
     .mica-skeleton-rows-row :global(.mica-skeleton-rows-end) {
-      font: var(--mica-type-small);
+      font: var(--mica-type-body-medium);
     }
   }
 </style>

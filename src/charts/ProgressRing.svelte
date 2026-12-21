@@ -336,18 +336,18 @@
       fill: none;
     }
     .mica-progress-ring-track {
-      stroke: var(--mica-gray-5);
+      stroke: var(--mica-surface-container-highest);
     }
     /* Hidden at 0: a round cap on an empty arc draws a dot, which reads as
        a loading spinner. */
     .mica-progress-ring-done {
-      stroke: var(--fill, var(--mica-accent));
+      stroke: var(--fill, var(--mica-primary));
       stroke-linecap: round;
       transition: stroke-dasharray var(--mica-duration-base) var(--mica-ease);
     }
 
     .mica-progress-ring-solid {
-      fill: var(--fill, var(--mica-accent));
+      fill: var(--fill, var(--mica-primary));
     }
     .mica-progress-ring-check {
       fill: none;
@@ -375,7 +375,7 @@
     }
     .mica-progress-ring-ripple {
       inset: calc(var(--size) / -2);
-      border: 2px solid var(--fill, var(--mica-accent));
+      border: 2px solid var(--fill, var(--mica-primary));
       opacity: 0;
       animation: mica-ring-ripple 0.5s var(--mica-ease-out);
     }
@@ -384,7 +384,7 @@
       top: -3px;
       width: 6px;
       height: 6px;
-      background: var(--fill, var(--mica-accent));
+      background: var(--fill, var(--mica-primary));
       opacity: 0;
       animation: mica-ring-spark 0.55s var(--mica-ease-out);
     }
@@ -393,7 +393,7 @@
       top: -2px;
       width: 4px;
       height: 4px;
-      background: var(--mica-text-2);
+      background: var(--mica-on-surface-variant);
     }
     .popped .mica-progress-ring-ring {
       animation: mica-ring-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
@@ -467,7 +467,7 @@
       max-width: 70%;
       font-size: calc(var(--size) * 0.36);
       line-height: 1;
-      color: var(--mica-text-2);
+      color: var(--mica-on-surface-variant);
     }
 
     .press {
@@ -491,7 +491,7 @@
       border-radius: 50%;
     }
     .press:hover:not(:disabled) .mica-progress-ring-track {
-      stroke: var(--mica-gray-6);
+      stroke: var(--mica-outline-variant);
     }
     .press.holding {
       transform: scale(0.88);

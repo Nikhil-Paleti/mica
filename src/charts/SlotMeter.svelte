@@ -79,8 +79,9 @@
       display: inline-flex;
       align-items: center;
       gap: var(--mica-space-2);
-      color: var(--mica-text-2);
-      font: var(--mica-type-small);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
@@ -91,11 +92,11 @@
     i {
       width: 14px;
       height: 6px;
-      border-radius: var(--mica-radius-full);
-      background: color-mix(in srgb, var(--mica-text) 10%, transparent);
+      border-radius: var(--mica-shape-full);
+      background: var(--mica-surface-container-highest);
     }
     i.taken {
-      background: var(--slot, var(--mica-accent));
+      background: var(--slot, var(--mica-primary));
     }
     i.extra {
       background: var(--mica-danger-solid);

@@ -194,14 +194,15 @@
       left: -1px;
       width: var(--mica-line-width-strong);
       background: transparent;
-      transition: background var(--mica-duration-base) var(--mica-ease-out);
+      transition: background var(--mica-duration-short3)
+        var(--mica-easing-standard-decelerate);
     }
     .mica-split-view-handle:hover::after,
     .mica-split-view-handle:active::after {
-      background: var(--mica-line-strong);
+      background: var(--mica-outline);
     }
     .mica-split-view-handle:focus-visible::after {
-      background: var(--mica-text);
+      background: var(--mica-secondary);
     }
   }
 </style>

@@ -132,9 +132,9 @@
       align-items: center;
       flex-shrink: 0;
       gap: var(--mica-space-2);
-      color: var(--mica-text-2);
-      font: var(--mica-type-small);
-      font-size: var(--mica-font-size-xs);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-small);
+      letter-spacing: var(--mica-tracking-body-small);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }

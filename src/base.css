@@ -23,9 +23,9 @@
 
   body {
     margin: 0;
-    background: var(--mica-bg);
-    color: var(--mica-text);
-    font: var(--mica-type-body);
+    background: var(--mica-surface);
+    color: var(--mica-on-surface);
+    font: var(--mica-type-body-medium);
     font-optical-sizing: auto;
     letter-spacing: var(--mica-tracking-body-medium);
     -webkit-font-smoothing: antialiased;
@@ -33,27 +33,33 @@
     text-rendering: optimizeLegibility;
   }
 
-  /* Headings: no margins, so layouts own spacing. */
+  /* Headings: no margins, so layouts own spacing. Material's type roles:
+     h1 headline-medium, h2 headline-small, h3 title-large, h4 title-medium,
+     h5 and h6 title-small. */
   :where(h1, h2, h3, h4, h5, h6) {
     margin: 0;
-    color: var(--mica-text);
+    color: var(--mica-on-surface);
     text-wrap: balance;
   }
   :where(h1) {
-    font: var(--mica-type-h1);
+    font: var(--mica-type-headline-medium);
     letter-spacing: var(--mica-tracking-headline-medium);
   }
   :where(h2) {
-    font: var(--mica-type-h2);
+    font: var(--mica-type-headline-small);
     letter-spacing: var(--mica-tracking-headline-small);
   }
   :where(h3) {
-    font: var(--mica-type-h3);
+    font: var(--mica-type-title-large);
     letter-spacing: var(--mica-tracking-title-large);
   }
-  :where(h4, h5, h6) {
-    font: var(--mica-type-h4);
+  :where(h4) {
+    font: var(--mica-type-title-medium);
     letter-spacing: var(--mica-tracking-title-medium);
+  }
+  :where(h5, h6) {
+    font: var(--mica-type-title-small);
+    letter-spacing: var(--mica-tracking-title-small);
   }
 
   :where(p, ul, ol, dl, blockquote, figure) {
@@ -145,13 +151,13 @@
    * App frame: put .mica-frame on the element that holds an app's Sidebar
    * and its pages. It fills the screen with the frame color, sets the
    * pages, as Panels, in with --mica-frame-gap around and between them, and
-   * rounds them to radius-2xl. A Sidebar on it drops its fill and edge and
+   * rounds them to Material's large corner, as panes. A Sidebar on it drops its fill and edge and
    * sits on the frame, except as an overlay. Below the sm breakpoint the
    * panels fill the screen edge to edge. A TabBar in it, for phones, sits
    * on the frame under the pages.
    */
   .mica-frame {
-    --mica-panel-radius: var(--mica-radius-2xl);
+    --mica-panel-radius: var(--mica-shape-large);
     display: flex;
     gap: var(--mica-frame-gap);
     height: 100dvh;

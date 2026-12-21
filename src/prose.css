@@ -5,11 +5,13 @@
  */
 
 @layer mica {
+  /* Text in Material's body-medium; headings in its title roles: h1
+     title-large, h2 title-medium, h3 to h6 title-small. */
   .mica-prose {
-    font: var(--mica-type-body);
-    line-height: var(--mica-leading-relaxed);
+    font: var(--mica-type-body-medium);
+    letter-spacing: var(--mica-tracking-body-medium);
     overflow-wrap: anywhere;
-    color: var(--mica-text);
+    color: var(--mica-on-surface);
   }
 
   .mica-prose > :where(:first-child) {
@@ -25,16 +27,19 @@
 
   .mica-prose :where(h1, h2, h3, h4, h5, h6) {
     margin: var(--mica-space-5) 0 var(--mica-space-2);
+    color: var(--mica-on-surface);
   }
   .mica-prose :where(h1) {
-    font: var(--mica-type-h3);
+    font: var(--mica-type-title-large);
+    letter-spacing: var(--mica-tracking-title-large);
   }
   .mica-prose :where(h2) {
-    font: var(--mica-type-h4);
+    font: var(--mica-type-title-medium);
+    letter-spacing: var(--mica-tracking-title-medium);
   }
   .mica-prose :where(h3, h4, h5, h6) {
-    font: var(--mica-weight-semibold) var(--mica-font-size-md) /
-      var(--mica-leading-snug) var(--mica-font-sans);
+    font: var(--mica-type-title-small);
+    letter-spacing: var(--mica-tracking-title-small);
   }
 
   .mica-prose :where(ul, ol) {
@@ -44,7 +49,7 @@
     margin-top: var(--mica-space-1);
   }
   .mica-prose :where(li)::marker {
-    color: var(--mica-text-3);
+    color: var(--mica-on-surface-variant);
   }
 
   /* Task lists: GitHub's "task-list-item" class or a plain "task" class. */
@@ -59,7 +64,7 @@
     height: 14px;
     margin: 0 var(--mica-space-2) 0 0;
     vertical-align: -2px;
-    accent-color: var(--mica-accent);
+    accent-color: var(--mica-primary);
   }
   .mica-prose :where(li.task, li.task-list-item) > :where(input:disabled) {
     opacity: 1;
@@ -72,22 +77,22 @@
 
   .mica-prose :where(blockquote) {
     padding-left: var(--mica-space-3);
-    border-left: var(--mica-line-width-strong) solid var(--mica-line-strong);
-    color: var(--mica-text-2);
+    border-left: var(--mica-line-width-strong) solid var(--mica-outline-variant);
+    color: var(--mica-on-surface-variant);
   }
 
   .mica-prose :where(:not(pre) > code) {
     padding: 1px 4px;
-    border-radius: var(--mica-radius-xs);
-    background: var(--mica-hover);
+    border-radius: var(--mica-shape-extra-small);
+    background: var(--mica-surface-container-high);
     font-size: 0.9em;
   }
   .mica-prose :where(pre) {
     padding: var(--mica-space-3) var(--mica-space-4);
     overflow-x: auto;
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-lg);
-    background: var(--mica-bg-subtle);
+    border: var(--mica-line-width) solid var(--mica-outline-variant);
+    border-radius: var(--mica-shape-medium);
+    background: var(--mica-surface-container-low);
   }
   .mica-prose :where(pre code) {
     padding: 0;
@@ -98,32 +103,32 @@
     height: var(--mica-line-width);
     margin: var(--mica-space-5) 0;
     border: 0;
-    background: var(--mica-line);
+    background: var(--mica-outline-variant);
   }
 
   .mica-prose :where(table) {
     border-collapse: collapse;
-    font-size: var(--mica-font-size-sm);
   }
   .mica-prose :where(th, td) {
     padding: var(--mica-space-1) var(--mica-space-3);
-    border-bottom: var(--mica-line-width) solid var(--mica-line);
+    border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
     text-align: left;
   }
   .mica-prose :where(th) {
-    color: var(--mica-text-2);
-    font-weight: var(--mica-weight-medium);
+    color: var(--mica-on-surface-variant);
+    font: var(--mica-type-title-small);
+    letter-spacing: var(--mica-tracking-title-small);
   }
 
   .mica-prose :where(img) {
     max-width: 100%;
     height: auto;
-    border-radius: var(--mica-radius-md);
+    border-radius: var(--mica-shape-medium);
   }
 
   /* Smaller text, for a description in a side panel. */
   .mica-prose.small {
-    font: var(--mica-type-small);
-    line-height: var(--mica-leading-relaxed);
+    font: var(--mica-type-body-small);
+    letter-spacing: var(--mica-tracking-body-small);
   }
 }

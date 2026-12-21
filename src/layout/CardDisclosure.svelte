@@ -113,21 +113,34 @@
       margin: 0 -6px;
       padding: var(--mica-space-1) 6px;
       border: 0;
-      border-radius: var(--mica-radius-sm);
+      border-radius: var(--mica-shape-extra-small);
       background: none;
       color: inherit;
       font: inherit;
+      letter-spacing: inherit;
       text-align: left;
     }
     button.mica-card-disclosure-bar {
       cursor: pointer;
     }
     button.mica-card-disclosure-bar:hover {
-      background: var(--mica-hover);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-hover),
+        transparent
+      );
+    }
+    button.mica-card-disclosure-bar:active {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-pressed),
+        transparent
+      );
     }
     .mica-card-disclosure-bar :global(.mica-card-disclosure-chevron) {
-      color: var(--mica-text-3);
-      transition: transform var(--mica-duration-base) var(--mica-ease);
+      color: var(--mica-on-surface-variant);
+      transition: transform var(--mica-duration-short4)
+        var(--mica-easing-standard);
     }
     .mica-card-disclosure-bar :global(.mica-card-disclosure-chevron.open) {
       transform: rotate(90deg);
@@ -138,7 +151,7 @@
       gap: 2px;
       margin: var(--mica-space-1) 0 0;
       padding: 6px 0 0;
-      border-top: var(--mica-line-width) solid var(--mica-line);
+      border-top: var(--mica-line-width) solid var(--mica-outline-variant);
       list-style: none;
     }
     /* Rows inside a card: no dividers, tight padding, rounded hover. */
@@ -148,7 +161,7 @@
       padding: 0 6px;
       gap: var(--mica-space-2);
       border-bottom: 0;
-      border-radius: var(--mica-radius-sm);
+      border-radius: var(--mica-shape-extra-small);
     }
     .mica-card-disclosure-items :global(li.mica-list-row .mica-list-row-main) {
       padding: 4px 0;

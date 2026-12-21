@@ -17,7 +17,7 @@ describe("the app frame", () => {
     expect(frame).toContain("background: var(--mica-frame)");
     expect(frame).toContain("gap: var(--mica-frame-gap)");
     expect(frame).toContain("padding: var(--mica-frame-gap)");
-    expect(frame).toContain("--mica-panel-radius: var(--mica-radius-2xl)");
+    expect(frame).toContain("--mica-panel-radius: var(--mica-shape-large)");
   });
 
   it("lets a sidebar sit on the frame, but not an overlay one", () => {

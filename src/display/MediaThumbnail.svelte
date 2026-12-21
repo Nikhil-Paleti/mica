@@ -107,8 +107,8 @@
       display: block;
       flex: none;
       overflow: hidden;
-      border-radius: var(--mica-radius-md);
-      background: var(--mica-muted);
+      border-radius: var(--mica-shape-small);
+      background: var(--mica-surface-container-highest);
     }
     img {
       display: block;
@@ -120,7 +120,7 @@
       display: grid;
       width: 100%;
       height: 100%;
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
       place-items: center;
     }
     .mica-media-thumbnail-duration {
@@ -128,11 +128,11 @@
       right: var(--mica-space-1);
       bottom: var(--mica-space-1);
       padding: 0 var(--mica-space-1);
-      border-radius: var(--mica-radius-sm);
+      border-radius: var(--mica-shape-extra-small);
       background: var(--mica-scrim);
       color: var(--mica-on-scrim);
-      font: var(--mica-type-caption);
-      font-family: var(--mica-font-mono);
+      font: var(--mica-type-label-small);
+      letter-spacing: var(--mica-tracking-label-small);
       font-variant-numeric: tabular-nums;
     }
   }

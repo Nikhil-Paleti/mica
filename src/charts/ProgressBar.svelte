@@ -13,8 +13,9 @@
     max?: number;
     /** What it measures, for screen readers ("Project progress"). */
     label: string;
-    /** Bar color: a label hue name, a token, or any CSS color. Default accent. */
+    /** Bar color: a label hue name, a token, or any CSS color. Default primary. */
     color?: string;
+    /** md (default): Material's linear progress, 4px. sm: 3px, for dense rows. */
     size?: "sm" | "md";
     class?: ClassValue;
     /** The root element, for focusing or measuring it: `bind:ref`. */
@@ -47,7 +48,7 @@
       style:--fill={fill}
       style:--meter={fill}
     >
-      <MeterTrack value={clamped} {max} height={size === "sm" ? 4 : 6} />
+      <MeterTrack value={clamped} {max} height={size === "sm" ? 3 : 4} />
     </div>
   {/snippet}
 </Progress.Root>

@@ -95,14 +95,12 @@
       display: block;
       width: 100%;
       height: var(--height);
-      border-radius: var(--mica-radius-full);
-      background: color-mix(in srgb, var(--mica-text) 10%, transparent);
-      box-shadow: var(--mica-shadow-mini-inset);
+      border-radius: var(--mica-shape-full);
+      background: var(--mica-surface-container-highest);
     }
     .unset {
       background: transparent;
-      box-shadow: none;
-      outline: var(--mica-line-width) dashed var(--mica-line-strong);
+      outline: var(--mica-line-width) dashed var(--mica-outline);
       outline-offset: -1px;
     }
     i {
@@ -110,23 +108,23 @@
       top: 0;
       bottom: 0;
       transition:
-        left var(--mica-duration-base) var(--mica-ease),
-        width var(--mica-duration-base) var(--mica-ease);
+        left var(--mica-duration-medium1) var(--mica-easing-standard),
+        width var(--mica-duration-medium1) var(--mica-easing-standard);
     }
     i:first-child {
-      border-radius: var(--mica-radius-full) 0 0 var(--mica-radius-full);
+      border-radius: var(--mica-shape-full) 0 0 var(--mica-shape-full);
     }
     i:last-of-type {
-      border-top-right-radius: var(--mica-radius-full);
-      border-bottom-right-radius: var(--mica-radius-full);
+      border-top-right-radius: var(--mica-shape-full);
+      border-bottom-right-radius: var(--mica-shape-full);
     }
     .mica-meter-track-used {
-      background: var(--meter, var(--mica-accent));
+      background: var(--meter, var(--mica-primary));
     }
     .mica-meter-track-plan {
       background: color-mix(
         in srgb,
-        var(--meter, var(--mica-accent)) 35%,
+        var(--meter, var(--mica-primary)) 35%,
         var(--mica-surface)
       );
     }
@@ -147,7 +145,7 @@
       width: 2px;
       margin-left: -1px;
       border-radius: 1px;
-      background: var(--mica-text);
+      background: var(--mica-on-surface);
     }
   }
 </style>

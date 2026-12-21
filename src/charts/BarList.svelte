@@ -183,14 +183,15 @@
       align-items: center;
       gap: var(--mica-space-2);
       min-width: 0;
-      font: var(--mica-type-small);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
     /* The detail gives way first, so the name stays readable. */
     .mica-bar-list-label {
       flex: 0 1 auto;
       min-width: 0;
       overflow: hidden;
-      color: var(--mica-text);
+      color: var(--mica-on-surface);
       font-weight: var(--mica-weight-medium);
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -200,14 +201,14 @@
       margin-left: auto;
       min-width: 0;
       overflow: hidden;
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .mica-bar-list-value {
       flex: none;
       margin-left: auto;
-      color: var(--mica-text-2);
+      color: var(--mica-on-surface-variant);
       font-variant-numeric: tabular-nums;
     }
     .mica-bar-list-bar {
@@ -220,8 +221,9 @@
       margin-left: 0;
     }
     .mica-bar-list-note {
-      color: var(--mica-text-3);
-      font: var(--mica-type-caption);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-small);
+      letter-spacing: var(--mica-tracking-body-small);
     }
   }
 </style>

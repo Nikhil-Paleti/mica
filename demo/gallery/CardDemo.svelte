@@ -7,7 +7,7 @@
       id: "reading",
       name: "Reading",
       note: "Two books a month, one of them fiction.",
-      icon: "book",
+      icon: "bookmark",
       color: "purple",
       done: 3,
       total: 8,
@@ -16,7 +16,7 @@
       id: "garden",
       name: "Garden",
       note: "Beds ready before the first frost.",
-      icon: "drop",
+      icon: "sun",
       color: "green",
       done: 5,
       total: 6,
@@ -25,7 +25,7 @@
       id: "music",
       name: "Language",
       note: "One new piece a month, played from memory.",
-      icon: "music",
+      icon: "lightbulb",
       color: "blue",
       done: 1,
       total: 4,
@@ -37,7 +37,7 @@
 
 <Section
   title="Card"
-  note="A surface for one thing in a grid. With onclick or href the whole card is one button or link: it lifts on hover, takes keyboard focus, and a selected card is ringed in its own color. Buttons on the card keep their own presses."
+  note="A surface for one thing in a grid. With onclick or href the whole card is one button or link: it takes a state layer and lifts on hover, takes keyboard focus, and a selected card is ringed in its own color. Buttons on the card keep their own presses."
 >
   <ul class="grid">
     {#each things as thing (thing.id)}
@@ -74,6 +74,20 @@
   <p class="v3-muted">Open: {open}. Steps ticked from a card: {ticked}.</p>
   <div class="grid">
     <Card size="sm">
+      <strong>Outlined</strong>
+      <span class="v3-muted">The default: the page with a hairline.</span>
+    </Card>
+    <Card size="sm" variant="filled">
+      <strong>Filled</strong>
+      <span class="v3-muted">variant="filled": a gray fill, no line.</span>
+    </Card>
+    <Card size="sm" variant="elevated">
+      <strong>Elevated</strong>
+      <span class="v3-muted">variant="elevated": lifted by a shadow.</span>
+    </Card>
+  </div>
+  <div class="grid">
+    <Card size="sm">
       <strong>Static card</strong>
       <span class="v3-muted">No onclick or href: a plain surface.</span>
     </Card>
@@ -108,8 +122,9 @@
     min-width: 0;
   }
   .text span {
-    color: var(--mica-text-3);
-    font: var(--mica-type-small);
+    color: var(--mica-on-surface-variant);
+    font: var(--mica-type-body-medium);
+    letter-spacing: var(--mica-tracking-body-medium);
   }
   .foot {
     display: flex;

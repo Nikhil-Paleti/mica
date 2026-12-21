@@ -37,13 +37,13 @@
     .mica-skeleton {
       display: block;
       flex: none;
-      background: var(--mica-gray-5);
-      animation: pulse 1.6s var(--mica-ease) infinite alternate;
+      background: var(--mica-surface-container-highest);
+      animation: pulse 1.6s var(--mica-easing-standard) infinite alternate;
     }
     .text {
       width: 100%;
       height: 0.75em;
-      border-radius: var(--mica-radius-sm);
+      border-radius: var(--mica-shape-extra-small);
     }
     .circle {
       width: var(--mica-icon-md);
@@ -53,7 +53,7 @@
     .block {
       width: 100%;
       height: 100%;
-      border-radius: var(--mica-radius-md);
+      border-radius: var(--mica-shape-medium);
     }
     @keyframes pulse {
       to {

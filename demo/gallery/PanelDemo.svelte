@@ -32,7 +32,7 @@
       element="aside"
       title="ENG-41 Opaque issue panel, no bleed-through from the list behind"
       onclose={() => {}}
-      style="position: absolute; top: 12px; right: 12px; bottom: 12px; width: min(420px, calc(100% - 24px));"
+      style="position: absolute; top: 12px; right: 12px; bottom: 12px; width: min(420px, calc(100% - 24px)); box-shadow: var(--mica-elevation-2);"
     >
       {#snippet actions()}
         <Button size="sm">Copy link</Button>

@@ -85,8 +85,9 @@
       min-width: 0;
     }
     .mica-stat-label {
-      font: var(--mica-type-small);
-      color: var(--mica-text-2);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
     .mica-stat-line {
       display: flex;
@@ -94,29 +95,33 @@
       gap: 6px;
       min-width: 0;
     }
+    /* The number in Material's title-large (sm title-medium, lg
+       headline-medium). */
     .mica-stat-value {
-      font: var(--mica-type-h3);
-      color: var(--mica-text);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-title-large);
+      letter-spacing: var(--mica-tracking-title-large);
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.01em;
     }
     .sm .mica-stat-value {
-      font: var(--mica-type-h4);
+      font: var(--mica-type-title-medium);
+      letter-spacing: var(--mica-tracking-title-medium);
     }
     .lg .mica-stat-value {
-      font: var(--mica-type-h1);
-      letter-spacing: -0.02em;
+      font: var(--mica-type-headline-medium);
+      letter-spacing: var(--mica-tracking-headline-medium);
     }
     .mica-stat-unit {
-      font: var(--mica-type-small);
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
     .mica-stat-change {
       display: inline-flex;
       gap: 2px;
-      font: var(--mica-type-small);
-      font-weight: var(--mica-weight-medium);
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
       font-variant-numeric: tabular-nums;
     }
     .mica-stat-change.good {
@@ -129,11 +134,12 @@
       align-self: center;
       display: inline-flex;
       margin-left: auto;
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
     }
     .mica-stat-detail {
-      font: var(--mica-type-caption);
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-small);
+      letter-spacing: var(--mica-tracking-body-small);
     }
   }
 </style>

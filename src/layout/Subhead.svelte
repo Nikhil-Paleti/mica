@@ -54,13 +54,12 @@
       gap: var(--mica-space-2);
       min-width: 0;
       margin: 0;
-      color: var(--mica-text-2);
-      font: var(--mica-type-label);
-      font-size: var(--mica-font-size-sm);
-      letter-spacing: var(--mica-tracking-normal);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-title-small);
+      letter-spacing: var(--mica-tracking-title-small);
     }
     .mica-subhead-count {
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
       font-weight: var(--mica-weight-regular);
       font-variant-numeric: tabular-nums;
     }

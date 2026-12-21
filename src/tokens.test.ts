@@ -349,8 +349,8 @@ describe("component sizes", () => {
   // tokens. A change here is a visual change.
   const sizes: Record<string, string> = {
     "--mica-icon-xl": "24px",
-    "--mica-chip-sm": "18px",
-    "--mica-chip-md": "22px",
+    "--mica-chip-sm": "20px",
+    "--mica-chip-md": "24px",
     "--mica-dot-sm": "6px",
     "--mica-dot-md": "8px",
     "--mica-check-sm": "16px",

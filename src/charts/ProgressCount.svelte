@@ -92,7 +92,7 @@
       display: inline-flex;
       flex: none;
       align-items: center;
-      gap: 6px;
+      gap: var(--mica-space-2);
       min-width: 0;
     }
     .mica-progress-count > :global(.mica-progress-bar) {
@@ -107,8 +107,9 @@
       width: auto;
     }
     .mica-progress-count-text {
-      color: var(--mica-text-3);
-      font: var(--mica-type-small);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-small);
+      letter-spacing: var(--mica-tracking-body-small);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
