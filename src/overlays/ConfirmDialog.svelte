@@ -107,7 +107,12 @@
   {#if children}{@render children()}{/if}
   {#snippet footer()}
     <!-- svelte-ignore a11y_autofocus -->
-    <Button autofocus disabled={busy} onclick={() => (open = false)}>
+    <Button
+      variant="ghost"
+      autofocus
+      disabled={busy}
+      onclick={() => (open = false)}
+    >
       {words.cancel}
     </Button>
     <Button variant={tone} loading={busy} {disabled} onclick={run}>

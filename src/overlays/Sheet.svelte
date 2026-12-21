@@ -137,7 +137,8 @@
 
 <style>
   @layer mica {
-    /* Wide screens: a full-height panel on the right that slides in. */
+    /* Wide screens: Material 3's modal side sheet, full height on the right,
+       surface-container-low with large corners on its open edge. */
     .mica-sheet {
       position: fixed;
       inset: 0 0 0 auto;
@@ -152,27 +153,62 @@
       overflow: hidden;
       border: 0;
       background: transparent;
-      color: var(--mica-text);
-      font: var(--mica-type-body);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
     .mica-sheet:focus {
       outline: none;
     }
     .mica-sheet[data-state="open"] {
-      animation: slide-in var(--mica-duration-slow) var(--mica-ease-out);
+      animation: slide-in var(--mica-duration-medium2)
+        var(--mica-easing-emphasized-decelerate);
     }
     .mica-sheet[data-state="closed"] {
-      animation: slide-out var(--mica-duration-base) var(--mica-ease-in);
+      animation: slide-out var(--mica-duration-short4)
+        var(--mica-easing-emphasized-accelerate);
     }
     .mica-sheet :global(.mica-sheet-panel) {
       flex: 1;
-      border-width: 0 0 0 var(--mica-line-width);
-      border-radius: var(--mica-radius-3xl) 0 0 var(--mica-radius-3xl);
-      background: var(--mica-raised);
-      box-shadow: var(--mica-shadow-popover);
+      border-width: 0;
+      border-radius: var(--mica-shape-large) 0 0 var(--mica-shape-large);
+      background: var(--mica-surface-container-low);
+      box-shadow: var(--mica-elevation-1);
+    }
+    /* The header: a title-large headline 24 from the edge, the close button
+       at the end, and no divider, as Material's side sheet. */
+    .mica-sheet :global(.mica-sheet-panel > .mica-panel-head) {
+      min-height: var(--mica-space-16);
+      padding: var(--mica-space-3) var(--mica-space-3) var(--mica-space-3)
+        var(--mica-space-6);
+      border-bottom-color: transparent;
+    }
+    .mica-sheet
+      :global(.mica-sheet-panel > .mica-panel-head .mica-panel-title) {
+      color: var(--mica-on-surface);
+      font: var(--mica-type-title-large);
+      letter-spacing: var(--mica-tracking-title-large);
+    }
+    .mica-sheet
+      :global(.mica-sheet-panel > .mica-panel-head .mica-panel-close) {
+      border-radius: var(--mica-shape-full);
+      color: var(--mica-on-surface-variant);
+    }
+    .mica-sheet
+      :global(.mica-sheet-panel > .mica-panel-head .mica-panel-close svg) {
+      width: var(--mica-icon-xl);
+      height: var(--mica-icon-xl);
+    }
+    .mica-sheet :global(.mica-sheet-panel > .mica-panel-body.padded) {
+      padding: 0 var(--mica-space-6) var(--mica-space-6);
+    }
+    .mica-sheet :global(.mica-sheet-panel > .mica-panel-foot) {
+      padding: var(--mica-space-4) var(--mica-space-6);
+      border-top-color: var(--mica-outline-variant);
     }
 
-    /* Phones (below fullscreenBelow): the whole screen, sliding up. */
+    /* Phones (below fullscreenBelow): a bottom sheet at its full height,
+       the whole screen, sliding up. */
     .mica-sheet.full {
       inset: 0;
       width: 100vw;
@@ -184,34 +220,42 @@
       animation-name: slide-down;
     }
     .mica-sheet.full :global(.mica-sheet-panel) {
-      border-width: 0;
       border-radius: 0;
       box-shadow: none;
       padding-top: env(safe-area-inset-top);
       padding-bottom: env(safe-area-inset-bottom);
     }
+    .mica-sheet.full :global(.mica-sheet-panel > .mica-panel-head) {
+      padding-left: var(--mica-space-4);
+    }
+    .mica-sheet.full :global(.mica-sheet-panel > .mica-panel-body.padded) {
+      padding: 0 var(--mica-space-4) var(--mica-space-4);
+    }
+    .mica-sheet.full :global(.mica-sheet-panel > .mica-panel-foot) {
+      padding: var(--mica-space-4);
+    }
 
     @keyframes slide-in {
       from {
-        transform: translateX(24px);
+        transform: translateX(var(--mica-space-6));
         opacity: 0;
       }
     }
     @keyframes slide-up {
       from {
-        transform: translateY(32px);
+        transform: translateY(var(--mica-space-8));
         opacity: 0;
       }
     }
     @keyframes slide-out {
       to {
-        transform: translateX(24px);
+        transform: translateX(var(--mica-space-6));
         opacity: 0;
       }
     }
     @keyframes slide-down {
       to {
-        transform: translateY(32px);
+        transform: translateY(var(--mica-space-8));
         opacity: 0;
       }
     }

@@ -54,6 +54,7 @@
   import type { Snippet } from "svelte";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Dialog from "./Dialog.svelte";
+  import Icon from "../icons/Icon.svelte";
   import Highlight from "../display/Highlight.svelte";
   import Kbd from "../display/Kbd.svelte";
   import { rank, type Match } from "../utils/match";
@@ -219,25 +220,13 @@
   bind:ref
   title={label}
   headerless
-  glass
   class={["mica-command-palette", className]}
 >
   <Cmd.Root shouldFilter={false} loop bind:value={current} {label}>
     {#snippet child({ props })}
       <div {...props} class="mica-command-palette-palette">
         <div class="mica-command-palette-search">
-          <svg
-            width="16"
-            height="16"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" />
-          </svg>
+          <Icon name="search" size="xl" />
           <Cmd.Input aria-label={label} value={query}>
             {#snippet child({ props })}
               <!-- svelte-ignore a11y_autofocus -->
@@ -381,6 +370,9 @@
 
 <style>
   @layer mica {
+    /* Material 3's search view as a dialog: surface-container-high and
+       extra-large corners (from Dialog), a 56 high body-large search field,
+       and the results as list items. */
     :global(.mica-dialog.mica-command-palette) {
       max-width: 600px;
     }
@@ -396,11 +388,11 @@
       display: flex;
       flex: none;
       align-items: center;
-      gap: 10px;
-      height: var(--mica-control-lg);
+      gap: var(--mica-space-4);
+      height: calc(var(--mica-space-12) + var(--mica-space-2));
       padding: 0 var(--mica-space-4);
-      border-bottom: var(--mica-line-width) solid var(--mica-glass-line);
-      color: var(--mica-text-3);
+      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
+      color: var(--mica-on-surface-variant);
     }
     input {
       flex: 1;
@@ -409,12 +401,13 @@
       padding: 0;
       border: 0;
       background: none;
-      color: var(--mica-text);
-      font: var(--mica-type-body);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-large);
+      letter-spacing: var(--mica-tracking-body-large);
       outline: none;
     }
     input::placeholder {
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
     }
     .mica-command-palette-list {
       display: flex;
@@ -425,45 +418,57 @@
     .mica-command-palette-viewport {
       flex: 1;
       min-height: 0;
-      padding: var(--mica-space-1);
+      padding: var(--mica-space-2) 0;
       overflow-y: auto;
     }
+    /* Group headers: title-small on-surface-variant, as list subheaders. */
     .mica-command-palette-caption {
-      padding: var(--mica-space-3) var(--mica-space-3) var(--mica-space-2);
-      color: var(--mica-text-3);
-      font: var(--mica-type-caption);
-      font-weight: var(--mica-weight-medium);
+      padding: var(--mica-space-3) var(--mica-space-4) var(--mica-space-2);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-title-small);
+      letter-spacing: var(--mica-tracking-title-small);
     }
     .mica-command-palette-group:first-child .mica-command-palette-caption {
       padding-top: var(--mica-space-2);
     }
+    /* Rows: one-line list items, 56 high, 16 from the edges, a body-large
+       headline, and on-surface's focus state layer on the current row. */
     .mica-command-palette-option {
       display: flex;
       align-items: center;
-      gap: 10px;
-      height: var(--mica-row);
-      padding: 0 var(--mica-space-3);
-      border-radius: var(--mica-radius-xs);
+      gap: var(--mica-space-4);
+      height: calc(var(--mica-space-12) + var(--mica-space-2));
+      padding: 0 var(--mica-space-4);
+      border-radius: var(--mica-shape-none);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-large);
+      letter-spacing: var(--mica-tracking-body-large);
       cursor: default;
       outline: none;
     }
     .mica-command-palette-option[data-selected] {
-      background: var(--mica-muted);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-focus),
+        transparent
+      );
     }
     .mica-command-palette-icon {
-      display: inline-flex;
+      display: inline-grid;
       flex: none;
-      width: var(--mica-icon-md);
-      height: var(--mica-icon-md);
-      color: var(--mica-text-2);
+      place-items: center;
+      width: var(--mica-icon-xl);
+      height: var(--mica-icon-xl);
+      color: var(--mica-on-surface-variant);
     }
     .mica-command-palette-icon :global(svg) {
-      width: 100%;
-      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
     }
     .mica-command-palette-label {
       display: flex;
       flex: 1;
+      align-items: baseline;
       gap: var(--mica-space-2);
       min-width: 0;
       overflow: hidden;
@@ -475,18 +480,23 @@
       text-overflow: ellipsis;
     }
     /* The detail (often an id) keeps its width and the label is cut first;
-       only a detail longer than half the row is cut too. */
+       only a detail longer than half the row is cut too. Supporting text:
+       body-medium on-surface-variant. */
     .mica-command-palette-detail {
       flex: none;
       max-width: 50%;
       overflow: hidden;
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
       text-overflow: ellipsis;
     }
+    /* Trailing supporting text: label-small on-surface-variant. */
     .mica-command-palette-row-hint {
       flex: none;
-      color: var(--mica-text-3);
-      font: var(--mica-type-small);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-label-small);
+      letter-spacing: var(--mica-tracking-label-small);
       white-space: nowrap;
     }
     .mica-command-palette-footer {
@@ -495,23 +505,24 @@
       flex-wrap: wrap;
       align-items: center;
       gap: var(--mica-space-1) var(--mica-space-4);
-      min-height: 36px;
-      padding: 6px var(--mica-space-4);
-      border-top: var(--mica-line-width) solid var(--mica-glass-line);
-      color: var(--mica-text-3);
-      font: var(--mica-type-small);
+      min-height: var(--mica-control-md);
+      padding: var(--mica-space-2) var(--mica-space-4);
+      border-top: var(--mica-line-width) solid var(--mica-outline-variant);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-small);
+      letter-spacing: var(--mica-tracking-body-small);
     }
     .mica-command-palette-hint {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: var(--mica-space-1);
     }
     .mica-command-palette-hint.end {
       margin-left: auto;
     }
     .mica-command-palette-empty {
       padding: var(--mica-space-8) var(--mica-space-4);
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
       text-align: center;
     }
     /* iOS zooms the page into fields with text under 16px. */

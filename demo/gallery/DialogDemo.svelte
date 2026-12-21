@@ -49,7 +49,7 @@
       />
     </div>
     {#snippet footer()}
-      <Button onclick={() => (editing = false)}>Cancel</Button>
+      <Button variant="ghost" onclick={() => (editing = false)}>Cancel</Button>
       <Button variant="primary" type="submit">Save</Button>
     {/snippet}
   </Dialog>
@@ -61,7 +61,9 @@
     description="It moves to the trash for 30 days."
   >
     {#snippet footer()}
-      <Button onclick={() => (confirming = false)}>Cancel</Button>
+      <Button variant="ghost" onclick={() => (confirming = false)}>
+        Cancel
+      </Button>
       <Button
         variant="danger"
         onclick={() => {

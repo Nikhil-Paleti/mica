@@ -14,6 +14,7 @@
   import type { Snippet } from "svelte";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Button from "../inputs/Button.svelte";
+  import Icon from "../icons/Icon.svelte";
   import ModalCore from "./ModalCore.svelte";
 
   interface Props extends Omit<
@@ -147,23 +148,8 @@
             {/if}
           </div>
           {#if !alert && !headerless}
-            <Button
-              variant="ghost"
-              size="sm"
-              label={words.close}
-              onclick={hide}
-            >
-              {#snippet icon()}
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                >
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </svg>
-              {/snippet}
+            <Button variant="ghost" label={words.close} onclick={hide}>
+              {#snippet icon()}<Icon name="close" size="xl" />{/snippet}
             </Button>
           {/if}
         </header>
@@ -180,10 +166,13 @@
 
 <style>
   @layer mica {
+    /* Material 3's dialog: surface-container-high, extra-large corners, 24
+       padding, a headline-small title and body-medium supporting text. */
     .mica-dialog {
       position: fixed;
       inset: 0;
       z-index: var(--mica-z-dialog);
+      display: flex;
       width: calc(100vw - 2 * var(--mica-space-4));
       height: fit-content;
       max-width: var(--mica-dialog-md);
@@ -191,12 +180,13 @@
       margin: auto;
       padding: 0;
       overflow: hidden;
-      border: var(--mica-line-width) solid var(--mica-line);
-      border-radius: var(--mica-radius-3xl);
-      background: var(--mica-raised);
-      box-shadow: var(--mica-shadow-popover);
-      color: var(--mica-text);
-      font: var(--mica-type-body);
+      border: 0;
+      border-radius: var(--mica-shape-extra-large);
+      background: var(--mica-surface-container-high);
+      box-shadow: var(--mica-elevation-3);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
     .mica-dialog.sm {
       max-width: var(--mica-dialog-sm);
@@ -207,27 +197,26 @@
     .mica-dialog:focus {
       outline: none;
     }
-    .mica-dialog {
-      display: flex;
-    }
     .mica-dialog[data-state="open"] {
-      animation: arrive var(--mica-duration-slow) var(--mica-ease-out);
+      animation: arrive var(--mica-duration-medium2)
+        var(--mica-easing-emphasized-decelerate);
     }
     .mica-dialog[data-state="closed"] {
-      animation: leave var(--mica-duration-base) var(--mica-ease-in);
+      animation: leave var(--mica-duration-short3)
+        var(--mica-easing-emphasized-accelerate);
     }
 
     .mica-dialog.top {
       margin-top: min(14vh, 120px);
     }
     .mica-dialog.glass {
-      border-color: var(--mica-glass-line);
+      border: var(--mica-line-width) solid var(--mica-glass-line);
       background: var(--mica-glass);
       -webkit-backdrop-filter: var(--mica-glass-filter);
       backdrop-filter: var(--mica-glass-filter);
     }
     .headerless .mica-dialog-body {
-      padding: var(--mica-space-4) var(--mica-space-5);
+      padding: var(--mica-space-6);
     }
 
     .mica-dialog-content {
@@ -241,38 +230,46 @@
     .mica-dialog-head {
       display: flex;
       align-items: flex-start;
-      gap: var(--mica-space-3);
-      padding: var(--mica-space-5) var(--mica-space-4) var(--mica-space-2)
-        var(--mica-space-5);
+      gap: var(--mica-space-2);
+      padding: var(--mica-space-6) var(--mica-space-4) var(--mica-space-4)
+        var(--mica-space-6);
+    }
+    /* The close button: Material's icon button, its icon 24. */
+    .mica-dialog-head :global(.mica-button-icon) {
+      width: var(--mica-icon-xl);
+      height: var(--mica-icon-xl);
     }
     .mica-dialog-heading {
       flex: 1;
       min-width: 0;
-      padding-top: 2px;
+      padding-right: var(--mica-space-2);
     }
     .mica-dialog-title {
       margin: 0;
-      font: var(--mica-type-h3);
-      letter-spacing: var(--mica-tracking-tight);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-headline-small);
+      letter-spacing: var(--mica-tracking-headline-small);
       overflow-wrap: anywhere;
     }
     .mica-dialog-description {
-      margin: var(--mica-space-1) 0 0;
-      font: var(--mica-type-small);
-      color: var(--mica-text-2);
+      margin: var(--mica-space-4) 0 0;
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
     .mica-dialog-body {
       flex: 1;
       min-height: 0;
       overflow: auto;
-      padding: var(--mica-space-3) var(--mica-space-5) var(--mica-space-5);
+      padding: 0 var(--mica-space-6) var(--mica-space-4);
     }
+    /* Actions: right aligned, 8 apart, 24 from the edges and the content. */
     .mica-dialog-foot {
       display: flex;
       flex-wrap: wrap;
       justify-content: flex-end;
       gap: var(--mica-space-2);
-      padding: var(--mica-space-2) var(--mica-space-5) var(--mica-space-5);
+      padding: var(--mica-space-2) var(--mica-space-6) var(--mica-space-6);
     }
 
     @keyframes arrive {

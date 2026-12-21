@@ -14,6 +14,7 @@
   import { motionSafe } from "../utils/motion.svelte";
   import { withLabels } from "../utils/locale";
   import { portal } from "../utils/floating";
+  import Icon from "../icons/Icon.svelte";
   import { dismiss, toastClearance, toasts, type Toast } from "./toast.svelte";
 
   type Props = Omit<HTMLAttributes<HTMLElement>, "class" | "children"> & {
@@ -149,18 +150,7 @@
         aria-label={words.dismiss}
         onclick={() => dismiss(item.id)}
       >
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 12 12"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="1.5"
-          stroke-linecap="round"
-          aria-hidden="true"
-        >
-          <path d="m3 3 6 6M9 3 3 9" />
-        </svg>
+        <Icon name="close" size="xl" />
       </button>
     </div>
   {/each}
@@ -203,79 +193,93 @@
         max(var(--mica-space-4), env(safe-area-inset-top)) + var(--offset)
       );
     }
+    /* Material 3's snackbar: inverse-surface, extra-small corners,
+       body-medium, at least 48 high, elevation 3. */
     .mica-toaster-toast {
       display: flex;
       align-items: center;
-      gap: var(--mica-space-3);
+      gap: var(--mica-space-1);
       max-width: 420px;
-      min-height: 40px;
-      padding: 6px 6px 6px var(--mica-space-4);
-      border: var(--mica-line-width) solid var(--mica-glass-line);
-      border-radius: var(--mica-radius-lg);
-      background: var(--mica-glass);
-      -webkit-backdrop-filter: var(--mica-glass-filter);
-      backdrop-filter: var(--mica-glass-filter);
-      box-shadow: var(--mica-shadow-popover);
-      color: var(--mica-text);
-      font: var(--mica-type-body);
+      min-height: var(--mica-space-12);
+      padding: var(--mica-space-1) var(--mica-space-1) var(--mica-space-1)
+        var(--mica-space-4);
+      border-radius: var(--mica-shape-extra-small);
+      background: var(--mica-inverse-surface);
+      box-shadow: var(--mica-elevation-3);
+      color: var(--mica-inverse-on-surface);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
       pointer-events: auto;
     }
     .problem {
       padding-left: var(--mica-space-3);
     }
+    /* The problem mark on error-container, which reads on the inverse
+       surface in both themes. */
     .mica-toaster-mark {
       flex: none;
+      margin-right: var(--mica-space-2);
     }
     .mica-toaster-mark circle:first-child {
-      fill: var(--mica-danger-solid);
+      fill: var(--mica-error-container);
     }
     .mica-toaster-mark path {
-      stroke: var(--mica-on-danger);
+      stroke: var(--mica-on-error-container);
       stroke-width: 1.6;
       stroke-linecap: round;
     }
     .mica-toaster-mark .mica-toaster-dot {
-      fill: var(--mica-on-danger);
+      fill: var(--mica-on-error-container);
     }
     .mica-toaster-text {
       flex: 1;
       min-width: 0;
+      padding: var(--mica-space-2) var(--mica-space-2) var(--mica-space-2) 0;
     }
-    .mica-toaster-action {
+    /* The action: a text button in inverse-primary. The close: an icon
+       button in inverse-on-surface. Both with their color's state layer. */
+    .mica-toaster-action,
+    .mica-toaster-close {
       flex: none;
-      height: var(--mica-control-sm);
-      padding: 0 var(--mica-space-2);
+      height: var(--mica-control-md);
       border: 0;
-      border-radius: var(--mica-radius-sm);
-      background: var(--mica-accent-soft);
-      color: var(--mica-accent-text);
-      font: var(--mica-type-label);
-      font-size: var(--mica-font-size-sm);
+      border-radius: var(--mica-shape-full);
+      background: none;
+      color: var(--mica-inverse-primary);
       cursor: pointer;
     }
-    .mica-toaster-action:hover {
-      background: color-mix(in srgb, var(--mica-accent) 22%, transparent);
+    .mica-toaster-action {
+      padding: 0 var(--mica-space-3);
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
     }
     .mica-toaster-close {
       display: grid;
-      flex: none;
       place-items: center;
-      width: var(--mica-control-sm);
-      height: var(--mica-control-sm);
+      width: var(--mica-control-md);
       padding: 0;
-      border: 0;
-      border-radius: var(--mica-radius-sm);
-      background: none;
-      color: var(--mica-text-3);
-      cursor: pointer;
+      color: var(--mica-inverse-on-surface);
     }
+    .mica-toaster-action:hover,
     .mica-toaster-close:hover {
-      background: var(--mica-hover);
-      color: var(--mica-text);
+      background: color-mix(
+        in srgb,
+        currentColor var(--mica-state-hover),
+        transparent
+      );
+    }
+    .mica-toaster-action:active,
+    .mica-toaster-close:active {
+      background: color-mix(
+        in srgb,
+        currentColor var(--mica-state-pressed),
+        transparent
+      );
     }
     .mica-toaster-action:focus-visible,
     .mica-toaster-close:focus-visible {
       outline: var(--mica-focus-outline);
+      outline-color: var(--mica-inverse-primary);
       outline-offset: 0;
     }
   }

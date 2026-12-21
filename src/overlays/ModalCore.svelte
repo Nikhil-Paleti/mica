@@ -137,10 +137,12 @@
       background: var(--mica-scrim);
     }
     .mica-modal-core-scrim[data-state="open"] {
-      animation: fade var(--mica-duration-slow) var(--mica-ease-out);
+      animation: fade var(--mica-duration-short4)
+        var(--mica-easing-standard-decelerate);
     }
     .mica-modal-core-scrim[data-state="closed"] {
-      animation: fade var(--mica-duration-base) var(--mica-ease-in) reverse;
+      animation: fade var(--mica-duration-short3)
+        var(--mica-easing-standard-accelerate) reverse;
     }
     @keyframes fade {
       from {
