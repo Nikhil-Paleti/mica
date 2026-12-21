@@ -84,6 +84,7 @@ The same keys do the same things in every app. Single-letter shortcuts only fire
 - **Blocks for what's planned, outlines for what happened.** Tasks and events are filled `CalendarBlock`s, an event in its calendar's color, a task with its `StatusIcon`. Time that is a record rather than a plan, such as tracked time, is an `outline` block beside the plan.
 - **Untimed things on top.** Items with a day but no time sit in the all-day lane, not at midnight.
 - **Every drag has another way.** Moving, resizing and scheduling by drag also work from the keyboard (Shift and arrows, Alt and Shift for length) or from the item's panel, where its day, time and length are fields. Dropping from a list onto a `DayStrip` day or a `TimeGrid` slot is a shortcut for setting the day or time there.
+- **One move, one undo.** A drag, or a run of Shift+arrow presses, previews in place and reaches the app as one `onmove` or `onresize` when the pointer or the keys are let go, so it saves once and offers one Undo.
 
 ## Sub-tasks
 

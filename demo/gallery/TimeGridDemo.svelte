@@ -100,7 +100,7 @@
 
 <Section
   title="TimeGrid"
-  note="Days as columns on an hour axis, with a line at now. Timed items are blocks as tall as their length, side by side where they overlap; items with no start sit in the all-day lane. It scrolls inside the height you give it, on mount to scrollTo or an hour before now. Drag a block to move it, its bottom edge to change its length (or Shift and the arrows, and Alt, Shift and Up or Down), and drag a chip onto the grid to schedule it."
+  note="Days as columns on an hour axis, with a line at now. Timed items are blocks as tall as their length, side by side where they overlap; items with no start sit in the all-day lane. It scrolls inside the height you give it, on mount to scrollTo or an hour before now. Drag a block to move it, its bottom edge to change its length (or hold Shift and use the arrows, and Alt, Shift and Up or Down; the move is made when you let go), and drag a chip onto the grid to schedule it."
 >
   <div class="v3-stack">
     <div class="v3-row">
