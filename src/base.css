@@ -168,6 +168,12 @@
     --mica-sidebar-bg: transparent;
     --mica-sidebar-line: transparent;
   }
+  /* The pages keep at least 20rem: in a window or box too narrow for the
+     sidebar and a page, the sidebar gives way, never the page. */
+  .mica-frame > .mica-sidebar:not(.overlay) {
+    max-width: max(0px, 100% - 20rem - var(--mica-frame-gap));
+    overflow: hidden;
+  }
   /* A TabBar straight in the frame, for an app's phone layout: the frame
      stacks the pages over it, and the bar sits on the frame in the layout
      instead of floating over the page's last rows. */

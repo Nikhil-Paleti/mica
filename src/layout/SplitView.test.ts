@@ -30,6 +30,22 @@ describe("SplitView and SidePanel beside the content", () => {
     );
   });
 
+  it("opens as a Sheet when it has no room for the panel and the content", async () => {
+    // A 600px SplitView, as in a narrow window or a box on the page: the
+    // default panel (320 at least) and content (400) don't both fit.
+    const box = HTMLElement.prototype.getBoundingClientRect;
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(
+      function (this: HTMLElement) {
+        return this.classList.contains("mica-split-view")
+          ? new DOMRect(0, 0, 600, 900)
+          : box.call(this);
+      },
+    );
+    await openIt({ dockFrom: 800 });
+    expect(screen.getByRole("dialog")).toBeTruthy();
+    vi.restoreAllMocks();
+  });
+
   it("closes from its close button and from Escape, and says so", async () => {
     const onclose = vi.fn();
     const user = await openIt({ dockFrom: 800, onclose });

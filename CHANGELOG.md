@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **Fix: an app frame never squeezes its page away.** In a window or box too narrow for everything, the page came off worst: the sidebar kept its full width and a SplitView docked its SidePanel by the screen's width alone, so the docs' App frame lost its Today panel in Both. A SplitView now docks only when it also has room for the panel and the content side by side (`minWidth` plus `minContent`), and opens the panel as a Sheet otherwise; its new read-only `bind:docked` says which. In `.mica-frame` the sidebar gives way before the pages, which keep at least 20rem. The docs check (`npm run verify`) now also opens the App frame at laptop, wide and phone widths and fails if its page drops out of view.
+
 ## 0.22.1
 
 Fixes from first use of 0.22.0: a dark area inside a light page now draws dark, and the colors are a clearer blue on plain gray. Apps that set tokens of their own move them to `:root, [data-theme]`, and apps that pasted a scheme from `./dev.sh theme` print it again.

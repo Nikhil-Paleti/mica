@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { MediaQuery } from "svelte/reactivity";
   import {
     Badge,
     Button,
@@ -17,7 +16,6 @@
     TabBar,
     TextField,
     breakpoints,
-    media,
     type ItemPriority,
     type IconName,
     type ItemStatus,
@@ -91,22 +89,27 @@
     Inbox: "inbox",
   };
   let page = $state("Today");
-  // Phones get the places in a TabBar in the frame, not the Sidebar.
-  const phone = new MediaQuery("max-width: 639.98px", false);
+  // The demo is a box on the page, as narrow as half the window in Both, so
+  // it takes its layout from its own width where an app goes by the
+  // screen's: under 640 px the places move to a TabBar.
+  let frameWidth = $state(0);
+  const phone = $derived(frameWidth > 0 && frameWidth < breakpoints.sm);
   let open = $state("Draft the launch post");
-  // The task's detail starts open where it docks, not as a Sheet on a phone.
+  // The task's detail starts open only where it docks beside the page, not
+  // as a Sheet over it.
+  let docked = $state(false);
   let detail = $state(false);
   $effect(() => {
-    detail = matchMedia(media("md")).matches;
+    detail = docked;
   });
 </script>
 
 <Section
   title="App frame"
-  note="Add .mica-frame to the element that holds the Sidebar and the pages: the sidebar sits on the frame and each page is a Panel inset on it. A SplitView set straight in the frame docks its SidePanel as a Panel of its own; apps dock from 1400 px, this demo from 900. Below the sm breakpoint the panels go edge to edge, and a TabBar set in the frame sits under them in place of the Sidebar."
+  note="Add .mica-frame to the element that holds the Sidebar and the pages: the sidebar sits on the frame and each page is a Panel inset on it. A SplitView set straight in the frame docks its SidePanel as a Panel of its own; apps dock from 1400 px, this demo from 900, and only where the panel and the page both fit. Below the sm breakpoint the panels go edge to edge, and a TabBar set in the frame sits under them in place of the Sidebar."
 >
-  <div class="mica-frame frame">
-    {#if !phone.current}
+  <div class="mica-frame frame" bind:clientWidth={frameWidth}>
+    {#if !phone}
       <Sidebar label="App">
         <NavSection label="Places">
           {#each places as place (place)}
@@ -123,7 +126,7 @@
         </NavSection>
       </Sidebar>
     {/if}
-    <SplitView dockFrom={breakpoints.md} width={300}>
+    <SplitView dockFrom={breakpoints.md} width={300} bind:docked>
       <Panel element="div" label={page} padded={false} class="page">
         <PageHeader title={page} description="Sunday, December 20" size="lg">
           {#snippet actions()}
@@ -166,7 +169,7 @@
         {/if}
       {/snippet}
     </SplitView>
-    {#if phone.current}
+    {#if phone}
       <TabBar
         tabs={places.map((place) => ({ value: place, label: place }))}
         bind:value={page}
