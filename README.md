@@ -25,7 +25,7 @@
 
 ## Why mica
 
-- **Quiet by default.** Neutral grays, hairline borders, Geist and Geist Mono, one monochrome accent. Glass only on floating layers.
+- **Quiet by default.** Material 3 color roles from one seed, Material's type scale in Google Sans Flex (Roboto Flex on phones), its shapes and state layers.
 - **Light and dark** from the same tokens, following the system or set per element.
 - **Your app's color** in one variable, `--mica-app-accent`, for its mark and for where you are.
 - **Accessible.** Interactive parts are built on Bits UI; every action works from the keyboard, with visible focus and checked contrast.
@@ -65,7 +65,7 @@ Then use the components:
 <Button variant="primary" onclick={() => alert(`Hi ${name}`)}>Say hi</Button>
 ```
 
-`prose.css` is optional and styles Markdown output inside `class="mica-prose"`. `fonts.css` loads Geist and Geist Mono on its own if you skip `base.css`; nothing is fetched from outside.
+`prose.css` is optional and styles Markdown output inside `class="mica-prose"`. `fonts.css` loads Google Sans Flex, Roboto Flex and Google Sans Code on its own if you skip `base.css`; nothing is fetched from outside.
 
 ## Theming
 
@@ -166,4 +166,4 @@ Everything runs through `./dev.sh` inside Docker: `./dev.sh verify` lints, typec
 
 ## Licence
 
-[MIT](LICENSE). The bundled Geist and Geist Mono fonts are under the SIL Open Font License 1.1; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+[MIT](LICENSE). The bundled Google Sans Flex, Roboto Flex and Google Sans Code fonts are under the SIL Open Font License 1.1; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

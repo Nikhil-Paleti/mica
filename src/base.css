@@ -27,7 +27,7 @@
     color: var(--mica-text);
     font: var(--mica-type-body);
     font-optical-sizing: auto;
-    letter-spacing: var(--mica-tracking-normal);
+    letter-spacing: var(--mica-tracking-body-medium);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -41,18 +41,19 @@
   }
   :where(h1) {
     font: var(--mica-type-h1);
-    letter-spacing: var(--mica-tracking-tighter);
+    letter-spacing: var(--mica-tracking-headline-medium);
   }
   :where(h2) {
     font: var(--mica-type-h2);
-    letter-spacing: var(--mica-tracking-tight);
+    letter-spacing: var(--mica-tracking-headline-small);
   }
   :where(h3) {
     font: var(--mica-type-h3);
-    letter-spacing: var(--mica-tracking-tight);
+    letter-spacing: var(--mica-tracking-title-large);
   }
   :where(h4, h5, h6) {
     font: var(--mica-type-h4);
+    letter-spacing: var(--mica-tracking-title-medium);
   }
 
   :where(p, ul, ol, dl, blockquote, figure) {

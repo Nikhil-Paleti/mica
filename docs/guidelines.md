@@ -20,7 +20,8 @@ The rules every app follows. Short on purpose: if a rule isn't here, choose the 
 
 mica sets all type. Apps import `mica/base.css` and use the roles; they never load fonts or pick sizes of their own.
 
-- Fonts: Geist for everything, Geist Mono for code and IDs. Both ship inside the package (`fonts.css`, imported by `base.css`), so nothing loads from outside. If the files fail, the stacks fall back to the system font.
+- Fonts: Google Sans Flex on wide screens and Roboto Flex on phones (`--mica-font-sans` switches between them at the `sm` breakpoint), Google Sans Code for code and IDs. All three ship inside the package (`fonts.css`, imported by `base.css`), so nothing loads from outside, and a browser loads only the face it uses. If the files fail, the stacks fall back to the system font.
+- Type scale: Material 3's fifteen roles, `--mica-type-display-large` to `--mica-type-label-small`, each with its `--mica-tracking-*`. Body text is body-medium, list row titles body-large, secondary text body-medium in `--mica-text-2`, buttons, tabs and navigation label-large.
 - Use a role, not loose sizes: `font: var(--mica-type-body)`. Roles set weight, size, line height and family together.
 
 | Role       | Token                 | Size   | Weight | Line height | Use                         |
@@ -37,7 +38,7 @@ mica sets all type. Apps import `mica/base.css` and use the roles; they never lo
 | Caption    | `--mica-type-caption` | 12     | 400    | 1.3         | Hints, kbd, tiny labels     |
 | Code       | `--mica-type-code`    | 0.92em | 400    | 1.45        | Code, IDs, keys             |
 
-- Letter spacing: `--mica-tracking-tighter` on display and h1, `--mica-tracking-tight` on h2 and h3, normal everywhere else. `--mica-tracking-wide` only for uppercase labels, which should be rare.
+- Letter spacing: set each role's own `--mica-tracking-<role>` with it, since a font shorthand can't carry it. `--mica-tracking-wide` only for uppercase labels, which should be rare.
 - Weights: 400 text, 500 labels and buttons, 600 headings, 700 only for display. Nothing else.
 - The raw scale (`--mica-font-size-2xs` to `-4xl`: 11, 12, 13, 14, 15, 17, 20, 28, 36) is there for components; app code uses roles. `2xs` is only for small secondary text beside other text, such as a time on a one-line calendar block.
 - `base.css` styles headings, paragraphs, links, `small`, `strong`, `code`, `pre`, `kbd` and `hr` with zero specificity, and removes their margins so layouts own spacing.
