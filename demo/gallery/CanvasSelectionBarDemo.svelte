@@ -47,7 +47,6 @@
             <Button
               size="sm"
               variant="ghost"
-              class="on-accent"
               onclick={() => (opened = ids.join(", "))}
             >
               Open
@@ -65,9 +64,6 @@
     height: 280px;
     border: var(--mica-line-width) solid var(--mica-line);
     border-radius: var(--mica-radius-lg);
-  }
-  .bar-demo :global(.on-accent) {
-    color: inherit;
   }
   .card {
     box-sizing: border-box;
