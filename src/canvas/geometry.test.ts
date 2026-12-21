@@ -69,6 +69,18 @@ describe("canvas geometry", () => {
     expect(small.scale).toBe(1);
   });
 
+  it("fits in the room that padding for each edge leaves", () => {
+    const fit = fitView(
+      { x: 0, y: 0, width: 1000, height: 500 },
+      { width: 600, height: 400 },
+      { padding: { top: 80, right: 50, bottom: 70, left: 50 } },
+    );
+    // 500 by 250 of room: 0.5 across, 0.5 down.
+    expect(fit.scale).toBe(0.5);
+    // The bounds' top sits 80px down, clear of a bar at the top.
+    expect(toScreen(fit, { x: 0, y: 0 })).toEqual({ x: 50, y: 80 });
+  });
+
   it("snaps to a grid, or not at all for 0", () => {
     expect(snapTo(13, 8)).toBe(16);
     expect(snapTo(-3, 8)).toBe(0);
