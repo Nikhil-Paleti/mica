@@ -7,6 +7,12 @@
     moving: boolean;
     /** The item is being resized, not yet committed. */
     resizing: boolean;
+    /**
+     * How much to show at this zoom: "full", "compact" (say, the title and
+     * status), or "overview" (a block with its title, marked
+     * `mica-canvas-readable` so it stays legible). "full" outside a surface.
+     */
+    detail: CanvasDetail;
   }
 
   /** A side or corner of an item, by compass point. */
@@ -18,6 +24,7 @@
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { getCanvas } from "./context";
   import {
+    type CanvasDetail,
     intersects,
     nearestIn,
     snapTo,
@@ -299,6 +306,7 @@
   class:moving={!!moved}
   class:resizing={!!sizing}
   data-id={id}
+  data-detail={canvas?.detail ?? "full"}
   role="button"
   tabindex="0"
   aria-label={label}
@@ -327,7 +335,12 @@
   }}
 >
   {#if shown}
-    {@render children?.({ selected, moving: !!moved, resizing: !!sizing })}
+    {@render children?.({
+      selected,
+      moving: !!moved,
+      resizing: !!sizing,
+      detail: canvas?.detail ?? "full",
+    })}
     {#if sizable && selected && canvas?.selected.length === 1}
       {#each handles as handle (handle)}
         <span

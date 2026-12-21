@@ -29,6 +29,7 @@
   import {
     boundsOf,
     clamp,
+    detailAt,
     intersects,
     snapTo,
     fitView,
@@ -36,6 +37,7 @@
     toCanvas as pointAt,
     viewRect,
     zoomAt,
+    type CanvasDetailLevels,
     type CanvasPoint,
     type CanvasRect,
     type CanvasView,
@@ -59,6 +61,11 @@
     max?: number;
     /** Canvas units between the ground's dots. Default 16. */
     grid?: number;
+    /**
+     * The zooms at which items go compact, then to an overview, which their
+     * content reads as `detail`. Default compact below 0.75, overview below 0.4.
+     */
+    levels?: Partial<CanvasDetailLevels>;
     /** Draws the dotted ground. Default true. */
     dots?: boolean;
     /**
@@ -124,6 +131,7 @@
     min = 0.1,
     max = 4,
     grid = 16,
+    levels,
     dots = true,
     wheel = "pan",
     selected = $bindable([]),
@@ -155,6 +163,7 @@
   );
 
   const view = $derived<CanvasView>({ x, y, scale });
+  const detail = $derived(detailAt(scale, levels));
   let size = $state({ width: 0, height: 0 });
   const items = new SvelteMap<string, CanvasEntry>();
   /** Until the surface has a size (and on the server) everything counts as on screen. */
@@ -230,6 +239,9 @@
     },
     get visible() {
       return visible;
+    },
+    get detail() {
+      return detail;
     },
     get grid() {
       return grid;
@@ -753,6 +765,7 @@
     class="mica-canvas-surface-world"
     style:transform="scale({scale}) translate({-x}px, {-y}px)"
     style:--mica-canvas-zoom={scale}
+    data-detail={detail}
   >
     {@render children?.()}
   </div>
@@ -820,6 +833,17 @@
       border-radius: var(--mica-radius-xs);
       background: var(--mica-app-accent-soft);
       pointer-events: none;
+    }
+    /* Text marked readable grows as the canvas zooms out, so it never draws
+     smaller on screen than --mica-canvas-readable of its size (up to 4×). */
+    .mica-canvas-surface-world :global(.mica-canvas-readable) {
+      font-size: calc(
+        1em *
+          min(
+            4,
+            max(1, var(--mica-canvas-readable) / var(--mica-canvas-zoom, 1))
+          )
+      );
     }
     .mica-canvas-surface-overlay {
       position: absolute;

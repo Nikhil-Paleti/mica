@@ -2,7 +2,12 @@
 // placed on it, and ways to move the view. CanvasItem reads it, and so can an
 // app's own pieces (a zoom readout, a minimap) through getCanvas().
 import { getContext, setContext } from "svelte";
-import type { CanvasPoint, CanvasRect, CanvasView } from "./geometry";
+import type {
+  CanvasDetail,
+  CanvasPoint,
+  CanvasRect,
+  CanvasView,
+} from "./geometry";
 
 /** One item on a canvas, as the surface knows it. */
 export interface CanvasEntry {
@@ -27,6 +32,8 @@ export interface Canvas {
   readonly view: CanvasView;
   /** The surface's size on screen, in pixels; 0 by 0 until mounted. */
   readonly size: { width: number; height: number };
+  /** How much items show at this zoom: "full", "compact" or "overview". */
+  readonly detail: CanvasDetail;
   /** Canvas units between grid dots, which moves snap to. */
   readonly grid: number;
   /** Moves and resizes snap to the grid. */

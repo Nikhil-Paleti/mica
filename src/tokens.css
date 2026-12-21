@@ -439,6 +439,9 @@
     --mica-canvas-dot-size: 1px;
     /* Canvas handles: the size of an item's resize handles on screen. */
     --mica-canvas-handle: 8px;
+    /* Canvas text: the least share of its size that text marked
+     .mica-canvas-readable draws at on screen, however far out the zoom. */
+    --mica-canvas-readable: 0.7;
     /* TabBar: the height of a tab and the size of its round action. */
     --mica-tab-bar-height: 52px;
     --mica-tab-bar-action: 60px;
