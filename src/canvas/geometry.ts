@@ -202,3 +202,138 @@ export function nearestIn<K>(
   }
   return best;
 }
+
+/** A side of a box, where a connector meets it. */
+export type CanvasSide = "top" | "right" | "bottom" | "left";
+
+/** A cubic curve: where it starts and ends, and the two points that bend it. */
+export interface CanvasCurve {
+  start: CanvasPoint;
+  c1: CanvasPoint;
+  c2: CanvasPoint;
+  end: CanvasPoint;
+}
+
+const outward: Record<CanvasSide, CanvasPoint> = {
+  top: { x: 0, y: -1 },
+  right: { x: 1, y: 0 },
+  bottom: { x: 0, y: 1 },
+  left: { x: -1, y: 0 },
+};
+
+/** The middle of a box's side. */
+export function anchorOf(r: CanvasRect, side: CanvasSide): CanvasPoint {
+  const o = outward[side];
+  return {
+    x: r.x + (r.width * (o.x + 1)) / 2,
+    y: r.y + (r.height * (o.y + 1)) / 2,
+  };
+}
+
+/**
+ * The sides two boxes face each other on: left and right when the gap
+ * between them is wider across than down, top and bottom when it is wider
+ * down. A point is a box with no size.
+ */
+export function facingSides(
+  a: CanvasRect,
+  b: CanvasRect,
+): [CanvasSide, CanvasSide] {
+  const dx = b.x + b.width / 2 - (a.x + a.width / 2);
+  const dy = b.y + b.height / 2 - (a.y + a.height / 2);
+  const across = Math.max(b.x - a.x - a.width, a.x - b.x - b.width);
+  const down = Math.max(b.y - a.y - a.height, a.y - b.y - b.height);
+  // Overlapping both ways: go by how far apart their centers are, for their sizes.
+  const sideways =
+    across > 0 || down > 0
+      ? across >= down
+      : Math.abs(dx) / Math.max(1, a.width + b.width) >=
+        Math.abs(dy) / Math.max(1, a.height + b.height);
+  if (sideways) return dx >= 0 ? ["right", "left"] : ["left", "right"];
+  return dy >= 0 ? ["bottom", "top"] : ["top", "bottom"];
+}
+
+/** The side of a box nearest a point, measured for the box's shape. */
+export function nearestSide(r: CanvasRect, p: CanvasPoint): CanvasSide {
+  const dx = (p.x - r.x - r.width / 2) / Math.max(1, r.width / 2);
+  const dy = (p.y - r.y - r.height / 2) / Math.max(1, r.height / 2);
+  if (Math.abs(dx) >= Math.abs(dy)) return dx >= 0 ? "right" : "left";
+  return dy >= 0 ? "bottom" : "top";
+}
+
+/**
+ * A curve from `start` to `end` that leaves and arrives square to the given
+ * sides; an end with no side bends gently toward the other end.
+ */
+export function curveBetween(
+  start: CanvasPoint,
+  startSide: CanvasSide | undefined,
+  end: CanvasPoint,
+  endSide: CanvasSide | undefined,
+): CanvasCurve {
+  const bend = (from: CanvasPoint, to: CanvasPoint, side?: CanvasSide) => {
+    if (!side)
+      return {
+        x: from.x + (to.x - from.x) / 3,
+        y: from.y + (to.y - from.y) / 3,
+      };
+    const o = outward[side];
+    // How far the other end lies out from this side: half that, so close
+    // ends don't loop; a little more when it lies behind, to curve round.
+    const along = (to.x - from.x) * o.x + (to.y - from.y) * o.y;
+    const reach = clamp(
+      along > 0 ? along / 2 : 24 + Math.sqrt(-along) * 4,
+      24,
+      160,
+    );
+    return { x: from.x + o.x * reach, y: from.y + o.y * reach };
+  };
+  return {
+    start,
+    c1: bend(start, end, startSide),
+    c2: bend(end, start, endSide),
+    end,
+  };
+}
+
+/** The point a share `t` (0 to 1) of the way along a curve. */
+export function pointOnCurve(c: CanvasCurve, t: number): CanvasPoint {
+  const u = 1 - t;
+  const a = u * u * u;
+  const b = 3 * u * u * t;
+  const d = 3 * u * t * t;
+  const e = t * t * t;
+  return {
+    x: a * c.start.x + b * c.c1.x + d * c.c2.x + e * c.end.x,
+    y: a * c.start.y + b * c.c1.y + d * c.c2.y + e * c.end.y,
+  };
+}
+
+/** A number cut to two decimals, for short SVG paths. */
+const short = (n: number) => Math.round(n * 100) / 100 + 0;
+const at = (p: CanvasPoint) => `${short(p.x)} ${short(p.y)}`;
+
+/** A curve as an SVG path. */
+export const curvePath = ({ start, c1, c2, end }: CanvasCurve) =>
+  `M${at(start)}C${at(c1)} ${at(c2)} ${at(end)}`;
+
+/**
+ * An arrowhead at a curve's end, `size` long, as an SVG path; `atStart`
+ * puts it at the start, pointing back.
+ */
+export function arrowAt(c: CanvasCurve, size: number, atStart = false) {
+  const tip = atStart ? c.start : c.end;
+  // The way the curve is heading as it arrives.
+  let from = atStart ? c.c1 : c.c2;
+  if (from.x === tip.x && from.y === tip.y) from = atStart ? c.end : c.start;
+  const length = Math.hypot(tip.x - from.x, tip.y - from.y) || 1;
+  const ux = (tip.x - from.x) / length;
+  const uy = (tip.y - from.y) / length;
+  const back = { x: tip.x - ux * size, y: tip.y - uy * size };
+  const half = size * 0.45;
+  return (
+    `M${at({ x: back.x - uy * half, y: back.y + ux * half })}` +
+    `L${at(tip)}` +
+    `L${at({ x: back.x + uy * half, y: back.y - ux * half })}Z`
+  );
+}
