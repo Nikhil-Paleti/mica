@@ -298,9 +298,9 @@
   {#if checkable}
     <span class="mica-menu-check" aria-hidden="true">
       {#if checked && radio}
-        <svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="3" /></svg>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" /></svg>
       {:else if checked}
-        <Icon name="check" />
+        <Icon name="check" size="xl" />
       {/if}
     </span>
   {/if}
@@ -449,6 +449,8 @@
     .mica-menu-layer {
       z-index: var(--mica-z-popover) !important;
     }
+    /* Material 3's menu: surface-container, extra-small corners, elevation
+       2, 8 above and below the items. */
     .mica-menu {
       display: flex;
       flex-direction: column;
@@ -465,15 +467,14 @@
         )
       );
       overflow-y: auto;
-      padding: 6px var(--mica-space-1);
-      border: var(--mica-line-width) solid var(--mica-glass-line);
-      border-radius: var(--mica-radius-xl);
-      background: var(--mica-glass);
-      -webkit-backdrop-filter: var(--mica-glass-filter);
-      backdrop-filter: var(--mica-glass-filter);
-      box-shadow: var(--mica-shadow-popover);
-      color: var(--mica-text);
-      font: var(--mica-type-body);
+      padding: var(--mica-space-2) 0;
+      border: 0;
+      border-radius: var(--mica-shape-extra-small);
+      background: var(--mica-surface-container);
+      box-shadow: var(--mica-elevation-2);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
       transform-origin: var(
         --bits-dropdown-menu-content-transform-origin,
         var(--bits-context-menu-content-transform-origin)
@@ -481,33 +482,53 @@
       outline: none;
     }
     .mica-menu[data-state="open"] {
-      animation: enter var(--mica-duration-base) var(--mica-ease);
+      animation: enter var(--mica-duration-short3)
+        var(--mica-easing-standard-decelerate);
     }
     .mica-menu[data-state="closed"] {
-      animation: leave var(--mica-duration-fast) var(--mica-ease-in);
+      animation: leave var(--mica-duration-short2)
+        var(--mica-easing-standard-accelerate);
     }
+    /* Items: 48 high, 12 from the edges and between their parts, label-large
+       on-surface, with on-surface's state layer under the pointer or the
+       keys. A checked item sits on secondary-container, as Material's
+       selected menu item. */
     .mica-menu-item {
       display: flex;
       flex: none;
       align-items: center;
-      gap: var(--mica-space-2);
-      height: var(--mica-row);
-      padding: 0 6px 0 var(--mica-space-3);
-      border-radius: var(--mica-radius-xs);
-      font-weight: var(--mica-weight-medium);
+      gap: var(--mica-space-3);
+      height: var(--mica-space-12);
+      padding: 0 var(--mica-space-3);
+      border-radius: var(--mica-shape-none);
       white-space: nowrap;
       cursor: default;
       outline: none;
       user-select: none;
     }
     .mica-menu-item[data-highlighted] {
-      background: var(--mica-muted);
+      background: var(--mica-hover);
+    }
+    .mica-menu-item[data-state="checked"] {
+      background: var(--mica-secondary-container);
+      color: var(--mica-on-secondary-container);
+    }
+    .mica-menu-item[data-state="checked"][data-highlighted] {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-secondary-container) var(--mica-state-hover),
+        var(--mica-secondary-container)
+      );
     }
     .mica-menu-item.danger {
-      color: var(--mica-danger-text);
+      color: var(--mica-error);
     }
     .mica-menu-item[data-disabled] {
-      color: var(--mica-text-disabled);
+      color: color-mix(
+        in srgb,
+        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
+        transparent
+      );
     }
     .mica-menu-label {
       flex: 1;
@@ -515,29 +536,30 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    /* Trailing text: label-large on-surface-variant. */
     .mica-menu-hint {
       flex: none;
-      margin-left: var(--mica-space-3);
-      color: var(--mica-text-3);
-      font: var(--mica-type-small);
+      color: var(--mica-on-surface-variant);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
+    .mica-menu-item[data-state="checked"] .mica-menu-hint {
+      color: inherit;
+    }
     .mica-menu-hint + .mica-menu-shortcut {
-      margin-left: var(--mica-space-2);
+      margin-left: calc(-1 * var(--mica-space-1));
     }
     .mica-menu-shortcut {
       display: inline-flex;
       flex: none;
-      margin-left: var(--mica-space-3);
     }
+    /* The leading check: Material's 24 icon. */
     .mica-menu-check {
       display: inline-grid;
       flex: none;
       place-items: center;
-      width: var(--mica-icon-md);
-      height: var(--mica-icon-md);
-      color: var(--mica-text);
+      width: var(--mica-icon-xl);
+      height: var(--mica-icon-xl);
     }
     .mica-menu-check svg {
       width: 100%;
@@ -549,16 +571,16 @@
     .mica-menu-heading {
       flex: none;
       padding: var(--mica-space-2) var(--mica-space-3) var(--mica-space-1);
-      color: var(--mica-text-3);
-      font: var(--mica-type-small);
-      font-weight: var(--mica-weight-medium);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-title-small);
+      letter-spacing: var(--mica-tracking-title-small);
       user-select: none;
     }
     .mica-menu-separator {
       flex: none;
-      height: 1px;
-      margin: var(--mica-space-1) calc(-1 * var(--mica-space-1));
-      background: var(--mica-line);
+      height: var(--mica-line-width);
+      margin: var(--mica-space-2) 0;
+      background: var(--mica-outline-variant);
     }
 
     @keyframes enter {

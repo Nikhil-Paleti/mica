@@ -79,7 +79,7 @@
     <TextField label="Description" multiline bind:value={notes} />
   </div>
   {#snippet footer()}
-    <Button onclick={() => (full = false)}>Cancel</Button>
+    <Button variant="ghost" onclick={() => (full = false)}>Cancel</Button>
     <Button variant="primary" onclick={() => save()}>Create issue</Button>
   {/snippet}
 </Dialog>
@@ -95,7 +95,9 @@
     border: 0;
     outline: 0;
     background: none;
-    font: var(--mica-type-h4);
+    color: var(--mica-on-surface);
+    font: var(--mica-type-title-medium);
+    letter-spacing: var(--mica-tracking-title-medium);
   }
   .bar {
     display: flex;
@@ -106,8 +108,9 @@
     padding: 0;
     border: 0;
     background: none;
-    color: var(--mica-accent-text);
-    font: var(--mica-type-small);
+    color: var(--mica-primary);
+    font: var(--mica-type-label-large);
+    letter-spacing: var(--mica-tracking-label-large);
     cursor: pointer;
   }
 </style>

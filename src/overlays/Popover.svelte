@@ -118,17 +118,20 @@
     .mica-popover-layer {
       z-index: var(--mica-z-popover) !important;
     }
+    /* Material 3's rich tooltip surface: surface-container, medium
+       corners, elevation 2. */
     .mica-popover {
       max-width: calc(100vw - var(--mica-space-4));
       max-height: var(--bits-popover-content-available-height);
       overflow-y: auto;
       padding: var(--mica-space-4);
-      border: var(--mica-line-width) solid var(--mica-line);
-      border-radius: var(--mica-radius-2xl);
-      background: var(--mica-raised);
-      box-shadow: var(--mica-shadow-popover);
-      color: var(--mica-text);
-      font: var(--mica-type-body);
+      border: 0;
+      border-radius: var(--mica-shape-medium);
+      background: var(--mica-surface-container);
+      box-shadow: var(--mica-elevation-2);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
       transform-origin: var(--bits-popover-content-transform-origin);
       outline: none;
     }
@@ -139,10 +142,12 @@
       width: var(--mica-popover-md);
     }
     .mica-popover[data-state="open"] {
-      animation: enter var(--mica-duration-base) var(--mica-ease);
+      animation: enter var(--mica-duration-short3)
+        var(--mica-easing-standard-decelerate);
     }
     .mica-popover[data-state="closed"] {
-      animation: leave var(--mica-duration-fast) var(--mica-ease-in);
+      animation: leave var(--mica-duration-short2)
+        var(--mica-easing-standard-accelerate);
     }
     @keyframes enter {
       from {

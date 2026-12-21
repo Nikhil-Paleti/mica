@@ -138,11 +138,12 @@
   .row {
     height: var(--mica-row);
     padding: 0 var(--mica-space-3);
-    border: var(--mica-line-width) dashed var(--mica-line-strong);
-    border-radius: var(--mica-radius-md);
+    border: var(--mica-line-width) dashed var(--mica-outline);
+    border-radius: var(--mica-shape-small);
     background: none;
-    color: var(--mica-text-2);
-    font: var(--mica-type-body);
+    color: var(--mica-on-surface-variant);
+    font: var(--mica-type-body-medium);
+    letter-spacing: var(--mica-tracking-body-medium);
   }
   .row:focus-visible {
     outline: var(--mica-focus-outline);
