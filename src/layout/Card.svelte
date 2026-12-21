@@ -21,6 +21,8 @@
     selected?: boolean;
     /** A label hue, a state or any CSS color for the selected ring and wash, e.g. the thing's own hue. Default the app accent. */
     color?: string;
+    /** Faded, for done or finished work that stays in view, such as a done task on a canvas. Its ring still shows when selected. */
+    muted?: boolean;
     /** sm: 12px inside, for phones and dense grids. md (default): 16px. */
     size?: "sm" | "md";
     /** li in a list of cards, article for a card that stands on its own. */
@@ -38,6 +40,7 @@
     label,
     selected = false,
     color,
+    muted = false,
     size = "md",
     element = "div",
     ref = $bindable(null),
@@ -56,6 +59,7 @@
   class={["mica-card", size, className]}
   class:interactive
   class:selected
+  class:muted
   style:--card-ring={shades?.fill}
   style:--card-wash={shades?.soft}
 >
@@ -125,6 +129,15 @@
       box-shadow:
         0 0 0 1px var(--ring),
         var(--mica-shadow-card);
+    }
+    /* Done work: what's on it fades, and the card sits flat on the page;
+       its ring still shows when selected. */
+    .muted:not(.selected) {
+      background: var(--mica-bg-subtle);
+      box-shadow: none;
+    }
+    .muted > :global(:not(.mica-card-open)) {
+      opacity: var(--mica-muted-opacity);
     }
     /* The link or button covers the whole card, under what's drawn on it;
        controls on the card sit above it and keep their own presses. */

@@ -15,6 +15,12 @@ describe("Card", () => {
     expect(screen.queryByRole("link")).toBeNull();
   });
 
+  it("fades for done work with muted", () => {
+    const children = createRawSnippet(() => ({ render: () => "<p>Hi</p>" }));
+    const { container } = render(Card, { props: { children, muted: true } });
+    expect(container.querySelector(".mica-card")).toHaveClass("muted");
+  });
+
   it("opens as one named button, from a press or the keyboard", async () => {
     const onclick = vi.fn();
     const onstep = vi.fn();

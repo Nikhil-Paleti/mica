@@ -81,6 +81,10 @@
       <strong>Link card</strong>
       <span class="v3-muted">With href, size sm.</span>
     </Card>
+    <Card size="sm" muted label="Order the hinges" onclick={() => {}}>
+      <strong>Muted card</strong>
+      <span class="v3-muted">Done work that stays in view: muted.</span>
+    </Card>
   </div>
 </Section>
 

@@ -82,6 +82,8 @@
 
     /* Disabled: a whole control fades; an item inside a list only greys its text */
     --mica-disabled-opacity: 0.5;
+    /* Muted: done or finished work that stays in view, such as a card */
+    --mica-muted-opacity: 0.6;
 
     /* Accent: monochrome, as on bits-ui.com. Primary buttons, checked
      controls, the focus ring and the current item are near-black in light

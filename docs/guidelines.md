@@ -161,6 +161,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Small parts come from tokens too: badge pills and key caps 18 / 22 px (`--mica-chip-sm`, `-md`), checkbox and radio boxes 16 / 20 px (`--mica-check-sm`, `-md`), icon chips and app marks 28 / 36 / 40 / 52 px (`--mica-tile-sm` to `-xl`), icons 14 / 16 / 20 / 24 px (`--mica-icon-sm` to `-xl`). Layer widths (`--mica-popover-*`, `--mica-menu-*`, `--mica-combobox-*`), the Board column (`--mica-board-column-width`, and `--mica-board-column-min-width` it shrinks to), the tree step (`--mica-tree-indent`) and the TabBar (`--mica-tab-bar-*`) are tokens as well, so a new component reaches for one before writing a number.
 - Show the shortcut next to the action, right aligned, in `--mica-text-2`.
 - Disabled: a whole control fades to `--mica-disabled-opacity` and shows a not-allowed cursor; an item inside a menu or list keeps full opacity and uses `--mica-text-disabled`. Prefer hiding an action that can never apply to showing it disabled.
+- Muted: done work that stays in view, such as a done card, fades what's on it to `--mica-muted-opacity` and keeps working; a row in a list only greys its text.
 - Headers wrap before they overlap. A long title truncates; actions never cover each other.
 
 ## Motion
