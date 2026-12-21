@@ -56,6 +56,24 @@ describe("NavItem", () => {
     expect(container.querySelector("[data-end]")).not.toBeNull();
     expect(screen.getByRole("link")).toHaveAccessibleName(/^Projects/);
   });
+  it("tells its icon whether it is the current page, to draw it filled", () => {
+    const icon = createRawSnippet((active: () => boolean) => ({
+      render: () => `<svg data-active="${active()}"></svg>`,
+    }));
+    const { container, unmount } = render(NavItem, {
+      props: { label: "Inbox", href: "#", icon, active: true },
+    });
+    expect(container.querySelector("svg")).toHaveAttribute(
+      "data-active",
+      "true",
+    );
+    unmount();
+    const r = render(NavItem, { props: { label: "Inbox", href: "#", icon } });
+    expect(r.container.querySelector("svg")).toHaveAttribute(
+      "data-active",
+      "false",
+    );
+  });
 });
 
 describe("NavItem with nested items", () => {

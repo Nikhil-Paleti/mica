@@ -86,10 +86,12 @@
                       )?.(event);
                     }}
                   >
-                    {tab.label}
-                    {#if tab.count !== undefined}
-                      <span class="mica-tabs-count">{tab.count}</span>
-                    {/if}
+                    <span class="mica-tabs-tab-content">
+                      {tab.label}
+                      {#if tab.count !== undefined}
+                        <span class="mica-tabs-count">{tab.count}</span>
+                      {/if}
+                    </span>
                   </button>
                 {/snippet}
               </Tabs.Trigger>
@@ -114,26 +116,21 @@
 
 <style>
   @layer mica {
+    /* Material 3's primary tabs: 48 high, title-small, the current tab in
+       primary with a 3px indicator under its label, over a full-width
+       divider. */
     .mica-tabs {
       display: grid;
       gap: var(--mica-space-4);
       min-width: 0;
     }
     .mica-tabs-list {
-      display: inline-flex;
-      justify-self: start;
-      gap: 2px;
+      display: flex;
       max-width: 100%;
       overflow-x: auto;
-      padding: var(--mica-space-1);
-      border-radius: var(--mica-radius-md);
-      background: color-mix(in srgb, var(--mica-text) 8%, transparent);
-      box-shadow: var(--mica-shadow-mini-inset);
+      border-bottom: var(--mica-line-width) solid
+        var(--mica-surface-container-highest);
       scrollbar-width: none;
-    }
-    .mica-tabs-list.fill {
-      display: flex;
-      justify-self: stretch;
     }
     .fill .mica-tabs-tab {
       flex: 1;
@@ -141,52 +138,96 @@
     .mica-tabs-tab {
       display: inline-flex;
       flex: none;
-      align-items: center;
       justify-content: center;
-      gap: 6px;
-      height: calc(var(--mica-control-md) - 8px);
-      padding: 0 var(--mica-space-3);
+      height: var(--mica-control-lg);
+      padding: 0 var(--mica-space-4);
       border: 0;
-      border-radius: 7px;
       background: transparent;
-      color: var(--mica-text-2);
-      font: var(--mica-type-label);
-      font-size: var(--mica-font-size-md);
-      font-weight: var(--mica-weight-semibold);
-      line-height: 1;
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-title-small);
+      letter-spacing: var(--mica-tracking-title-small);
       white-space: nowrap;
       cursor: pointer;
       transition:
-        background-color var(--mica-duration-fast) var(--mica-ease),
-        color var(--mica-duration-fast) var(--mica-ease);
+        background-color var(--mica-duration-short2) var(--mica-easing-standard),
+        color var(--mica-duration-short2) var(--mica-easing-standard);
     }
-    .mica-tabs-tab:hover:not(:disabled, [data-state="active"]) {
-      color: var(--mica-text);
+    .mica-tabs-tab:hover:not(:disabled) {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-hover),
+        transparent
+      );
+      color: var(--mica-on-surface);
+    }
+    .mica-tabs-tab:active:not(:disabled) {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-pressed),
+        transparent
+      );
     }
     .mica-tabs-tab[data-state="active"] {
-      background: light-dark(var(--mica-raised), var(--mica-muted));
-      box-shadow: var(--mica-shadow-mini);
-      color: var(--mica-text);
+      color: var(--mica-primary);
+    }
+    .mica-tabs-tab[data-state="active"]:hover:not(:disabled) {
+      background: color-mix(
+        in srgb,
+        var(--mica-primary) var(--mica-state-hover),
+        transparent
+      );
+      color: var(--mica-primary);
+    }
+    .mica-tabs-tab[data-state="active"]:active:not(:disabled) {
+      background: color-mix(
+        in srgb,
+        var(--mica-primary) var(--mica-state-pressed),
+        transparent
+      );
     }
     .mica-tabs-tab:focus-visible {
       outline: var(--mica-focus-outline);
-      outline-offset: 0;
+      outline-offset: calc(-1 * var(--mica-focus-offset) - 1px);
     }
     .mica-tabs-tab:disabled {
-      color: var(--mica-text-disabled);
+      color: color-mix(
+        in srgb,
+        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
+        transparent
+      );
       cursor: not-allowed;
     }
+    /* The label and count, as wide as the indicator under them. */
+    .mica-tabs-tab-content {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--mica-space-2);
+      height: 100%;
+    }
+    .mica-tabs-tab[data-state="active"] .mica-tabs-tab-content::after {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      border-radius: 3px 3px 0 0;
+      background: var(--mica-primary);
+      content: "";
+    }
     .mica-tabs-count {
-      color: var(--mica-text-3);
-      font-weight: var(--mica-weight-medium);
+      color: var(--mica-on-surface-variant);
       font-variant-numeric: tabular-nums;
+    }
+    .mica-tabs-tab:disabled .mica-tabs-count {
+      color: inherit;
     }
     .mica-tabs-panel {
       min-width: 0;
       outline: none;
     }
     .mica-tabs-panel:focus-visible {
-      border-radius: var(--mica-radius-sm);
+      border-radius: var(--mica-shape-extra-small);
       outline: var(--mica-focus-outline);
       outline-offset: var(--mica-focus-offset);
     }

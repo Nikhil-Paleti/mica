@@ -67,22 +67,22 @@
     .mica-nav-section {
       display: flex;
       flex-direction: column;
-      gap: 2px;
     }
+    /* Material's drawer section headline: title-small, on-surface-variant,
+       lined up with the items' labels. */
     .mica-nav-section-caption {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      height: 24px;
-      padding: 0 var(--mica-space-1) 0 10px;
-      color: var(--mica-text-3);
-      font: var(--mica-type-caption);
-      font-weight: var(--mica-weight-semibold);
+      min-height: var(--mica-nav-item-height);
+      padding: 0 var(--mica-space-2) 0 var(--mica-space-4);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-title-small);
+      letter-spacing: var(--mica-tracking-title-small);
     }
     ul {
       display: flex;
       flex-direction: column;
-      gap: 1px;
       margin: 0;
       padding: 0;
       list-style: none;

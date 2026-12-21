@@ -25,14 +25,14 @@
     tabs: Tab<T>[];
     /** The current tab. Bindable. */
     value?: T;
-    /** 20 px icon for a tab. `selected` is true for the current one. */
+    /** 24 px icon for a tab. `selected` is true for the current one: draw it filled (`<Icon filled={selected}>`). */
     icon: Snippet<[Tab<T>, boolean]>;
     /** Name of the bar. */
     label?: string;
-    /** A round action on the right, e.g. New. Name it with `actionLabel`. */
+    /** An action on the right, e.g. New, drawn as a FAB. Name it with `actionLabel`. */
     action?: Snippet;
     /**
-     * Floats above the page bottom (default). Off: sits in the layout.
+     * Fixed to the bottom of the screen (default). Off: sits in the layout.
      * Set straight in `.mica-frame` it always sits in the layout, under the
      * pages.
      */
@@ -95,105 +95,170 @@
 
 <style>
   @layer mica {
+    /* Material 3's navigation bar: 80 high on surface-container. Each tab
+       is a 64x32 full-round indicator (secondary-container on the current
+       one) holding a 24 icon, over a label-medium label. */
     .mica-tab-bar {
       display: flex;
       align-items: center;
       gap: var(--mica-space-2);
+      background: var(--mica-surface-container);
+      color: var(--mica-on-surface-variant);
     }
     .floating {
       position: fixed;
-      right: max(var(--mica-space-3), env(safe-area-inset-right));
-      bottom: max(var(--mica-space-3), env(safe-area-inset-bottom));
-      left: max(var(--mica-space-3), env(safe-area-inset-left));
+      right: 0;
+      bottom: 0;
+      left: 0;
       z-index: var(--mica-z-sticky);
+      padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
+    }
+    /* In .mica-frame the bar stays 80 high: only the safe areas pad it. */
+    :global(.mica-frame) > .mica-tab-bar {
+      padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
+        env(safe-area-inset-left);
     }
     .mica-tab-bar-tabs {
       display: flex;
       flex: 1;
+      gap: var(--mica-space-2);
       min-width: 0;
-      padding: var(--mica-space-1);
-      border: var(--mica-line-width) solid var(--mica-glass-line);
-      border-radius: var(--mica-radius-full);
-      background: var(--mica-glass);
-      -webkit-backdrop-filter: var(--mica-glass-filter);
-      backdrop-filter: var(--mica-glass-filter);
-      box-shadow: var(--mica-shadow-popover);
     }
     .mica-tab-bar-tab {
       display: flex;
       flex: 1;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      gap: 2px;
+      gap: var(--mica-space-1);
       min-width: 0;
       height: var(--mica-tab-bar-height);
-      padding: 0 var(--mica-space-1);
+      padding: var(--mica-space-3) 0 var(--mica-space-4);
       border: 0;
-      border-radius: var(--mica-radius-full);
       background: transparent;
-      color: var(--mica-text-2);
+      color: inherit;
       cursor: pointer;
       -webkit-tap-highlight-color: transparent;
-      transition:
-        background-color var(--mica-duration-fast) var(--mica-ease),
-        color var(--mica-duration-fast) var(--mica-ease);
-    }
-    .mica-tab-bar-tab[aria-current="page"] {
-      background: var(--mica-press);
-      color: var(--mica-app-accent-text);
     }
     .mica-tab-bar-tab:focus-visible {
-      outline: var(--mica-focus-outline);
-      outline-offset: -2px;
+      outline: none;
     }
     .mica-tab-bar-icon {
       position: relative;
       display: inline-flex;
-      width: var(--mica-icon-lg);
-      height: var(--mica-icon-lg);
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: var(--mica-space-16);
+      height: var(--mica-space-8);
+      border-radius: var(--mica-shape-full);
+      transition: background-color var(--mica-duration-short2)
+        var(--mica-easing-standard);
     }
     .mica-tab-bar-icon :global(svg) {
-      width: 100%;
-      height: 100%;
+      width: var(--mica-icon-xl);
+      height: var(--mica-icon-xl);
+    }
+    .mica-tab-bar-tab:hover .mica-tab-bar-icon {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-hover),
+        transparent
+      );
+    }
+    .mica-tab-bar-tab:active .mica-tab-bar-icon {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-pressed),
+        transparent
+      );
+    }
+    .mica-tab-bar-tab:focus-visible .mica-tab-bar-icon {
+      outline: var(--mica-focus-outline);
+      outline-offset: var(--mica-focus-offset);
+    }
+    .mica-tab-bar-tab[aria-current="page"] .mica-tab-bar-icon {
+      background: var(--mica-secondary-container);
+      color: var(--mica-on-secondary-container);
+    }
+    .mica-tab-bar-tab[aria-current="page"]:hover .mica-tab-bar-icon {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-secondary-container) var(--mica-state-hover),
+        var(--mica-secondary-container)
+      );
+    }
+    .mica-tab-bar-tab[aria-current="page"]:active .mica-tab-bar-icon {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-secondary-container) var(--mica-state-pressed),
+        var(--mica-secondary-container)
+      );
     }
     .mica-tab-bar-label {
       max-width: 100%;
       overflow: hidden;
-      font: var(--mica-type-caption);
-      font-weight: var(--mica-weight-medium);
+      font: var(--mica-type-label-medium);
+      letter-spacing: var(--mica-tracking-label-medium);
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+    .mica-tab-bar-tab[aria-current="page"] .mica-tab-bar-label {
+      color: var(--mica-on-surface);
+      font-weight: var(--mica-weight-bold);
+    }
+    /* Material's badges: a 6 dot, or a 16-high count in label-small, in
+       error, at the icon's top end. */
     .mica-tab-bar-badge {
       position: absolute;
-      top: -4px;
-      left: 12px;
-      min-width: var(--mica-icon-md);
-      height: var(--mica-icon-md);
+      top: 2px;
+      left: calc(50% + var(--mica-space-1));
+      min-width: var(--mica-space-4);
+      height: var(--mica-space-4);
       padding: 0 var(--mica-space-1);
-      border: 2px solid var(--mica-raised);
-      border-radius: var(--mica-radius-full);
-      background: var(--mica-danger-solid);
-      color: var(--mica-on-danger);
-      font: var(--mica-weight-semibold) 10px / 12px var(--mica-font-sans);
+      border-radius: var(--mica-shape-full);
+      background: var(--mica-error);
+      color: var(--mica-on-error);
+      font: var(--mica-type-label-small);
+      letter-spacing: var(--mica-tracking-label-small);
       text-align: center;
     }
     .mica-tab-bar-badge.dot {
-      top: -2px;
-      left: 14px;
-      min-width: 10px;
-      height: 10px;
+      top: var(--mica-space-1);
+      left: calc(50% + var(--mica-space-2));
+      min-width: var(--mica-dot-sm);
+      height: var(--mica-dot-sm);
       padding: 0;
     }
     .mica-tab-bar-action {
       flex: none;
+      padding-right: var(--mica-space-4);
     }
+    /* The action as Material's FAB: 56, primary-container, corner large,
+       level 3. */
     .mica-tab-bar-action :global(button) {
       width: var(--mica-tab-bar-action);
       height: var(--mica-tab-bar-action);
-      border-radius: 50%;
-      box-shadow: var(--mica-shadow-popover);
+      border-radius: var(--mica-shape-large);
+      box-shadow: var(--mica-elevation-3);
+    }
+    .mica-tab-bar-action :global(button:not(:disabled)) {
+      background: var(--mica-primary-container);
+      color: var(--mica-on-primary-container);
+    }
+    .mica-tab-bar-action :global(button:not(:disabled):hover) {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-primary-container) var(--mica-state-hover),
+        var(--mica-primary-container)
+      );
+    }
+    .mica-tab-bar-action :global(button:not(:disabled):active) {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-primary-container) var(--mica-state-pressed),
+        var(--mica-primary-container)
+      );
     }
   }
 </style>

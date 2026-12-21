@@ -3,6 +3,7 @@
   import {
     Badge,
     Button,
+    Icon,
     ListGroup,
     ListRow,
     NavItem,
@@ -18,6 +19,7 @@
     breakpoints,
     media,
     type ItemPriority,
+    type IconName,
     type ItemStatus,
   } from "../../src";
   import Section from "./Section.svelte";
@@ -83,6 +85,11 @@
     },
   ];
   const places = ["Today", "Upcoming", "Inbox"];
+  const icons: Record<string, IconName> = {
+    Today: "today",
+    Upcoming: "calendar-week",
+    Inbox: "inbox",
+  };
   let page = $state("Today");
   // Phones get the places in a TabBar in the frame, not the Sidebar.
   const phone = new MediaQuery("max-width: 639.98px", false);
@@ -107,7 +114,11 @@
               label={place}
               active={page === place}
               onclick={() => (page = place)}
-            />
+            >
+              {#snippet icon(active)}
+                <Icon name={icons[place]!} size="xl" filled={active} />
+              {/snippet}
+            </NavItem>
           {/each}
         </NavSection>
       </Sidebar>
@@ -161,18 +172,8 @@
         bind:value={page}
         label="Places"
       >
-        {#snippet icon(_, selected)}
-          <svg
-            width="20"
-            height="20"
-            viewBox="0 0 20 20"
-            fill={selected ? "currentColor" : "none"}
-            stroke="currentColor"
-            stroke-width="1.5"
-            aria-hidden="true"
-          >
-            <circle cx="10" cy="10" r="6.5" />
-          </svg>
+        {#snippet icon(tab, selected)}
+          <Icon name={icons[tab.value]!} size="xl" filled={selected} />
         {/snippet}
       </TabBar>
     {/if}

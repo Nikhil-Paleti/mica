@@ -125,6 +125,9 @@
 
 <style>
   @layer mica {
+    /* Material 3's navigation drawer: standard beside the page on surface,
+       modal (overlay) on surface-container-low with its open edge rounded
+       large, over a scrim. Items sit 12 in from its edges. */
     .mica-sidebar {
       display: flex;
       flex: none;
@@ -134,29 +137,35 @@
       min-height: 0;
       border-right: var(--mica-line-width) solid var(--mica-sidebar-line);
       background: var(--mica-sidebar-bg);
-      color: var(--mica-text);
-      font: var(--mica-type-body);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
       outline: none;
     }
     .overlay {
+      --mica-sidebar-bg: var(--mica-surface-container-low);
       position: fixed;
       top: 0;
       bottom: 0;
       left: 0;
       z-index: var(--mica-z-sidebar);
-      max-width: calc(100vw - 48px);
-      box-shadow: var(--mica-shadow-popover);
+      max-width: calc(100vw - var(--mica-space-12));
+      border-right: 0;
+      border-radius: 0 var(--mica-shape-large) var(--mica-shape-large) 0;
+      box-shadow: var(--mica-elevation-1);
       transform: translateX(-100%);
       visibility: hidden;
       transition:
-        transform var(--mica-duration-slow) var(--mica-ease-in),
-        visibility 0s linear var(--mica-duration-slow);
+        transform var(--mica-duration-short4)
+          var(--mica-easing-emphasized-accelerate),
+        visibility 0s linear var(--mica-duration-short4);
     }
     .overlay.open {
       transform: none;
       visibility: visible;
       transition:
-        transform var(--mica-duration-slow) var(--mica-ease-out),
+        transform var(--mica-duration-medium2)
+          var(--mica-easing-emphasized-decelerate),
         visibility 0s;
     }
     .mica-sidebar-nav {
@@ -177,17 +186,17 @@
       flex: none;
       flex-direction: column;
       gap: var(--mica-space-2);
-      padding: var(--mica-space-3) var(--mica-space-2);
+      padding: var(--mica-space-3);
     }
-    /* A line under the header, like the footer's above it, so the list
+    /* A divider under the header, like the footer's above it, so the list
        scrolls up to an edge instead of slipping under the top controls. */
     .mica-sidebar-header {
       padding-top: max(var(--mica-space-3), env(safe-area-inset-top));
-      border-bottom: var(--mica-line-width) solid var(--mica-line);
+      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
     }
     .mica-sidebar-footer {
       padding-bottom: max(var(--mica-space-3), env(safe-area-inset-bottom));
-      border-top: var(--mica-line-width) solid var(--mica-line);
+      border-top: var(--mica-line-width) solid var(--mica-outline-variant);
     }
     /* When the sections scroll, the last ones fade out above the footer
        instead of being cut at its line. The fade sits over the body's own
@@ -198,9 +207,9 @@
       display: flex;
       flex: 1;
       flex-direction: column;
-      gap: var(--mica-space-4);
+      gap: var(--mica-space-2);
       min-height: 0;
-      padding: var(--mica-space-1) var(--mica-space-2) var(--fade);
+      padding: var(--mica-space-3) var(--mica-space-3) var(--fade);
       overflow-y: auto;
       scroll-padding-bottom: var(--fade);
       mask-image: linear-gradient(
