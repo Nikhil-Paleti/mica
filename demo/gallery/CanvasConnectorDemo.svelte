@@ -30,12 +30,24 @@
     to: string;
     line?: "solid" | "dashed" | "dotted";
     label?: string;
+    weight?: "regular" | "heavy";
+    color?: string;
+    interactive?: boolean;
   };
   let links = $state<Link[]>([
     { id: "1-2", from: "1", to: "2" },
     { id: "1-3", from: "1", to: "3", line: "dotted" },
     { id: "2-4", from: "2", to: "4", label: "blocks" },
     { id: "3-4", from: "3", to: "4", line: "dashed", label: "if quartz" },
+    { id: "2-3", from: "2", to: "3", weight: "heavy", interactive: false },
+    {
+      id: "1-4",
+      from: "1",
+      to: "4",
+      line: "dashed",
+      color: "info",
+      label: "suggested",
+    },
   ]);
   let selected = $state<string[]>([]);
   let opened = $state("");
@@ -48,7 +60,7 @@
 
 <Section
   title="CanvasConnector"
-  note="Curves between items, from an item's id to another's, or to a point. Each leaves and arrives square to the sides its items face each other on, picked again as they move, or the sides you give it. Ends are an arrow or plain, and lines solid, dashed or dotted, keeping their width on screen at any zoom. A label sits in a pill at the middle, hidden in the overview when zoomed far out. Drag or resize a card: the lines follow it live. Connectors draw under the items and only when on screen. Give one an id and it selects like an item: click its line or label, Shift-click to add, or Tab to it and press Space; Delete hands the selection to the surface's ondelete. With onconnect, hover a card or select it alone and drag one of the handles on its sides to another card, or onto the ground for a new one; from the keyboard, press L on a card, pick another with the arrows and press Enter."
+  note="Curves between items, from an item's id to another's, or to a point. Each leaves and arrives square to the sides its items face each other on, picked again as they move, or the sides you give it. Ends are an arrow or plain, and lines solid, dashed or dotted, keeping their width on screen at any zoom. A label sits in a pill at the middle, hidden in the overview when zoomed far out. A heavy weight draws a thicker line and larger arrows, and a color (a label hue, a state or any CSS color) tells kinds of links apart, its label included. With interactive false a connector is only drawn, even with an id: here the heavy one from Pick the cabinets can't be selected or deleted. Drag or resize a card: the lines follow it live. Connectors draw under the items and only when on screen. Give one an id and it selects like an item: click its line or label, Shift-click to add, or Tab to it and press Space; Delete hands the selection to the surface's ondelete. With onconnect, hover a card or select it alone and drag one of the handles on its sides to another card, or onto the ground for a new one; from the keyboard, press L on a card, pick another with the arrows and press Enter."
 >
   <div class="v3-stack">
     <div class="v3-row">
@@ -111,6 +123,9 @@
           to={link.to}
           line={link.line}
           label={link.label}
+          weight={link.weight}
+          color={link.color}
+          interactive={link.interactive}
           {end}
           onopen={() => (opened = link.label ?? link.id)}
         />
