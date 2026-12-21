@@ -202,7 +202,7 @@
       color: var(--mica-on-surface-variant);
     }
     .mica-capacity-meter-excess {
-      color: var(--mica-danger-text);
+      color: var(--mica-error);
       font-weight: var(--mica-weight-medium);
     }
     .sm {

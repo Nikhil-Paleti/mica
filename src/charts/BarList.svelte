@@ -215,7 +215,7 @@
       display: block;
     }
     .over .mica-bar-list-value {
-      color: var(--mica-danger-text);
+      color: var(--mica-error);
     }
     .mica-bar-list-detail + .mica-bar-list-value {
       margin-left: 0;

@@ -143,7 +143,7 @@
       width: 4rem;
     }
     .over .mica-estimate-bar-amount {
-      color: var(--mica-danger-text);
+      color: var(--mica-error);
     }
   }
 </style>

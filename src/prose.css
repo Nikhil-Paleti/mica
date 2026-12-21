@@ -72,7 +72,7 @@
   }
 
   .mica-prose :where(a) {
-    color: var(--mica-accent-text);
+    color: var(--mica-on-secondary-container);
   }
 
   .mica-prose :where(blockquote) {

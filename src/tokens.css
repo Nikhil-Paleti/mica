@@ -5,6 +5,14 @@
  * By default it follows the system. Set data-theme="light" or
  * data-theme="dark" on <html> (or any element) to force one.
  *
+ * Names: mica 0.22 follows Material 3, and its names are Material's: the color
+ * roles (--mica-primary, --mica-on-surface-variant, --mica-surface-container-
+ * high...), the type scale (--mica-type-body-medium), shape (--mica-shape-*),
+ * elevation (--mica-elevation-*), state layers and motion. mica's older names
+ * (--mica-text, --mica-line, --mica-accent, --mica-radius-*, --mica-type-body,
+ * --mica-shadow-card...) are deprecated aliases that point at them and keep
+ * working through 0.22.x; scripts/migrate-0.22.mjs moves an app's CSS over.
+ *
  * Layer: every rule sits in @layer mica, so an app's own CSS, which is
  * outside any layer, always wins: set a token on :root or any element and it
  * takes over, wherever your CSS loads.

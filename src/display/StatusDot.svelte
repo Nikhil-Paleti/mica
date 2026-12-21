@@ -125,7 +125,7 @@
       --dot: var(--mica-warn-solid);
     }
     .error {
-      --dot: var(--mica-danger-solid);
+      --dot: var(--mica-error);
     }
     .off .mica-status-dot-dot {
       background: none;

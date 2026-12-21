@@ -129,12 +129,12 @@
       );
     }
     .mica-meter-track-used-over {
-      background: var(--mica-danger-solid);
+      background: var(--mica-error);
     }
     .mica-meter-track-plan-over {
       background: color-mix(
         in srgb,
-        var(--mica-danger-solid) 35%,
+        var(--mica-error) 35%,
         var(--mica-surface)
       );
     }

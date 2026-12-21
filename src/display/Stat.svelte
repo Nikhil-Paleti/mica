@@ -128,7 +128,7 @@
       color: var(--mica-ok-text);
     }
     .mica-stat-change.bad {
-      color: var(--mica-danger-text);
+      color: var(--mica-error);
     }
     .mica-stat-aside {
       align-self: center;

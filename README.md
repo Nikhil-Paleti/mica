@@ -150,7 +150,7 @@ Written docs:
 - [Guidelines](docs/guidelines.md): principles, tokens, themes, layers, motion, accessibility and writing.
 - [Interaction patterns](docs/patterns.md): creating things, navigation, empty states, confirmations and undo, forms, shortcuts.
 - [Versioning](docs/versioning.md): what each kind of release may change, and how to pin and upgrade.
-- [Changelog](CHANGELOG.md), with migration guides for [0.13](docs/migrating-to-0.13.md), [0.14](docs/migrating-to-0.14.md) and [0.16](docs/migrating-to-0.16.md).
+- [Changelog](CHANGELOG.md), with migration guides for [0.13](docs/migrating-to-0.13.md), [0.14](docs/migrating-to-0.14.md), [0.16](docs/migrating-to-0.16.md) and [0.22](docs/migrating-to-0.22.md).
 
 ## Logo
 
