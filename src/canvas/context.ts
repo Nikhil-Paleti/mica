@@ -12,12 +12,23 @@ export interface CanvasEntry {
   readonly element: HTMLElement | null;
 }
 
+/** Items being moved and how far, in canvas units, before the move is committed. */
+export interface CanvasMoving {
+  readonly ids: readonly string[];
+  readonly dx: number;
+  readonly dy: number;
+  /** True once a pointer drag has started for real (or for keys, at once). */
+  readonly live: boolean;
+}
+
 /** A canvas, as the pieces inside its CanvasSurface see it. Reactive. */
 export interface Canvas {
   /** What the screen shows: the canvas point at the top-left, and the zoom. */
   readonly view: CanvasView;
   /** The surface's size on screen, in pixels; 0 by 0 until mounted. */
   readonly size: { width: number; height: number };
+  /** Canvas units between grid dots, which moves snap to. */
+  readonly grid: number;
   /** The canvas box on screen, a little grown, so items just outside draw too. */
   readonly visible: CanvasRect;
   /** Every item placed on the canvas, by id. */
@@ -28,6 +39,12 @@ export interface Canvas {
   select(ids: string[], how?: "only" | "add" | "toggle"): void;
   /** Adds an item; call what it returns to take it away again. */
   register(id: string, entry: CanvasEntry): () => void;
+  /** A move under way, drawn as a preview until it is committed, or null. */
+  readonly moving: CanvasMoving | null;
+  /** Starts a pointer drag of an item (and the selection it is in); false when the canvas can't move items. */
+  grab(id: string, event: PointerEvent): boolean;
+  /** Moves an item (and the selection it is in) by a step from the keyboard; committed when Shift is let go. */
+  nudge(id: string, dx: number, dy: number): boolean;
   /** Moves the view so `point` sits at the center. */
   panTo(point: CanvasPoint): void;
   /** Moves the view the least it takes to show all of `rect`. */
