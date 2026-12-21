@@ -134,7 +134,14 @@
       font-weight: var(--mica-weight-medium);
       text-overflow: ellipsis;
     }
+    /* Keys in bold mono on the pill, not as key caps. */
     kbd {
+      padding: 0;
+      border: 0;
+      background: none;
+      box-shadow: none;
+      color: inherit;
+      font: inherit;
       font-family: var(--mica-font-mono);
       font-weight: var(--mica-weight-semibold);
     }
