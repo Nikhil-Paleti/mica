@@ -1,6 +1,8 @@
 // Opens the built docs site (demo/dist, after `npm run build`) in Chromium
 // and checks that light and dark really draw as light and dark: each pane of
 // "Both", and whole pages in Light and Dark, at desktop and phone widths.
+// It also checks that the App frame demo keeps its page in view, in every
+// theme and width, since a frame that squeezes its page away is easy to miss.
 // Unit tests run on source CSS, so they can't see what a build step does to
 // it (Vite's Lightning CSS turns light-dark() into variables). Run by
 // `npm run verify`.
@@ -45,7 +47,8 @@ const pages = [
   "/overlays/dialog/",
 ];
 const widths = [
-  { name: "desktop", width: 1280, height: 800 },
+  { name: "laptop", width: 1280, height: 800 },
+  { name: "wide", width: 1920, height: 1080 },
   { name: "phone", width: 390, height: 844 },
 ];
 
@@ -98,6 +101,32 @@ for (const size of widths) {
         );
     }
   }
+  for (const theme of ["", "?theme=light", "?theme=dark"]) {
+    await page.goto(`${base}/layout/app-frame/${theme}`, {
+      waitUntil: "networkidle",
+    });
+    await page.waitForSelector(".mica-frame .page");
+    const shown = await page.$$eval(".mica-frame", (frames) =>
+      frames.map((frame) => ({
+        frame: Math.round(frame.getBoundingClientRect().width),
+        page: Math.round(
+          frame.querySelector(".page")?.getBoundingClientRect().width ?? 0,
+        ),
+        sheet: document.querySelector(".mica-sheet, [role=dialog]") !== null,
+      })),
+    );
+    for (const { frame, page: width, sheet } of shown) {
+      // The page keeps 20rem, or the whole frame when it is narrower.
+      if (width < Math.min(300, frame - 24))
+        failures.push(
+          `${size.name} app frame${theme || " both"}: page ${width}px in a ${frame}px frame`,
+        );
+      if (sheet)
+        failures.push(
+          `${size.name} app frame${theme || " both"}: a sheet is open on load`,
+        );
+    }
+  }
   await page.close();
 }
 await browser.close();
@@ -105,10 +134,10 @@ server.close();
 
 if (failures.length) {
   console.error(
-    `Themes drawn wrong in the built site:\n  ${failures.join("\n  ")}`,
+    `The built site failed its checks:\n  ${failures.join("\n  ")}`,
   );
   process.exit(1);
 }
 console.log(
-  `Themes: ${pages.length} pages, Both, Light and Dark, desktop and phone, all right.`,
+  `Site: ${pages.length} pages in Both, Light and Dark, and the App frame page, at laptop, wide and phone widths, all right.`,
 );

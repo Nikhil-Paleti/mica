@@ -26,8 +26,15 @@
     maxWidth?: number;
     /** The content never gets narrower than this, in px: the panel gives way first. */
     minContent?: number;
-    /** From this screen width, in px, the panel sits beside the content. Default 1400 (`breakpoints.xl`). */
+    /**
+     * From this screen width, in px, the panel sits beside the content, as
+     * long as the SplitView itself has room for both (`minWidth` plus
+     * `minContent`); otherwise it opens as a Sheet. Default 1400
+     * (`breakpoints.xl`).
+     */
     dockFrom?: number;
+    /** Bindable, read only: whether an open SidePanel sits beside the content now, rather than opening as a Sheet. */
+    docked?: boolean;
     /** Name of the handle between content and panel, for screen readers. */
     resizeLabel?: string;
     /** The root element, for focusing or measuring it: `bind:ref`. */
@@ -43,18 +50,26 @@
     maxWidth = 960,
     minContent = 400,
     dockFrom = breakpoints.xl,
+    docked = $bindable(false),
     resizeLabel = "Resize panel",
     ref = $bindable(null),
     class: className,
     ...rest
   }: Props = $props();
 
+  let total = $state(0);
   const wide = $derived(new MediaQuery(`(min-width: ${dockFrom}px)`, false));
-  const split = setSplit(new SplitState(() => wide.current));
+  // Docks on a wide screen, and only with room for the panel and the
+  // content side by side, so a narrow window or box never squeezes the
+  // content away. Before it is measured, it goes by the screen.
+  const room = $derived(total === 0 || total >= minWidth + minContent);
+  const split = setSplit(new SplitState(() => wide.current && room));
+  $effect.pre(() => {
+    docked = split.docked;
+  });
   const open = $derived(split.docked && split.shown > 0);
 
   const uid = $props.id();
-  let total = $state(0);
   const widest = $derived(
     Math.max(
       minWidth,
