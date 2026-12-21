@@ -134,6 +134,19 @@
       font-weight: var(--mica-weight-medium);
       text-overflow: ellipsis;
     }
+    /* A ghost button on the bar reads in the bar's own color, not as one
+       turned off. */
+    .mica-canvas-selection-bar :global(.mica-button.ghost) {
+      color: inherit;
+    }
+    .mica-canvas-selection-bar
+      :global(.mica-button.ghost:hover:not(:disabled, [aria-busy])) {
+      background: color-mix(in srgb, var(--mica-on-accent) 16%, transparent);
+      color: inherit;
+    }
+    .mica-canvas-selection-bar :global(.mica-button:focus-visible) {
+      outline-color: var(--mica-on-accent);
+    }
     /* Keys in bold mono on the pill, not as key caps. */
     kbd {
       padding: 0;
