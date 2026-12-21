@@ -162,13 +162,20 @@
       background: color-mix(in srgb, var(--hue) 5%, transparent);
       pointer-events: none;
     }
+    /* A lane's line is drawn over its edge, so its box, and so its header,
+     sits as a frame's does beside it. */
     .mica-canvas-frame-layer > :global(.mica-canvas-frame.lane) {
-      border-style: dashed;
-      border-color: var(--mica-line-strong);
-      border-width: calc(
-        var(--mica-line-width-strong) / var(--mica-canvas-zoom, 1)
-      );
+      border-color: transparent;
       background: color-mix(in srgb, var(--mica-text) 3%, transparent);
+    }
+    .mica-canvas-frame-layer > :global(.mica-canvas-frame.lane)::before {
+      content: "";
+      position: absolute;
+      inset: calc(-1 * var(--mica-line-width) / var(--mica-canvas-zoom, 1));
+      border: calc(var(--mica-line-width-strong) / var(--mica-canvas-zoom, 1))
+        dashed var(--mica-line-strong);
+      border-radius: inherit;
+      pointer-events: none;
     }
     .mica-canvas-frame-layer > :global(.mica-canvas-frame.moving) {
       filter: none;
@@ -203,7 +210,9 @@
     .mica-canvas-frame-count {
       font-variant-numeric: tabular-nums;
     }
+    /* The pill doesn't make the header taller than a frame's without one. */
     .mica-canvas-frame-hint {
+      margin-block: calc(-0.2em - var(--mica-line-width));
       margin-left: auto;
       padding: 0.2em 0.7em;
       border: var(--mica-line-width) dashed var(--mica-line-strong);
