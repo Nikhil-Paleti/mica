@@ -9,15 +9,24 @@
   the start alone under the title, and a one-line block keeps only its
   title; screen readers still read the whole range. A `time` of its own
   stays beside the title only when both fit whole, and under 88px wide
-  steps aside for the title. The title stays on one line and ends in an
+  steps aside for the title. A `running` block, such as a timer still
+  going, writes its start to now in place of the start. The title stays on one line and ends in an
   ellipsis when it doesn't fit; hovering shows it whole.
 -->
+<script lang="ts" module>
+  /** The words a CalendarBlock says of its own. Pass any of them in `labels`. */
+  export interface CalendarBlockLabels {
+    /** A running block's time, given its start: ("8:07 PM") => "8:07 PM – now". */
+    running: (start: string) => string;
+  }
+</script>
+
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { colorShades } from "../foundations/color";
   import { splitTime } from "../utils/dates";
-  import { dateTimeFormat } from "../utils/locale";
+  import { dateTimeFormat, withLabels } from "../utils/locale";
   import "../utils/visually-hidden.css";
 
   type Props = Omit<
@@ -29,6 +38,12 @@
     start?: string;
     /** End, "HH:MM". With `start`, written as a range: "9:00 – 10:30 AM". */
     end?: string;
+    /**
+     * Still going, like a running timer: written from the start to now
+     * ("8:07 PM – now"), and `end` is left out. On one line the title gives
+     * way to keep it, as for a start.
+     */
+    running?: boolean;
     /** Replaces the written times, e.g. "All day" or "1h 20m tracked". */
     time?: string;
     /** A label hue, a state (ok, warn, danger, info) or any CSS color: a soft fill and a bar down the left edge. Default gray, with no bar. */
@@ -45,6 +60,8 @@
     hourCycle?: 12 | 24;
     /** Language for the times ("de"). Default English. */
     locale?: string;
+    /** Its own words, for another language; `running`: (start) => `${start} – now`. */
+    labels?: Partial<CalendarBlockLabels>;
     /** Before the title, e.g. a StatusIcon or a Checkbox. */
     icon?: Snippet;
     /** More under the title and time, e.g. a place or labels. */
@@ -58,6 +75,7 @@
     title,
     start,
     end,
+    running = false,
     time,
     color,
     variant = "filled",
@@ -66,6 +84,7 @@
     selected = false,
     hourCycle,
     locale,
+    labels,
     icon,
     children,
     class: className,
@@ -80,30 +99,37 @@
     return parts ? new Date(2000, 0, 1, ...parts) : undefined;
   };
 
-  /** "9:00 – 10:30 AM", "9:00 AM" or "09:00 – 10:30", in the locale's way. */
+  const words = $derived(
+    withLabels<CalendarBlockLabels>(
+      { running: (from) => `${from} – now` },
+      labels,
+    ),
+  );
+
+  const format = $derived(
+    dateTimeFormat(locale ?? "en", {
+      hour: "numeric",
+      minute: "2-digit",
+      ...(hourCycle && { hourCycle: hourCycle === 12 ? "h12" : "h23" }),
+    }),
+  );
+
+  /** "9:00 – 10:30 AM", "9:00 AM", "09:00 – 10:30" or "9:00 AM – now", in the locale's way. */
   const written = $derived.by(() => {
     if (time !== undefined) return time;
     const from = at(start);
     if (!from) return "";
-    const format = dateTimeFormat(locale ?? "en", {
-      hour: "numeric",
-      minute: "2-digit",
-      ...(hourCycle && { hourCycle: hourCycle === 12 ? "h12" : "h23" }),
-    });
+    if (running) return words.running(format.format(from));
     const to = at(end);
     return to && to > from ? format.formatRange(from, to) : format.format(from);
   });
 
-  /** The start alone, for the one-line layout: "9:00 AM". */
+  /** The start alone, or to now when running, for the one-line layout. */
   const startText = $derived.by(() => {
     if (time !== undefined) return "";
     const from = at(start);
     if (!from) return "";
-    return dateTimeFormat(locale ?? "en", {
-      hour: "numeric",
-      minute: "2-digit",
-      ...(hourCycle && { hourCycle: hourCycle === 12 ? "h12" : "h23" }),
-    }).format(from);
+    return running ? written : format.format(from);
   });
 </script>
 
