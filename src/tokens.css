@@ -437,6 +437,8 @@
     --mica-time-grid-axis-width: 48px;
     /* Canvas dots: the radius of the dots on a CanvasSurface's ground. */
     --mica-canvas-dot-size: 1px;
+    /* Canvas handles: the size of an item's resize handles on screen. */
+    --mica-canvas-handle: 8px;
     /* TabBar: the height of a tab and the size of its round action. */
     --mica-tab-bar-height: 52px;
     --mica-tab-bar-action: 60px;

@@ -9,6 +9,8 @@
     status: "todo" | "in_progress" | "done";
     x: number;
     y: number;
+    width?: number;
+    height?: number;
   };
   let cards = $state<Card[]>([
     { id: "1", title: "Measure the walls", status: "done", x: 0, y: 0 },
@@ -41,7 +43,7 @@
 
 <Section
   title="CanvasItem"
-  note="Items placed in canvas units. Click to select, Shift-click to add, or Shift-drag a box on the ground (a plain drag with Drag selects). Drag an item to move it and the selection with it, snapped to the grid (Alt places freely; on touch, a long press first). Double-click or Enter opens. From the keyboard, arrows go to the nearest item, Space selects, Shift and arrows move it, Ctrl or ⌘ A selects all and Esc clears. Drag a chip onto the canvas to place it. Items off screen keep their box but don't draw their content."
+  note="Items placed in canvas units. Click to select, Shift-click to add, or Shift-drag a box on the ground (a plain drag with Drag selects). Drag an item to move it and the selection with it, snapped to the grid (Alt places freely; on touch, a long press first). Select one item alone to resize it by its handles (or Alt, Shift and the arrows). Double-click or Enter opens. From the keyboard, arrows go to the nearest item, Space selects, Shift and arrows move it, Ctrl or ⌘ A selects all and Esc clears. Drag a chip onto the canvas to place it. Items off screen keep their box but don't draw their content."
 >
   <div class="v3-stack">
     <div class="v3-row">
@@ -72,6 +74,11 @@
       y={-32}
       {ground}
       bind:selected
+      onresize={(id, rect) =>
+        Object.assign(
+          cards.find((c) => c.id === id)!,
+          rect,
+        )}
       onmove={(moves) => {
         for (const move of moves)
           Object.assign(
@@ -96,7 +103,9 @@
           label={card.title}
           x={card.x}
           y={card.y}
-          width={200}
+          width={card.width ?? 200}
+          height={card.height}
+          resizable
           onopen={() => (opened = card.title)}
         >
           <div class="card">
@@ -124,6 +133,8 @@
     cursor: grab;
   }
   .card {
+    box-sizing: border-box;
+    height: 100%;
     display: flex;
     align-items: center;
     gap: var(--mica-space-2);

@@ -28,5 +28,6 @@ export const touch: Record<string, Gestures> = {
     ["Alt while dragging", "Places it freely, off the grid"],
     ["Long press, then drag", "Moves the item on a touch screen"],
     ["Finger on an item", "Moves the view, until a long press picks it up"],
+    ["Drag a handle", "Resizes a resizable item selected alone"],
   ],
 };
