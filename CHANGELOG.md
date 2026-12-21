@@ -2,7 +2,9 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
-## Unreleased
+## 0.22.1
+
+Fixes from first use of 0.22.0: a dark area inside a light page now draws dark, and the colors are a clearer blue on plain gray. Apps that set tokens of their own move them to `:root, [data-theme]`, and apps that pasted a scheme from `./dev.sh theme` print it again.
 
 - **Fix: dark areas inside a light page (and the other way) draw in their own theme again.** Vite 8 builds CSS with Lightning CSS, which turns `light-dark()` into variables for browsers before Chrome 123, and those settled once on `:root`, so a `data-theme="dark"` element inside a light page kept the light colors (the docs site's Both view, a dark frame, a dark sidebar). Dev servers didn't show it. mica now sets its tokens again on every `[data-theme]` element. An app that sets tokens of its own should use the same selector, `:root, [data-theme]`, which `./dev.sh theme` now prints; tokens set on `:root` alone don't reach inside such an area. `npm run verify` now opens the built docs site in Chromium and checks Both, Light and Dark.
 
