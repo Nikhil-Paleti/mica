@@ -102,7 +102,7 @@ describe("ListColumns and ColumnRow", () => {
       (header().parentElement as HTMLElement).style.getPropertyValue(
         "--mica-list-sticky-top",
       ),
-    ).toBe("var(--mica-row-sm)");
+    ).toBe("var(--mica-control-lg)");
   });
 
   it("ends text too long for a side column in an ellipsis", () => {

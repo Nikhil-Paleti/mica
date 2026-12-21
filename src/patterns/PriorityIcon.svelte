@@ -30,6 +30,7 @@
      * English (`priorityNames`): `{ 1: "Dringend" }`.
      */
     labels?: Partial<Record<ItemPriority, string>>;
+    /** Size in px. Default 20, the glyph of a 24px Material icon, for 24px icon slots in rows, menus and cards. */
     size?: number;
     class?: ClassValue;
     /** The root element, for focusing or measuring it: `bind:ref`. */
@@ -40,7 +41,7 @@
     priority,
     label,
     labels,
-    size = 14,
+    size = 20,
     class: className = "",
     ref = $bindable(null),
     ...rest
@@ -109,27 +110,27 @@
       flex: none;
     }
     .mica-priority-icon-bar {
-      fill: var(--mica-gray-6);
+      fill: var(--mica-surface-container-highest);
     }
     .mica-priority-icon-bar.on {
-      fill: var(--mica-text-2);
+      fill: var(--mica-on-surface-variant);
     }
     .high .mica-priority-icon-bar.on {
       fill: var(--mica-warn);
     }
     .none .mica-priority-icon-bar {
-      fill: var(--mica-text-3);
+      fill: var(--mica-outline);
     }
     .mica-priority-icon-box {
-      fill: var(--mica-danger-solid);
+      fill: var(--mica-error);
     }
     .mica-priority-icon-bang {
-      stroke: var(--mica-on-danger);
+      stroke: var(--mica-on-error);
       stroke-width: 1.8;
       stroke-linecap: round;
     }
     .mica-priority-icon-dot {
-      fill: var(--mica-on-danger);
+      fill: var(--mica-on-error);
     }
   }
 </style>

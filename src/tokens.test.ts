@@ -369,7 +369,9 @@ describe("component sizes", () => {
     "--mica-combobox-max-height": "280px",
     "--mica-board-column-width": "264px",
     "--mica-board-column-min-width": "200px",
-    "--mica-tree-indent": "22px",
+    "--mica-tree-indent": "24px",
+    "--mica-list-item": "56px",
+    "--mica-list-item-two-line": "72px",
     "--mica-tab-bar-height": "52px",
     "--mica-tab-bar-action": "60px",
   };

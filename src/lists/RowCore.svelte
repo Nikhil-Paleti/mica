@@ -53,26 +53,68 @@
 
 <style>
   @layer mica {
+    /* A Material 3 list item: 56 high, 72 with a second line, body-large
+       on-surface, with hover and press state layers and a
+       secondary-container fill when selected. */
     li {
       position: relative;
       align-items: center;
-      min-height: var(--mica-row);
+      min-height: var(--mica-list-item);
       padding: 0 var(--mica-space-4);
-      border-bottom: var(--mica-line-width) solid var(--mica-line);
-      color: var(--mica-text);
-      font: var(--mica-type-body);
+      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-large);
+      letter-spacing: var(--mica-tracking-body-large);
+    }
+    li:has(
+      :global(.mica-list-row-description),
+      :global(.mica-column-row-description)
+    ) {
+      min-height: var(--mica-list-item-two-line);
     }
     .sm {
-      min-height: var(--mica-row-sm);
+      min-height: var(--mica-control-md);
+    }
+    .sm:has(
+      :global(.mica-list-row-description),
+      :global(.mica-column-row-description)
+    ) {
+      min-height: var(--mica-list-item);
     }
     .interactive:hover {
-      background: var(--mica-hover);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-hover),
+        transparent
+      );
+    }
+    .interactive:has(:global(.mica-row-open-text:active)) {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-pressed),
+        transparent
+      );
     }
     .selected,
-    .current,
+    .current {
+      background: var(--mica-app-accent-soft);
+      color: var(--mica-app-accent-text);
+    }
     .selected.interactive:hover,
     .current.interactive:hover {
-      background: var(--mica-app-accent-soft);
+      background: color-mix(
+        in srgb,
+        var(--mica-app-accent-text) var(--mica-state-hover),
+        var(--mica-app-accent-soft)
+      );
+    }
+    .selected.interactive:active,
+    .current.interactive:has(:global(.mica-row-open-text:active)) {
+      background: color-mix(
+        in srgb,
+        var(--mica-app-accent-text) var(--mica-state-pressed),
+        var(--mica-app-accent-soft)
+      );
     }
     .current::before {
       content: "";
@@ -84,13 +126,13 @@
       background: var(--mica-app-accent);
     }
 
-    /* ListRow: leading, text and end in a line. */
+    /* ListRow: leading, text and end in a line, 16 apart. */
     .mica-list-row {
       display: flex;
-      gap: var(--mica-space-3);
+      gap: var(--mica-space-4);
     }
     .mica-list-row.sm {
-      gap: 10px;
+      gap: var(--mica-space-3);
       padding: 0 var(--mica-space-3);
     }
 
@@ -101,25 +143,25 @@
       column-gap: var(--mica-column-gap, var(--mica-space-3));
     }
 
-    /* TreeRow: each level steps in under its parent's fold button. */
+    /* TreeRow: each level steps in under its parent's 24px fold button. */
     .mica-list-row.mica-tree-row {
       --step: var(--mica-tree-indent);
-      --start: 10px;
+      --start: var(--mica-space-2);
       padding-left: calc(var(--start) + var(--depth) * var(--step));
     }
-    /* The guide: a line down from the parent's fold button, with an elbow
-       into this row. Top-level rows have none. */
+    /* The guide: a line down from the middle of the parent's fold button,
+       with an elbow into this row. Top-level rows have none. */
     .mica-list-row.mica-tree-child::after {
       content: "";
       position: absolute;
       top: 0;
       bottom: 0;
-      left: calc(var(--start) + (var(--depth) - 1) * var(--step) + 9.5px);
-      width: 12px;
-      border-left: var(--mica-line-width) solid var(--mica-line-strong);
+      left: calc(var(--start) + (var(--depth) - 1) * var(--step) + 11.5px);
+      width: var(--mica-space-3);
+      border-left: var(--mica-line-width) solid var(--mica-outline-variant);
       background: linear-gradient(
-          var(--mica-line-strong),
-          var(--mica-line-strong)
+          var(--mica-outline-variant),
+          var(--mica-outline-variant)
         )
         left 50% / 100% var(--mica-line-width) no-repeat;
       pointer-events: none;

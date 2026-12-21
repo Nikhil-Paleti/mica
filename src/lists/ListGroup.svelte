@@ -98,7 +98,7 @@
                 <button {...props} class="mica-list-group-toggle">
                   <Icon
                     name="chevron-down"
-                    size={12}
+                    size="xl"
                     class="mica-list-group-chevron"
                   />
                   {@render heading()}
@@ -134,19 +134,23 @@
 
 <style>
   @layer mica {
+    /* A list's section header: title-small on-surface-variant, 48 high. */
     .mica-list-group-head {
       display: flex;
       align-items: center;
       gap: var(--mica-space-2);
-      height: var(--mica-row-sm);
-      padding: 0 var(--mica-space-3) 0 var(--mica-space-2);
-      border-bottom: var(--mica-line-width) solid var(--mica-line);
-      background: var(--mica-bg-subtle);
+      height: var(--mica-control-lg);
+      padding: 0 var(--mica-space-2);
+      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
+      background: var(--mica-surface-container-low);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-title-small);
+      letter-spacing: var(--mica-tracking-title-small);
     }
     /* A row dragged in a ListDrag over this header goes into the group. */
     .drop {
-      background: var(--mica-accent-soft);
-      box-shadow: inset 0 0 0 var(--mica-line-width-strong) var(--mica-accent);
+      background: var(--mica-secondary-container);
+      box-shadow: inset 0 0 0 var(--mica-line-width-strong) var(--mica-primary);
     }
     /* Below a ListColumns header when there is one. */
     .sticky {
@@ -160,13 +164,14 @@
       align-items: center;
       gap: var(--mica-space-2);
       min-width: 0;
-      height: 26px;
+      height: var(--mica-control-md);
       padding: 0 var(--mica-space-2);
       border: 0;
-      border-radius: var(--mica-radius-sm);
+      border-radius: var(--mica-shape-full);
       background: none;
-      color: var(--mica-text);
-      font: var(--mica-type-label);
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
       text-align: left;
       cursor: pointer;
     }
@@ -174,15 +179,27 @@
       cursor: default;
     }
     button.mica-list-group-toggle:hover {
-      background: var(--mica-hover);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-hover),
+        transparent
+      );
+    }
+    button.mica-list-group-toggle:active {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-pressed),
+        transparent
+      );
     }
     .mica-list-group-toggle:focus-visible {
       outline: var(--mica-focus-outline);
       outline-offset: 0;
     }
     .mica-list-group-toggle :global(.mica-list-group-chevron) {
-      color: var(--mica-text-3);
-      transition: transform var(--mica-duration-fast) var(--mica-ease);
+      color: var(--mica-on-surface-variant);
+      transition: transform var(--mica-duration-short2)
+        var(--mica-easing-standard);
     }
     .mica-list-group-toggle[aria-expanded="false"]
       :global(.mica-list-group-chevron) {
@@ -198,7 +215,6 @@
       white-space: nowrap;
     }
     .mica-list-group-count {
-      color: var(--mica-text-3);
       font-weight: var(--mica-weight-regular);
       font-variant-numeric: tabular-nums;
     }

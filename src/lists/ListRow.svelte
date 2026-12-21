@@ -95,6 +95,7 @@
 
 <style>
   @layer mica {
+    /* Leading: a 24px icon, checkbox or avatar, on-surface-variant. */
     .mica-list-row-leading,
     .mica-list-row-end {
       position: relative;
@@ -104,34 +105,34 @@
       align-items: center;
       gap: var(--mica-space-2);
     }
-    /* Two lines: the leading icon lines up with the first, not the middle. */
-    .mica-list-row-leading:has(
-      + .mica-list-row-main > .mica-list-row-description
-    ) {
-      align-self: flex-start;
-      height: calc(7px * 2 + 1lh);
+    .mica-list-row-leading {
+      color: var(--mica-on-surface-variant);
     }
+    /* Trailing supporting text: label-small on-surface-variant. */
     .mica-list-row-end {
       margin-left: auto;
-      color: var(--mica-text-2);
-      font: var(--mica-type-small);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-label-small);
+      letter-spacing: var(--mica-tracking-label-small);
     }
     .mica-list-row-main {
       display: flex;
       flex: 1;
       flex-direction: column;
       min-width: 0;
-      padding: 7px 0;
+      padding: var(--mica-space-2) 0;
     }
     /* A field in the row (renaming in place) keeps room for its focus ring. */
     /* prettier-ignore */
     .mica-list-row-main:global(:has(input, textarea, select, [contenteditable])) {
-      padding: 5px 0;
+      padding: var(--mica-space-1) 0;
     }
+    /* Supporting text: body-medium on-surface-variant. */
     .mica-list-row-description {
       overflow: hidden;
-      color: var(--mica-text-2);
-      font: var(--mica-type-small);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
       text-overflow: ellipsis;
       white-space: nowrap;
     }

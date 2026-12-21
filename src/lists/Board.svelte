@@ -469,7 +469,7 @@
       display: flex;
       flex: 1;
       align-items: flex-start;
-      gap: 10px;
+      gap: var(--mica-space-3);
       min-height: 0;
       padding: var(--mica-space-3);
       overflow: auto;
@@ -479,6 +479,7 @@
       cursor: grabbing;
       user-select: none;
     }
+    /* A column: surface-container-low, corner large. */
     .mica-board-column {
       display: flex;
       /* Columns shrink to share a narrow board, down to the least width;
@@ -489,33 +490,35 @@
       gap: var(--mica-space-2);
       min-height: 120px;
       padding: var(--mica-space-2);
-      border-radius: var(--mica-radius-xl);
-      background: var(--mica-bg-subtle);
-      transition: box-shadow var(--mica-duration-fast) var(--mica-ease);
+      border-radius: var(--mica-shape-large);
+      background: var(--mica-surface-container-low);
+      transition: box-shadow var(--mica-duration-short2)
+        var(--mica-easing-standard);
     }
     .over {
-      box-shadow: inset 0 0 0 var(--mica-line-width-strong) var(--mica-accent);
+      box-shadow: inset 0 0 0 var(--mica-line-width-strong) var(--mica-primary);
     }
     .mica-board-head {
       display: flex;
       align-items: center;
       gap: var(--mica-space-2);
-      height: 28px;
-      padding: 0 var(--mica-space-1) 0 6px;
+      height: var(--mica-control-md);
+      padding: 0 var(--mica-space-1) 0 var(--mica-space-2);
     }
     .mica-board-title {
       min-width: 0;
       margin: 0;
       overflow: hidden;
-      color: var(--mica-text);
-      font: var(--mica-type-label);
-      letter-spacing: var(--mica-tracking-normal);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-title-small);
+      letter-spacing: var(--mica-tracking-title-small);
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .mica-board-count {
-      color: var(--mica-text-3);
-      font: var(--mica-type-small);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-label-medium);
+      letter-spacing: var(--mica-tracking-label-medium);
       font-variant-numeric: tabular-nums;
     }
     .mica-board-action {
@@ -525,7 +528,7 @@
     .mica-board-cards {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: var(--mica-space-2);
       margin: 0;
       padding: 0;
       list-style: none;
@@ -533,64 +536,91 @@
     .mica-board-slot {
       position: relative;
     }
+    /* A card: Material 3's outlined card (surface, 1px outline-variant,
+       corner medium), with hover and press state layers and elevation 1 on
+       hover. */
     .mica-board-card {
       display: flex;
       flex-direction: column;
-      gap: 6px;
-      padding: 10px var(--mica-space-3);
-      border: var(--mica-line-width) solid var(--mica-line);
-      border-radius: var(--mica-radius-lg);
+      gap: var(--mica-space-2);
+      padding: var(--mica-space-4);
+      border: var(--mica-line-width) solid var(--mica-outline-variant);
+      border-radius: var(--mica-shape-medium);
       background: var(--mica-surface);
-      box-shadow: var(--mica-shadow-mini);
-      color: var(--mica-text);
-      font: var(--mica-type-body);
+      box-shadow: var(--mica-elevation-0);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-large);
+      letter-spacing: var(--mica-tracking-body-large);
       cursor: pointer;
       outline: none;
       transition:
-        border-color var(--mica-duration-fast) var(--mica-ease),
-        box-shadow var(--mica-duration-fast) var(--mica-ease);
+        background var(--mica-duration-short2) var(--mica-easing-standard),
+        border-color var(--mica-duration-short2) var(--mica-easing-standard),
+        box-shadow var(--mica-duration-short2) var(--mica-easing-standard);
     }
     .mica-board-card:hover {
-      border-color: var(--mica-line-strong);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-hover),
+        var(--mica-surface)
+      );
+      box-shadow: var(--mica-elevation-1);
+    }
+    .mica-board-card:active {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-pressed),
+        var(--mica-surface)
+      );
+      box-shadow: var(--mica-elevation-0);
     }
     .mica-board-card:focus-visible {
       outline: var(--mica-focus-outline);
-      outline-offset: 1px;
+      outline-offset: var(--mica-focus-offset);
     }
+    /* The open or picked card: secondary-container, outlined in primary. */
     .mica-board-card.selected {
       border-color: var(--mica-app-accent);
-      background:
-        linear-gradient(
-          var(--mica-app-accent-soft),
-          var(--mica-app-accent-soft)
-        ),
-        var(--mica-surface);
-      box-shadow: 0 0 0 1px var(--mica-app-accent);
+      background: var(--mica-app-accent-soft);
+      color: var(--mica-app-accent-text);
     }
-    /* Picked up from the keyboard with its DragHandle. */
+    .mica-board-card.selected:hover {
+      background: color-mix(
+        in srgb,
+        var(--mica-app-accent-text) var(--mica-state-hover),
+        var(--mica-app-accent-soft)
+      );
+    }
+    /* Picked up from the keyboard with its DragHandle: dragged, elevation 3. */
     .mica-board-card.grabbed {
-      border-color: var(--mica-accent);
-      box-shadow: var(--mica-shadow-popover);
+      border-color: var(--mica-primary);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-dragged),
+        var(--mica-surface)
+      );
+      box-shadow: var(--mica-elevation-3);
     }
     /* The card's place while it is dragged: a gap that names the column. */
     .mica-board-slot:global(.ghost) {
       display: grid;
       place-items: center;
-      height: 44px;
+      height: var(--mica-control-lg);
       overflow: hidden;
-      border: var(--mica-line-width) dashed var(--mica-accent);
-      border-radius: var(--mica-radius-lg);
-      background: var(--mica-accent-soft);
+      border: var(--mica-line-width) dashed var(--mica-primary);
+      border-radius: var(--mica-shape-medium);
+      background: var(--mica-secondary-container);
     }
     .mica-board-slot:global(.ghost) > .mica-board-card {
       display: none;
     }
     .mica-board-slot:global(.ghost)::after {
       content: attr(data-drop);
-      color: var(--mica-accent-text);
-      font: var(--mica-type-small);
+      color: var(--mica-on-secondary-container);
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
     }
-    /* The copy that follows the pointer. */
+    /* The copy that follows the pointer: a dragged card, elevation 3. */
     .mica-board-slot:global(.flying) {
       z-index: var(--mica-z-popover) !important;
       list-style: none;
@@ -598,16 +628,21 @@
       pointer-events: none;
     }
     .mica-board-slot:global(.flying) > .mica-board-card {
-      box-shadow: var(--mica-shadow-popover);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-dragged),
+        var(--mica-surface)
+      );
+      box-shadow: var(--mica-elevation-3);
       cursor: grabbing;
-      transform: rotate(1.5deg);
     }
     .mica-board-empty {
       display: flex;
       justify-content: center;
       padding: var(--mica-space-4) 0;
-      color: var(--mica-text-3);
-      font: var(--mica-type-small);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
   }
 </style>

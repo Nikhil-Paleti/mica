@@ -66,64 +66,89 @@
     onchange?.(!running);
   }}
 >
-  {#if running}
-    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-      <rect x="1.5" y="1.5" width="7" height="7" rx="1.5" />
-    </svg>
-  {:else}
-    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+  <svg viewBox="0 -960 960 960" aria-hidden="true">
+    {#if running}
       <path
-        d="M2.5 1.6v6.8a.6.6 0 0 0 .9.5l5.4-3.4a.6.6 0 0 0 0-1L3.4 1.1a.6.6 0 0 0-.9.5Z"
+        d="M240-320v-320q0-33 23.5-56.5T320-720h320q33 0 56.5 23.5T720-640v320q0 33-23.5 56.5T640-240H320q-33 0-56.5-23.5T240-320Z"
       />
-    </svg>
-  {/if}
+    {:else}
+      <path
+        d="M320-273v-414q0-17 12-28.5t28-11.5q5 0 10.5 1.5T381-721l326 207q9 6 13.5 15t4.5 19q0 10-4.5 19T707-446L381-239q-5 3-10.5 4.5T360-233q-16 0-28-11.5T320-273Z"
+      />
+    {/if}
+  </svg>
 </button>
 
 <style>
   @layer mica {
+    /* A Material 3 icon button: md 40 with a 24px icon, sm 32 with 20px;
+       on-surface-variant with a state layer, and filled in the success
+       color while it runs. */
     .mica-timer-toggle {
       display: inline-grid;
       flex: none;
       place-items: center;
-      width: 22px;
-      height: 22px;
-      padding: 0;
-      border: 0;
-      border-radius: var(--mica-radius-full);
-      background: none;
-      color: var(--mica-text-3);
-      cursor: pointer;
-      transition:
-        background var(--mica-duration-fast) var(--mica-ease),
-        color var(--mica-duration-fast) var(--mica-ease),
-        opacity var(--mica-duration-fast) var(--mica-ease);
-    }
-    .md {
       width: var(--mica-control-sm);
       height: var(--mica-control-sm);
-    }
-    .md svg {
-      width: 12px;
-      height: 12px;
+      padding: 0;
+      border: 0;
+      border-radius: var(--mica-shape-full);
+      background: none;
+      color: var(--mica-on-surface-variant);
+      cursor: pointer;
+      transition:
+        background var(--mica-duration-short2) var(--mica-easing-standard),
+        color var(--mica-duration-short2) var(--mica-easing-standard),
+        opacity var(--mica-duration-short2) var(--mica-easing-standard);
     }
     svg {
+      width: var(--mica-icon-lg);
+      height: var(--mica-icon-lg);
       fill: currentColor;
     }
+    .md {
+      width: var(--mica-control-md);
+      height: var(--mica-control-md);
+    }
+    .md svg {
+      width: var(--mica-icon-xl);
+      height: var(--mica-icon-xl);
+    }
     .mica-timer-toggle:hover {
-      background: var(--mica-ok-soft);
-      color: var(--mica-ok-text);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-hover),
+        transparent
+      );
+    }
+    .mica-timer-toggle:active {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-pressed),
+        transparent
+      );
     }
     .running {
       background: var(--mica-ok-solid);
       color: var(--mica-on-ok);
     }
     .running:hover {
-      background: var(--mica-ok-solid);
-      color: var(--mica-on-ok);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-ok) var(--mica-state-hover),
+        var(--mica-ok-solid)
+      );
+    }
+    .running:active {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-ok) var(--mica-state-pressed),
+        var(--mica-ok-solid)
+      );
     }
     .mica-timer-toggle:focus-visible {
       outline: var(--mica-focus-outline);
-      outline-offset: 2px;
+      outline-offset: var(--mica-focus-offset);
     }
     .reveal:not(.running) {
       opacity: 0;
@@ -139,7 +164,7 @@
         opacity: 1;
       }
     }
-    /* Touch screens: the press area grows to 40px around the button, which
+    /* Touch screens: the press area grows to 48px around the button, which
      looks the same, so a thumb can hit it in a list row. */
     @media (pointer: coarse) {
       .mica-timer-toggle {
@@ -148,7 +173,7 @@
       .mica-timer-toggle::before {
         content: "";
         position: absolute;
-        inset: min(0px, calc((100% - var(--mica-control-md)) / 2));
+        inset: min(0px, calc((100% - var(--mica-control-lg)) / 2));
       }
     }
   }

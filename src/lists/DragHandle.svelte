@@ -166,11 +166,10 @@
   onkeydown={key}
   onblur={blur}
 >
-  <svg width="10" height="14" viewBox="0 0 10 14" aria-hidden="true">
-    {#each [2.5, 7, 11.5] as y (y)}
-      <circle cx="3" cy={y} r="1.2" />
-      <circle cx="7" cy={y} r="1.2" />
-    {/each}
+  <svg viewBox="0 -960 960 960" aria-hidden="true">
+    <path
+      d="M360-160q-33 0-56.5-23.5T280-240q0-33 23.5-56.5T360-320q33 0 56.5 23.5T440-240q0 33-23.5 56.5T360-160Zm240 0q-33 0-56.5-23.5T520-240q0-33 23.5-56.5T600-320q33 0 56.5 23.5T680-240q0 33-23.5 56.5T600-160ZM360-400q-33 0-56.5-23.5T280-480q0-33 23.5-56.5T360-560q33 0 56.5 23.5T440-480q0 33-23.5 56.5T360-400Zm240 0q-33 0-56.5-23.5T520-480q0-33 23.5-56.5T600-560q33 0 56.5 23.5T680-480q0 33-23.5 56.5T600-400ZM360-640q-33 0-56.5-23.5T280-720q0-33 23.5-56.5T360-800q33 0 56.5 23.5T440-720q0 33-23.5 56.5T360-640Zm240 0q-33 0-56.5-23.5T520-720q0-33 23.5-56.5T600-800q33 0 56.5 23.5T680-720q0 33-23.5 56.5T600-640Z"
+    />
   </svg>
   {#if keyboard}
     <span id="{uid}-help" class="mica-visually-hidden">{words.help}</span>
@@ -179,26 +178,36 @@
 
 <style>
   @layer mica {
+    /* Material's drag_indicator, 24px, on-surface-variant, with a round
+       state layer. */
     .mica-drag-handle {
       position: relative;
       display: inline-grid;
       flex: none;
       place-items: center;
-      width: 16px;
-      height: 22px;
+      width: var(--mica-icon-xl);
+      height: var(--mica-icon-xl);
       padding: 0;
       border: 0;
-      border-radius: var(--mica-radius-xs);
+      border-radius: var(--mica-shape-full);
       background: none;
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
       cursor: grab;
       touch-action: none;
     }
     .mica-drag-handle:hover {
-      background: var(--mica-hover);
-      color: var(--mica-text-2);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-hover),
+        transparent
+      );
     }
     .mica-drag-handle:active {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-dragged),
+        transparent
+      );
       cursor: grabbing;
     }
     .mica-drag-handle:focus-visible {
@@ -207,15 +216,18 @@
     }
     /* Picked up from the keyboard. */
     .grabbed {
-      background: var(--mica-accent-soft);
-      color: var(--mica-accent-text);
+      background: var(--mica-secondary-container);
+      color: var(--mica-on-secondary-container);
     }
     svg {
+      width: var(--mica-icon-xl);
+      height: var(--mica-icon-xl);
       fill: currentColor;
     }
     .reveal {
       opacity: 0;
-      transition: opacity var(--mica-duration-fast) var(--mica-ease);
+      transition: opacity var(--mica-duration-short2)
+        var(--mica-easing-standard);
     }
     :global(.mica-reveal-scope:hover) .reveal,
     :global(.mica-reveal-scope:focus-within) .reveal,

@@ -53,6 +53,7 @@
     display: inline-flex;
     align-items: center;
     gap: var(--mica-space-2);
-    font: var(--mica-type-small);
+    font: var(--mica-type-body-medium);
+    letter-spacing: var(--mica-tracking-body-medium);
   }
 </style>

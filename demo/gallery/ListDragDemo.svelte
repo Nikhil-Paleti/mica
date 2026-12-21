@@ -107,8 +107,8 @@
   .list {
     max-width: 640px;
     overflow: hidden;
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-lg);
-    background: var(--mica-bg);
+    border: var(--mica-line-width) solid var(--mica-outline-variant);
+    border-radius: var(--mica-shape-medium);
+    background: var(--mica-surface);
   }
 </style>

@@ -413,17 +413,22 @@
     .mica-list-drag :global([data-drag-id]) {
       -webkit-touch-callout: none;
     }
-    /* Picked up from the keyboard with its DragHandle. */
+    /* Picked up from the keyboard with its DragHandle: the dragged state
+       layer over the row, outlined in primary. */
     .mica-list-drag
       :global([data-drag-id]:has([data-drag-handle][aria-pressed="true"])) {
       z-index: 1;
-      background: var(--mica-accent-soft);
-      box-shadow: inset 0 0 0 var(--mica-line-width-strong) var(--mica-accent);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-secondary-container) var(--mica-state-dragged),
+        var(--mica-secondary-container)
+      );
+      box-shadow: inset 0 0 0 var(--mica-line-width-strong) var(--mica-primary);
     }
     /* The row's place while it is dragged: an empty slot. */
     .mica-list-drag :global(.mica-list-drag-ghost) {
-      background: var(--mica-accent-soft);
-      outline: var(--mica-line-width) dashed var(--mica-accent);
+      background: var(--mica-secondary-container);
+      outline: var(--mica-line-width) dashed var(--mica-primary);
       outline-offset: calc(-1 * var(--mica-space-1));
     }
     .mica-list-drag :global(.mica-list-drag-ghost > *) {
@@ -433,13 +438,19 @@
     .into :global(.mica-list-drag-ghost) {
       display: none;
     }
-    /* The copy that follows the pointer, drawn on the page's body. */
+    /* The copy that follows the pointer, drawn on the page's body: a
+       dragged list item, lifted to elevation 4 with the dragged state
+       layer. */
     :global(.mica-list-drag-flying) {
       z-index: var(--mica-z-popover) !important;
-      border: var(--mica-line-width) solid var(--mica-line) !important;
-      border-radius: var(--mica-radius-md);
-      background: var(--mica-raised) !important;
-      box-shadow: var(--mica-shadow-popover);
+      border: 0 !important;
+      border-radius: var(--mica-shape-extra-small);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-dragged),
+        var(--mica-surface-container-high)
+      ) !important;
+      box-shadow: var(--mica-elevation-4);
       list-style: none;
       opacity: 1 !important;
       cursor: grabbing;

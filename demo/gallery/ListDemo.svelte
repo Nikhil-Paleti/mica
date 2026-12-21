@@ -107,7 +107,7 @@
   .list {
     max-width: 640px;
     overflow: hidden;
-    border-radius: var(--mica-radius-lg);
-    background: var(--mica-bg);
+    border-radius: var(--mica-shape-medium);
+    background: var(--mica-surface);
   }
 </style>

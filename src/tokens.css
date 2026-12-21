@@ -538,7 +538,11 @@
      child up under its parent's fold button. */
     --mica-board-column-width: 264px;
     --mica-board-column-min-width: 200px;
-    --mica-tree-indent: 22px;
+    --mica-tree-indent: 24px;
+    /* List items: Material 3's one-line and two-line list item heights
+     (ListRow, TreeRow, ColumnRow at size md). */
+    --mica-list-item: 56px;
+    --mica-list-item-two-line: 72px;
     /* Calendars: a TimeGrid hour's height and the width of its hour axis. */
     --mica-time-grid-hour: 48px;
     --mica-time-grid-axis-width: 48px;

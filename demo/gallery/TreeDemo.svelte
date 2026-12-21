@@ -107,13 +107,13 @@
     margin: 0;
     padding: 0;
     overflow: hidden;
-    border-radius: var(--mica-radius-lg);
-    background: var(--mica-bg);
+    border-radius: var(--mica-shape-medium);
+    background: var(--mica-surface);
     list-style: none;
   }
   .id {
     width: 52px;
-    color: var(--mica-text-3);
+    color: var(--mica-on-surface-variant);
     font-family: var(--mica-font-mono);
     text-align: right;
   }
