@@ -269,7 +269,11 @@
   <span class="mica-select-value" class:placeholder={!selected}>
     {selected?.label ?? placeholder}
   </span>
-  <Icon name="chevron-down" size="sm" class="mica-select-chevron" />
+  <Icon
+    name="chevron-down"
+    size={size === "sm" ? "lg" : "xl"}
+    class="mica-select-chevron"
+  />
 {/snippet}
 
 {#snippet row(option: Option<T>, isSelected: boolean)}
@@ -322,7 +326,11 @@
                         disabled={option.disabled}
                       >
                         {#snippet child({ props, selected })}
-                          <div {...props} class="mica-select-option">
+                          <div
+                            {...props}
+                            class="mica-select-option"
+                            class:selected
+                          >
                             {@render row(option, selected)}
                           </div>
                         {/snippet}
@@ -406,7 +414,11 @@
                               onSelect={() => pick(index)}
                             >
                               {#snippet child({ props })}
-                                <div {...props} class="mica-select-option">
+                                <div
+                                  {...props}
+                                  class="mica-select-option"
+                                  class:selected={index === current}
+                                >
                                   {@render row(option, index === current)}
                                 </div>
                               {/snippet}
@@ -442,50 +454,58 @@
 
 <style>
   @layer mica {
+    /* The trigger is Material 3's outlined field with a dropdown arrow: 56
+       high (40 at sm), extra-small corners, a 1px outline, on-surface under
+       the pointer, 2px primary while focused or open, body-large text. */
     .mica-select {
       display: inline-flex;
       align-items: center;
-      gap: var(--mica-space-2);
+      gap: var(--mica-space-3);
       min-width: 0;
-      height: var(--mica-control-md);
-      padding: 0 11px;
-      border: var(--mica-line-width) solid var(--mica-line-strong);
-      border-radius: var(--mica-radius-md);
-      background: var(--mica-surface);
-      color: var(--mica-text);
-      font: inherit;
-      font-size: var(--mica-font-size-md);
+      max-width: 100%;
+      height: var(--mica-field-height);
+      padding: 0 var(--mica-space-3) 0 var(--mica-space-4);
+      border: var(--mica-line-width) solid var(--mica-outline);
+      border-radius: var(--mica-shape-extra-small);
+      background: transparent;
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-large);
+      letter-spacing: var(--mica-tracking-body-large);
       cursor: pointer;
       user-select: none;
       transition:
-        border-color var(--mica-duration-fast) var(--mica-ease),
-        box-shadow var(--mica-duration-fast) var(--mica-ease);
+        border-color var(--mica-duration-short2) var(--mica-easing-standard),
+        box-shadow var(--mica-duration-short2) var(--mica-easing-standard);
     }
     .mica-select.sm {
-      height: var(--mica-control-sm);
-      padding: 0 var(--mica-space-2);
-      border-radius: var(--mica-radius-sm);
-      font-size: var(--mica-font-size-sm);
-    }
-    .mica-select.lg {
-      height: var(--mica-control-lg);
-      padding: 0 var(--mica-space-3);
-      border-radius: var(--mica-radius-lg);
-      font-size: var(--mica-font-size-lg);
+      height: var(--mica-control-md);
+      padding: 0 var(--mica-space-2) 0 var(--mica-space-3);
+      gap: var(--mica-space-2);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
     .mica-select:hover:not(:disabled) {
-      border-color: var(--mica-line-hover);
+      border-color: var(--mica-on-surface);
     }
-    .mica-select[data-state="open"] {
-      border-color: var(--mica-line-hover);
-      box-shadow: var(--mica-focus-field);
-    }
+    .mica-select[data-state="open"],
     .mica-select:focus-visible {
-      outline: var(--mica-focus-outline);
-      outline-offset: var(--mica-focus-offset);
+      border-color: var(--mica-primary);
+      box-shadow: var(--mica-focus-field);
+      outline: none;
     }
     .mica-select:disabled {
-      opacity: var(--mica-disabled-opacity);
+      opacity: 1;
+      border-color: color-mix(
+        in srgb,
+        var(--mica-on-surface)
+          calc(var(--mica-disabled-container-opacity) * 100%),
+        transparent
+      );
+      color: color-mix(
+        in srgb,
+        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
+        transparent
+      );
       cursor: not-allowed;
     }
     .mica-select-value {
@@ -497,37 +517,55 @@
       white-space: nowrap;
     }
     .placeholder {
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
     }
     .mica-select :global(.mica-select-chevron) {
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
+      transition: transform var(--mica-duration-short3)
+        var(--mica-easing-standard);
+    }
+    .mica-select[data-state="open"] :global(.mica-select-chevron) {
+      transform: rotate(0.5turn);
+    }
+    .mica-select:disabled .placeholder,
+    .mica-select:disabled :global(.mica-select-chevron) {
+      color: inherit;
     }
 
+    /* The list is Material 3's menu: surface-container, extra-small corners,
+       elevation 2, 8px above and below, 48px items in label-large with 12px
+       sides; the chosen item is secondary-container. */
     .mica-select-layer {
       z-index: var(--mica-z-popover) !important;
     }
     .mica-select-list {
       display: flex;
       flex-direction: column;
-      min-width: max(180px, var(--bits-floating-anchor-width));
-      max-width: min(360px, calc(100vw - 16px));
-      padding: var(--mica-space-1);
-      border: var(--mica-line-width) solid var(--mica-glass-line);
-      border-radius: var(--mica-radius-xl);
-      background: var(--mica-glass);
-      -webkit-backdrop-filter: var(--mica-glass-filter);
-      backdrop-filter: var(--mica-glass-filter);
-      box-shadow: var(--mica-shadow-popover);
-      color: var(--mica-text);
-      font: var(--mica-type-body);
+      min-width: max(
+        var(--mica-combobox-min-width),
+        var(--bits-floating-anchor-width)
+      );
+      max-width: min(
+        var(--mica-combobox-max-width),
+        calc(100vw - var(--mica-space-4))
+      );
+      padding: var(--mica-space-2) 0;
+      border-radius: var(--mica-shape-extra-small);
+      background: var(--mica-surface-container);
+      box-shadow: var(--mica-elevation-2);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
       transform-origin: var(--bits-floating-transform-origin);
       outline: none;
     }
     .mica-select-list[data-state="open"] {
-      animation: enter var(--mica-duration-base) var(--mica-ease);
+      animation: enter var(--mica-duration-short3)
+        var(--mica-easing-standard-decelerate);
     }
     .mica-select-list[data-state="closed"] {
-      animation: leave var(--mica-duration-fast) var(--mica-ease-in);
+      animation: leave var(--mica-duration-short2)
+        var(--mica-easing-standard-accelerate);
     }
     .mica-select-command {
       display: flex;
@@ -535,46 +573,68 @@
       min-height: 0;
     }
     .mica-select-search {
-      height: var(--mica-control-md);
-      margin: calc(-1 * var(--mica-space-1)) calc(-1 * var(--mica-space-1))
-        var(--mica-space-1);
+      height: var(--mica-control-lg);
+      margin: calc(-1 * var(--mica-space-2)) 0 var(--mica-space-2);
       padding: 0 var(--mica-space-3);
       border: 0;
-      border-bottom: var(--mica-line-width) solid var(--mica-line);
-      border-radius: var(--mica-radius-xl) var(--mica-radius-xl) 0 0;
+      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
+      border-radius: var(--mica-shape-extra-small) var(--mica-shape-extra-small)
+        0 0;
       background: transparent;
-      color: var(--mica-text);
-      font: inherit;
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-large);
+      letter-spacing: var(--mica-tracking-body-large);
       outline: none;
     }
     .mica-select-search::placeholder {
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
     }
     .mica-select-viewport {
       max-height: min(
-        280px,
-        calc(var(--bits-floating-available-height, 280px) - 16px)
+        var(--mica-combobox-max-height),
+        calc(
+          var(
+              --bits-floating-available-height,
+              var(--mica-combobox-max-height)
+            ) -
+            var(--mica-space-4)
+        )
       );
       overflow-y: auto;
     }
     .mica-select-option {
+      --item-container: transparent;
+      --item-label: var(--mica-on-surface);
       display: flex;
       align-items: center;
-      gap: var(--mica-space-2);
-      height: var(--mica-row);
-      padding: 0 6px 0 var(--mica-space-3);
-      border-radius: var(--mica-radius-xs);
+      gap: var(--mica-space-3);
+      height: var(--mica-control-lg);
+      padding: 0 var(--mica-space-3);
+      background: var(--item-container);
+      color: var(--item-label);
       white-space: nowrap;
       cursor: default;
       outline: none;
       user-select: none;
     }
+    .mica-select-option.selected {
+      --item-container: var(--mica-secondary-container);
+      --item-label: var(--mica-on-secondary-container);
+    }
     .mica-select-option[data-highlighted],
     .mica-select-option[data-selected]:is([data-command-item]) {
-      background: var(--mica-muted);
+      background: color-mix(
+        in srgb,
+        var(--item-label) var(--mica-state-hover),
+        var(--item-container)
+      );
     }
     .mica-select-option[data-disabled] {
-      color: var(--mica-text-disabled);
+      color: color-mix(
+        in srgb,
+        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
+        transparent
+      );
     }
     .mica-select-label {
       flex: 1;
@@ -583,22 +643,24 @@
       text-overflow: ellipsis;
     }
     .mica-select-check {
+      --mica-icon-md: var(--mica-icon-xl);
       display: inline-grid;
       flex: none;
       place-items: center;
-      width: 16px;
-      color: var(--mica-text);
+      width: var(--mica-icon-xl);
+      color: inherit;
     }
     .mica-select-hint {
       flex: none;
       min-width: 1ch;
-      color: var(--mica-text-3);
-      font-size: var(--mica-font-size-xs);
+      color: var(--mica-on-surface-variant);
       text-align: right;
     }
     .mica-select-empty {
-      padding: var(--mica-space-6) var(--mica-space-2) var(--mica-space-5);
-      color: var(--mica-text-3);
+      padding: var(--mica-space-4) var(--mica-space-3);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
       text-align: center;
     }
 

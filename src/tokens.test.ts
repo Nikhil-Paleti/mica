@@ -385,7 +385,8 @@ describe("component sizes", () => {
     const uses: Record<string, string[]> = {
       "./display/Badge.svelte": ["--mica-chip-md", "--mica-dot-md"],
       "./display/Kbd.svelte": ["--mica-chip-sm", "--mica-chip-md"],
-      "./inputs/Checkbox.svelte": ["--mica-check-sm", "--mica-check-md"],
+      "./inputs/Checkbox.svelte": ["--mica-check-sm", "--mica-checkbox"],
+      "./inputs/RadioGroup.svelte": ["--mica-check-md"],
       "./icons/IconChip.svelte": [
         "--mica-tile-xs",
         "--mica-tile-sm",

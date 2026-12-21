@@ -249,7 +249,11 @@
           />
         {/snippet}
       </Combobox.Input>
-      <Icon name="chevron-down" size="sm" class="mica-combobox-chevron" />
+      <Icon
+        name="chevron-down"
+        size={size === "sm" ? "lg" : "xl"}
+        class="mica-combobox-chevron"
+      />
     </div>
     <Combobox.Portal>
       <Combobox.Content
@@ -276,7 +280,11 @@
                         disabled={option.disabled}
                       >
                         {#snippet child({ props, selected: isSelected })}
-                          <div {...props} class="mica-combobox-option">
+                          <div
+                            {...props}
+                            class="mica-combobox-option"
+                            class:selected={isSelected}
+                          >
                             {#if icon}{@render icon(option)}{/if}
                             <span class="mica-combobox-label">
                               <Highlight
@@ -305,18 +313,7 @@
                       >
                         {#snippet child({ props })}
                           <div {...props} class="mica-combobox-option create">
-                            <svg
-                              width="14"
-                              height="14"
-                              viewBox="0 0 24 24"
-                              fill="none"
-                              stroke="currentColor"
-                              stroke-width="2"
-                              stroke-linecap="round"
-                              aria-hidden="true"
-                            >
-                              <path d="M12 5v14M5 12h14" />
-                            </svg>
+                            <Icon name="plus" size="xl" />
                             <span class="mica-combobox-label">
                               {words.create(query.trim())}
                             </span>
@@ -348,40 +345,40 @@
 
 <style>
   @layer mica {
+    /* The field is Material 3's outlined field with a dropdown arrow: 56
+       high (40 at sm), extra-small corners, a 1px outline, on-surface under
+       the pointer, 2px primary while focused, body-large text. */
     .mica-combobox {
       position: relative;
       display: inline-flex;
       align-items: center;
-      gap: var(--mica-space-2);
+      gap: var(--mica-space-3);
       min-width: 0;
-      height: var(--mica-control-md);
-      padding: 0 11px;
-      border: var(--mica-line-width) solid var(--mica-line-strong);
-      border-radius: var(--mica-radius-md);
-      background: var(--mica-surface);
-      color: var(--mica-text);
-      font-size: var(--mica-font-size-md);
+      max-width: 100%;
+      height: var(--mica-field-height);
+      padding: 0 var(--mica-space-3) 0 var(--mica-space-4);
+      border: var(--mica-line-width) solid var(--mica-outline);
+      border-radius: var(--mica-shape-extra-small);
+      background: transparent;
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-large);
+      letter-spacing: var(--mica-tracking-body-large);
       transition:
-        border-color var(--mica-duration-fast) var(--mica-ease),
-        box-shadow var(--mica-duration-fast) var(--mica-ease);
+        border-color var(--mica-duration-short2) var(--mica-easing-standard),
+        box-shadow var(--mica-duration-short2) var(--mica-easing-standard);
     }
     .sm {
-      height: var(--mica-control-sm);
-      padding: 0 var(--mica-space-2);
-      border-radius: var(--mica-radius-sm);
-      font-size: var(--mica-font-size-sm);
-    }
-    .lg {
-      height: var(--mica-control-lg);
-      padding: 0 var(--mica-space-3);
-      border-radius: var(--mica-radius-lg);
-      font-size: var(--mica-font-size-lg);
+      height: var(--mica-control-md);
+      padding: 0 var(--mica-space-2) 0 var(--mica-space-3);
+      gap: var(--mica-space-2);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
     .mica-combobox:hover:not(.disabled) {
-      border-color: var(--mica-line-hover);
+      border-color: var(--mica-on-surface);
     }
     .mica-combobox:focus-within {
-      border-color: var(--mica-line-hover);
+      border-color: var(--mica-primary);
       box-shadow: var(--mica-focus-field);
     }
     .disabled {
@@ -400,20 +397,29 @@
       background: none;
       color: inherit;
       font: inherit;
-      font-family: var(--mica-font-sans);
+      letter-spacing: inherit;
       outline: none;
     }
     input::placeholder {
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
     }
     input:disabled {
       cursor: not-allowed;
     }
     .mica-combobox :global(.mica-combobox-chevron) {
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
       pointer-events: none;
+      transition: transform var(--mica-duration-short3)
+        var(--mica-easing-standard);
+    }
+    .mica-combobox:has(input[aria-expanded="true"])
+      :global(.mica-combobox-chevron) {
+      transform: rotate(0.5turn);
     }
 
+    /* The list is Material 3's menu: surface-container, extra-small corners,
+       elevation 2, 8px above and below, 48px items in label-large with 12px
+       sides; the chosen item is secondary-container. */
     .mica-combobox-layer {
       z-index: var(--mica-z-popover) !important;
     }
@@ -426,23 +432,23 @@
         var(--mica-combobox-max-width),
         calc(100vw - var(--mica-space-4))
       );
-      padding: var(--mica-space-1);
-      border: var(--mica-line-width) solid var(--mica-glass-line);
-      border-radius: var(--mica-radius-xl);
-      background: var(--mica-glass);
-      box-shadow: var(--mica-shadow-popover);
-      color: var(--mica-text);
-      font-family: var(--mica-font-sans);
-      font-size: var(--mica-font-size-md);
-      line-height: var(--mica-leading);
+      padding: var(--mica-space-2) 0;
+      border-radius: var(--mica-shape-extra-small);
+      background: var(--mica-surface-container);
+      box-shadow: var(--mica-elevation-2);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
       transform-origin: var(--bits-combobox-content-transform-origin);
       outline: none;
     }
     .mica-combobox-list[data-state="open"] {
-      animation: enter var(--mica-duration-base) var(--mica-ease);
+      animation: enter var(--mica-duration-short3)
+        var(--mica-easing-standard-decelerate);
     }
     .mica-combobox-list[data-state="closed"] {
-      animation: leave var(--mica-duration-fast) var(--mica-ease-in);
+      animation: leave var(--mica-duration-short2)
+        var(--mica-easing-standard-accelerate);
     }
     .mica-combobox-viewport {
       max-height: min(
@@ -452,24 +458,42 @@
       overflow-y: auto;
     }
     .mica-combobox-option {
+      --item-container: transparent;
+      --item-label: var(--mica-on-surface);
       display: flex;
       align-items: center;
-      gap: var(--mica-space-2);
-      height: var(--mica-row);
-      padding: 0 6px 0 var(--mica-space-3);
-      border-radius: var(--mica-radius-xs);
+      gap: var(--mica-space-3);
+      height: var(--mica-control-lg);
+      padding: 0 var(--mica-space-3);
+      background: var(--item-container);
+      color: var(--item-label);
       white-space: nowrap;
       cursor: default;
       outline: none;
     }
+    .mica-combobox-option.selected {
+      --item-container: var(--mica-secondary-container);
+      --item-label: var(--mica-on-secondary-container);
+    }
     .mica-combobox-option[data-highlighted] {
-      background: var(--mica-muted);
+      background: color-mix(
+        in srgb,
+        var(--item-label) var(--mica-state-hover),
+        var(--item-container)
+      );
     }
     .mica-combobox-option[data-disabled] {
-      color: var(--mica-text-disabled);
+      color: color-mix(
+        in srgb,
+        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
+        transparent
+      );
+    }
+    .mica-combobox-option :global(.mica-combobox-check) {
+      --mica-icon-md: var(--mica-icon-xl);
     }
     .create {
-      color: var(--mica-text-2);
+      --item-label: var(--mica-on-surface-variant);
     }
     .mica-combobox-label {
       flex: 1;
@@ -479,12 +503,13 @@
     }
     .mica-combobox-hint {
       flex: none;
-      color: var(--mica-text-3);
-      font-size: var(--mica-font-size-xs);
+      color: var(--mica-on-surface-variant);
     }
     .mica-combobox-empty {
-      padding: 10px var(--mica-space-3);
-      color: var(--mica-text-3);
+      padding: var(--mica-space-3);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
     @keyframes enter {
       from {
