@@ -39,7 +39,7 @@ mica sets all type. Apps import `mica/base.css` and use the roles; they never lo
 
 - Letter spacing: `--mica-tracking-tighter` on display and h1, `--mica-tracking-tight` on h2 and h3, normal everywhere else. `--mica-tracking-wide` only for uppercase labels, which should be rare.
 - Weights: 400 text, 500 labels and buttons, 600 headings, 700 only for display. Nothing else.
-- The raw scale (`--mica-font-size-xs` to `-4xl`: 12, 13, 14, 15, 17, 20, 28, 36) is there for components; app code uses roles.
+- The raw scale (`--mica-font-size-2xs` to `-4xl`: 11, 12, 13, 14, 15, 17, 20, 28, 36) is there for components; app code uses roles. `2xs` is only for small secondary text beside other text, such as a time on a one-line calendar block.
 - `base.css` styles headings, paragraphs, links, `small`, `strong`, `code`, `pre`, `kbd` and `hr` with zero specificity, and removes their margins so layouts own spacing.
 - Numbers in tables and counts use `font-variant-numeric: tabular-nums`.
 - Headings use `text-wrap: balance`, paragraphs `pretty`. Keep reading text under about 70 characters a line.

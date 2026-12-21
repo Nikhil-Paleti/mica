@@ -50,4 +50,24 @@ describe("CalendarBlock", () => {
       "overdue",
     );
   });
+
+  it("keeps the start beside the title on one line, the range for readers", () => {
+    const { container, rerender } = render(CalendarBlock, {
+      props: { title: "Standup", start: "09:30", end: "10:00", short: true },
+    });
+    const root = container.querySelector(".mica-calendar-block")!;
+    const start = () => container.querySelector(".mica-calendar-block-start");
+    expect(root).toHaveClass("timed");
+    expect(start()?.textContent?.trim().replace(/\s/g, " ")).toBe("9:30 AM");
+    expect(start()).toHaveAttribute("aria-hidden", "true");
+    expect(container.querySelector(".mica-calendar-block-time")).toBeTruthy();
+    rerender({
+      title: "Standup",
+      start: "09:30",
+      time: "All day",
+      short: true,
+    });
+    expect(start()).toBeNull();
+    expect(root).not.toHaveClass("timed");
+  });
 });

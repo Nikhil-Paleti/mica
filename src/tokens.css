@@ -313,6 +313,7 @@
       monospace;
 
     /* Size scale */
+    --mica-font-size-2xs: 11px;
     --mica-font-size-xs: 12px;
     --mica-font-size-sm: 13px;
     --mica-font-size-md: 14px;

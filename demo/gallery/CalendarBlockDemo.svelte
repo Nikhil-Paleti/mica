@@ -5,7 +5,7 @@
 
 <Section
   title="CalendarBlock"
-  note="A span of time on a calendar: a task, an event or tracked time. TimeGrid draws its items with it, and it works alone too. It fills the height it is given: short sets it on one line, with the time beside the title when both fit, color adds a soft fill and a bar, outline is for time that isn't a plan."
+  note="A span of time on a calendar: a task, an event or tracked time. TimeGrid draws its items with it, and it works alone too. It fills the height it is given: short sets it on one line, the title giving way so the start time stays beside it in smaller type, color adds a soft fill and a bar, outline is for time that isn't a plan."
 >
   <div class="day">
     <div style="height: 40px">
@@ -23,6 +23,14 @@
     </div>
     <div style="height: 22px">
       <CalendarBlock title="Standup" start="11:30" end="11:45" short />
+    </div>
+    <div style="height: 22px">
+      <CalendarBlock
+        title="Sync with the platform team about the launch"
+        start="12:00"
+        end="12:30"
+        short
+      />
     </div>
     <div style="height: 48px">
       <CalendarBlock
