@@ -216,6 +216,24 @@
     .mica-panel-body.padded {
       padding: var(--mica-space-4);
     }
+    /* On a phone, panels in an app frame go edge to edge with no edge line
+       at all, not a clear one a pixel wide. Over a TabBar in the frame, a
+       page's body fades out above the bar instead of being cut at it. */
+    @media (max-width: 639.98px) {
+      :global(.mica-frame) .mica-panel {
+        border-width: 0;
+      }
+      :global(
+        .mica-frame:has(> .mica-tab-bar)
+          .mica-panel-body:not(.mica-panel-body .mica-panel-body)
+      ) {
+        mask-image: linear-gradient(
+          to bottom,
+          black calc(100% - var(--mica-frame-fade)),
+          transparent
+        );
+      }
+    }
     .mica-panel-foot {
       display: flex;
       flex: none;

@@ -189,4 +189,9 @@
   .frame :global(.page) {
     flex: 1;
   }
+  /* The page scrolls in its body: padded so the last row clears the fade
+     above the TabBar on a phone. */
+  .frame :global(.page .mica-panel-body) {
+    padding-bottom: var(--mica-frame-fade);
+  }
 </style>
