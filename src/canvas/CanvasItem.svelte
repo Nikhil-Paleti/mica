@@ -230,6 +230,11 @@
 
   onMount(() => () => endResize());
   let focused = $state(false);
+  /**
+   * The item was just pressed, so the focus that follows comes from the
+   * pointer: it is already on screen under it, and the view stays put.
+   */
+  let pressed = false;
   // Off screen, only the box stays: its content isn't drawn.
   const shown = $derived(
     !canvas || focused || intersects(rect, canvas.visible),
@@ -352,7 +357,10 @@
       : shown
         ? undefined
         : `${measured}px`}
-  onpointerdown={(event) => canvas?.grab(id, event)}
+  onpointerdown={(event) => {
+    pressed = true;
+    canvas?.grab(id, event);
+  }}
   onpointerenter={(event) => {
     if (event.pointerType === "mouse") hovered = true;
   }}
@@ -362,10 +370,13 @@
   onkeydown={keydown}
   onfocus={() => {
     focused = true;
-    canvas?.reveal(rect);
+    // Only focus from the keyboard brings the item into view.
+    if (!pressed) canvas?.reveal(rect);
+    pressed = false;
   }}
   onblur={() => {
     focused = false;
+    pressed = false;
     if (sizing && !resize?.pointerId) commit(endResize());
   }}
 >
