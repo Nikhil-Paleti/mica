@@ -93,8 +93,9 @@ describe("mica/icons/extra", () => {
       expect(icons.iconNames).not.toContain(name);
     }
     expect(() => icons.addIcons(extraIcons)).not.toThrow();
-    for (const [name, path] of Object.entries(extraIcons)) {
-      expect(icons.iconPath(name)).toBe(path);
+    for (const [name, data] of Object.entries(extraIcons)) {
+      expect(icons.iconPath(name)).toBe(data.outline);
+      expect(icons.iconPath(name, true)).toBe(data.filled);
     }
   });
 });

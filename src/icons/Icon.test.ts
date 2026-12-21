@@ -49,7 +49,27 @@ describe("Icon", () => {
     const { container } = render(Icon, { props: { name: "test-leaf" } });
     expect(container.querySelector("path")?.getAttribute("d")).toMatch(/^M4/);
     expect(() => addIcons({ plus: "M0 0" })).toThrow(/built-in/);
-    expect(iconPath("plus")).toBe("M12 5v14M5 12h14");
+    expect(iconPath("plus")).toMatch(/^M440-440/);
+  });
+
+  it("draws Material glyphs on Material's grid, filled on request", () => {
+    const { container } = render(Icon, {
+      props: { name: "star", filled: true },
+    });
+    const svg = container.querySelector("svg") as SVGElement;
+    expect(svg.getAttribute("viewBox")).toBe("0 -960 960 960");
+    expect(svg.querySelector("path")?.getAttribute("d")).toBe(
+      iconPath("star", true),
+    );
+    expect(iconPath("star", true)).not.toBe(iconPath("star"));
+  });
+
+  it("still draws an app's stroke glyph on the 24px grid", () => {
+    addIcons({ "test-stroke": "M4 4h16" });
+    const { container } = render(Icon, { props: { name: "test-stroke" } });
+    const svg = container.querySelector("svg") as SVGElement;
+    expect(svg.getAttribute("viewBox")).toBe("0 0 24 24");
+    expect(svg.querySelector("path")?.classList.contains("stroke")).toBe(true);
   });
 
   it("draws nothing for an unknown name", () => {

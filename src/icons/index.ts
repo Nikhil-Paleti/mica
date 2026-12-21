@@ -5,7 +5,10 @@ export { default as IconChip } from "./IconChip.svelte";
 export {
   addIcons,
   iconNames,
+  iconData,
   iconPath,
   type BuiltinIcon,
+  type IconData,
   type IconName,
+  type MaterialIcon,
 } from "./icons";

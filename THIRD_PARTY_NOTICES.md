@@ -12,6 +12,8 @@ mica's own code, styles, icons and logo are under the MIT licence in [LICENSE](L
 
 Source: Google Fonts (fonts.google.com), from github.com/googlefonts/googlesans-flex, github.com/TypeNetwork/Roboto-Flex and github.com/googlefonts/googlesans-code. mica ships the Latin and Latin Extended parts of each variable font as WOFF2, trimmed to weights 400 to 700 (and, for the two sans faces, the optical size axis). The OFL lets them be used, bundled and redistributed with any software, but not sold on their own; the full terms are in the licence texts above, which travel with the fonts.
 
+Icons: mica's icons (`src/icons/icons.ts`, `src/icons/extra/index.ts`, `src/canvas/icons.ts`) are path data from Google's [Material Symbols](https://github.com/google/material-design-icons), Outlined, under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0), Copyright Google LLC. mica copies the paths unchanged.
+
 ## Installed alongside mica
 
 These are dependencies, not copies: npm installs them from their own packages, each with its own licence file.
@@ -21,3 +23,5 @@ These are dependencies, not copies: npm installs them from their own packages, e
 | `bits-ui`                 | MIT        |
 | `@internationalized/date` | Apache-2.0 |
 | `sortablejs`              | MIT        |
+
+`@material/material-color-utilities` (Apache-2.0) is a development dependency only: `./dev.sh theme` uses it to make colors, and apps install none of it.
