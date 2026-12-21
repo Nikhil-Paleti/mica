@@ -40,6 +40,7 @@ export const props: Record<string, Record<string, unknown>> = {
     width: 300,
     height: 200,
   },
+  CanvasMinimap: {},
   CanvasConnector: { id: "l", from: { x: 0, y: 0 }, to: { x: 100, y: 50 } },
   TimeGrid: {
     label: "Calendar",

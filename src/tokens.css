@@ -442,6 +442,9 @@
     --mica-canvas-dot-size: 1px;
     /* Canvas handles: the size of an item's resize handles on screen. */
     --mica-canvas-handle: 8px;
+    /* Canvas minimap: the size of a CanvasMinimap. */
+    --mica-canvas-minimap-width: 168px;
+    --mica-canvas-minimap-height: 104px;
     /* Canvas line width: a CanvasConnector's line on screen. */
     --mica-canvas-line-width: 1.5px;
     /* Canvas text: the least share of its size that text marked
