@@ -59,18 +59,18 @@
 <style>
   :global(.canvas) {
     height: 360px;
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-lg);
+    border: var(--mica-line-width) solid var(--mica-outline-variant);
+    border-radius: var(--mica-shape-medium);
   }
   .shape {
     position: absolute;
     box-sizing: border-box;
     padding: var(--mica-space-3);
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-lg);
-    background: var(--mica-raised);
-    box-shadow: var(--mica-shadow-card);
-    font: var(--mica-type-small);
+    border-radius: var(--mica-shape-medium);
+    background: var(--mica-surface-container-low);
+    box-shadow: var(--mica-elevation-1);
+    font: var(--mica-type-body-medium);
+    letter-spacing: var(--mica-tracking-body-medium);
   }
   .zoom {
     position: absolute;
@@ -80,14 +80,15 @@
     align-items: center;
     gap: var(--mica-space-1);
     padding: var(--mica-space-1);
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-lg);
-    background: var(--mica-raised);
+    border: var(--mica-line-width) solid var(--mica-outline-variant);
+    border-radius: var(--mica-shape-medium);
+    background: var(--mica-surface-container);
   }
   .percent {
     min-width: 4ch;
-    color: var(--mica-text-2);
-    font: var(--mica-type-small);
+    color: var(--mica-on-surface-variant);
+    font: var(--mica-type-body-medium);
+    letter-spacing: var(--mica-tracking-body-medium);
     font-variant-numeric: tabular-nums;
     text-align: center;
   }

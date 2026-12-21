@@ -115,37 +115,44 @@
       align-items: center;
       gap: var(--mica-space-3);
       max-width: calc(100% - var(--mica-space-4) * 2);
-      min-height: var(--mica-control-sm);
-      padding: 0 var(--mica-space-4);
+      min-height: var(--mica-control-lg);
+      padding: 0 var(--mica-space-2) 0 var(--mica-space-4);
       box-sizing: border-box;
       overflow: hidden;
-      border-radius: var(--mica-radius-full);
-      background: var(--mica-accent);
-      box-shadow: var(--mica-shadow-popover);
-      color: var(--mica-on-accent);
-      font: var(--mica-type-caption);
+      border-radius: var(--mica-shape-extra-small);
+      background: var(--mica-inverse-surface);
+      box-shadow: var(--mica-elevation-3);
+      color: var(--mica-inverse-on-surface);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
       white-space: nowrap;
+    }
+    .mica-canvas-selection-bar:not(:has(:global(.mica-button))) {
+      padding-right: var(--mica-space-4);
     }
     .mica-canvas-selection-bar.shown {
       display: flex;
     }
     .mica-canvas-selection-bar-title {
       overflow: hidden;
-      font-weight: var(--mica-weight-medium);
       text-overflow: ellipsis;
     }
-    /* A ghost button on the bar reads in the bar's own color, not as one
-       turned off. */
+    /* Buttons on the bar are a snackbar's actions: text in inverse
+       primary, with its state layer. */
     .mica-canvas-selection-bar :global(.mica-button.ghost) {
-      color: inherit;
+      color: var(--mica-inverse-primary);
     }
     .mica-canvas-selection-bar
       :global(.mica-button.ghost:hover:not(:disabled, [aria-busy])) {
-      background: color-mix(in srgb, var(--mica-on-accent) 16%, transparent);
-      color: inherit;
+      background: color-mix(
+        in srgb,
+        var(--mica-inverse-primary) var(--mica-state-hover),
+        transparent
+      );
+      color: var(--mica-inverse-primary);
     }
     .mica-canvas-selection-bar :global(.mica-button:focus-visible) {
-      outline-color: var(--mica-on-accent);
+      outline-color: var(--mica-inverse-primary);
     }
     /* Keys in bold mono on the pill, not as key caps. */
     kbd {
@@ -156,7 +163,7 @@
       color: inherit;
       font: inherit;
       font-family: var(--mica-font-mono);
-      font-weight: var(--mica-weight-semibold);
+      font-weight: var(--mica-weight-medium);
     }
     /* Keys mean nothing to a finger. */
     @media (pointer: coarse) {

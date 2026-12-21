@@ -155,27 +155,29 @@
 <style>
   .v3-stack :global(.canvas) {
     height: 360px;
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-lg);
+    border: var(--mica-line-width) solid var(--mica-outline-variant);
+    border-radius: var(--mica-shape-medium);
   }
   .chip {
     padding: var(--mica-space-1) var(--mica-space-2);
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-md);
+    border: var(--mica-line-width) solid var(--mica-outline-variant);
+    border-radius: var(--mica-shape-small);
     background: var(--mica-surface);
-    font: var(--mica-type-small);
+    font: var(--mica-type-body-medium);
+    letter-spacing: var(--mica-tracking-body-medium);
     cursor: grab;
   }
   .v3-stack :global(.card) {
     box-sizing: border-box;
     height: 100%;
     justify-content: center;
-    border-radius: var(--mica-radius-lg);
+    border-radius: var(--mica-shape-medium);
   }
   .title {
     display: flex;
     align-items: center;
     gap: var(--mica-space-2);
-    font: var(--mica-type-small);
+    font: var(--mica-type-body-medium);
+    letter-spacing: var(--mica-tracking-body-medium);
   }
 </style>

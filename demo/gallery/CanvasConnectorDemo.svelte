@@ -153,8 +153,8 @@
 <style>
   .v3-stack :global(.canvas) {
     height: 360px;
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-lg);
+    border: var(--mica-line-width) solid var(--mica-outline-variant);
+    border-radius: var(--mica-shape-medium);
   }
   .card {
     box-sizing: border-box;
@@ -163,10 +163,10 @@
     align-items: center;
     gap: var(--mica-space-2);
     padding: 10px var(--mica-space-3);
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-lg);
-    background: var(--mica-raised);
-    box-shadow: var(--mica-shadow-mini);
-    font: var(--mica-type-small);
+    border-radius: var(--mica-shape-medium);
+    background: var(--mica-surface-container-low);
+    box-shadow: var(--mica-elevation-1);
+    font: var(--mica-type-body-medium);
+    letter-spacing: var(--mica-tracking-body-medium);
   }
 </style>

@@ -439,33 +439,41 @@
     .mica-canvas-item {
       position: absolute;
       box-sizing: border-box;
-      border-radius: var(--mica-radius-lg);
+      border-radius: var(--mica-shape-medium);
       outline: none;
       cursor: default;
       user-select: none;
       -webkit-user-select: none;
     }
-    /* A tint washes a mica Card in the item and colors its edge, as a
-     frame's color does; a selected card keeps its accent. */
-    .mica-canvas-item.tinted > :global(.mica-card:not(.selected)) {
+    /* A mica Card in the item is a Material elevated card: surface
+     container low, elevation 1, corner medium, no edge. The item's ring
+     marks the selection; done (muted) work keeps the Card's flat look. */
+    .mica-canvas-item > :global(.mica-card:not(.muted)) {
+      border-color: transparent;
+      border-radius: var(--mica-shape-medium);
+      background: var(--mica-surface-container-low);
+      box-shadow: var(--mica-elevation-1);
+    }
+    /* A tint washes the card and colors its edge, as a frame's color does:
+     half its label container over the card's, so it stays a quiet wash. */
+    .mica-canvas-item.tinted > :global(.mica-card) {
       border-color: color-mix(
         in srgb,
         var(--mica-canvas-tint) 40%,
         transparent
       );
-      background:
-        linear-gradient(
-          var(--mica-canvas-tint-soft),
-          var(--mica-canvas-tint-soft)
-        ),
-        var(--mica-surface);
+      background: color-mix(
+        in srgb,
+        var(--mica-canvas-tint-soft) 50%,
+        var(--mica-surface-container-low)
+      );
     }
     /* Rings stay the same width on screen at any zoom. */
     /* Selected items sit above the rest, and moving ones above those. */
     .mica-canvas-item.selected {
       z-index: 1;
       box-shadow: 0 0 0 calc(2px / var(--mica-canvas-zoom, 1))
-        var(--mica-app-accent);
+        var(--mica-primary);
     }
     .mica-canvas-item.moving {
       z-index: 2;
@@ -480,8 +488,8 @@
       height: var(--size);
       box-sizing: border-box;
       border: calc(var(--mica-line-width-strong) / var(--mica-canvas-zoom, 1))
-        solid var(--mica-app-accent);
-      border-radius: 50%;
+        solid var(--mica-primary);
+      border-radius: var(--mica-shape-full);
       background: var(--mica-surface);
       touch-action: none;
     }
@@ -526,7 +534,7 @@
     .mica-canvas-item.link-target {
       z-index: 1;
       box-shadow: 0 0 0 calc(2px / var(--mica-canvas-zoom, 1))
-        var(--mica-app-accent);
+        var(--mica-primary);
     }
     /* Connect handles sit out from each side's middle, clear of the resize
      handles, and keep their size on screen. */
@@ -541,14 +549,14 @@
       height: var(--size);
       box-sizing: border-box;
       border: calc(var(--mica-line-width-strong) / var(--mica-canvas-zoom, 1))
-        solid var(--mica-app-accent);
-      border-radius: 50%;
-      background: var(--mica-app-accent-soft);
+        solid var(--mica-primary);
+      border-radius: var(--mica-shape-full);
+      background: var(--mica-primary-container);
       cursor: crosshair;
       touch-action: none;
     }
     .mica-canvas-item-link:hover {
-      background: var(--mica-app-accent);
+      background: var(--mica-primary);
     }
     .mica-canvas-item-link[data-side="top"] {
       top: var(--out);

@@ -103,7 +103,7 @@
   $effect(() =>
     canvas?.registerFrame(id, {
       get color() {
-        return lane ? "var(--mica-line-strong)" : shades.fill;
+        return lane ? "var(--mica-outline)" : shades.fill;
       },
       get onadd() {
         return onadd;
@@ -165,22 +165,26 @@
       flex-direction: column;
       border: calc(var(--mica-line-width) / var(--mica-canvas-zoom, 1)) solid
         color-mix(in srgb, var(--hue) 30%, transparent);
-      border-radius: var(--mica-radius-2xl);
-      background: color-mix(in srgb, var(--hue) 5%, transparent);
+      border-radius: var(--mica-shape-large);
+      background: color-mix(
+        in srgb,
+        var(--hue) 6%,
+        var(--mica-surface-container)
+      );
       pointer-events: none;
     }
     /* A lane's line is drawn over its edge, so its box, and so its header,
      sits as a frame's does beside it. */
     .mica-canvas-frame-layer > :global(.mica-canvas-frame.lane) {
       border-color: transparent;
-      background: color-mix(in srgb, var(--mica-text) 3%, transparent);
+      background: var(--mica-surface-container-low);
     }
     .mica-canvas-frame-layer > :global(.mica-canvas-frame.lane)::before {
       content: "";
       position: absolute;
       inset: calc(-1 * var(--mica-line-width) / var(--mica-canvas-zoom, 1));
       border: calc(var(--mica-line-width-strong) / var(--mica-canvas-zoom, 1))
-        dashed var(--mica-line-strong);
+        dashed var(--mica-outline);
       border-radius: inherit;
       pointer-events: none;
     }
@@ -193,11 +197,12 @@
     .mica-canvas-frame-head {
       display: flex;
       align-items: center;
-      gap: 0.6em;
+      gap: 0.5em;
       min-width: 0;
-      padding: 1em 1.2em 0.8em;
-      color: var(--mica-text-3);
-      font: var(--mica-type-small);
+      padding: 0.75em 1em 0.5em;
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-title-medium);
+      letter-spacing: var(--mica-tracking-title-medium);
       white-space: nowrap;
       pointer-events: auto;
     }
@@ -214,30 +219,31 @@
     }
     .mica-canvas-frame-dot {
       flex: none;
-      width: 0.6em;
-      height: 0.6em;
-      border-radius: var(--mica-radius-full);
+      width: 0.5em;
+      height: 0.5em;
+      border-radius: var(--mica-shape-full);
       background: var(--hue);
     }
     .mica-canvas-frame-name {
       overflow: hidden;
-      color: var(--mica-text);
-      font-weight: var(--mica-weight-semibold);
+      color: var(--mica-on-surface);
       text-overflow: ellipsis;
     }
     .mica-canvas-frame-count {
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
       font-variant-numeric: tabular-nums;
     }
     /* The pill doesn't make the header taller than a frame's without one. */
     .mica-canvas-frame-hint {
-      margin-block: calc(-0.2em - var(--mica-line-width));
+      margin-block: calc(-0.25em - var(--mica-line-width));
       margin-left: auto;
-      padding: 0.2em 0.7em;
-      border: var(--mica-line-width) dashed var(--mica-line-strong);
-      border-radius: var(--mica-radius-full);
-      color: var(--mica-text-2);
-      font: var(--mica-type-caption);
-      font-weight: var(--mica-weight-medium);
+      padding: 0.25em 0.75em;
+      border: var(--mica-line-width) dashed var(--mica-outline);
+      border-radius: var(--mica-shape-small);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-label-medium);
+      letter-spacing: var(--mica-tracking-label-medium);
     }
   }
 </style>
