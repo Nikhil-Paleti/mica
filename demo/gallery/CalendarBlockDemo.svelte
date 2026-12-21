@@ -5,7 +5,7 @@
 
 <Section
   title="CalendarBlock"
-  note="A span of time on a calendar: a task, an event or tracked time. TimeGrid draws its items with it, and it works alone too. It fills the height it is given: short sets it on one line, the title giving way so the start time stays beside it in smaller type, color adds a soft fill and a bar, outline is for time that isn't a plan."
+  note="A span of time on a calendar: a task, an event or tracked time. TimeGrid draws its items with it, and it works alone too. It fills the height it is given: short sets it on one line, the title giving way so the start time stays beside it in smaller type, color adds a soft fill and a bar, outline is for time that isn't a plan. In a narrow column the title stays on one line and ends in an ellipsis; hover for the whole title."
 >
   <div class="day">
     <div style="height: 40px">
@@ -55,6 +55,19 @@
       />
     </div>
   </div>
+  <div class="narrow">
+    <div style="height: 64px">
+      <CalendarBlock
+        title="Design review with the team"
+        start="10:00"
+        end="11:00"
+        color="red"
+      />
+    </div>
+    <div style="height: 64px">
+      <CalendarBlock title="Write the brief" start="10:30" end="12:00" />
+    </div>
+  </div>
 </Section>
 
 <style>
@@ -63,5 +76,15 @@
     flex-direction: column;
     gap: var(--mica-space-1);
     max-width: 220px;
+  }
+  .narrow {
+    display: flex;
+    gap: var(--mica-space-1);
+    margin-top: var(--mica-space-3);
+  }
+  /* Columns as narrow as a phone's week view: size containers, as in TimeGrid. */
+  .narrow > div {
+    width: 64px;
+    container-type: size;
   }
 </style>
