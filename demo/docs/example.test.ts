@@ -48,26 +48,6 @@ describe("example", () => {
     expect(out.trimEnd().endsWith("</style>")).toBe(true);
   });
 
-  it("keeps the first copy of a demo the gallery shows twice", () => {
-    const out = example(`<script lang="ts">
-  import { Toaster } from "../../src";
-  import { getPane } from "./pane";
-
-  const pane = getPane();
-
-  function onkeydown() {
-    if (!pane.primary) return;
-    open = true;
-  }
-</script>
-
-{#if pane.primary}<Toaster />{/if}
-`);
-    expect(out).not.toMatch(/pane/i);
-    expect(out).toContain("function onkeydown() {\n    open = true;\n  }");
-    expect(out).toContain("\n<Toaster />\n");
-  });
-
   it("adds to a style block that is already there", () => {
     const styled = example(
       `<div class="v3-stack"></div>\n\n<style>\n  .x {\n    color: red;\n  }\n</style>\n`,
@@ -82,9 +62,7 @@ describe("example", () => {
       f.endsWith("Demo.svelte"),
     )) {
       const out = example(readFileSync(join(dir, file), "utf8"));
-      expect(out, file).not.toMatch(
-        /<\/?Section\b|v3-|\.\.\/\.\.\/src|\bpane\b/,
-      );
+      expect(out, file).not.toMatch(/<\/?Section\b|v3-|\.\.\/\.\.\/src/);
       // Imports only from mica and Svelte, so it runs when pasted.
       for (const [, from] of out.matchAll(/^\s*import [^"]*"([^"]+)";$/gm))
         expect(from, file).toMatch(/^(mica|svelte)(\/|$)/);

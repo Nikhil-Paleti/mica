@@ -1,9 +1,6 @@
 <script lang="ts">
   import { Button, Toaster, toast } from "../../src";
   import Section from "./Section.svelte";
-  import { getPane } from "./pane";
-
-  const pane = getPane();
 
   let archived = $state(false);
 </script>
@@ -36,4 +33,4 @@
     <span class="v3-muted">issue {archived ? "archived" : "in the list"}</span>
   </div>
 </Section>
-{#if pane.primary}<Toaster />{/if}
+<Toaster />

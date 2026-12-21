@@ -1,9 +1,7 @@
 <script lang="ts">
   // One gallery entry: a caption, an optional line about it, and a card
-  // holding the examples. Only the first pane shows the caption; the others
-  // keep its space so the light and dark copies line up.
+  // holding the examples.
   import type { Snippet } from "svelte";
-  import { getPane } from "./pane";
 
   let {
     title,
@@ -16,19 +14,11 @@
     plain?: boolean;
     children: Snippet;
   } = $props();
-
-  const pane = getPane();
 </script>
 
 <section>
-  <div
-    class="caption"
-    class:ghost={!pane.primary}
-    aria-hidden={!pane.primary || undefined}
-  >
-    <h2>{title}</h2>
-    {#if note}<p class="note">{note}</p>{/if}
-  </div>
+  <h2>{title}</h2>
+  {#if note}<p class="note">{note}</p>{/if}
   <div class:card={!plain}>
     {@render children()}
   </div>
@@ -37,9 +27,6 @@
 <style>
   section {
     min-width: 0;
-  }
-  .ghost {
-    visibility: hidden;
   }
   h2 {
     margin: 0 0 var(--mica-space-2);
