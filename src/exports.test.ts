@@ -18,6 +18,9 @@ const internal = new Set([
 const groups = Object.keys(pkg.exports)
   .filter((key) => /^\.\/[a-z]+$/.test(key))
   .map((key) => key.slice(2));
+/** Groups an app imports on its own, kept out of the root `mica` import. */
+const optIn = new Set(["canvas"]);
+const rooted = groups.filter((group) => !optIn.has(group));
 
 describe("group entry points", () => {
   it("has one subpath export per group folder", () => {
@@ -30,9 +33,9 @@ describe("group entry points", () => {
     expect(groups.sort()).toEqual(folders.sort());
   });
 
-  it("re-exports every group from the root, each name once", async () => {
+  it("re-exports every group but the opt-in ones from the root, each name once", async () => {
     const seen = new Map<string, string>();
-    for (const group of groups) {
+    for (const group of rooted) {
       const mod = await import(`./${group}/index.ts`);
       for (const name of Object.keys(mod)) {
         expect(seen.get(name), `${name} in ${group}`).toBeUndefined();
@@ -53,6 +56,19 @@ describe("group entry points", () => {
         if (internal.has(file)) continue;
         expect(index, `${group}/${file}`).toContain(`"./${file}"`);
       }
+    }
+  });
+});
+
+describe("opt-in groups", () => {
+  it("keep their code out of the root entry", async () => {
+    const index = readFileSync(join(here, "index.ts"), "utf8");
+    for (const group of optIn) {
+      expect(groups).toContain(group);
+      expect(index).not.toContain(`"./${group}"`);
+      const mod = await import(`./${group}/index.ts`);
+      for (const name of Object.keys(mod))
+        expect(root, `${group}: ${name}`).not.toHaveProperty(name);
     }
   });
 });

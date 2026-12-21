@@ -89,6 +89,11 @@
       "svelte": "./src/icons/extra/index.ts",
       "default": "./src/icons/extra/index.ts"
     },
+    "./canvas": {
+      "types": "./src/canvas/index.ts",
+      "svelte": "./src/canvas/index.ts",
+      "default": "./src/canvas/index.ts"
+    },
     "./patterns": {
       "types": "./src/patterns/index.ts",
       "svelte": "./src/patterns/index.ts",
