@@ -2,6 +2,22 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.20.0
+
+The rest of the canvas: frames and lanes, a minimap, a tool bar, a selection bar, and new connector styles. All of it is in `mica/canvas`, so the root `mica` import is unchanged in size; `mica/canvas` grows from about 12.2 KB to 20.2 KB gzipped (CSS included). Nothing breaks, so apps on 0.19.3 can move to `#v0.20.0` with no edits.
+
+- **CanvasFrame.** A named, tinted group drawn under the connectors and items: a header with a dot in its `color` (a label hue, a state or any CSS color), its `label` and a count of the items whose middle is inside it (`count` overrides it). Drag it by its header, or select it and use Shift and the arrows, and what sits in it moves along, in one `onmove` with the frame and each item. Its body lets the pointer through, so a drag inside still pans or draws a selection box, which picks a frame only when it takes in all of it. Selected alone it resizes (`resizable`, default true). The arrow keys and connector handles skip frames; Tab reaches them. `children` adds more under its header, and `labels.count` words its count.
+- **Lanes.** `lane` draws a frame dashed with a gray wash, and `hint` puts a few words in a pill in its header ("Sets Done"). Any frame's `onadd(ids)` gets the items a move brings into it, after `onmove`, so a lane can set a status; moves inside it, out of it, or of the frame itself don't call it.
+- **CanvasMinimap.** In a surface's `overlay`, the whole canvas in small: frames in their colors, items in gray and the view as an outline. Click or drag in it to move the view. Bottom left by default; a pointer aid, hidden from screen readers.
+- **CanvasToolbar.** In a surface's `overlay`, at its bottom middle: tools as icon buttons, one pressed at a time (`tools`, `bind:tool`, `ontool`; default Select and Pan, which map to the surface's `ground`), then zoom buttons (`zooms`; default Overview, 50% and 100%), pressed while the canvas is at their zoom. Built on Bits UI's Toolbar, so the arrows move between its buttons.
+- **CanvasSelectionBar.** In a surface's `overlay`, at its top middle: while something is selected, what it is, the keys that act on it (`hints`; default Enter opens it, and L draws a link with `onconnect`), and the app's own buttons from `children`. A status region, so screen readers hear the selection change; hints hide on touch screens.
+- **CanvasConnector.** `weight="heavy"` draws a thicker line and larger arrows; `color` (a label hue, a state or any CSS color) colors the line, arrows and label; `interactive={false}` draws it only, even with an `id`, so it can't be selected or deleted.
+- **CanvasItem.** `connectable` (default true) hides its connector handles and turns off L.
+- **Icons.** `canvasIcons` (cursor, pan, frame), added to mica's icons when `mica/canvas` loads.
+- **Context and geometry.** `getCanvas()` adds `frames`, `registerFrame` and `within(id)`; geometry adds `contains` and `holds`. Types `CanvasFrameEntry`, `CanvasFrameLabels`, `CanvasZoom`, `CanvasToolbarLabels`, `CanvasKeyHint` and `CanvasSelectionBarLabels`.
+- **Tokens.** `--mica-canvas-minimap-width` and `--mica-canvas-minimap-height`.
+- The docs site has CanvasFrame, CanvasMinimap, CanvasToolbar and CanvasSelectionBar pages, with keyboard and touch tables.
+
 ## 0.19.3
 
 Fixes from slate's canvas and week view: the canvas no longer jumps when an item is pressed, and narrow or running calendar blocks keep their times. Nothing breaks, so apps on 0.19.2 can move to `#v0.19.3` with no edits.
