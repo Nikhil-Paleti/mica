@@ -2,6 +2,15 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.19.2
+
+Calendar fixes: a month calendar with chips, times on short blocks, and titles that fit narrow columns. Nothing breaks, so apps on 0.19.1 can move to `#v0.19.2` with no edits.
+
+- **MonthGrid chips.** New `items: (date) => T[]` (`T extends MonthGridItem`: `id`, `title`, `color?`) turns days into boxes with their things as chips. `maxItems` (default 3) caps a day, ending it in "+2" (`labels.more`); `onopen(item, date)` makes chips buttons, `onmore(date)` handles "+2" (default `onselect`), and the `chip` snippet draws a chip's inside. A press anywhere in a box picks the day, only the focused day's chips are in the tab order, and on a phone chips become thin bars. `day` is now optional. Without `items` nothing changes.
+- **CalendarBlock on one line** (short TimeGrid blocks) keeps the start time ("9:00 AM") right after the title in smaller type, and the title gives way with an ellipsis; before, the time was dropped whenever both didn't fit whole. The start leaves the line under 100px wide, and screen readers still read the whole range. A `time` of its own keeps the old rule.
+- **CalendarBlock in narrow columns** keeps its title on one line with an ellipsis instead of wrapping and getting cut, and shows the whole title on hover.
+- **Token.** `--mica-font-size-2xs` (11px), for small secondary text beside other text.
+
 ## 0.19.1
 
 Connectors for the canvas: curves between items, which people can select, delete and draw out of an item. All of it is in `mica/canvas`, so the root `mica` import is unchanged in size; `mica/canvas` grows from about 8.9 KB to 12.7 KB gzipped. Nothing breaks, so apps on 0.19.0 can move to `#v0.19.1` with no edits.
