@@ -61,7 +61,7 @@ Material's components are roomier than mica's were. Check screens that sit tight
 - **Text:** body text is 14px (was 13 to 14), list row titles 16px, secondary text 14px in a darker gray.
 - **Fields:** TextField, Select, Combobox, TagField, DateField and TimeField are 56px high at `md` (were 40). Pass `size="sm"` (40px) in toolbars and dense forms.
 - **Rows:** ListRow, TreeRow and ColumnRow are 56px, or 72px with a description (were about 40 and 56). Group headers are 48px.
-- **Navigation:** the Sidebar is 360px wide (`--mica-sidebar-width`, was 240), its items 56px; the TabBar is 80px high (`--mica-tab-bar-height`, was 52); the top bar 64px (`--mica-header-height`, was 48).
+- **Navigation:** the Sidebar stays 240px wide (`--mica-sidebar-width`; 0.22.0 and 0.22.1 made it 360), its items 56px; the TabBar is 80px high (`--mica-tab-bar-height`, was 52); the top bar 64px (`--mica-header-height`, was 48).
 - **Icons:** Material Symbols, drawn filled rather than stroked. Pass `filled` to `Icon` for a current or selected item. Your own stroke icons added with `addIcons` still draw as before.
 - **Small parts:** DragHandle is 24px square, TimerToggle `sm` 32px, StatusIcon's default 20px, the TimeGrid hour axis 56px.
 

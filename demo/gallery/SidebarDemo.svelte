@@ -41,7 +41,7 @@
 
 <Section
   title="Sidebar, NavSection and NavItem"
-  note="Material's navigation drawer. One global New menu at the top, as the interaction patterns say. The current page's icon is filled. Product holds nested items: its arrow folds them, and its name still opens its page."
+  note="Material 3's expanded navigation rail, 240px wide (set --mica-sidebar-width to 360px for the full navigation drawer). One global New menu at the top, as the interaction patterns say. The current page's icon is filled. Product holds nested items: its arrow folds them, and its name still opens its page."
 >
   <div class="frame">
     <Sidebar>

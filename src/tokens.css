@@ -526,8 +526,10 @@
     --mica-tile-lg: 40px;
     --mica-tile-xl: 52px;
 
-    /* Layout. sidebar-width: Material's navigation drawer, 360 wide. */
-    --mica-sidebar-width: 360px;
+    /* Layout. sidebar-width: 240, inside the 220 to 360 Material 3 allows
+       its expanded navigation rail, the drawer's newer form, so the page
+       keeps the room. Set it to 360 for the full navigation drawer. */
+    --mica-sidebar-width: 240px;
     /* Nav items: a NavItem, a NavSection's caption and a Sidebar's
      Switcher, 56 high as Material's navigation drawer items. */
     --mica-nav-item-height: 56px;

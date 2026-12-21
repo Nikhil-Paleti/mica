@@ -153,7 +153,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 
 ## Layout
 
-- Sidebar 360 px, Material's navigation drawer (`--mica-sidebar-width`), top bar 64 px, Material's small top app bar (`--mica-header-height`).
+- Sidebar 240 px, within the 220 to 360 px of Material's expanded navigation rail (`--mica-sidebar-width`; 360 is the full navigation drawer), top bar 64 px, Material's small top app bar (`--mica-header-height`).
 - Reading text stays within `--mica-content-width` (720 px); whole pages within `--mica-page-width` (1200 px).
 - Breakpoints, as min-widths: `sm` 640px, `md` 900px, `lg` 1200px, `xl` 1400px. CSS variables can't be used in `@media`, so write these numbers in stylesheets, and use `breakpoints` or `media("md")` from mica in code.
 - Below `sm`: one column, and the sidebar slides over the page. From `md`: the sidebar docks. From `lg`: a side panel can sit next to the content. From `xl`: `SplitView` keeps an open item's panel beside the list or board, so the content stays in view and usable while the item is open.
