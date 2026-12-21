@@ -2,6 +2,17 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.18.1
+
+Fixes from slate moving its calendar to 0.18.0: short blocks keep their title, a keyboard move is one change, phone pages lose their stray edge and fade above the tab bar, inline labels stay on the first row, and a new calendar-week icon. Nothing breaks, so apps on 0.18.0 can move to `#v0.18.1` with no edits. One behavior to know: a TimeGrid keyboard move now calls `onmove` or `onresize` once, when Shift is let go, instead of on every arrow press.
+
+- **Short CalendarBlocks keep their title.** On one line (`short`, or a block under 38px tall in a size container, such as a 30 to 45 minute item in a TimeGrid's week view), the title comes first and the time sits beside it only when both fit whole. Before, both were cut ("Dentist… 1:00 –…"). The time stays in the markup for screen readers.
+- **One keyboard move, one change.** In a TimeGrid, holding Shift and pressing the arrows (or Alt, Shift and Up or Down) moves a preview, like a drag, and calls `onmove` or `onresize` once when Shift (or Alt) is let go or focus leaves the item. Escape drops the move. An app that saves and offers Undo on each call now gets one Undo per move. The default keyboard help text says to let go to place it.
+- **Phone frame.** Below the `sm` breakpoint, Panels in `.mica-frame` have no edge at all, instead of a clear one a pixel wide that showed as a faint strip round the page. With a `TabBar` in the frame, the page's body fades out over its last 24px above the bar instead of being cut at it. New token `--mica-frame-fade` (24px): give whatever scrolls in the page that much bottom padding so its last row scrolls clear of the fade.
+- **Inline labels on the first row.** An inline `Field`'s label sits on the middle of the first row of its controls, so it stays beside the first control when they wrap (a date and a time in a narrow panel). Single-row fields look as before; a short control with no text, such as a Slider, gets a row as tall as an md control.
+- **calendar-week icon.** A new built-in icon for a calendar view: the calendar with its body split into day columns, for a Calendar page beside an Upcoming page that uses `calendar`.
+- The patterns page's Calendars section adds "One move, one undo", and the Theming page explains the phone fade.
+
 ## 0.18.0
 
 Calendar pieces for every app: a `TimeGrid` of days on an hour axis that moves, resizes and takes drops, a `CalendarBlock` for each span of time, DayStrip days that take drops, a waiting status, and a TimeField that writes 9:15 AM. Everything new is opt-in. One type change can need an edit: `ItemStatus` has a seventh state, so a `Record<ItemStatus, …>` in an app needs a `waiting` entry; nothing else changes for apps on 0.17.1.
