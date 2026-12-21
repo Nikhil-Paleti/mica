@@ -577,6 +577,7 @@
   @media (max-width: 800px) {
     .page {
       grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto auto 1fr;
     }
     aside {
       position: static;
