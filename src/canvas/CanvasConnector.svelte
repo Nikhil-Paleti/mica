@@ -7,6 +7,7 @@
 
 <script lang="ts">
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
+  import { colorShades } from "../foundations/color";
   import { getCanvas } from "./context";
   import {
     anchorOf,
@@ -49,6 +50,20 @@
     end?: "none" | "arrow";
     /** The line: "solid", "dashed" or "dotted". Default "solid". */
     line?: "solid" | "dashed" | "dotted";
+    /** "heavy" draws a thicker line and larger arrows, for links that matter more (a parent to its parts). Default "regular". */
+    weight?: "regular" | "heavy";
+    /**
+     * Its color: a label hue, a state (ok, warn, danger, info) or any CSS
+     * color, to tell kinds of links apart. Default the canvas line gray;
+     * selected, it takes the app accent.
+     */
+    color?: string;
+    /**
+     * False draws it only, even with an `id`: it can't be clicked, focused,
+     * selected or deleted, and screen readers skip it. For links the app
+     * keeps itself, such as a parent to its parts. Default true.
+     */
+    interactive?: boolean;
     /**
      * Words in a pill at its middle ("blocks"). Hidden in the overview,
      * when zoomed far out.
@@ -70,6 +85,9 @@
     start = "none",
     end = "arrow",
     line = "solid",
+    weight = "regular",
+    color,
+    interactive = true,
     label,
     onopen,
     class: className,
@@ -128,10 +146,13 @@
   // Off screen it draws nothing.
   const shown = $derived(!!box && (!canvas || intersects(box, canvas.visible)));
   /** Arrows keep their size on screen, shrinking only when zoomed far out. */
-  const arrow = $derived(10 / Math.max(scale, 0.5));
+  const arrow = $derived((weight === "heavy" ? 13 : 10) / Math.max(scale, 0.5));
   const detail = $derived(canvas?.detail ?? "full");
   const middle = $derived(curve && pointOnCurve(curve, 0.5));
-  const selected = $derived(!!id && !!canvas?.selected.includes(id));
+  const shades = $derived(color ? colorShades(color) : undefined);
+  /** It takes the pointer and the keys: it has an id and is interactive. */
+  const selectable = $derived(!!id && interactive);
+  const selected = $derived(selectable && !!canvas?.selected.includes(id!));
 
   /** An end's name: its item's label, or "a point". */
   const nameOf = (at: CanvasEnd) =>
@@ -140,11 +161,13 @@
     "a point";
 
   function click(event: MouseEvent) {
-    if (id) canvas?.select([id], event.shiftKey ? "toggle" : "only");
+    if (selectable && id)
+      canvas?.select([id], event.shiftKey ? "toggle" : "only");
   }
 
   function keydown(event: KeyboardEvent) {
-    if (!id || event.defaultPrevented || event.target !== ref) return;
+    if (!selectable || !id || event.defaultPrevented || event.target !== ref)
+      return;
     if (event.key === " " && !event.altKey) canvas?.select([id], "toggle");
     else if (event.key === "Enter" && !event.shiftKey && !event.altKey)
       onopen?.(id);
@@ -156,23 +179,29 @@
 <!-- A connector with an id is a button, like an item; the line and its label take the pointer. -->
 <!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
 <div
-  role={id ? "button" : undefined}
-  tabindex={id ? 0 : undefined}
-  aria-label={id ? label || `${nameOf(from)} to ${nameOf(to)}` : undefined}
-  aria-pressed={id ? selected : undefined}
-  aria-hidden={id ? undefined : "true"}
+  role={selectable ? "button" : undefined}
+  tabindex={selectable ? 0 : undefined}
+  aria-label={selectable
+    ? label || `${nameOf(from)} to ${nameOf(to)}`
+    : undefined}
+  aria-pressed={selectable ? selected : undefined}
+  aria-hidden={selectable ? undefined : "true"}
   {...rest}
   bind:this={ref}
   class={["mica-canvas-connector", className]}
-  class:selectable={!!id}
+  class:selectable
   class:selected
+  class:colored={!!color}
+  style:--line={shades?.fill}
+  style:--line-text={shades?.text}
   data-id={id}
   data-line={line}
+  data-weight={weight}
   data-detail={detail}
   onclick={click}
-  ondblclick={() => id && onopen?.(id)}
+  ondblclick={() => selectable && id && onopen?.(id)}
   onkeydown={keydown}
-  onfocus={() => box && canvas?.reveal(box)}
+  onfocus={() => selectable && box && canvas?.reveal(box)}
 >
   {#if shown && curve && box}
     <svg
@@ -183,7 +212,7 @@
       height={box.height}
       viewBox="{box.x} {box.y} {box.width} {box.height}"
     >
-      {#if id}
+      {#if selectable}
         <path class="mica-canvas-connector-hit" d={curvePath(curve)} />
       {/if}
       <path class="mica-canvas-connector-path" d={curvePath(curve)} />
@@ -217,7 +246,7 @@
       top: 0;
       left: 0;
       z-index: -1;
-      color: var(--mica-canvas-line);
+      color: var(--line, var(--mica-canvas-line));
       pointer-events: none;
     }
     .mica-canvas-connector-line {
@@ -239,6 +268,11 @@
     .selectable .mica-canvas-connector-label {
       pointer-events: auto;
       cursor: pointer;
+    }
+    /* A colored connector's label takes its color too. */
+    .colored .mica-canvas-connector-label {
+      border-color: color-mix(in srgb, var(--line) 50%, transparent);
+      color: var(--line-text);
     }
     .mica-canvas-connector.selected,
     .mica-canvas-connector:focus-visible {
@@ -272,6 +306,24 @@
       stroke-dasharray: 0 calc(5px / var(--mica-canvas-zoom, 1));
       stroke-width: calc(
         var(--mica-canvas-line-width) * 1.5 / var(--mica-canvas-zoom, 1)
+      );
+    }
+    [data-weight="heavy"] .mica-canvas-connector-path {
+      stroke-width: calc(
+        var(--mica-canvas-line-width) * 2 / var(--mica-canvas-zoom, 1)
+      );
+    }
+    [data-weight="heavy"][data-line="dotted"] .mica-canvas-connector-path {
+      stroke-width: calc(
+        var(--mica-canvas-line-width) * 2.5 / var(--mica-canvas-zoom, 1)
+      );
+    }
+    .mica-canvas-connector.selected[data-weight="heavy"]
+      .mica-canvas-connector-path,
+    .mica-canvas-connector[data-weight="heavy"]:focus-visible
+      .mica-canvas-connector-path {
+      stroke-width: calc(
+        var(--mica-canvas-line-width) * 2.6 / var(--mica-canvas-zoom, 1)
       );
     }
     .mica-canvas-connector-arrow {
