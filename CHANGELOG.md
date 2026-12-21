@@ -2,6 +2,17 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.19.1
+
+Connectors for the canvas: curves between items, which people can select, delete and draw out of an item. All of it is in `mica/canvas`, so the root `mica` import is unchanged in size; `mica/canvas` grows from about 8.9 KB to 12.7 KB gzipped. Nothing breaks, so apps on 0.19.0 can move to `#v0.19.1` with no edits.
+
+- **CanvasConnector.** Joins `from` and `to`, each an item's id or a point in canvas units, with a curve that leaves and arrives square to the sides the two face each other on, picked again as items move, or to `fromSide` and `toSide`. `start` and `end` are "none" or "arrow" (an arrow at the end by default), and `line` is "solid", "dashed" or "dotted"; lines and arrows keep their size on screen at any zoom. `label` puts words in a pill at its middle, hidden in the overview. It follows items live while they move or resize, draws under the items whatever their order, and only when on screen.
+- **Selecting and deleting.** A connector with an `id` is a button: click its line or label, Shift-click to add, or Tab to it and press Space; Enter or a double click calls `onopen`. Its id joins the surface's `selected` beside the items'. CanvasSurface's new `ondelete(ids)` gets the selection on Delete or Backspace, then clears it.
+- **Drawing new ones.** CanvasSurface's new `onconnect(link)` makes items draw connectors out: an item hovered or selected alone shows a handle on each side to drag to another item or onto the ground, with a dashed preview and the item it would join ringed. From the keyboard, L on an item starts one, the arrows pick another, Enter connects and Esc cancels. `link` says `from`, `to` (undefined on the ground), `at`, `fromSide` and `toSide`; the app makes the connector.
+- **Geometry.** `anchorOf`, `facingSides`, `nearestSide`, `curveBetween`, `pointOnCurve`, `curvePath` and `arrowAt`, with types `CanvasSide`, `CanvasCurve`, `CanvasEnd`, `CanvasLink` and `CanvasLinking`.
+- **Tokens.** `--mica-canvas-line` and `--mica-canvas-line-width`.
+- The docs site has a CanvasConnector page, and CanvasSurface's keys gain Delete.
+
 ## 0.19.0
 
 A canvas: a plane of items to pan, zoom, select, move and resize, the base for a canvas view in apps (frames, connectors and a minimap follow in 0.20.0). It is opt-in, imported from `mica/canvas`, and the root `mica` import leaves it out, so apps without a canvas carry none of its code; the root entry's size is unchanged. Nothing else changes, so apps on 0.18.1 can move to `#v0.19.0` with no edits.
