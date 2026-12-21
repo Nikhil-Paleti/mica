@@ -179,10 +179,10 @@
       background: var(--bar, var(--mica-primary));
     }
     i.over {
-      background: color-mix(in srgb, var(--mica-danger-solid) 45%, transparent);
+      background: color-mix(in srgb, var(--mica-error) 45%, transparent);
     }
     i.marked.over {
-      background: var(--mica-danger-solid);
+      background: var(--mica-error);
     }
     .mica-sparkbars-limit {
       position: absolute;

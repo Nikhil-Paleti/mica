@@ -112,7 +112,7 @@
   const length = $derived(2 * Math.PI * radius);
   const shades = $derived(color ? colorShades(color) : undefined);
   const fill = $derived(shades?.fill);
-  const on = $derived(shades?.on ?? "var(--mica-on-accent)");
+  const on = $derived(shades?.on ?? "var(--mica-on-primary)");
   const pressable = $derived(!!(onpress || onlongpress));
   const full = $derived(max > 0 && clamped >= max);
   const ticked = $derived(doneStyle === "tick" && full);
@@ -343,7 +343,8 @@
     .mica-progress-ring-done {
       stroke: var(--fill, var(--mica-primary));
       stroke-linecap: round;
-      transition: stroke-dasharray var(--mica-duration-base) var(--mica-ease);
+      transition: stroke-dasharray var(--mica-duration-short3)
+        var(--mica-easing-standard);
     }
 
     .mica-progress-ring-solid {
@@ -377,7 +378,7 @@
       inset: calc(var(--size) / -2);
       border: 2px solid var(--fill, var(--mica-primary));
       opacity: 0;
-      animation: mica-ring-ripple 0.5s var(--mica-ease-out);
+      animation: mica-ring-ripple 0.5s var(--mica-easing-standard-decelerate);
     }
     .mica-progress-ring-spark {
       left: -3px;
@@ -386,7 +387,7 @@
       height: 6px;
       background: var(--fill, var(--mica-primary));
       opacity: 0;
-      animation: mica-ring-spark 0.55s var(--mica-ease-out);
+      animation: mica-ring-spark 0.55s var(--mica-easing-standard-decelerate);
     }
     .mica-progress-ring-spark:nth-child(odd) {
       left: -2px;
@@ -399,7 +400,8 @@
       animation: mica-ring-pop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
     .popped .mica-progress-ring-check {
-      animation: mica-ring-draw 0.3s var(--mica-ease-out) 0.08s backwards;
+      animation: mica-ring-draw 0.3s var(--mica-easing-standard-decelerate)
+        0.08s backwards;
     }
     @keyframes mica-ring-pop {
       from {
@@ -481,7 +483,7 @@
       user-select: none;
       -webkit-user-select: none;
       -webkit-touch-callout: none;
-      transition: transform var(--hold) var(--mica-ease);
+      transition: transform var(--hold) var(--mica-easing-standard);
     }
     /* Room to tap: at least 24px whatever the ring's size. */
     .press::after {
@@ -498,7 +500,7 @@
     }
     .press:active:not(.holding) {
       transform: scale(0.94);
-      transition-duration: var(--mica-duration-fast);
+      transition-duration: var(--mica-duration-short2);
     }
     .press:focus-visible {
       outline: var(--mica-focus-outline);

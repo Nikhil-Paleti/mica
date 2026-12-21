@@ -99,10 +99,10 @@
       background: var(--slot, var(--mica-primary));
     }
     i.extra {
-      background: var(--mica-danger-solid);
+      background: var(--mica-error);
     }
     .over .mica-slot-meter-count {
-      color: var(--mica-danger-text);
+      color: var(--mica-error);
     }
   }
 </style>

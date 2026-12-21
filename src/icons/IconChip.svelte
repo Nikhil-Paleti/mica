@@ -64,7 +64,7 @@
       place-items: center;
       width: var(--mica-tile-md);
       height: var(--mica-tile-md);
-      border-radius: var(--mica-radius-lg);
+      border-radius: var(--mica-shape-medium);
       background: var(--chip-soft);
       color: var(--chip-text);
       font: var(--mica-weight-semibold) var(--mica-font-size-md) / 1
@@ -73,19 +73,19 @@
     .xs {
       width: var(--mica-tile-xs);
       height: var(--mica-tile-xs);
-      border-radius: var(--mica-radius-xs);
+      border-radius: var(--mica-shape-extra-small);
       font-size: var(--mica-font-size-xs);
     }
     .sm {
       width: var(--mica-tile-sm);
       height: var(--mica-tile-sm);
-      border-radius: var(--mica-radius-md);
+      border-radius: var(--mica-shape-small);
       font-size: var(--mica-font-size-sm);
     }
     .lg {
       width: var(--mica-tile-xl);
       height: var(--mica-tile-xl);
-      border-radius: var(--mica-radius-xl);
+      border-radius: var(--mica-shape-medium);
       font-size: var(--mica-font-size-2xl);
     }
   }
