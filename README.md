@@ -38,7 +38,7 @@
 mica installs from a GitHub tag. It is not on the npm registry.
 
 ```sh
-npm install github:Nikhil-Paleti/mica#v0.20.0
+npm install github:Nikhil-Paleti/mica#v0.21.0
 ```
 
 You need Svelte 5 and a bundler that compiles `.svelte` files, such as SvelteKit or Vite with `@sveltejs/vite-plugin-svelte`. mica ships its source, so there is nothing else to set up.
@@ -92,7 +92,7 @@ Import from `mica`, or from one group, such as `import { Button, Select } from "
 | `mica/overlays`                  | CommandPalette, ConfirmDialog, Dialog, Menu, Popover, Sheet, Tooltip                                                                                                                     |
 | `mica/layout`                    | Accordion, Card, CardDisclosure, PageHeader, Panel, SidePanel, SplitView, Subhead                                                                                                        |
 | `mica/navigation`                | NavItem, NavSection, Sidebar, Switcher, TabBar, Tabs                                                                                                                                     |
-| `mica/lists`                     | Board, ColumnRow, DragHandle, ListColumns, ListGroup, ListRow, TreeRow                                                                                                                   |
+| `mica/lists`                     | Board, ColumnRow, DragHandle, ListColumns, ListDrag, ListGroup, ListRow, TreeRow                                                                                                         |
 | `mica/display`                   | Badge, Highlight, Kbd, LinkChip, MediaThumbnail, Stat, StatusDot                                                                                                                         |
 | `mica/feedback`                  | EmptyState, NewItemsPill, Skeleton, SkeletonRows, Toaster                                                                                                                                |
 | `mica/charts`                    | BarList, CapacityMeter, EstimateBar, ProgressBar, ProgressCount, ProgressRing, SlotMeter, Sparkbars, WeekdayBars                                                                         |

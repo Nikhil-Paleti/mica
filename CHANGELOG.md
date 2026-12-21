@@ -2,7 +2,9 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
-## Unreleased
+## 0.21.0
+
+Drag and drop for list rows, a tint for canvas cards, a muted Card, and fixes from slate's canvas on 0.20.0. Nothing breaks, so apps on 0.20.0 can move to `#v0.21.0` with no edits. Gzipped, the root `mica` import grows by about 2.1 KB and `mica/canvas` by about 1.6 KB (CSS included, Svelte left out).
 
 - **ListDrag.** Drag list rows to reorder them, or into another group: put ListGroups in a `ListDrag`, give each a `key` and each ListRow or ColumnRow a `dragId`, and `onmove({ id, from, to, index })` says where it went (`index` counts the group's other rows). Mouse, touch (a hold, so a swipe still scrolls) and keyboard: a DragHandle in the row picks it up with Space, the up and down arrows move it on into the next group at an end, Space drops and Escape puts it back. A click that doesn't drag still opens the row; `handle` lets only the DragHandle drag. Escape during a pointer drag cancels it. Drop a row on a group's header, open or folded, to move it into that group: `onmove` then leaves `index` out, so the app puts it where that group keeps new rows. New types `ListMove` and `ListDragLabels`.
 - **CanvasItem `tint`.** A label hue, a state or any CSS color, as a frame's `color`: a mica Card in the item takes a soft wash and an edge in it (a selected card keeps its accent), and the minimap draws the item in it. Content of your own can use `--mica-canvas-tint` and `--mica-canvas-tint-soft`.

@@ -78,6 +78,12 @@ The same keys do the same things in every app. Single-letter shortcuts only fire
 - Show shortcuts where people look for actions: in `Menu` items, in the "New" menu, in the palette and on `Button` `shortcut` hints, drawn with `Kbd`. Use the platform's symbols (⌘ on Apple devices, Ctrl elsewhere).
 - Every shortcut has a visible way to do the same thing with a pointer. A shortcut is a faster path, never the only one.
 
+## Reordering lists
+
+- **Drag rows, or move them from the keyboard.** A list people order by hand sits in a `ListDrag`: a row drags by a press anywhere on it (a hold on touch), and its `DragHandle` moves it from the keyboard with Space, the up and down arrows and Space again. Escape puts it back.
+- **Drop on a group to change the group.** In a grouped list, dropping a row on a group's header moves it into that group, even a folded one, so changing a status or a frame is one drag. The app decides where in the group it lands.
+- **One move, one save.** A drag reaches the app as one `onmove` when it is let go, so it saves once and offers one Undo.
+
 ## Calendars
 
 - **One grid for every range.** Day, 3-day and week views are one `TimeGrid` with a different `dates` list; a `SegmentedControl` in the page header switches them, and the header's arrows step by the range shown. A month is a `MonthGrid`. On phones, show one day, or three in landscape.
