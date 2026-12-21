@@ -109,4 +109,18 @@ describe("CanvasConnector", () => {
     // One end on screen is enough.
     expect(path("across")).toBeDefined();
   });
+
+  it("shows a label at its middle, but not in the overview", async () => {
+    const { rerender } = render(ConnectorHarness, {
+      props: { links: [{ id: "ab", from: "a", to: "b", label: "blocks" }] },
+    });
+    const pill = () =>
+      link("ab").querySelector(".mica-canvas-connector-label") as HTMLElement;
+    expect(pill()).toHaveTextContent("blocks");
+    expect(pill().style.left).toBe("200px");
+    expect(pill().style.top).toBe("20px");
+    await rerender({ scale: 0.3 });
+    expect(link("ab")).toHaveAttribute("data-detail", "overview");
+    expect(pill()).toBeNull();
+  });
 });
