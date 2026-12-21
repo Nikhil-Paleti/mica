@@ -30,6 +30,16 @@ export const touch: Record<string, Gestures> = {
     ["Finger on an item", "Moves the view, until a long press picks it up"],
     ["Drag a handle", "Resizes a resizable item selected alone"],
   ],
+  CanvasFrame: [
+    ["Click, tap the header", "Selects the frame alone"],
+    [
+      "Drag the header",
+      "Moves the frame and what sits in it; a long press first on touch",
+    ],
+    ["Drag inside the frame", "Moves the view, or draws a selection box"],
+    ["Drag a handle", "Resizes the frame selected alone"],
+    ["Double click the header", "Opens the frame, with onopen"],
+  ],
   CanvasConnector: [
     ["Click, tap the line or label", "Selects a connector with an id alone"],
     ["Shift-click", "Adds the connector to the selection, or takes it out"],

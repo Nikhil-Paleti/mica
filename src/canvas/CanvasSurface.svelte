@@ -56,11 +56,13 @@
     setCanvas,
     type Canvas,
     type CanvasEntry,
+    type CanvasFrameEntry,
     type CanvasLinking,
   } from "./context";
   import {
     boundsOf,
     clamp,
+    contains,
     type CanvasDirection,
     detailAt,
     facingSides,
@@ -70,6 +72,7 @@
     snapTo,
     fitView,
     grow,
+    holds,
     toCanvas as pointAt,
     viewRect,
     zoomAt,
@@ -227,6 +230,9 @@
   const detail = $derived(detailAt(scale, levels));
   let size = $state({ width: 0, height: 0 });
   const items = new SvelteMap<string, CanvasEntry>();
+  const frames = new SvelteMap<string, CanvasFrameEntry>();
+  /** Items to pick from: everything but the frames. */
+  const pickable = () => [...items].filter(([key]) => !frames.has(key));
   /** Until the surface has a size (and on the server) everything counts as on screen. */
   const everywhere = { x: -1e9, y: -1e9, width: 2e9, height: 2e9 };
   const visible = $derived(
@@ -332,6 +338,14 @@
         if (items.get(id) === entry) items.delete(id);
       };
     },
+    frames,
+    registerFrame(id, entry) {
+      frames.set(id, entry);
+      return () => {
+        if (frames.get(id) === entry) frames.delete(id);
+      };
+    },
+    within,
     get selected() {
       return selected;
     },
@@ -347,6 +361,21 @@
     fit,
     toCanvas,
   } satisfies Canvas);
+
+  /** What sits in a frame: items whose middle is inside it, but no frame as big. */
+  export function within(id: string): string[] {
+    const outer = items.get(id)?.rect;
+    if (!outer || !frames.has(id)) return [];
+    const area = (r: CanvasRect) => r.width * r.height;
+    return [...items]
+      .filter(
+        ([key, { rect }]) =>
+          key !== id &&
+          holds(outer, rect) &&
+          !(frames.has(key) && area(rect) >= area(outer)),
+      )
+      .map(([key]) => key);
+  }
 
   /** Selects `ids` alone ("only"), adds them ("add"), or flips each ("toggle"). */
   export function select(
@@ -384,7 +413,11 @@
 
   function begin(id: string, extra: Partial<Moving>): boolean {
     if (!onmove || moving || !items.has(id)) return false;
-    const ids = selected.includes(id) ? [...selected] : [id];
+    const picked = new Set(selected.includes(id) ? selected : [id]);
+    // A frame takes what sits in it along.
+    for (const key of [...picked])
+      if (frames.has(key)) for (const inner of within(key)) picked.add(inner);
+    const ids = [...picked];
     const from: Record<string, CanvasPoint> = {};
     for (const key of ids) {
       const r = items.get(key)?.rect;
@@ -546,7 +579,7 @@
   function itemAt(point: CanvasPoint, not: string) {
     let hit: string | undefined;
     const pad = 8 / scale;
-    for (const [id, entry] of items)
+    for (const [id, entry] of pickable())
       if (
         id !== not &&
         intersects(grow(entry.rect, pad), { ...point, width: 0, height: 0 })
@@ -657,7 +690,7 @@
     } else if (direction) {
       const from = items.get(l.to ?? l.from)?.rect;
       if (!from) return true;
-      const others = [...items]
+      const others = pickable()
         .filter(([key]) => key !== l.from)
         .map(([key, entry]) => [key, entry.rect] as const);
       const next = nearestIn(from, direction, others);
@@ -710,8 +743,13 @@
   function drawBox(to: CanvasPoint) {
     if (!box) return;
     box.to = to;
+    // A frame is picked only when the box takes in all of it.
     const hit = [...items]
-      .filter(([, entry]) => intersects(entry.rect, boxRect!))
+      .filter(([key, entry]) =>
+        frames.has(key)
+          ? contains(boxRect!, entry.rect)
+          : intersects(entry.rect, boxRect!),
+      )
       .map(([key]) => key);
     selected = [...new Set([...box.base, ...hit])];
   }

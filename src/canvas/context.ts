@@ -18,6 +18,12 @@ export interface CanvasEntry {
   readonly element: HTMLElement | null;
 }
 
+/** A frame on the canvas, as the surface knows it, beside its entry in `items`. */
+export interface CanvasFrameEntry {
+  /** Its color as CSS, for a minimap. */
+  readonly color: string;
+}
+
 /** Items being moved and how far, in canvas units, before the move is committed. */
 export interface CanvasMoving {
   readonly ids: readonly string[];
@@ -68,6 +74,15 @@ export interface Canvas {
   readonly visible: CanvasRect;
   /** Every item placed on the canvas, by id. */
   readonly items: ReadonlyMap<string, CanvasEntry>;
+  /** The frames among the items, by id. */
+  readonly frames: ReadonlyMap<string, CanvasFrameEntry>;
+  /** Marks an item as a frame; call what it returns to unmark it. */
+  registerFrame(id: string, entry: CanvasFrameEntry): () => void;
+  /**
+   * What sits in a frame: the ids of the items whose middle is inside its
+   * box (smaller frames too), which move along with it.
+   */
+  within(id: string): string[];
   /** The ids of the selected items. */
   readonly selected: readonly string[];
   /** Selects `ids` alone ("only"), adds them ("add"), or flips each ("toggle"). */
