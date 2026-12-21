@@ -21,6 +21,11 @@ export {
   type CanvasToolbarLabels,
   type CanvasZoom,
 } from "./CanvasToolbar.svelte";
+export {
+  default as CanvasSelectionBar,
+  type CanvasKeyHint,
+  type CanvasSelectionBarLabels,
+} from "./CanvasSelectionBar.svelte";
 export { canvasIcons } from "./icons";
 export {
   default as CanvasConnector,

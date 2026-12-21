@@ -22,6 +22,7 @@ import CanvasConnectorDemo from "./CanvasConnectorDemo.svelte";
 import CanvasFrameDemo from "./CanvasFrameDemo.svelte";
 import CanvasMinimapDemo from "./CanvasMinimapDemo.svelte";
 import CanvasToolbarDemo from "./CanvasToolbarDemo.svelte";
+import CanvasSelectionBarDemo from "./CanvasSelectionBarDemo.svelte";
 import DateDemo from "./DateDemo.svelte";
 import TimeGridDemo from "./TimeGridDemo.svelte";
 import DurationDemo from "./DurationDemo.svelte";
@@ -326,6 +327,9 @@ export const groups: Group[] = [
       ]),
       e("canvas-toolbar", "CanvasToolbar", CanvasToolbarDemo, [
         "CanvasToolbar",
+      ]),
+      e("canvas-selection-bar", "CanvasSelectionBar", CanvasSelectionBarDemo, [
+        "CanvasSelectionBar",
       ]),
       e("canvas-detail", "Detail levels", CanvasDetailDemo),
     ],
