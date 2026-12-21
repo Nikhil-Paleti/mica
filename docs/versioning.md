@@ -5,14 +5,14 @@ mica follows [semantic versioning](https://semver.org) from 0.14.0 on. Releases 
 ## Install and pin a version
 
 ```sh
-npm install github:Nikhil-Paleti/mica#v0.21.0
+npm install github:Nikhil-Paleti/mica#v0.22.0
 ```
 
 That writes the tag into your `package.json`:
 
 ```json
 "dependencies": {
-  "mica": "github:Nikhil-Paleti/mica#v0.21.0"
+  "mica": "github:Nikhil-Paleti/mica#v0.22.0"
 }
 ```
 
