@@ -2,8 +2,9 @@
 // and checks that light and dark really draw as light and dark, at desktop
 // and phone widths: whole pages, and a dark area inside a light page (and the
 // other way), whose every color must match the same page all in that theme.
-// It also checks that the App frame demo keeps its page in view, in every
-// theme and width, since a frame that squeezes its page away is easy to miss.
+// It also checks that the site follows the device's theme until one is picked,
+// and that the App frame demo keeps its page in view at every width, since a
+// frame that squeezes its page away is easy to miss.
 // Unit tests run on source CSS, so they can't see what a build step does to
 // it (Vite's Lightning CSS turns light-dark() into variables). Run by
 // `npm run verify`.
@@ -92,8 +93,8 @@ for (const size of widths) {
       await page.goto(`${base}${path}?theme=${theme}`, {
         waitUntil: "networkidle",
       });
-      whole[theme] = await page.$eval(".pane", colors);
-      nested[other] = await page.$eval(".pane", colors, other);
+      whole[theme] = await page.$eval("article", colors);
+      nested[other] = await page.$eval("article", colors, other);
     }
     for (const theme of ["light", "dark"]) {
       const at = `${size.name} ${path} ${theme}`;
@@ -109,34 +110,43 @@ for (const size of widths) {
         );
     }
   }
-  for (const theme of ["", "?theme=light", "?theme=dark"]) {
-    await page.goto(`${base}/layout/app-frame/${theme}`, {
-      waitUntil: "networkidle",
-    });
-    await page.waitForSelector(".mica-frame .page");
-    const shown = await page.$$eval(".mica-frame", (frames) =>
-      frames.map((frame) => ({
-        frame: Math.round(frame.getBoundingClientRect().width),
-        page: Math.round(
-          frame.querySelector(".page")?.getBoundingClientRect().width ?? 0,
-        ),
-        sheet: document.querySelector(".mica-sheet, [role=dialog]") !== null,
-      })),
-    );
-    for (const { frame, page: width, sheet } of shown) {
-      // The page keeps 20rem, or the whole frame when it is narrower.
-      if (width < Math.min(300, frame - 24))
-        failures.push(
-          `${size.name} app frame${theme || " both"}: page ${width}px in a ${frame}px frame`,
-        );
-      if (sheet)
-        failures.push(
-          `${size.name} app frame${theme || " both"}: a sheet is open on load`,
-        );
-    }
-  }
+  await page.goto(`${base}/layout/app-frame/`, { waitUntil: "networkidle" });
+  const frame = await page.$eval(".mica-frame", (el) => ({
+    width: el.clientWidth,
+    page: el.querySelector(".page")?.clientWidth ?? 0,
+    sidebar: el.querySelector(".mica-sidebar") !== null,
+    sheet: document.querySelector(".mica-sheet, [role=dialog]") !== null,
+  }));
+  const at = `${size.name} app frame, ${frame.width}px`;
+  // The page keeps 20rem, or the whole frame when it is narrower.
+  if (frame.page < Math.min(300, frame.width - 24))
+    failures.push(`${at}: its page is ${frame.page}px`);
+  if (frame.sidebar !== (size.name !== "phone"))
+    failures.push(`${at}: ${frame.sidebar ? "a" : "no"} sidebar`);
+  if (frame.sheet) failures.push(`${at}: a sheet is open on load`);
   await page.close();
 }
+
+const page = await browser.newPage({ colorScheme: "dark" });
+const expectTheme = async (when, theme) => {
+  const bg = await page.evaluate(
+    () => getComputedStyle(document.body).backgroundColor,
+  );
+  if (luminance(bg) > 0.5 !== (theme === "light"))
+    failures.push(`${when}: the page is not ${theme}`);
+};
+const open = (path) =>
+  page.goto(`${base}${path}`, { waitUntil: "networkidle" });
+await open("/");
+await expectTheme("a dark device", "dark");
+await page.emulateMedia({ colorScheme: "light" });
+await expectTheme("a device turned light", "light");
+await page.getByRole("radio", { name: "Dark" }).click();
+await expectTheme("Dark picked", "dark");
+await open("/inputs/button/");
+await expectTheme("the next page after Dark picked", "dark");
+await open("/inputs/button/?theme=light");
+await expectTheme("a ?theme=light link", "light");
 await browser.close();
 server.close();
 
@@ -147,5 +157,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(
-  `Site: ${pages.length} pages in light, dark and one inside the other, and the App frame page, at laptop, wide and phone widths, all right.`,
+  `Site: ${pages.length} pages in light, dark and one inside the other, the App frame page, at laptop, wide and phone widths, and the theme switch, all right.`,
 );
