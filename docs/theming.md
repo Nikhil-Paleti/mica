@@ -54,7 +54,7 @@ For a side panel that opens and closes, like a task's detail, put a `SplitView` 
 </div>
 ```
 
-On phones an app shows its places in a `TabBar` instead of the Sidebar. Put the TabBar straight in the frame, after the pages: the frame then stacks the pages over it, and the bar sits on the frame in the layout, clear of the home indicator, instead of floating over the last rows. Render it only on phones, since the frame stacks whenever it holds one.
+On phones an app shows its places in a `TabBar` instead of the Sidebar. Put the TabBar straight in the frame, after the pages: the frame then stacks the pages over it, and the bar sits on the frame in the layout, clear of the home indicator, instead of floating over the last rows. Render it only on phones, since the frame stacks whenever it holds one. The page's Panel then fades out over its last `--mica-frame-fade` (24px) above the bar instead of being cut at it; give whatever scrolls in the page that much bottom padding, so its last row scrolls clear of the fade.
 
 ```svelte
 <div class="mica-frame">

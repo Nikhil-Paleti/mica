@@ -398,6 +398,9 @@
     --mica-sidebar-width: 240px;
     /* Frame gap: the space around and between the panels of .mica-frame. */
     --mica-frame-gap: var(--mica-space-2);
+    /* Frame fade: how far a page fades out above a TabBar in .mica-frame on
+       a phone. Pad the page's scroller by it so the last row scrolls clear. */
+    --mica-frame-fade: var(--mica-space-6);
     --mica-header-height: 48px;
     --mica-content-width: 720px;
     --mica-page-width: 1200px;

@@ -59,4 +59,16 @@ describe("the app frame", () => {
       /\.mica-frame > \.mica-tab-bar \{\s*padding:[^}]*env\(safe-area-inset-bottom\)/,
     );
   });
+
+  it("drops a panel's edge on a phone and fades a page above a TabBar", () => {
+    const panel = read("layout/Panel.svelte");
+    const phone = panel.slice(panel.indexOf("@media (max-width: 639.98px)"));
+    expect(phone).toMatch(
+      /:global\(\.mica-frame\) \.mica-panel \{\s*border-width: 0;/,
+    );
+    expect(phone).toMatch(
+      /\.mica-frame:has\(> \.mica-tab-bar\)\s+\.mica-panel-body:not\(\.mica-panel-body \.mica-panel-body\)/,
+    );
+    expect(phone).toContain("calc(100% - var(--mica-frame-fade))");
+  });
 });
