@@ -1,6 +1,7 @@
 // Opens the built docs site (demo/dist, after `npm run build`) in Chromium
-// and checks that light and dark really draw as light and dark: each pane of
-// "Both", and whole pages in Light and Dark, at desktop and phone widths.
+// and checks that light and dark really draw as light and dark, at desktop
+// and phone widths: whole pages, and a dark area inside a light page (and the
+// other way), whose every color must match the same page all in that theme.
 // It also checks that the App frame demo keeps its page in view, in every
 // theme and width, since a frame that squeezes its page away is easy to miss.
 // Unit tests run on source CSS, so they can't see what a build step does to
@@ -63,41 +64,48 @@ const luminance = (color) => {
   return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
 };
 
+// The colors of the demo and everything in it, after giving it a theme.
+const colors = (demo, theme) => {
+  if (theme) demo.dataset.theme = theme;
+  demo.style.background = "var(--mica-surface)";
+  demo.style.color = "var(--mica-on-surface)";
+  return [demo, ...demo.querySelectorAll("*")].map((el) => {
+    const { color, backgroundColor, borderColor, fill } = getComputedStyle(el);
+    return `${backgroundColor} / ${color} / ${borderColor} / ${fill}`;
+  });
+};
+
 const browser = await chromium.launch();
 const failures = [];
 for (const size of widths) {
-  const page = await browser.newPage({ viewport: size });
+  const page = await browser.newPage({
+    viewport: size,
+    reducedMotion: "reduce",
+  });
   for (const path of pages) {
-    await page.goto(`${base}${path}`, { waitUntil: "networkidle" });
-    await page.waitForSelector(".pane");
-    const panes = await page.$$eval(".pane", (els) =>
-      els.map((el) => ({
-        theme: el.dataset.theme,
-        bg: getComputedStyle(el).backgroundColor,
-        text: getComputedStyle(el).color,
-      })),
-    );
-    for (const pane of panes) {
-      const bg = luminance(pane.bg);
-      const text = luminance(pane.text);
-      const ok =
-        pane.theme === "dark" ? bg < 0.1 && text > 0.4 : bg > 0.6 && text < 0.2;
-      if (!ok)
-        failures.push(
-          `${size.name} ${path} both, ${pane.theme} pane: ${pane.bg} / ${pane.text}`,
-        );
-    }
-    for (const theme of ["light", "dark"]) {
+    const whole = {};
+    const nested = {};
+    for (const [theme, other] of [
+      ["light", "dark"],
+      ["dark", "light"],
+    ]) {
       await page.goto(`${base}${path}?theme=${theme}`, {
         waitUntil: "networkidle",
       });
-      await page.waitForSelector(".pane");
-      const bg = luminance(
-        await page.$eval(".pane", (el) => getComputedStyle(el).backgroundColor),
-      );
-      if (theme === "dark" ? bg >= 0.1 : bg <= 0.6)
+      whole[theme] = await page.$eval(".pane", colors);
+      nested[other] = await page.$eval(".pane", colors, other);
+    }
+    for (const theme of ["light", "dark"]) {
+      const at = `${size.name} ${path} ${theme}`;
+      const [bg, text] = whole[theme][0].split(" / ").map(luminance);
+      if (
+        theme === "dark" ? bg >= 0.1 || text <= 0.4 : bg <= 0.6 || text >= 0.2
+      )
+        failures.push(`${at}: ${whole[theme][0]}`);
+      const wrong = whole[theme].findIndex((c, i) => c !== nested[theme][i]);
+      if (wrong >= 0)
         failures.push(
-          `${size.name} ${path} ${theme}: pane background luminance ${bg.toFixed(2)}`,
+          `${at} area in a page of the other theme: ${nested[theme][wrong]}, not ${whole[theme][wrong]}`,
         );
     }
   }
@@ -139,5 +147,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(
-  `Site: ${pages.length} pages in Both, Light and Dark, and the App frame page, at laptop, wide and phone widths, all right.`,
+  `Site: ${pages.length} pages in light, dark and one inside the other, and the App frame page, at laptop, wide and phone widths, all right.`,
 );
