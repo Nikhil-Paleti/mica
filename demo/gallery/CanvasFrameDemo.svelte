@@ -62,8 +62,7 @@
     <CanvasSurface
       label="Kitchen plan"
       class="canvas"
-      x={-32}
-      y={-32}
+      fitOnMount
       bind:selected
       onmove={(moves) => {
         for (const move of moves)
