@@ -7,7 +7,8 @@
   giving way to keep the time. Inside a container under 100px wide the time
   leaves that line; screen readers still read the whole range. A `time` of
   its own stays beside the title only when both fit whole. Under 88px wide
-  only the title shows, wrapped at words when there is room.
+  only the title shows. The title stays on one line and ends in an
+  ellipsis when it doesn't fit; hovering shows it whole.
 -->
 <script lang="ts">
   import type { Snippet } from "svelte";
@@ -119,7 +120,7 @@
     <span class="mica-calendar-block-icon">{@render icon()}</span>
   {/if}
   <span class="mica-calendar-block-text">
-    <span class="mica-calendar-block-title">{title}</span>
+    <span class="mica-calendar-block-title" {title}>{title}</span>
     {#if written}
       <span
         class="mica-calendar-block-time"
@@ -265,7 +266,7 @@
         display: none;
       }
     }
-    /* Too narrow for both: the title wraps and the time and icon step aside. */
+    /* Too narrow for both: the time and icon step aside for the title. */
     @container (max-width: 88px) {
       .mica-calendar-block {
         padding-inline: var(--mica-space-1);
@@ -276,11 +277,6 @@
       .mica-calendar-block-icon,
       .mica-calendar-block-time {
         display: none;
-      }
-    }
-    @container (max-width: 88px) and (min-height: 38px) {
-      .mica-calendar-block-title {
-        white-space: normal;
       }
     }
   }

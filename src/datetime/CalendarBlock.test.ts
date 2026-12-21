@@ -70,4 +70,13 @@ describe("CalendarBlock", () => {
     expect(start()).toBeNull();
     expect(root).not.toHaveClass("timed");
   });
+
+  it("names its whole title on hover, for a title cut short", () => {
+    const { container } = render(CalendarBlock, {
+      props: { title: "Design review with the team" },
+    });
+    expect(
+      container.querySelector(".mica-calendar-block-title"),
+    ).toHaveAttribute("title", "Design review with the team");
+  });
 });
