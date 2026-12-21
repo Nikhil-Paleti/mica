@@ -48,6 +48,8 @@
     /**
      * Zoom buttons after the tools, pressed while the canvas is at their
      * zoom. Default Overview (fits everything), 50% and 100%; [] for none.
+     * On a narrow canvas, such as a phone's, the bar tightens and the one
+     * that fits everything shows as an icon.
      */
     zooms?: CanvasZoom[];
     /** Its own words, for another language: `toolbar`, `select`, `pan`, `overview`. */
@@ -161,10 +163,14 @@
         {#each shownZooms as zoom (zoom.label)}
           <Toolbar.Button
             class="mica-canvas-toolbar-zoom"
+            aria-label={zoom.label}
             aria-pressed={at(zoom)}
             onclick={() => go(zoom)}
           >
-            {zoom.label}
+            {#if zoom.scale === "fit"}<Icon
+                name="fit"
+                class="mica-canvas-toolbar-fit"
+              />{/if}<span class="mica-canvas-toolbar-label">{zoom.label}</span>
           </Toolbar.Button>
         {/each}
       {/if}
@@ -239,6 +245,47 @@
     .mica-canvas-toolbar-tool:disabled {
       color: var(--mica-text-disabled);
       cursor: not-allowed;
+    }
+    .mica-canvas-toolbar :global(.mica-canvas-toolbar-fit) {
+      display: none;
+    }
+    /* A narrow canvas, such as a phone's: smaller buttons, and fitting
+       everything as an icon, so the bar fits without scrolling. */
+    @container (max-width: 30rem) {
+      .mica-canvas-toolbar-tool,
+      .mica-canvas-toolbar :global(.mica-canvas-toolbar-zoom) {
+        min-width: var(--mica-control-sm);
+      }
+      .mica-canvas-toolbar-tool,
+      .mica-canvas-toolbar :global(.mica-canvas-toolbar-zoom) {
+        height: var(--mica-control-sm);
+        padding: 0 var(--mica-space-1);
+      }
+      .mica-canvas-toolbar-tool {
+        padding: 0;
+      }
+      .mica-canvas-toolbar :global(.mica-canvas-toolbar-fit) {
+        display: block;
+      }
+      .mica-canvas-toolbar
+        :global(.mica-canvas-toolbar-fit + .mica-canvas-toolbar-label) {
+        display: none;
+      }
+      .mica-canvas-toolbar-divider {
+        margin: 0 2px;
+      }
+    }
+    /* The narrowest phones. */
+    @container (max-width: 22rem) {
+      .mica-canvas-toolbar-tool,
+      .mica-canvas-toolbar :global(.mica-canvas-toolbar-zoom) {
+        min-width: calc(var(--mica-control-sm) - 4px);
+        height: calc(var(--mica-control-sm) - 4px);
+        padding: 0 2px;
+      }
+      .mica-canvas-toolbar-tool {
+        padding: 0;
+      }
     }
     .mica-canvas-toolbar-divider {
       flex: none;

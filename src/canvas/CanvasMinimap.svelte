@@ -149,6 +149,13 @@
       user-select: none;
       -webkit-user-select: none;
     }
+    /* On a narrow canvas, such as a phone's, the toolbar spans the bottom:
+       the map sits above it. */
+    @container (max-width: 30rem) {
+      .mica-canvas-minimap {
+        bottom: calc(var(--mica-space-4) * 2 + var(--mica-control-sm) + 10px);
+      }
+    }
     .mica-canvas-minimap.dragging {
       cursor: grabbing;
     }

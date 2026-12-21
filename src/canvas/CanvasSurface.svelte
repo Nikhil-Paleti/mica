@@ -1179,9 +1179,11 @@
           )
       );
     }
+    /* A container, so bars in it can fit a narrow canvas, such as a phone's. */
     .mica-canvas-surface-overlay {
       position: absolute;
       inset: 0;
+      container-type: inline-size;
       pointer-events: none;
     }
     .mica-canvas-surface-overlay > :global(*) {
