@@ -2,7 +2,7 @@
 
 0.22 moves mica onto Material 3: its color roles from one seed color, its type scale in Google Sans Flex (Roboto Flex on phones), its corner scale, elevation, state layers, focus ring and motion, Material Symbols icons, and Material's component specs. Every prop, component, class and export keeps its name, and every older token keeps working as an alias, so an app builds unchanged. What changes is how it looks, and a few sizes that layouts may feel.
 
-Upgrade by changing the tag to `v0.22.0` and running `npm install`, then work through these steps.
+Upgrade by changing the tag to `v0.22.1` and running `npm install`, then work through these steps.
 
 ## 1. Give the app its seed color
 
