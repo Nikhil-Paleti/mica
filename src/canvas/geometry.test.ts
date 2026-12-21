@@ -3,6 +3,10 @@ import {
   boundsOf,
   detailAt,
   fitView,
+  bowAround,
+  crossings,
+  curveBetween,
+  labelAt,
   intersects,
   nearestIn,
   snapTo,
@@ -106,5 +110,35 @@ describe("canvas geometry", () => {
     expect(nearestIn(from, "left", boxes)).toBe("behind");
     expect(nearestIn(from, "down", boxes)).toBe("side");
     expect(nearestIn(from, "up", boxes)).toBeUndefined();
+  });
+
+  it("bows a line over or under the boxes in a row between its ends", () => {
+    const a = { x: 0, y: 100, width: 100, height: 40 };
+    const b = { x: 400, y: 100, width: 100, height: 40 };
+    const middle = { x: 200, y: 100, width: 100, height: 40 };
+    const far = { x: 200, y: -400, width: 100, height: 40 };
+    const straight = curveBetween(
+      { x: 100, y: 120 },
+      "right",
+      { x: 400, y: 120 },
+      "left",
+    );
+    expect(crossings(straight, [middle, far])).toBe(1);
+    const over = bowAround(a, b, "top", [middle, far]);
+    expect(over.start).toEqual({ x: 50, y: 100 });
+    expect(over.end).toEqual({ x: 450, y: 100 });
+    // Over the row, clear of it by the gap, and not as far as the box up high.
+    expect(crossings(over, [middle, far])).toBe(0);
+    expect(labelAt(over, [middle]).y).toBeCloseTo(76);
+    const under = bowAround(a, b, "bottom", [middle]);
+    expect(crossings(under, [middle])).toBe(0);
+    expect(labelAt(under, []).y).toBeCloseTo(164);
+  });
+
+  it("moves a label off a box it would sit on", () => {
+    const c = curveBetween({ x: 0, y: 0 }, "right", { x: 400, y: 0 }, "left");
+    const on = { x: 150, y: -20, width: 100, height: 40 };
+    const at = labelAt(c, [on]);
+    expect(at.x < 142 || at.x > 258).toBe(true);
   });
 });
