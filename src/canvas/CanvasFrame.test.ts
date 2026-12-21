@@ -20,6 +20,16 @@ afterEach(async () => {
 });
 
 describe("CanvasFrame", () => {
+  it("keeps its name's size until the overview, then lifts it above", () => {
+    const { unmount } = render(FrameHarness, { props: { scale: 0.5 } });
+    expect(head()).not.toHaveClass("mica-canvas-readable");
+    expect(head()).not.toHaveClass("above");
+    unmount();
+    render(FrameHarness, { props: { scale: 0.2 } });
+    expect(head()).toHaveClass("mica-canvas-readable");
+    expect(head()).toHaveClass("above");
+  });
+
   it("shows its name and counts the items whose middle is inside it", () => {
     render(FrameHarness);
     expect(head().textContent).toContain("Group");

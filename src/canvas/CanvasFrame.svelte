@@ -134,7 +134,14 @@
 </div>
 
 {#snippet content(state: CanvasItemState)}
-  <div class="mica-canvas-frame-head mica-canvas-readable">
+  <!-- Its name grows to stay readable only in the overview, and then sits
+   above the frame: inside, a bigger header would run under the cards near
+   its top. -->
+  <div
+    class="mica-canvas-frame-head"
+    class:mica-canvas-readable={state.detail === "overview"}
+    class:above={state.detail === "overview"}
+  >
     <span class="mica-canvas-frame-dot"></span>
     <span class="mica-canvas-frame-name">{label}</span>
     <span class="mica-canvas-frame-count">{held}</span>
@@ -193,6 +200,17 @@
       font: var(--mica-type-small);
       white-space: nowrap;
       pointer-events: auto;
+    }
+    .mica-canvas-frame-head.above {
+      position: absolute;
+      right: 0;
+      bottom: 100%;
+      left: 0;
+      padding: 0 0.2em 0.4em;
+    }
+    /* Room for the name over a hint, which the lane's look already gives. */
+    .above .mica-canvas-frame-hint {
+      display: none;
     }
     .mica-canvas-frame-dot {
       flex: none;
