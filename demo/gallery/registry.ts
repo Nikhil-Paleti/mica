@@ -40,6 +40,7 @@ import IconDemo from "./IconDemo.svelte";
 import KbdDemo from "./KbdDemo.svelte";
 import LinkChipDemo from "./LinkChipDemo.svelte";
 import ListDemo from "./ListDemo.svelte";
+import ListDragDemo from "./ListDragDemo.svelte";
 import MediaThumbnailDemo from "./MediaThumbnailDemo.svelte";
 import MenuCheckDemo from "./MenuCheckDemo.svelte";
 import MenuDemo from "./MenuDemo.svelte";
@@ -228,6 +229,7 @@ export const groups: Group[] = [
         "ListColumns",
         "ColumnRow",
       ]),
+      e("list-drag", "ListDrag", ListDragDemo, ["ListDrag"]),
       e("tree-row", "TreeRow", TreeDemo, ["TreeRow"]),
       e("board", "Board and DragHandle", BoardDemo, ["Board", "DragHandle"]),
     ],

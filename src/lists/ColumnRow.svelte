@@ -42,6 +42,8 @@
     /** Faded, e.g. a finished task in a list of open ones. */
     muted?: boolean;
     size?: "sm" | "md";
+    /** Its id in a ListDrag, which makes it draggable there and comes back in `onmove`. */
+    dragId?: string;
     /** Classes for the row element. Other attributes (`id`, `style`, `data-*`) pass through to it too. */
     class?: ClassValue;
     /** The row element, for focusing or measuring it: `bind:ref`. */
@@ -63,6 +65,7 @@
     onparent,
     muted = false,
     size = "md",
+    dragId,
     class: className,
     ref = $bindable(null),
     ...rest
@@ -88,6 +91,7 @@
 <RowCore
   {...rest}
   bind:ref
+  data-drag-id={dragId}
   class={["mica-column-row", size, className]}
   {selected}
   {current}

@@ -6,13 +6,16 @@
   import { motionSafe } from "../utils/motion.svelte";
   import Icon from "../icons/Icon.svelte";
   import { formatNumber } from "../utils/locale";
+  import { listDrag } from "./drag-context";
 
   type Props = Omit<
     HTMLAttributes<HTMLElement>,
     "class" | "children" | "title"
   > & {
-    /** The group's name: "In progress", "Today". */
-    title: string;
+    /** The group's name: "In progress", "Today". Leave it out for rows with no header. */
+    title?: string;
+    /** The group's key in a ListDrag, passed back in its `onmove`: "todo". */
+    key?: string;
     /** A number after the title, usually the row count. */
     count?: number;
     /** Leading icon in the header, e.g. a status icon. */
@@ -36,6 +39,7 @@
 
   let {
     title,
+    key,
     count,
     icon,
     actions,
@@ -52,6 +56,7 @@
   const fold = motionSafe(slide);
 
   const uid = $props.id();
+  const drag = listDrag();
 </script>
 
 {#snippet heading()}
@@ -67,37 +72,46 @@
 <Collapsible.Root
   {...rest}
   id={rest.id ?? undefined}
-  bind:open={() => !collapsed, (open) => (collapsed = !open)}
-  disabled={!collapsible}
+  bind:open={
+    () => title === undefined || !collapsed, (open) => (collapsed = !open)
+  }
+  disabled={!collapsible || title === undefined}
 >
   {#snippet child({ props })}
     <section
       {...props}
       bind:this={ref}
       class={["mica-list-group", className]}
-      aria-labelledby={`${uid}-title ${rest["aria-labelledby"] ?? ""}`.trim()}
+      aria-labelledby={title === undefined
+        ? rest["aria-labelledby"]
+        : `${uid}-title ${rest["aria-labelledby"] ?? ""}`.trim()}
     >
-      <header class="mica-list-group-head" class:sticky>
-        {#if collapsible}
-          <Collapsible.Trigger>
-            {#snippet child({ props })}
-              <button {...props} class="mica-list-group-toggle">
-                <Icon
-                  name="chevron-down"
-                  size={12}
-                  class="mica-list-group-chevron"
-                />
-                {@render heading()}
-              </button>
-            {/snippet}
-          </Collapsible.Trigger>
-        {:else}
-          <span class="mica-list-group-toggle static">{@render heading()}</span>
-        {/if}
-        {#if actions}<span class="mica-list-group-actions">
-            {@render actions()}
-          </span>{/if}
-      </header>
+      {#if title !== undefined}<header
+          class="mica-list-group-head"
+          class:sticky
+        >
+          {#if collapsible}
+            <Collapsible.Trigger>
+              {#snippet child({ props })}
+                <button {...props} class="mica-list-group-toggle">
+                  <Icon
+                    name="chevron-down"
+                    size={12}
+                    class="mica-list-group-chevron"
+                  />
+                  {@render heading()}
+                </button>
+              {/snippet}
+            </Collapsible.Trigger>
+          {:else}
+            <span class="mica-list-group-toggle static">
+              {@render heading()}
+            </span>
+          {/if}
+          {#if actions}<span class="mica-list-group-actions">
+              {@render actions()}
+            </span>{/if}
+        </header>{/if}
       <Collapsible.Content forceMount>
         {#snippet child({ props, open })}
           {#if open}
@@ -105,6 +119,7 @@
               {...props}
               class="mica-list-group-rows"
               transition:fold={{ duration: 160 }}
+              {@attach drag?.rows(key)}
             >
               {@render children()}
             </ul>

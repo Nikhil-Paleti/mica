@@ -2,6 +2,11 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **ListDrag.** Drag list rows to reorder them, or into another group: put ListGroups in a `ListDrag`, give each a `key` and each ListRow or ColumnRow a `dragId`, and `onmove({ id, from, to, index })` says where it went (`index` counts the group's other rows). Mouse, touch (a hold, so a swipe still scrolls) and keyboard: a DragHandle in the row picks it up with Space, the up and down arrows move it on into the next group at an end, Space drops and Escape puts it back. A click that doesn't drag still opens the row; `handle` lets only the DragHandle drag. Escape during a pointer drag cancels it. New types `ListMove` and `ListDragLabels`.
+- **ListGroup** `title` is optional: without one the group draws its rows alone, with no header, for a plain list.
+
 ## 0.20.0
 
 The rest of the canvas: frames and lanes, a minimap, a tool bar, a selection bar, and new connector styles. All of it is in `mica/canvas`, so the root `mica` import is unchanged in size; `mica/canvas` grows from about 12.2 KB to 20.2 KB gzipped (CSS included). Nothing breaks, so apps on 0.19.3 can move to `#v0.20.0` with no edits.
