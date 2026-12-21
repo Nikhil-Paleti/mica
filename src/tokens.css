@@ -88,8 +88,16 @@
     --mica-bg-subtle: var(--mica-surface-container-low);
     --mica-raised: var(--mica-surface-container);
     --mica-muted: var(--mica-surface-container-high);
-    --mica-hover: color-mix(in srgb, var(--mica-on-surface) 8%, transparent);
-    --mica-press: color-mix(in srgb, var(--mica-on-surface) 12%, transparent);
+    --mica-hover: color-mix(
+      in srgb,
+      var(--mica-on-surface) var(--mica-state-hover),
+      transparent
+    );
+    --mica-press: color-mix(
+      in srgb,
+      var(--mica-on-surface) var(--mica-state-pressed),
+      transparent
+    );
     /* Text on the scrim, like a video's length over its picture. */
     --mica-on-scrim: #ffffff;
 
@@ -274,20 +282,31 @@
     --mica-glass-line: var(--mica-line);
     --mica-glass-filter: none;
 
-    /* Elevation, bits-ui.com's flat, offset shadows.
-     mini: buttons and controls. mini-inset: wells (switch track, tab list).
-     card: cards lifted off the page. kbd: key caps. popover: menus, selects,
-     popovers, dialogs. */
-    --mica-shadow-mini: 0 1px 0 1px
-      light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 30%));
-    --mica-shadow-mini-inset: inset 0 1px 0 0
-      light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 50%));
-    --mica-shadow-card: 0 2px 0 1px
-      light-dark(rgb(0 0 0 / 4%), rgb(0 0 0 / 40%));
+    /* Elevation: Material 3's six levels (md.sys.elevation, 0, 1, 3, 6, 8
+     and 12dp), each a key shadow at 30% and an ambient one at 15%, as
+     Material's web components draw them. 1: elevated cards. 2: menus. 3:
+     FABs, search bars, toasts, dialogs' lift. */
+    --mica-elevation-0: none;
+    --mica-elevation-1:
+      0 1px 2px 0 rgb(0 0 0 / 30%), 0 1px 3px 1px rgb(0 0 0 / 15%);
+    --mica-elevation-2:
+      0 1px 2px 0 rgb(0 0 0 / 30%), 0 2px 6px 2px rgb(0 0 0 / 15%);
+    --mica-elevation-3:
+      0 1px 3px 0 rgb(0 0 0 / 30%), 0 4px 8px 3px rgb(0 0 0 / 15%);
+    --mica-elevation-4:
+      0 2px 3px 0 rgb(0 0 0 / 30%), 0 6px 10px 4px rgb(0 0 0 / 15%);
+    --mica-elevation-5:
+      0 4px 4px 0 rgb(0 0 0 / 30%), 0 8px 12px 6px rgb(0 0 0 / 15%);
+
+    /* mica's older shadows, on the levels. mini and mini-inset: none, since
+     Material's buttons and controls sit flat. card: level 1. popover: level
+     2, as Material's menus. kbd: the key caps' lip. */
+    --mica-shadow-mini: none;
+    --mica-shadow-mini-inset: none;
+    --mica-shadow-card: var(--mica-elevation-1);
     --mica-shadow-kbd: 0 2px 0 0
       light-dark(rgb(0 0 0 / 7%), rgb(255 255 255 / 7%));
-    --mica-shadow-popover: 0 7px 12px 3px
-      light-dark(rgb(24 24 27 / 10%), rgb(0 0 0 / 30%));
+    --mica-shadow-popover: var(--mica-elevation-2);
 
     /* Selected text, bits-ui.com's pale yellow with black text. */
     --mica-selection: #fdffa4;
@@ -309,28 +328,53 @@
     --mica-line-width: 1px;
     --mica-line-width-strong: 2px;
 
-    /* Focus: a 2px ring in the text color, 2px off the control. Fields show
-     focus with a stronger border and a soft 3px halo instead. */
-    --mica-focus-outline: 2px solid var(--mica-text);
-    --mica-focus-offset: 2px;
-    --mica-focus-ring: 0 0 0 2px var(--mica-bg), 0 0 0 4px var(--mica-text);
-    --mica-focus-field: 0 0 0 3px
-      light-dark(rgb(24 24 27 / 17%), rgb(244 244 245 / 10%));
+    /* State layers: Material 3's opacities (md.sys.state) for the
+     on-color laid over an item: hover 8%, focus 12%, pressed 12%, dragged
+     16%. --mica-hover and --mica-press use them on on-surface. */
+    --mica-state-hover: 8%;
+    --mica-state-focus: 12%;
+    --mica-state-pressed: 12%;
+    --mica-state-dragged: 16%;
+    /* Disabled containers: Material dims a filled control's container to
+     12% and its content to 38% (--mica-disabled-opacity). */
+    --mica-disabled-container-opacity: 0.12;
 
-    /* Radius */
-    /* Radius. xs: items in menus and lists. sm: checkboxes, small controls.
-     md: buttons and fields. lg: large fields, toggle groups. xl: menus,
-     selects, popovers. 2xl: cards. 3xl: dialogs. */
-    --mica-radius-xs: 5px;
-    --mica-radius-sm: 6px;
-    --mica-radius-md: 9px;
-    --mica-radius-lg: 10px;
-    --mica-radius-xl: 12px;
-    --mica-radius-2xl: 16px;
-    --mica-radius-3xl: 20px;
-    --mica-radius-full: 999px;
-    /* Panel corners: a Panel's radius, radius-2xl inside .mica-frame. */
-    --mica-panel-radius: var(--mica-radius-xl);
+    /* Focus: Material's focus indicator, a 3px ring in secondary, 2px off
+     the control. Fields show focus as Material's outlined fields do, a
+     2px border in primary (the 1px border and a 1px ring). */
+    --mica-focus-outline: 3px solid var(--mica-secondary);
+    --mica-focus-offset: 2px;
+    --mica-focus-ring:
+      0 0 0 2px var(--mica-bg), 0 0 0 5px var(--mica-secondary);
+    --mica-focus-field: 0 0 0 1px var(--mica-primary);
+
+    /* Shape: Material 3's corner scale (md.sys.shape): none, extra-small 4,
+     small 8, medium 12, large 16, extra-large 28 and full. Menus, tooltips
+     and toasts are extra-small; chips and segments small; cards medium;
+     FABs, side panels and sheets large; dialogs extra-large; buttons,
+     search bars and navigation indicators full. */
+    --mica-shape-none: 0px;
+    --mica-shape-extra-small: 4px;
+    --mica-shape-small: 8px;
+    --mica-shape-medium: 12px;
+    --mica-shape-large: 16px;
+    --mica-shape-extra-large: 28px;
+    --mica-shape-full: 9999px;
+
+    /* Radius, mica's older names, on the shape scale. xs and sm:
+     extra-small (items in lists, checkboxes). md: small (fields and
+     controls that aren't buttons). lg and xl: medium. 2xl: large. 3xl:
+     extra-large (dialogs). */
+    --mica-radius-xs: var(--mica-shape-extra-small);
+    --mica-radius-sm: var(--mica-shape-extra-small);
+    --mica-radius-md: var(--mica-shape-small);
+    --mica-radius-lg: var(--mica-shape-medium);
+    --mica-radius-xl: var(--mica-shape-medium);
+    --mica-radius-2xl: var(--mica-shape-large);
+    --mica-radius-3xl: var(--mica-shape-extra-large);
+    --mica-radius-full: var(--mica-shape-full);
+    /* Panel corners: a Panel's radius, large inside .mica-frame. */
+    --mica-panel-radius: var(--mica-shape-large);
 
     /* Spacing, 4px steps */
     --mica-space-1: 4px;
@@ -536,17 +580,35 @@
     --mica-tab-bar-height: 52px;
     --mica-tab-bar-action: 60px;
 
-    /* Motion. ease for hover, press and small moves; ease-out for things
-     arriving (layers opening), ease-in for things leaving. */
-    --mica-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
-    --mica-ease-out: cubic-bezier(0, 0, 0.58, 1);
-    --mica-ease-in: cubic-bezier(0.42, 0, 1, 1);
-    --mica-duration-fast: 100ms;
-    --mica-duration-base: 150ms;
-    --mica-duration-slow: 200ms;
-    /* Scale: layers open from 95% scale and fade; pressed buttons shrink to 98%. */
+    /* Motion: Material 3's easing and durations (md.sys.motion). standard
+     for things that move within the screen, decelerate for things
+     arriving, accelerate for things leaving; emphasized for larger moves. */
+    --mica-easing-standard: cubic-bezier(0.2, 0, 0, 1);
+    --mica-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
+    --mica-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+    --mica-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
+    --mica-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+    --mica-duration-short1: 50ms;
+    --mica-duration-short2: 100ms;
+    --mica-duration-short3: 150ms;
+    --mica-duration-short4: 200ms;
+    --mica-duration-medium1: 250ms;
+    --mica-duration-medium2: 300ms;
+    --mica-duration-medium3: 350ms;
+    --mica-duration-medium4: 400ms;
+    /* mica's older motion names, on Material's. ease: standard. ease-out:
+     standard-decelerate. ease-in: standard-accelerate. fast, base and
+     slow: short2, short3 and short4. */
+    --mica-ease: var(--mica-easing-standard);
+    --mica-ease-out: var(--mica-easing-standard-decelerate);
+    --mica-ease-in: var(--mica-easing-standard-accelerate);
+    --mica-duration-fast: var(--mica-duration-short2);
+    --mica-duration-base: var(--mica-duration-short3);
+    --mica-duration-slow: var(--mica-duration-short4);
+    /* Scale: layers open from 95% scale and fade. Pressed buttons keep their
+     size, as in Material, and show a state layer instead. */
     --mica-enter-scale: 0.95;
-    --mica-press-scale: 0.98;
+    --mica-press-scale: 1;
 
     /* Layers, lowest to highest */
     --mica-z-panel: 10;
@@ -567,6 +629,14 @@
 
   @media (prefers-reduced-motion: reduce) {
     :root {
+      --mica-duration-short1: 0ms;
+      --mica-duration-short2: 0ms;
+      --mica-duration-short3: 0ms;
+      --mica-duration-short4: 0ms;
+      --mica-duration-medium1: 0ms;
+      --mica-duration-medium2: 0ms;
+      --mica-duration-medium3: 0ms;
+      --mica-duration-medium4: 0ms;
       --mica-duration-fast: 0ms;
       --mica-duration-base: 0ms;
       --mica-duration-slow: 0ms;
