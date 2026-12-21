@@ -9,6 +9,10 @@
     moved: (count: number) => string;
     /** Said after an item is resized. */
     resized: string;
+    /** Read after `help` when the surface has `ondelete`. */
+    deleteHelp: string;
+    /** Said after Delete, given how many things were selected. */
+    deleted: (count: number) => string;
   }
 
   /** Where an item moved to: its new top-left, in canvas units. */
@@ -95,6 +99,12 @@
      * once the keys are let go, with the item's new box.
      */
     onresize?: (id: string, rect: CanvasRect) => void;
+    /**
+     * Called with the selection's ids (items' and connectors') when Delete
+     * or Backspace is pressed on the canvas; the app removes what it wants
+     * to, and the selection is cleared.
+     */
+    ondelete?: (ids: string[]) => void;
     /** Moves and resizes snap to the grid; hold Alt while dragging to place freely. Default true. */
     snap?: boolean;
     /**
@@ -138,6 +148,7 @@
     ground = "pan",
     onmove,
     onresize,
+    ondelete,
     snap = true,
     ondropat,
     canDrop,
@@ -157,6 +168,8 @@
         zoomed: (percent) => `Zoom ${percent}`,
         moved: (count) => (count === 1 ? "Moved" : `Moved ${count} items`),
         resized: "Resized",
+        deleteHelp: "Delete removes what is selected.",
+        deleted: (count) => (count === 1 ? "Deleted" : `Deleted ${count}`),
       },
       labels,
     ),
@@ -537,7 +550,10 @@
 
   function down(event: PointerEvent) {
     const touch = event.pointerType === "touch";
-    const onAnItem = on(event.target, ".mica-canvas-item");
+    const onAnItem = on(
+      event.target,
+      ".mica-canvas-item, .mica-canvas-connector",
+    );
     // What the overlay holds is its own; an item takes a mouse press, while
     // a finger on it pans until a long press picks it up.
     if (on(event.target, ".mica-canvas-surface-overlay > *")) return;
@@ -665,6 +681,19 @@
       event.preventDefault();
       return;
     }
+    if (
+      (event.key === "Delete" || event.key === "Backspace") &&
+      ondelete &&
+      selected.length &&
+      !moving
+    ) {
+      const ids = selected;
+      selected = [];
+      ondelete(ids);
+      said = words.deleted(ids.length);
+      event.preventDefault();
+      return;
+    }
     if (event.metaKey || event.ctrlKey) {
       if (event.key !== "a" && event.key !== "A") return;
       selected = [...items.keys()];
@@ -782,7 +811,9 @@
   {#if overlay}
     <div class="mica-canvas-surface-overlay">{@render overlay()}</div>
   {/if}
-  <p id="{uid}-help" class="mica-visually-hidden">{words.help}</p>
+  <p id="{uid}-help" class="mica-visually-hidden">
+    {words.help}{ondelete ? ` ${words.deleteHelp}` : ""}
+  </p>
   <p class="mica-visually-hidden" aria-live="polite">{said}</p>
 </div>
 

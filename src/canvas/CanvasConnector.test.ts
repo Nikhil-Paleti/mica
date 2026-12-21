@@ -123,4 +123,57 @@ describe("CanvasConnector", () => {
     expect(link("ab")).toHaveAttribute("data-detail", "overview");
     expect(pill()).toBeNull();
   });
+
+  it("is drawn only, out of the way of screen readers, without an id", () => {
+    render(ConnectorHarness, {
+      props: { links: [{ key: "plain", from: "a", to: "b" }] },
+    });
+    const plain = document.querySelector(".mica-canvas-connector")!;
+    expect(plain).toHaveAttribute("aria-hidden", "true");
+    expect(plain).not.toHaveAttribute("role");
+    expect(plain.querySelector(".mica-canvas-connector-hit")).toBeNull();
+  });
+
+  it("with an id, is a button that selects like an item", async () => {
+    const onopen = vi.fn();
+    const { container } = render(ConnectorHarness, {
+      props: {
+        links: [
+          { id: "ab", from: "a", to: "b", onopen },
+          { id: "ac", from: "a", to: "c", label: "blocks" },
+        ],
+      },
+    });
+    const ab = screen.getByRole("button", { name: "Item a to Item b" });
+    const ac = screen.getByRole("button", { name: "blocks" });
+    const selected = () =>
+      container.querySelector("output")!.dataset.selected!.split(",");
+    await fireEvent.click(ab.querySelector(".mica-canvas-connector-hit")!);
+    expect(selected()).toEqual(["ab"]);
+    expect(ab).toHaveAttribute("aria-pressed", "true");
+    expect(ab).toHaveClass("selected");
+    await fireEvent.click(item("b"), { shiftKey: true });
+    expect(selected()).toEqual(["ab", "b"]);
+    await fireEvent.keyDown(ac, { key: " " });
+    expect(selected()).toEqual(["ab", "b", "ac"]);
+    await fireEvent.keyDown(ab, { key: "Enter" });
+    await fireEvent.dblClick(ab);
+    expect(onopen.mock.calls).toEqual([["ab"], ["ab"]]);
+  });
+
+  it("hands the selection to ondelete on Delete, then clears it", async () => {
+    const ondelete = vi.fn();
+    const { container } = render(ConnectorHarness, {
+      props: { links: [{ id: "ab", from: "a", to: "b" }], ondelete },
+    });
+    const ab = screen.getByRole("button", { name: "Item a to Item b" });
+    await fireEvent.keyDown(ab, { key: "Delete" });
+    expect(ondelete).not.toHaveBeenCalled();
+    await fireEvent.keyDown(ab, { key: " " });
+    await fireEvent.click(item("a"), { shiftKey: true });
+    await fireEvent.keyDown(item("a"), { key: "Backspace" });
+    expect(ondelete).toHaveBeenCalledWith(["ab", "a"]);
+    expect(container.querySelector("output")!.dataset.selected).toBe("");
+    expect(screen.getByText("Deleted 2")).toBeInTheDocument();
+  });
 });
