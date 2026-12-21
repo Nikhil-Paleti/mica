@@ -31,12 +31,14 @@
     line?: "solid" | "dashed" | "dotted";
     label?: string;
   };
-  const links: Link[] = [
+  let links = $state<Link[]>([
     { id: "1-2", from: "1", to: "2" },
     { id: "1-3", from: "1", to: "3", line: "dotted" },
     { id: "2-4", from: "2", to: "4", label: "blocks" },
     { id: "3-4", from: "3", to: "4", line: "dashed", label: "if quartz" },
-  ];
+  ]);
+  let selected = $state<string[]>([]);
+  let opened = $state("");
   let end = $state<"arrow" | "none">("arrow");
   const ends: Option<"arrow" | "none">[] = [
     { value: "arrow", label: "Arrows" },
@@ -46,7 +48,7 @@
 
 <Section
   title="CanvasConnector"
-  note="Curves between items, from an item's id to another's, or to a point. Each leaves and arrives square to the sides its items face each other on, picked again as they move, or the sides you give it. Ends are an arrow or plain, and lines solid, dashed or dotted, keeping their width on screen at any zoom. A label sits in a pill at the middle, hidden in the overview when zoomed far out. Drag or resize a card: the lines follow it live. Connectors draw under the items and only when on screen."
+  note="Curves between items, from an item's id to another's, or to a point. Each leaves and arrives square to the sides its items face each other on, picked again as they move, or the sides you give it. Ends are an arrow or plain, and lines solid, dashed or dotted, keeping their width on screen at any zoom. A label sits in a pill at the middle, hidden in the overview when zoomed far out. Drag or resize a card: the lines follow it live. Connectors draw under the items and only when on screen. Give one an id and it selects like an item: click its line or label, Shift-click to add, or Tab to it and press Space; Delete hands the selection to the surface's ondelete."
 >
   <div class="v3-stack">
     <div class="v3-row">
@@ -62,6 +64,16 @@
       class="canvas"
       x={-40}
       y={-48}
+      bind:selected
+      ondelete={(ids) => {
+        cards = cards.filter((c) => !ids.includes(c.id));
+        links = links.filter(
+          (l) =>
+            !ids.includes(l.id) &&
+            cards.some((c) => c.id === l.from) &&
+            cards.some((c) => c.id === l.to),
+        );
+      }}
       onmove={(moves) => {
         for (const move of moves)
           Object.assign(
@@ -77,11 +89,13 @@
     >
       {#each links as link (link.id)}
         <CanvasConnector
+          id={link.id}
           from={link.from}
           to={link.to}
           line={link.line}
           label={link.label}
           {end}
+          onopen={() => (opened = link.label ?? link.id)}
         />
       {/each}
       {#each cards as card (card.id)}

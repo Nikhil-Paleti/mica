@@ -21,7 +21,17 @@
     type CanvasRect,
   } from "./geometry";
 
-  type Props = Omit<HTMLAttributes<HTMLDivElement>, "class" | "children"> & {
+  type Props = Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "id"
+  > & {
+    /**
+     * A stable id, which makes it selectable: click it, or Tab to it and
+     * press Space, and the surface's `selected` holds it beside the items'
+     * ids, so Delete reaches the surface's `ondelete`. Unique among the
+     * items' and connectors' ids. Without one it is only drawn.
+     */
+    id?: string;
     /** Where it starts: a CanvasItem's id, or a point in canvas units. */
     from: CanvasEnd;
     /** Where it ends: a CanvasItem's id, or a point in canvas units. */
@@ -44,12 +54,15 @@
      * when zoomed far out.
      */
     label?: string;
+    /** A double click, or Enter, on a connector with an `id`. */
+    onopen?: (id: string) => void;
     class?: ClassValue;
     /** The root element: `bind:ref`. */
     ref?: HTMLDivElement | null;
   };
 
   let {
+    id,
     from,
     to,
     fromSide = "auto",
@@ -58,6 +71,7 @@
     end = "arrow",
     line = "solid",
     label,
+    onopen,
     class: className,
     ref = $bindable(null),
     ...rest
@@ -117,15 +131,48 @@
   const arrow = $derived(10 / Math.max(scale, 0.5));
   const detail = $derived(canvas?.detail ?? "full");
   const middle = $derived(curve && pointOnCurve(curve, 0.5));
+  const selected = $derived(!!id && !!canvas?.selected.includes(id));
+
+  /** An end's name: its item's label, or "a point". */
+  const nameOf = (at: CanvasEnd) =>
+    (typeof at === "string" &&
+      canvas?.items.get(at)?.element?.getAttribute("aria-label")) ||
+    "a point";
+
+  function click(event: MouseEvent) {
+    if (id) canvas?.select([id], event.shiftKey ? "toggle" : "only");
+  }
+
+  function keydown(event: KeyboardEvent) {
+    if (!id || event.defaultPrevented || event.target !== ref) return;
+    if (event.key === " " && !event.altKey) canvas?.select([id], "toggle");
+    else if (event.key === "Enter" && !event.shiftKey && !event.altKey)
+      onopen?.(id);
+    else return;
+    event.preventDefault();
+  }
 </script>
 
+<!-- A connector with an id is a button, like an item; the line and its label take the pointer. -->
+<!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
 <div
+  role={id ? "button" : undefined}
+  tabindex={id ? 0 : undefined}
+  aria-label={id ? label || `${nameOf(from)} to ${nameOf(to)}` : undefined}
+  aria-pressed={id ? selected : undefined}
+  aria-hidden={id ? undefined : "true"}
   {...rest}
   bind:this={ref}
   class={["mica-canvas-connector", className]}
+  class:selectable={!!id}
+  class:selected
+  data-id={id}
   data-line={line}
   data-detail={detail}
-  aria-hidden="true"
+  onclick={click}
+  ondblclick={() => id && onopen?.(id)}
+  onkeydown={keydown}
+  onfocus={() => box && canvas?.reveal(box)}
 >
   {#if shown && curve && box}
     <svg
@@ -136,6 +183,9 @@
       height={box.height}
       viewBox="{box.x} {box.y} {box.width} {box.height}"
     >
+      {#if id}
+        <path class="mica-canvas-connector-hit" d={curvePath(curve)} />
+      {/if}
       <path class="mica-canvas-connector-path" d={curvePath(curve)} />
       {#if start === "arrow"}
         <path
@@ -173,6 +223,37 @@
     .mica-canvas-connector-line {
       position: absolute;
       overflow: visible;
+    }
+    .mica-canvas-connector:focus {
+      outline: none;
+    }
+    /* A selectable connector takes the pointer on its line, made wider to
+     hit, and on its label. */
+    .mica-canvas-connector-hit {
+      fill: none;
+      stroke: transparent;
+      stroke-width: calc(12px / var(--mica-canvas-zoom, 1));
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+    .selectable .mica-canvas-connector-label {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .mica-canvas-connector.selected,
+    .mica-canvas-connector:focus-visible {
+      color: var(--mica-app-accent);
+    }
+    .mica-canvas-connector.selected .mica-canvas-connector-path,
+    .mica-canvas-connector:focus-visible .mica-canvas-connector-path {
+      stroke-width: calc(
+        var(--mica-canvas-line-width) * 1.6 / var(--mica-canvas-zoom, 1)
+      );
+    }
+    .mica-canvas-connector.selected .mica-canvas-connector-label,
+    .mica-canvas-connector:focus-visible .mica-canvas-connector-label {
+      border-color: var(--mica-app-accent);
+      color: var(--mica-text);
     }
     /* Lines keep their width and dashes on screen at any zoom. */
     .mica-canvas-connector-path {

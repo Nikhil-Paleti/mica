@@ -4,10 +4,12 @@
   import CanvasItem from "../CanvasItem.svelte";
   import CanvasSurface from "../CanvasSurface.svelte";
 
-  type Link = { id: string; from: CanvasEnd; to: CanvasEnd } & Record<
-    string,
-    unknown
-  >;
+  type Link = {
+    id?: string;
+    key?: string;
+    from: CanvasEnd;
+    to: CanvasEnd;
+  } & Record<string, unknown>;
   let {
     links,
     items = [
@@ -38,8 +40,8 @@
   }}
   {...rest}
 >
-  {#each links as link (link.id)}
-    <CanvasConnector data-testid={link.id} {...link} />
+  {#each links as { key, ...link } (key ?? link.id)}
+    <CanvasConnector data-testid={key ?? link.id} {...link} />
   {/each}
   {#each items as item (item.id)}
     <CanvasItem

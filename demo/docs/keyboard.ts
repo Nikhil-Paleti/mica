@@ -244,12 +244,15 @@ export const keyboard: Record<string, Keys> = {
 
   // Canvas
   CanvasSurface: [
-    ["↑ ↓ ← →", "Moves the view, from the ground"],
-    ["Shift+↑ ↓ ← →", "Moves the view further"],
+    [
+      "↑ ↓ ← →, Shift+↑ ↓ ← →",
+      "Moves the view, from the ground; with Shift, further",
+    ],
     ["+, −", "Zooms in or out around the middle"],
     ["0", "Goes to 100%"],
     ["F", "Fits everything in view"],
     ["Ctrl+A, ⌘A", "Selects every item"],
+    ["Delete, Backspace", "Hands the selection to ondelete"],
   ],
   CanvasItem: [
     ["↑ ↓ ← →", "Moves to the nearest item that way"],
@@ -264,6 +267,12 @@ export const keyboard: Record<string, Keys> = {
     ],
     ["Enter", "Opens the item, with onopen"],
     ["Esc", "Puts a moving item back, or clears the selection"],
+  ],
+  CanvasConnector: [
+    ["Tab", "Moves to a connector with an id, in page order"],
+    ["Space", "Adds the connector to the selection, or takes it out"],
+    ["Enter", "Opens the connector, with onopen"],
+    ["Delete, Backspace", "Hands the selection to the surface's ondelete"],
   ],
 
   // Charts
