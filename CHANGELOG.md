@@ -2,6 +2,14 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.19.3
+
+Fixes from slate's canvas and week view: the canvas no longer jumps when an item is pressed, and narrow or running calendar blocks keep their times. Nothing breaks, so apps on 0.19.2 can move to `#v0.19.3` with no edits.
+
+- **Canvas view stays put on a press.** Pressing an item that reached past the view's edge, such as one just resized near the right edge, moved the whole view to show all of it (about 175px). Only keyboard focus brings an item into view now; one pressed with a mouse or finger is already under the pointer.
+- **CalendarBlock in narrow columns** keeps a time: under 100px wide, as when a planned block and its tracked time sit side by side in a week, a block with room for two lines writes the start ("10:00 AM") under the title instead of dropping every time. A one-line block, or one under 56px, keeps only its title.
+- **CalendarBlock `running`.** For a timer still going: it writes "8:07 PM – now" (`labels.running` for another language) and leaves `end` out. On one line the title gives way to keep it, as it does for a start; before, a `time` of "8:07 PM – now" was hidden whenever both didn't fit, leaving only the title. New type `CalendarBlockLabels`.
+
 ## 0.19.2
 
 Calendar fixes: a month calendar with chips, times on short blocks, and titles that fit narrow columns. Nothing breaks, so apps on 0.19.1 can move to `#v0.19.2` with no edits.
