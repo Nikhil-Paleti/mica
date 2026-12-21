@@ -18,6 +18,7 @@ import CalendarBlockDemo from "./CalendarBlockDemo.svelte";
 import CanvasSurfaceDemo from "./CanvasSurfaceDemo.svelte";
 import CanvasItemDemo from "./CanvasItemDemo.svelte";
 import CanvasDetailDemo from "./CanvasDetailDemo.svelte";
+import CanvasConnectorDemo from "./CanvasConnectorDemo.svelte";
 import DateDemo from "./DateDemo.svelte";
 import TimeGridDemo from "./TimeGridDemo.svelte";
 import DurationDemo from "./DurationDemo.svelte";
@@ -313,6 +314,9 @@ export const groups: Group[] = [
         "CanvasSurface",
       ]),
       e("canvas-item", "CanvasItem", CanvasItemDemo, ["CanvasItem"]),
+      e("canvas-connector", "CanvasConnector", CanvasConnectorDemo, [
+        "CanvasConnector",
+      ]),
       e("canvas-detail", "Detail levels", CanvasDetailDemo),
     ],
   },

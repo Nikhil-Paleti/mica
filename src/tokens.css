@@ -145,6 +145,8 @@
     --mica-canvas-dot: var(--mica-line-strong);
     --mica-canvas-lift: 0 6px 10px
       light-dark(rgb(24 24 27 / 16%), rgb(0 0 0 / 45%));
+    /* Canvas lines: a CanvasConnector between items. */
+    --mica-canvas-line: var(--mica-gray-9);
 
     /* Label colors: tags, projects, avatars. Not for state. A label is a dot
      in --mica-label-<hue> on --mica-label-<hue>-soft with normal text. */
@@ -439,6 +441,8 @@
     --mica-canvas-dot-size: 1px;
     /* Canvas handles: the size of an item's resize handles on screen. */
     --mica-canvas-handle: 8px;
+    /* Canvas line width: a CanvasConnector's line on screen. */
+    --mica-canvas-line-width: 1.5px;
     /* Canvas text: the least share of its size that text marked
      .mica-canvas-readable draws at on screen, however far out the zoom. */
     --mica-canvas-readable: 0.7;
