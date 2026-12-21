@@ -27,6 +27,7 @@ describe("Icon", () => {
       "checklist",
       "inbox",
       "today",
+      "calendar-week",
       "settings",
       "search",
       "in-progress",

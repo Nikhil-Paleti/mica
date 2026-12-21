@@ -42,6 +42,9 @@ const builtin = {
     "M6.5 5h11a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3ZM3.5 10h17M8 3v4M16 3v4",
   today:
     "M6.5 5h11a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3ZM3.5 10h17M8 3v4M16 3v4M13 15a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z",
+  // A calendar view of days side by side, such as a week on a time grid.
+  "calendar-week":
+    "M6.5 5h11a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3ZM3.5 10h17M8 3v4M16 3v4M9.5 10v10.5M14.5 10v10.5",
   projects:
     "M3.5 7a2 2 0 0 1 2-2h4l2 2.5h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2Z",
   layers: "M12 3 21 8l-9 5-9-5ZM3 12l9 5 9-5M3 16l9 5 9-5",
