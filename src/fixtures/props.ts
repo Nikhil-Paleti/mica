@@ -92,6 +92,7 @@ export const props: Record<string, Record<string, unknown>> = {
   CardDisclosure: { done: 1, total: 2, label: "Steps" },
   ListRow: { children: snippet },
   ListGroup: { title: "Today", count: 2, children: snippet },
+  ListDrag: { children: snippet },
   ListColumns: { columns: [{ id: "a", label: "A" }], children: snippet },
   // ColumnRow needs a ListColumns around it: see the harness below.
   ColumnRow: {},

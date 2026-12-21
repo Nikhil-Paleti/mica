@@ -28,8 +28,9 @@
     /**
      * Keyboard dragging: Space picks the item up (this is called), the arrow
      * keys move it (`onstep`), Space or Enter puts it down (`onrelease`) and
-     * Escape puts it back where it was (`onrevert`). Inside a Board card this
-     * is all wired for you; use these for a list of your own.
+     * Escape puts it back where it was (`onrevert`). Inside a Board card or a
+     * row in a ListDrag this is all wired for you; use these for a list of
+     * your own.
      */
     ongrab?: () => void;
     /** An arrow key while picked up: move the item one place that way. */
@@ -75,10 +76,11 @@
 
   const uid = $props.id();
   const board = keyboardDrag();
-  /** The Board card this handle sits in, by id. */
+  /** The Board card or ListDrag row this handle sits in, by id. */
   let card: string | undefined = $state();
   $effect(() => {
-    card = ref?.closest<HTMLElement>("[data-card]")?.dataset.card;
+    const item = ref?.closest<HTMLElement>("[data-card], [data-drag-id]");
+    card = item?.dataset.card ?? item?.dataset.dragId;
   });
 
   /** Picked up when there's no Board to keep the state. */

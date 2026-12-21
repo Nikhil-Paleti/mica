@@ -37,4 +37,10 @@ describe("ListGroup", () => {
     expect(screen.queryByRole("button", { name: /Today/ })).toBeNull();
     expect(screen.getByText("Opaque issue panel")).toBeTruthy();
   });
+
+  it("draws rows alone with no header when it has no title", () => {
+    render(ListGroup, { props: { children: rows, collapsed: true } });
+    expect(document.querySelector(".mica-list-group-head")).toBeNull();
+    expect(screen.getByText("Opaque issue panel")).toBeTruthy();
+  });
 });

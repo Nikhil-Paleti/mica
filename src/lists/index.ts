@@ -15,4 +15,9 @@ export {
   type DragHandleLabels,
   type DragDirection,
 } from "./DragHandle.svelte";
+export {
+  default as ListDrag,
+  type ListMove,
+  type ListDragLabels,
+} from "./ListDrag.svelte";
 export { default as TreeRow } from "./TreeRow.svelte";
