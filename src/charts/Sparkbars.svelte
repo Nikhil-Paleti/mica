@@ -166,17 +166,17 @@
       width: var(--width);
       min-height: 2px;
       border-radius: 1.5px;
-      background: var(--mica-gray-6);
+      background: var(--mica-surface-container-highest);
     }
     .tint i {
       background: color-mix(
         in srgb,
-        var(--bar, var(--mica-accent)) 30%,
+        var(--bar, var(--mica-primary)) 30%,
         transparent
       );
     }
     i.marked {
-      background: var(--bar, var(--mica-accent));
+      background: var(--bar, var(--mica-primary));
     }
     i.over {
       background: color-mix(in srgb, var(--mica-danger-solid) 45%, transparent);
@@ -188,7 +188,7 @@
       position: absolute;
       right: -2px;
       left: -2px;
-      border-top: var(--mica-line-width) dashed var(--mica-text-3);
+      border-top: var(--mica-line-width) dashed var(--mica-on-surface-variant);
       pointer-events: none;
     }
   }

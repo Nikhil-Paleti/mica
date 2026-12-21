@@ -8,6 +8,7 @@
   import type { Snippet } from "svelte";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { colorShades } from "../foundations/color";
+  import Icon from "../icons/Icon.svelte";
 
   type Props = Omit<
     HTMLAttributes<HTMLSpanElement>,
@@ -70,24 +71,15 @@
       aria-label={removeLabel}
       onclick={onremove}
     >
-      <svg
-        width="10"
-        height="10"
-        viewBox="0 0 10 10"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="round"
-        aria-hidden="true"
-      >
-        <path d="m2 2 6 6M8 2 2 8" />
-      </svg>
+      <Icon name="close" size="sm" />
     </button>
   {/if}
 </span>
 
 <style>
   @layer mica {
+    /* mica's label chip: Material's chip shape (corner small) and label
+       type, at 24px (sm 20px) so it fits in a row beside text. */
     .mica-badge {
       display: inline-flex;
       flex: none;
@@ -96,19 +88,19 @@
       max-width: 100%;
       height: var(--mica-chip-md);
       padding: 0 var(--mica-space-2);
-      border-radius: var(--mica-radius-full);
+      border-radius: var(--mica-shape-small);
       background: var(--hue-soft);
-      color: var(--mica-text);
-      font: var(--mica-type-small);
-      font-weight: var(--mica-weight-medium);
-      line-height: 1;
+      color: var(--mica-on-surface);
+      font: var(--mica-type-label-medium);
+      letter-spacing: var(--mica-tracking-label-medium);
       white-space: nowrap;
     }
     .sm {
-      gap: 5px;
+      gap: var(--mica-space-1);
       height: var(--mica-chip-sm);
       padding: 0 6px;
-      font-size: var(--mica-font-size-xs);
+      font: var(--mica-type-label-small);
+      letter-spacing: var(--mica-tracking-label-small);
     }
     .mono {
       font-family: var(--mica-font-mono);
@@ -117,9 +109,9 @@
       color: var(--hue-text);
     }
     .outline {
-      border: var(--mica-line-width) solid var(--mica-line-strong);
+      border: var(--mica-line-width) solid var(--mica-outline);
       background: transparent;
-      color: var(--mica-text-2);
+      color: var(--mica-on-surface-variant);
     }
     .mica-badge-dot {
       flex: none;
@@ -134,6 +126,10 @@
     }
     .mica-badge-icon {
       display: inline-flex;
+      width: var(--mica-icon-md);
+      height: var(--mica-icon-md);
+    }
+    .sm .mica-badge-icon {
       width: var(--mica-icon-sm);
       height: var(--mica-icon-sm);
     }
@@ -154,14 +150,25 @@
       margin-right: calc(-1 * var(--mica-space-1));
       padding: 0;
       border: 0;
-      border-radius: 50%;
+      border-radius: var(--mica-shape-full);
       background: transparent;
-      color: var(--mica-text-2);
+      color: var(--mica-on-surface-variant);
       cursor: pointer;
     }
     .mica-badge-remove:hover {
-      background: var(--mica-press);
-      color: var(--mica-text);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-hover),
+        transparent
+      );
+      color: var(--mica-on-surface);
+    }
+    .mica-badge-remove:active {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-pressed),
+        transparent
+      );
     }
     .mica-badge-remove:focus-visible {
       outline: var(--mica-focus-outline);

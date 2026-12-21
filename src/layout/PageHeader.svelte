@@ -128,8 +128,8 @@
 <style>
   @layer mica {
     .mica-page-header {
-      border-bottom: var(--mica-line-width) solid var(--mica-line);
-      background: var(--mica-bg);
+      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
+      background: var(--mica-surface);
     }
     .sticky {
       position: sticky;
@@ -145,9 +145,12 @@
       min-height: var(--mica-header-height);
       padding: var(--mica-space-2) var(--mica-space-4);
     }
+    /* Its width never comes from the title, so a long title truncates
+       instead of widening whatever holds the header. */
     .mica-page-header-heading {
       flex: 1 1 200px;
       min-width: 0;
+      contain: inline-size;
     }
     ol {
       display: flex;
@@ -163,17 +166,19 @@
       align-items: center;
       gap: 2px;
       min-width: 0;
-      color: var(--mica-text-2);
-      font: var(--mica-type-label);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
     }
     li a,
     li button {
       padding: 2px var(--mica-space-1);
       border: 0;
-      border-radius: var(--mica-radius-xs);
+      border-radius: var(--mica-shape-extra-small);
       background: none;
       color: inherit;
       font: inherit;
+      letter-spacing: inherit;
       text-decoration: none;
       cursor: pointer;
     }
@@ -182,8 +187,12 @@
     }
     li a:hover,
     li button:hover {
-      background: var(--mica-hover);
-      color: var(--mica-text);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-hover),
+        transparent
+      );
+      color: var(--mica-on-surface);
     }
     li a:focus-visible,
     li button:focus-visible {
@@ -194,7 +203,7 @@
       margin-left: calc(-1 * var(--mica-space-1));
     }
     li :global(.mica-page-header-sep) {
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
     }
     .mica-page-header-current {
       display: flex;
@@ -210,28 +219,29 @@
       min-width: 0;
       margin: 0;
       overflow: hidden;
-      color: var(--mica-text);
-      font: var(--mica-type-label);
-      font-weight: var(--mica-weight-semibold);
-      letter-spacing: var(--mica-tracking-normal);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-title-large);
+      letter-spacing: var(--mica-tracking-title-large);
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .mica-page-header-icon {
       display: inline-flex;
       flex: none;
-      width: var(--mica-icon-md);
-      height: var(--mica-icon-md);
+      width: var(--mica-icon-xl);
+      height: var(--mica-icon-xl);
+      color: var(--mica-on-surface);
     }
     .mica-page-header-icon :global(svg) {
       width: 100%;
       height: 100%;
     }
     .mica-page-header-description {
-      margin: 2px 0 0;
+      margin: 0;
       overflow: hidden;
-      color: var(--mica-text-2);
-      font: var(--mica-type-small);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
       text-overflow: ellipsis;
       white-space: nowrap;
     }
@@ -270,16 +280,11 @@
       display: none;
     }
     .lg .mica-page-header-title {
-      font: var(--mica-type-h1);
-      letter-spacing: var(--mica-tracking-tighter);
-    }
-    .lg .mica-page-header-icon {
-      width: var(--mica-icon-xl);
-      height: var(--mica-icon-xl);
+      font: var(--mica-type-headline-medium);
+      letter-spacing: var(--mica-tracking-headline-medium);
     }
     .lg .mica-page-header-description {
       margin-top: var(--mica-space-1);
-      color: var(--mica-text-3);
     }
     .lg .mica-page-header-below {
       padding: 0 var(--mica-space-4) var(--mica-space-2);

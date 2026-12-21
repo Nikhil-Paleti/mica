@@ -122,7 +122,7 @@
       />
     {:else}
       <span class="mica-link-chip-icon" aria-hidden="true">
-        <Icon name={fallbackIcon} />
+        <Icon name={fallbackIcon} size={size === "sm" ? "sm" : 18} />
       </span>
     {/if}
     <span class="mica-link-chip-label">{name}</span>
@@ -147,22 +147,37 @@
 
 <style>
   @layer mica {
+    /* Material's assist chip: 32px, corner small, a hairline in outline,
+       label-large text and an 18px leading icon. */
     .mica-link-chip {
+      --icon: calc(var(--mica-icon-lg) - 2px);
       display: inline-flex;
       flex: none;
       align-items: center;
       max-width: 100%;
       height: var(--mica-control-sm);
-      border: var(--mica-line-width) solid var(--mica-line-strong);
-      border-radius: var(--mica-radius-full);
-      background: var(--mica-surface);
-      font: var(--mica-type-small);
-      line-height: 1;
+      border: var(--mica-line-width) solid var(--mica-outline);
+      border-radius: var(--mica-shape-small);
+      background: transparent;
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
       white-space: nowrap;
-      transition: background-color var(--mica-duration-fast) var(--mica-ease);
+      transition: background-color var(--mica-duration-short2)
+        var(--mica-easing-standard);
     }
     .mica-link-chip:has(.mica-link-chip-link[href]:hover) {
-      background: var(--mica-bg-subtle);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-hover),
+        transparent
+      );
+    }
+    .mica-link-chip:has(.mica-link-chip-link[href]:active) {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-pressed),
+        transparent
+      );
     }
     .mica-link-chip:has(.mica-link-chip-link:focus-visible) {
       outline: var(--mica-focus-outline);
@@ -171,28 +186,29 @@
     .mica-link-chip-link {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: var(--mica-space-2);
       min-width: 0;
       height: 100%;
-      padding: 0 var(--mica-space-3) 0 10px;
+      padding: 0 var(--mica-space-4) 0 var(--mica-space-2);
       border-radius: inherit;
-      color: var(--mica-text);
+      color: var(--mica-on-surface);
       text-decoration: none;
       outline: none;
     }
     .mica-link-chip-link:not([href]) {
-      color: var(--mica-text-2);
+      color: var(--mica-on-surface-variant);
       cursor: default;
     }
     .mica-link-chip-icon {
       flex: none;
-      width: var(--mica-icon-md);
-      height: var(--mica-icon-md);
-      border-radius: var(--mica-radius-xs);
-      color: var(--mica-text-3);
+      width: var(--icon);
+      height: var(--icon);
+      border-radius: var(--mica-shape-extra-small);
+      color: var(--mica-primary);
       object-fit: contain;
     }
     .mica-link-chip-icon :global(svg) {
+      display: block;
       width: 100%;
       height: 100%;
     }
@@ -202,12 +218,11 @@
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .mica-link-chip-label {
-      font-weight: var(--mica-weight-medium);
-    }
     .mica-link-chip-site {
       flex: 0 1000 auto;
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
     .mica-link-chip-remove {
       display: grid;
@@ -215,17 +230,28 @@
       place-items: center;
       width: var(--mica-chip-md);
       height: var(--mica-chip-md);
-      margin: 0 var(--mica-space-1) 0 calc(-1 * var(--mica-space-2));
+      margin: 0 var(--mica-space-1) 0 calc(-1 * var(--mica-space-3));
       padding: 0;
       border: 0;
-      border-radius: 50%;
+      border-radius: var(--mica-shape-full);
       background: transparent;
-      color: var(--mica-text-2);
+      color: var(--mica-on-surface-variant);
       cursor: pointer;
     }
     .mica-link-chip-remove:hover {
-      background: var(--mica-press);
-      color: var(--mica-text);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-hover),
+        transparent
+      );
+      color: var(--mica-on-surface);
+    }
+    .mica-link-chip-remove:active {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-pressed),
+        transparent
+      );
     }
     .mica-link-chip-remove:focus-visible {
       outline: var(--mica-focus-outline);
@@ -233,16 +259,18 @@
     }
 
     .sm {
+      --icon: var(--mica-icon-sm);
       height: var(--mica-chip-md);
-      font-size: var(--mica-font-size-xs);
+      font: var(--mica-type-label-medium);
+      letter-spacing: var(--mica-tracking-label-medium);
+    }
+    .sm .mica-link-chip-site {
+      font: var(--mica-type-body-small);
+      letter-spacing: var(--mica-tracking-body-small);
     }
     .sm .mica-link-chip-link {
-      gap: 5px;
+      gap: var(--mica-space-1);
       padding: 0 var(--mica-space-2) 0 6px;
-    }
-    .sm .mica-link-chip-icon {
-      width: var(--mica-icon-sm);
-      height: var(--mica-icon-sm);
     }
     .sm .mica-link-chip-remove {
       width: var(--mica-chip-sm);

@@ -169,7 +169,7 @@
     }
     .mica-side-panel :global(.mica-side-panel-panel) {
       flex: 1;
-      background: var(--mica-raised);
+      background: var(--mica-surface-container-low);
     }
     /* In a SplitView set straight in an app frame: a Panel of its own on
        the frame, rounded and edged like the page beside it. */

@@ -181,8 +181,9 @@
     .mica-capacity-meter-label {
       min-width: 0;
       overflow: hidden;
-      color: var(--mica-text);
-      font: var(--mica-type-label);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-title-small);
+      letter-spacing: var(--mica-tracking-title-small);
       text-overflow: ellipsis;
       white-space: nowrap;
     }
@@ -191,13 +192,14 @@
       flex: 0 1 auto;
       flex-wrap: wrap;
       gap: 0 var(--mica-space-2);
-      color: var(--mica-text-2);
-      font: var(--mica-type-small);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
     .mica-capacity-meter-planned {
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
     }
     .mica-capacity-meter-excess {
       color: var(--mica-danger-text);
@@ -217,7 +219,8 @@
       flex: 0 1 auto;
     }
     .sm .mica-capacity-meter-numbers {
-      font-size: var(--mica-font-size-xs);
+      font: var(--mica-type-body-small);
+      letter-spacing: var(--mica-tracking-body-small);
     }
   }
 </style>

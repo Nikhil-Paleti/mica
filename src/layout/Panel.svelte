@@ -2,6 +2,7 @@
   import type { Snippet } from "svelte";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { colorShades } from "../foundations/color";
+  import Icon from "../icons/Icon.svelte";
 
   interface Props extends Omit<
     HTMLAttributes<HTMLElement>,
@@ -102,18 +103,7 @@
               aria-label={closeLabel}
               onclick={onclose}
             >
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                aria-hidden="true"
-              >
-                <path d="M6 6l12 12M18 6 6 18" />
-              </svg>
+              <Icon name="close" size="xl" />
             </button>
           {/if}
         </div>
@@ -140,7 +130,7 @@
       border: var(--mica-line-width) solid var(--mica-panel-line);
       border-radius: var(--mica-panel-radius);
       background: var(--mica-panel);
-      color: var(--mica-text);
+      color: var(--mica-on-surface);
     }
     .mica-panel.tinted {
       border-color: color-mix(in srgb, var(--tint-fill) 35%, transparent);
@@ -156,9 +146,9 @@
       flex-wrap: wrap;
       align-items: center;
       gap: var(--mica-space-2) var(--mica-space-3);
-      min-height: 48px;
-      padding: 10px var(--mica-space-4);
-      border-bottom: var(--mica-line-width) solid var(--mica-line);
+      min-height: var(--mica-control-lg);
+      padding: var(--mica-space-2) var(--mica-space-4);
+      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
     }
     .mica-panel-heading {
       display: flex;
@@ -170,9 +160,9 @@
     .mica-panel-title {
       margin: 0;
       overflow: hidden;
-      font-size: var(--mica-font-size-lg);
-      font-weight: var(--mica-weight-semibold);
-      line-height: var(--mica-leading-tight);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-title-large);
+      letter-spacing: var(--mica-tracking-title-large);
       text-overflow: ellipsis;
       white-space: nowrap;
     }
@@ -189,20 +179,30 @@
       place-items: center;
       width: var(--mica-control-md);
       height: var(--mica-control-md);
+      margin-right: calc(-1 * var(--mica-space-2));
       padding: 0;
       border: 0;
-      border-radius: var(--mica-radius-md);
+      border-radius: var(--mica-shape-full);
       background: transparent;
-      color: var(--mica-text-2);
+      color: var(--mica-on-surface-variant);
       cursor: pointer;
-      transition: background var(--mica-duration-fast) var(--mica-ease);
+      transition: background var(--mica-duration-short2)
+        var(--mica-easing-standard);
     }
+    /* Material's standard icon button: state layers of its icon color. */
     .mica-panel-close:hover {
-      background: var(--mica-hover);
-      color: var(--mica-text);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-hover),
+        transparent
+      );
     }
     .mica-panel-close:active {
-      background: var(--mica-press);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-pressed),
+        transparent
+      );
     }
     .mica-panel-close:focus-visible {
       outline: var(--mica-focus-outline);
@@ -241,7 +241,7 @@
       justify-content: flex-end;
       gap: var(--mica-space-2);
       padding: var(--mica-space-3) var(--mica-space-4);
-      border-top: var(--mica-line-width) solid var(--mica-line);
+      border-top: var(--mica-line-width) solid var(--mica-outline-variant);
     }
   }
 </style>

@@ -94,25 +94,26 @@
 <style>
   @layer mica {
     .mica-status-dot {
-      --dot: var(--mica-gray-8);
+      --dot: var(--mica-outline);
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: var(--mica-space-2);
       min-width: 0;
-      font: var(--mica-type-small);
-      color: var(--mica-text-2);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
     .mica-status-dot-dot {
       position: relative;
       flex: none;
-      width: 8px;
-      height: 8px;
+      width: var(--mica-dot-md);
+      height: var(--mica-dot-md);
       border-radius: 50%;
       background: var(--dot);
     }
     .sm .mica-status-dot-dot {
-      width: 6px;
-      height: 6px;
+      width: var(--mica-dot-sm);
+      height: var(--mica-dot-sm);
     }
     .ok {
       --dot: var(--mica-ok-solid);
@@ -128,7 +129,7 @@
     }
     .off .mica-status-dot-dot {
       background: none;
-      box-shadow: inset 0 0 0 1.5px var(--mica-gray-8);
+      box-shadow: inset 0 0 0 1.5px var(--mica-outline);
     }
     .busy .mica-status-dot-dot::after {
       content: "";
@@ -136,7 +137,7 @@
       inset: 0;
       border-radius: 50%;
       background: var(--dot);
-      animation: pulse 1.4s var(--mica-ease-out) infinite;
+      animation: pulse 1.4s var(--mica-easing-standard-decelerate) infinite;
     }
     @keyframes pulse {
       from {

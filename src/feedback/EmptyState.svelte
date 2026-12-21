@@ -53,7 +53,7 @@
       justify-content: center;
       gap: var(--mica-space-1);
       padding: var(--mica-space-12) var(--mica-space-6);
-      color: var(--mica-text-2);
+      color: var(--mica-on-surface-variant);
       text-align: center;
     }
     .inline {
@@ -61,10 +61,10 @@
     }
     .mica-empty-state-icon {
       display: inline-flex;
-      width: var(--mica-icon-lg);
-      height: var(--mica-icon-lg);
+      width: var(--mica-icon-xl);
+      height: var(--mica-icon-xl);
       margin-bottom: var(--mica-space-2);
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
     }
     .mica-empty-state-icon :global(svg) {
       width: 100%;
@@ -74,16 +74,20 @@
       max-width: 40ch;
       margin: 0;
     }
+    /* Material's title-medium over body-medium; inline, one quiet line. */
     .mica-empty-state-title {
-      color: var(--mica-text);
-      font: var(--mica-type-label);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-title-medium);
+      letter-spacing: var(--mica-tracking-title-medium);
     }
     .inline .mica-empty-state-title {
-      color: var(--mica-text-2);
-      font: var(--mica-type-small);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
     .mica-empty-state-description {
-      font: var(--mica-type-small);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
     .mica-empty-state-action {
       margin-top: var(--mica-space-3);

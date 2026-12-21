@@ -15,6 +15,16 @@ describe("Card", () => {
     expect(screen.queryByRole("link")).toBeNull();
   });
 
+  it("is outlined by default and takes Material's filled and elevated styles", () => {
+    const children = createRawSnippet(() => ({ render: () => "<p>Hi</p>" }));
+    const { container, rerender } = render(Card, { props: { children } });
+    const card = container.querySelector(".mica-card") as HTMLElement;
+    expect(card).toHaveClass("outlined");
+    rerender({ children, variant: "elevated" });
+    expect(card).toHaveClass("elevated");
+    expect(card).not.toHaveClass("outlined");
+  });
+
   it("fades for done work with muted", () => {
     const children = createRawSnippet(() => ({ render: () => "<p>Hi</p>" }));
     const { container } = render(Card, { props: { children, muted: true } });

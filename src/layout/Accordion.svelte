@@ -74,6 +74,7 @@
                       <span class="mica-accordion-title">{item.label}</span>
                       <Icon
                         name="chevron-down"
+                        size="xl"
                         class="mica-accordion-chevron"
                       />
                     </button>
@@ -142,7 +143,7 @@
       min-width: 0;
     }
     .mica-accordion-item {
-      border-bottom: var(--mica-line-width) solid var(--mica-line);
+      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
     }
     .mica-accordion-header {
       display: flex;
@@ -155,32 +156,50 @@
       align-items: center;
       justify-content: space-between;
       gap: var(--mica-space-3);
-      min-height: 48px;
-      padding: var(--mica-space-3) 0;
+      /* Material's one-line list item, 56px. */
+      min-height: calc(var(--mica-space-12) + var(--mica-space-2));
+      padding: var(--mica-space-2) var(--mica-space-6) var(--mica-space-2)
+        var(--mica-space-4);
       border: 0;
       background: transparent;
-      color: var(--mica-text);
-      font: var(--mica-type-label);
-      font-size: var(--mica-font-size-md);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-large);
+      letter-spacing: var(--mica-tracking-body-large);
       text-align: left;
       cursor: pointer;
     }
-    .mica-accordion-trigger:hover:not(:disabled) .mica-accordion-title {
-      text-decoration: underline;
-      text-underline-offset: 3px;
+    /* A Material list item: state layers of on-surface. */
+    .mica-accordion-trigger:hover:not(:disabled) {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-hover),
+        transparent
+      );
+    }
+    .mica-accordion-trigger:active:not(:disabled) {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-pressed),
+        transparent
+      );
     }
     .mica-accordion-trigger:focus-visible {
-      border-radius: var(--mica-radius-xs);
       outline: var(--mica-focus-outline);
-      outline-offset: 2px;
+      outline-offset: calc(-1 * var(--mica-line-width-strong) - 1px);
     }
     .mica-accordion-trigger:disabled {
-      color: var(--mica-text-disabled);
+      color: color-mix(
+        in srgb,
+        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
+        transparent
+      );
       cursor: not-allowed;
     }
     .mica-accordion-trigger :global(.mica-accordion-chevron) {
-      color: var(--mica-text-3);
-      transition: transform var(--mica-duration-base) var(--mica-ease);
+      flex: none;
+      color: var(--mica-on-surface-variant);
+      transition: transform var(--mica-duration-short4)
+        var(--mica-easing-standard);
     }
     .mica-accordion-trigger[data-state="open"]
       :global(.mica-accordion-chevron) {
@@ -190,9 +209,10 @@
       overflow: hidden;
     }
     .mica-accordion-inner {
-      padding-bottom: var(--mica-space-4);
-      color: var(--mica-text-2);
-      font: var(--mica-type-body);
+      padding: 0 var(--mica-space-6) var(--mica-space-4) var(--mica-space-4);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
   }
 </style>

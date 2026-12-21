@@ -111,33 +111,35 @@
       min-width: var(--mica-chip-sm);
       height: var(--mica-chip-sm);
       padding: 0 var(--mica-space-1);
-      border-radius: var(--mica-radius-xs);
-      color: var(--mica-text-2);
-      font: var(--mica-weight-medium) var(--mica-font-size-xs) / 1
-        var(--mica-font-sans);
+      border-radius: var(--mica-shape-extra-small);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-label-medium);
+      letter-spacing: var(--mica-tracking-label-medium);
       font-variant-numeric: tabular-nums;
     }
     .mica-kbd-then {
       align-self: center;
       padding: 0 2px;
-      color: var(--mica-text-3);
-      font: var(--mica-weight-regular) var(--mica-font-size-xs) / 1
-        var(--mica-font-sans);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-small);
+      letter-spacing: var(--mica-tracking-body-small);
     }
     .md .mica-kbd-then {
-      font-size: var(--mica-font-size-sm);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
     .md .mica-kbd-cap {
       min-width: var(--mica-chip-md);
       height: var(--mica-chip-md);
       padding: 0 6px;
-      font-size: var(--mica-font-size-sm);
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
     }
     .solid .mica-kbd-cap {
-      background: var(--mica-gray-4);
+      background: var(--mica-surface-container-highest);
     }
     .outline .mica-kbd-cap {
-      border: var(--mica-line-width) solid var(--mica-line-strong);
+      border: var(--mica-line-width) solid var(--mica-outline);
       border-bottom-width: var(--mica-line-width-strong);
     }
   }

@@ -49,9 +49,9 @@
       padding: 0;
       background: none;
       color: inherit;
-      font-weight: var(--mica-weight-semibold);
+      font-weight: var(--mica-weight-bold);
       text-decoration: underline;
-      text-decoration-color: var(--mica-accent);
+      text-decoration-color: var(--mica-primary);
       text-decoration-thickness: 1.5px;
       text-underline-offset: 2px;
     }

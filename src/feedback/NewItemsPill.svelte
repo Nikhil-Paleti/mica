@@ -82,7 +82,7 @@
 >
   {#if count > 0}
     <button type="button" class="mica-new-items-pill-pill" {onclick}>
-      <Icon name="arrow-up" size="sm" />
+      <Icon name="arrow-up" size={18} />
       {text}
     </button>
   {/if}
@@ -102,34 +102,41 @@
     .mica-new-items-pill-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      height: var(--mica-control-sm);
-      padding: 0 var(--mica-space-3) 0 10px;
+      gap: var(--mica-space-2);
+      height: var(--mica-control-md);
+      padding: 0 var(--mica-space-6) 0 var(--mica-space-4);
       border: 0;
-      border-radius: var(--mica-radius-full);
+      border-radius: var(--mica-shape-full);
       background: var(--mica-app-accent);
-      box-shadow: var(--mica-shadow-popover);
+      box-shadow: var(--mica-elevation-3);
       color: var(--mica-on-app-accent);
-      font: var(--mica-type-label);
-      font-size: var(--mica-font-size-sm);
-      line-height: 1;
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
       white-space: nowrap;
       cursor: pointer;
-      animation: enter var(--mica-duration-slow) var(--mica-ease-out);
-      transition: transform var(--mica-duration-fast) var(--mica-ease);
+      animation: enter var(--mica-duration-short4)
+        var(--mica-easing-emphasized-decelerate);
+    }
+    /* Material's filled button, floating: state layers of its label color. */
+    .mica-new-items-pill-pill:hover {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-app-accent) var(--mica-state-hover),
+        var(--mica-app-accent)
+      );
+      box-shadow: var(--mica-elevation-4);
     }
     .mica-new-items-pill-pill:active {
-      transform: scale(var(--mica-press-scale));
+      background: color-mix(
+        in srgb,
+        var(--mica-on-app-accent) var(--mica-state-pressed),
+        var(--mica-app-accent)
+      );
+      box-shadow: var(--mica-elevation-3);
     }
     .mica-new-items-pill-pill:focus-visible {
       outline: var(--mica-focus-outline);
       outline-offset: var(--mica-focus-offset);
-    }
-    @media (pointer: coarse) {
-      .mica-new-items-pill-pill {
-        height: var(--mica-control-md);
-        padding: 0 var(--mica-space-4) 0 var(--mica-space-3);
-      }
     }
     @keyframes enter {
       from {

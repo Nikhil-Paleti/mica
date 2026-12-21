@@ -157,8 +157,9 @@
       min-width: 0;
     }
     .mica-weekday-bars-value {
-      color: var(--mica-text-2);
-      font: var(--mica-type-small);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-label-medium);
+      letter-spacing: var(--mica-tracking-label-medium);
       font-variant-numeric: tabular-nums;
     }
     .mica-weekday-bars-track {
@@ -167,18 +168,20 @@
       width: 100%;
       max-width: 40px;
       height: var(--height);
-      border-radius: var(--mica-radius-sm);
-      background: var(--mica-gray-3);
+      border-radius: var(--mica-shape-extra-small);
+      background: var(--mica-surface-container-high);
       overflow: hidden;
     }
     .mica-weekday-bars-fill {
       width: 100%;
-      border-radius: var(--mica-radius-sm) var(--mica-radius-sm) 2px 2px;
-      background: var(--bar, var(--mica-accent));
+      border-radius: var(--mica-shape-extra-small) var(--mica-shape-extra-small)
+        2px 2px;
+      background: var(--bar, var(--mica-primary));
     }
     .mica-weekday-bars-name {
-      color: var(--mica-text-3);
-      font: var(--mica-type-small);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-small);
+      letter-spacing: var(--mica-tracking-body-small);
     }
   }
 </style>

@@ -494,8 +494,10 @@
     /* Small parts. Chips: the pills of Badge and the key caps of Kbd. Dots:
      the color dot in a Badge. Checks: the box of a Checkbox and the dot of
      a RadioGroup. Tiles: the squares of IconChip and AppMark (xs fits a menu or nav row). */
-    --mica-chip-sm: 18px;
-    --mica-chip-md: 22px;
+    --mica-chip-sm: 20px;
+    /* 24px: a Badge's label chip, smaller than Material's 32px chips so it
+       sits in a row beside text. */
+    --mica-chip-md: 24px;
     --mica-dot-sm: 6px;
     --mica-dot-md: 8px;
     --mica-check-sm: 16px;
@@ -518,7 +520,8 @@
     /* Frame fade: how far a page fades out above a TabBar in .mica-frame on
        a phone. Pad the page's scroller by it so the last row scrolls clear. */
     --mica-frame-fade: var(--mica-space-6);
-    --mica-header-height: 48px;
+    /* Header height: a PageHeader's bar, Material's small top app bar. */
+    --mica-header-height: 64px;
     --mica-content-width: 720px;
     --mica-page-width: 1200px;
     --mica-dialog-sm: 400px;

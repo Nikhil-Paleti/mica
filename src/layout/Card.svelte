@@ -23,6 +23,8 @@
     color?: string;
     /** Faded, for done or finished work that stays in view, such as a done task on a canvas. Its ring still shows when selected. */
     muted?: boolean;
+    /** Material's card styles. outlined (default): the page's surface with a hairline. filled: a gray fill, no line. elevated: a light fill lifted by a shadow. */
+    variant?: "outlined" | "filled" | "elevated";
     /** sm: 12px inside, for phones and dense grids. md (default): 16px. */
     size?: "sm" | "md";
     /** li in a list of cards, article for a card that stands on its own. */
@@ -41,6 +43,7 @@
     selected = false,
     color,
     muted = false,
+    variant = "outlined",
     size = "md",
     element = "div",
     ref = $bindable(null),
@@ -56,7 +59,7 @@
   this={element}
   {...rest}
   bind:this={ref}
-  class={["mica-card", size, className]}
+  class={["mica-card", variant, size, className]}
   class:interactive
   class:selected
   class:muted
@@ -87,54 +90,82 @@
 
 <style>
   @layer mica {
+    /* Material 3 cards: corner medium, 16px inside. --bg is the variant's
+       fill, --lift its shadow at rest and --lift-hover under the pointer. */
     .mica-card {
       --ring: var(--card-ring, var(--mica-app-accent));
       --wash: var(--card-wash, var(--mica-app-accent-soft));
+      --bg: var(--mica-surface);
+      --lift: var(--mica-elevation-0);
+      --lift-hover: var(--mica-elevation-1);
       position: relative;
       display: flex;
       flex-direction: column;
       gap: var(--mica-space-3);
       min-width: 0;
       padding: var(--mica-space-4);
-      border: var(--mica-line-width) solid var(--mica-line);
-      border-radius: var(--mica-radius-xl);
-      background: var(--mica-surface);
-      box-shadow: var(--mica-shadow-mini);
-      color: var(--mica-text);
-      font: var(--mica-type-body);
+      border: var(--mica-line-width) solid transparent;
+      border-radius: var(--mica-shape-medium);
+      background: var(--bg);
+      box-shadow: var(--lift);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
       text-align: left;
       list-style: none;
-      transition:
-        border-color var(--mica-duration-fast) var(--mica-ease),
-        box-shadow var(--mica-duration-fast) var(--mica-ease);
+      transition: box-shadow var(--mica-duration-short3)
+        var(--mica-easing-standard);
+    }
+    .outlined {
+      border-color: var(--mica-outline-variant);
+    }
+    .filled {
+      --bg: var(--mica-surface-container-highest);
+    }
+    .elevated {
+      --bg: var(--mica-surface-container-low);
+      --lift: var(--mica-elevation-1);
+      --lift-hover: var(--mica-elevation-2);
     }
     .sm {
       gap: 10px;
       padding: var(--mica-space-3);
     }
-    /* Lift: a stronger line and the deeper card shadow. */
+    /* Hover and press: Material's state layer over the card, and a level
+       of lift on hover. */
     .interactive:hover {
-      border-color: var(--mica-line-strong);
-      box-shadow: var(--mica-shadow-card);
+      box-shadow: var(--lift-hover);
+    }
+    .interactive:hover > .mica-card-open {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-hover),
+        transparent
+      );
     }
     .interactive:has(> .mica-card-open:active) {
-      box-shadow: var(--mica-shadow-mini);
-      transform: translateY(0.5px);
+      box-shadow: var(--lift);
+    }
+    .interactive > .mica-card-open:active {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-pressed),
+        transparent
+      );
     }
     .selected,
     .selected.interactive:hover {
       border-color: var(--ring);
-      background:
-        linear-gradient(var(--wash), var(--wash)), var(--mica-surface);
+      background: linear-gradient(var(--wash), var(--wash)), var(--bg);
       box-shadow:
         0 0 0 1px var(--ring),
-        var(--mica-shadow-card);
+        var(--lift);
     }
     /* Done work: what's on it fades, and the card sits flat on the page;
        its ring still shows when selected. */
     .muted:not(.selected) {
-      background: var(--mica-bg-subtle);
-      box-shadow: none;
+      --bg: var(--mica-surface-container-low);
+      --lift: var(--mica-elevation-0);
     }
     .muted > :global(:not(.mica-card-open)) {
       opacity: var(--mica-muted-opacity);
@@ -168,9 +199,6 @@
     @media (prefers-reduced-motion: reduce) {
       .mica-card {
         transition: none;
-      }
-      .interactive:has(> .mica-card-open:active) {
-        transform: none;
       }
     }
   }
