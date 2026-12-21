@@ -109,7 +109,9 @@ describe("TimeGrid moving and resizing", () => {
     render(TimeGrid, { props: { ...base, onmove } });
     const user = userEvent.setup();
     const review = screen.getByRole("button", { name: /Review/ });
-    expect(review).toHaveAccessibleDescription(/Shift and arrow keys/);
+    expect(review).toHaveAccessibleDescription(
+      /Hold Shift and use the arrow keys/,
+    );
     review.focus();
     await user.keyboard("{Shift>}{ArrowDown}{/Shift}");
     expect(onmove).toHaveBeenLastCalledWith(items[0], {
@@ -124,6 +126,53 @@ describe("TimeGrid moving and resizing", () => {
     expect(screen.getByText(/Moved to Tue, Dec 8, 9:00/)).toBeTruthy();
   });
 
+  it("moves with Shift held as one change, called when Shift is let go", async () => {
+    const onmove = vi.fn();
+    const { container } = render(TimeGrid, { props: { ...base, onmove } });
+    const user = userEvent.setup();
+    screen.getByRole("button", { name: /Review/ }).focus();
+    await user.keyboard("{Shift>}{ArrowDown}{ArrowDown}{ArrowRight}");
+    // A preview shows where it goes; the app hears nothing yet.
+    expect(onmove).not.toHaveBeenCalled();
+    const ghost = container.querySelector<HTMLElement>(
+      ".mica-time-grid-ghost",
+    )!;
+    expect(ghost.closest("[data-date]")).toHaveAttribute(
+      "data-date",
+      "2026-12-08",
+    );
+    expect(ghost.style.getPropertyValue("--top")).toBe("9.5");
+    expect(box(container, "a")).toHaveClass("dragging");
+    expect(screen.getByText(/Moved to Tue, Dec 8, 9:30/)).toBeTruthy();
+    await user.keyboard("{/Shift}");
+    expect(onmove).toHaveBeenCalledTimes(1);
+    expect(onmove).toHaveBeenCalledWith(items[0], {
+      date: "2026-12-08",
+      start: "09:30",
+    });
+    expect(container.querySelector(".mica-time-grid-ghost")).toBeNull();
+  });
+
+  it("ends a keyboard move when focus leaves, and drops it on Escape", async () => {
+    const onmove = vi.fn();
+    render(TimeGrid, { props: { ...base, onmove } });
+    const user = userEvent.setup();
+    const review = screen.getByRole("button", { name: /Review/ });
+    review.focus();
+    await user.keyboard("{Shift>}{ArrowDown}{Escape}{/Shift}");
+    expect(onmove).not.toHaveBeenCalled();
+    review.focus();
+    await user.keyboard("{Shift>}{ArrowUp}");
+    review.blur();
+    expect(onmove).toHaveBeenCalledTimes(1);
+    expect(onmove).toHaveBeenCalledWith(items[0], {
+      date: "2026-12-07",
+      start: "08:45",
+    });
+    await user.keyboard("{/Shift}");
+    expect(onmove).toHaveBeenCalledTimes(1);
+  });
+
   it("changes an item's length with Alt, Shift and Up or Down", async () => {
     const onresize = vi.fn();
     render(TimeGrid, { props: { ...base, onresize, step: 30 } });
@@ -133,6 +182,12 @@ describe("TimeGrid moving and resizing", () => {
     expect(onresize).toHaveBeenLastCalledWith(items[0], 90);
     await user.keyboard("{Alt>}{Shift>}{ArrowUp}{/Shift}{/Alt}");
     expect(onresize).toHaveBeenLastCalledWith(items[0], 30);
+    onresize.mockClear();
+    await user.keyboard("{Alt>}{Shift>}{ArrowDown}{ArrowDown}");
+    expect(onresize).not.toHaveBeenCalled();
+    await user.keyboard("{/Shift}{/Alt}");
+    expect(onresize).toHaveBeenCalledTimes(1);
+    expect(onresize).toHaveBeenCalledWith(items[0], 120);
   });
 
   it("draws a resize edge only with onresize", () => {

@@ -73,14 +73,17 @@
     selected?: string;
     /**
      * Makes timed items movable: drag one (a long press first on a touch
-     * screen), or Shift and the arrow keys (Up and Down by `step`, Left and
-     * Right by a day). Called with the item and its new day and start; the
-     * app moves the item, so nothing changes until it does.
+     * screen), or hold Shift and use the arrow keys (Up and Down by `step`,
+     * Left and Right by a day). Called once a move ends, when the pointer or
+     * Shift is let go, with the item and its new day and start; a preview
+     * shows it until then. The app moves the item, so nothing changes until
+     * it does.
      */
     onmove?: (item: T, to: { date: string; start: string }) => void;
     /**
-     * Makes timed items resizable: drag a block's bottom edge, or Alt, Shift
-     * and Up or Down. Called with the item and its new length in minutes.
+     * Makes timed items resizable: drag a block's bottom edge, or hold Alt
+     * and Shift and press Up or Down. Called once, when the pointer or the
+     * keys are let go, with the item and its new length in minutes.
      */
     onresize?: (item: T, minutes: number) => void;
     /**
@@ -155,7 +158,7 @@
       {
         allDay: "All day",
         today: (date) => `Today, ${date}`,
-        help: "Shift and arrow keys move it. Alt, Shift, Up and Down change its length.",
+        help: "Hold Shift and use the arrow keys to move it, then let go. Alt, Shift, Up and Down change its length.",
         moved: (when) => `Moved to ${when}`,
         resized: (end) => `Now ends at ${end}`,
       },
@@ -323,6 +326,8 @@
     x: number;
     y: number;
     live: boolean;
+    /** Moved from the keyboard: ends when Shift (or Alt) is let go. */
+    keys?: boolean;
   };
   let drag = $state<Drag | null>(null);
   /** True between the end of a real drag and the click that follows it. */
@@ -398,6 +403,7 @@
     window.removeEventListener("pointerup", release);
     window.removeEventListener("pointercancel", cancel);
     window.removeEventListener("keydown", escape, true);
+    window.removeEventListener("keyup", letGo, true);
     window.removeEventListener("touchmove", still);
     const was = drag;
     drag = null;
@@ -411,13 +417,19 @@
   function release() {
     const d = stop();
     if (!d?.live) return;
-    holdClick();
+    if (d.keys) refocus(d.key);
+    else holdClick();
     if (d.mode === "move") {
       if (d.date !== d.from.date || d.start !== d.from.start)
         onmove?.(d.item, { date: d.date, start: fromMinutes(d.start) });
     } else if (d.minutes !== d.from.minutes) {
       onresize?.(d.item, d.minutes);
     }
+  }
+
+  /** Letting go of Shift or Alt ends a move or resize from the keyboard. */
+  function letGo(event: KeyboardEvent) {
+    if (event.key === "Shift" || event.key === "Alt") release();
   }
 
   /** The click that ends a drag doesn't open the item. */
@@ -446,32 +458,56 @@
     );
   }
 
-  /** Shift and arrows move; Alt, Shift and Up or Down resize. */
+  /**
+   * Shift and arrows move; Alt, Shift and Up or Down resize. Each press moves
+   * a preview, and letting go of the keys (or leaving the item) ends it with
+   * one call to onmove or onresize, so a move is one change for the app.
+   */
   function nudge(event: KeyboardEvent, p: Placed) {
     if (!event.shiftKey || event.metaKey || event.ctrlKey) return false;
-    const start = toMinutes(p.slot.start!);
-    const minutes = Math.max(p.slot.minutes ?? 30, step);
+    const mode = event.altKey ? "resize" : "move";
     const vertical = { ArrowUp: -step, ArrowDown: step }[event.key];
-    if (event.altKey) {
-      if (!onresize || vertical === undefined) return false;
-      const next = Math.max(step, Math.min(minutes + vertical, last - start));
-      if (next !== minutes) {
-        onresize(p.item, next);
-        said = words.resized(timeText(start + next));
-      }
-      return true;
-    }
-    if (!onmove) return false;
-    const days = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
+    const days =
+      mode === "move" ? { ArrowLeft: -1, ArrowRight: 1 }[event.key] : undefined;
+    if (mode === "resize" ? !onresize : !onmove) return false;
     if (vertical === undefined && days === undefined) return false;
-    const date = days ? addDays(p.slot.date, days) : p.slot.date;
-    const to = vertical
-      ? Math.max(first, Math.min(start + vertical, last - minutes))
-      : start;
-    if (date !== p.slot.date || to !== start) {
-      onmove(p.item, { date, start: fromMinutes(to) });
-      said = words.moved(whenText(date, to));
-      refocus(p.key);
+    // Another item or the other kind of change: end the one under way first.
+    if (drag && (!drag.keys || drag.key !== p.key || drag.mode !== mode))
+      release();
+    if (!drag) {
+      const start = toMinutes(p.slot.start!);
+      const minutes = Math.max(p.slot.minutes ?? 30, step);
+      drag = {
+        key: p.key,
+        item: p.item,
+        mode,
+        date: p.slot.date,
+        start,
+        minutes,
+        from: { date: p.slot.date, start, minutes },
+        grab: 0,
+        x: 0,
+        y: 0,
+        live: true,
+        keys: true,
+      };
+      window.addEventListener("keyup", letGo, true);
+      window.addEventListener("keydown", escape, true);
+    }
+    if (mode === "resize") {
+      drag.minutes = Math.max(
+        step,
+        Math.min(drag.minutes + vertical!, last - drag.start),
+      );
+      said = words.resized(timeText(drag.start + drag.minutes));
+    } else {
+      if (days) drag.date = addDays(drag.date, days);
+      if (vertical)
+        drag.start = Math.max(
+          first,
+          Math.min(drag.start + vertical, last - drag.minutes),
+        );
+      said = words.moved(whenText(drag.date, drag.start));
     }
     return true;
   }
@@ -578,6 +614,9 @@
         if (!dragged) onopen?.(item);
       }}
       onkeydown={(event) => keydown(event, item, p)}
+      onfocusout={() => {
+        if (drag?.keys && drag.key === key) release();
+      }}
       onpointerdown={p && onmove
         ? (event) => press(event, p, "move")
         : undefined}
