@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/svelte";
+import { flushSync } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import ResizeHarness from "./fixtures/ResizeHarness.svelte";
 
@@ -95,5 +96,49 @@ describe("resizing canvas items", () => {
     await fireEvent.keyUp(window, { key: "Shift" });
     expect(box("a")).toEqual([0, 0, 160, 64]);
     expect(onresize).not.toHaveBeenCalled();
+  });
+
+  it("keeps the view still when an item wider than the view is pressed", async () => {
+    // A 400 by 300 surface.
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(400);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(300);
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(private callback: () => void) {}
+        observe() {
+          this.callback();
+        }
+        disconnect() {}
+      },
+    );
+    const { container } = render(ResizeHarness);
+    const world = () =>
+      container.querySelector<HTMLElement>(".mica-canvas-surface-world")!.style
+        .transform;
+    const still = world();
+    await fireEvent.click(item("a"));
+    // Stretched past the view's right edge.
+    await fireEvent.pointerDown(handle("e"), {
+      pointerId: 1,
+      button: 0,
+      clientX: 160,
+      clientY: 32,
+    });
+    await fireEvent.pointerMove(window, { pointerId: 1, clientX: 480 });
+    await fireEvent.pointerUp(window, { pointerId: 1 });
+    expect(box("a")[2]).toBe(480);
+    item("a").blur();
+    // Pressed again, as a mouse does: the item takes focus under the pointer.
+    await fireEvent.pointerDown(item("a"), { pointerId: 2, button: 0 });
+    item("a").focus();
+    await fireEvent.pointerUp(window, { pointerId: 2 });
+    flushSync();
+    expect(world()).toBe(still);
+    // Reached from the keyboard, an item off screen still comes into view.
+    item("b").focus();
+    flushSync();
+    expect(world()).not.toBe(still);
+    vi.unstubAllGlobals();
   });
 });
