@@ -3,7 +3,13 @@ import userEvent from "@testing-library/user-event";
 import { flushSync } from "svelte";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import Toaster from "./Toaster.svelte";
-import { dismiss, toast, toasts } from "./toast.svelte";
+import {
+  dismiss,
+  keepToastsClear,
+  toast,
+  toastClearance,
+  toasts,
+} from "./toast.svelte";
 
 afterEach(() => {
   for (const t of [...toasts]) dismiss(t.id);
@@ -46,5 +52,28 @@ describe("toast", () => {
     toast("b");
     toast("c");
     expect(toasts.map((t) => t.text)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("keepToastsClear", () => {
+  it("lifts the toasts at the bottom above a bar marked at the screen's foot", () => {
+    const bar = document.createElement("div");
+    document.body.append(bar);
+    vi.spyOn(bar, "getBoundingClientRect").mockReturnValue(
+      DOMRect.fromRect({
+        x: innerWidth / 2 - 250,
+        y: innerHeight - 76,
+        width: 200,
+        height: 60,
+      }),
+    );
+    expect(toastClearance()).toBe(0);
+    const release = keepToastsClear(bar);
+    expect(toastClearance()).toBe(76);
+    // Off to the right of the middle stack, it doesn't count there.
+    expect(toastClearance(true)).toBe(0);
+    release();
+    expect(toastClearance()).toBe(0);
+    bar.remove();
   });
 });

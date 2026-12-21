@@ -1,6 +1,8 @@
 // Toasts: short notes about something that just happened, with an optional
 // action (Undo). Call toast() from anywhere; render one <Toaster /> per app.
 
+import { untrack } from "svelte";
+
 export interface ToastAction {
   /** A verb: "Undo", "Retry", "View". */
   label: string;
@@ -52,4 +54,46 @@ export function toast(text: string, options: ToastOptions = {}): string {
 export function dismiss(id: string): void {
   const at = toasts.findIndex((t) => t.id === id);
   if (at >= 0) toasts.splice(at, 1);
+}
+
+/** Elements the toasts at the bottom keep above. */
+const clear: HTMLElement[] = [];
+let clearing = $state(0);
+
+/**
+ * Attachment for something pinned to the foot of the screen, such as a
+ * toolbar or a tab bar: while it shows under where the toasts at the bottom
+ * stack, they stack above it. `<div {@attach keepToastsClear}>`.
+ */
+export function keepToastsClear(element: HTMLElement): () => void {
+  // Counted without being read, as an attachment's effect runs this.
+  const changed = () => untrack(() => clearing++);
+  clear.push(element);
+  changed();
+  return () => {
+    clear.splice(clear.indexOf(element), 1);
+    changed();
+  };
+}
+
+/**
+ * How far up from the screen's foot the toasts at the bottom start, in
+ * pixels, to clear what `keepToastsClear` marks under them; 0 for nothing.
+ * `end`: the stack sits at the right, not the middle.
+ */
+export function toastClearance(end = false): number {
+  void clearing;
+  if (typeof window === "undefined") return 0;
+  const { innerWidth: width, innerHeight: height } = window;
+  // Where the stack sits across: the middle, or the right edge.
+  const left = end ? width - 436 : width / 2 - 218;
+  const right = end ? width : width / 2 + 218;
+  let lift = 0;
+  for (const element of clear) {
+    const r = element.getBoundingClientRect();
+    if (!r.height || r.bottom < height / 2 || r.top > height) continue;
+    if (r.right < left || r.left > right) continue;
+    lift = Math.max(lift, height - r.top);
+  }
+  return lift;
 }
