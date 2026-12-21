@@ -41,7 +41,7 @@
      * `aria-labelledby={labelId}` (a radiogroup, a listbox).
      */
     mode?: "label" | "group" | "text";
-    /** Label on the left and the control on the right, as in a settings row or a properties panel. */
+    /** Label on the left and the control on the right, as in a settings row or a properties panel. The label lines up with the first row when the controls wrap. */
     inline?: boolean;
     /**
      * With `inline`: the label column's width, any CSS length ("96px",
@@ -143,13 +143,22 @@
       gap: 6px;
       min-width: 0;
     }
-    /* The label sits on the control's middle line, with or without a
-       labelWidth. */
+    /* The label sits on the middle of the control's first row, with or
+       without a labelWidth, so it stays beside the first control when the
+       controls wrap onto more rows. --row is that row's height: the
+       first control's size (sm, md or lg), md when it has none. */
     .inline {
+      --row: var(--mica-control-md);
       display: grid;
       grid-template-columns: minmax(6rem, 1fr) minmax(0, 2fr);
       align-items: center;
       gap: var(--mica-space-1) var(--mica-space-3);
+    }
+    .inline:has(> .mica-field-control > :global(:first-child.sm)) {
+      --row: var(--mica-control-sm);
+    }
+    .inline:has(> .mica-field-control > :global(:first-child.lg)) {
+      --row: var(--mica-control-lg);
     }
     .inline[style*="--label-width"] {
       grid-template-columns: var(--label-width) minmax(0, 1fr);
@@ -163,7 +172,9 @@
       color: var(--mica-text-2);
     }
     .inline .mica-field-label {
+      align-self: start;
       overflow: hidden;
+      line-height: var(--row);
       text-overflow: ellipsis;
       white-space: nowrap;
     }
