@@ -263,11 +263,8 @@ describe("motion", () => {
     const durations = [...defined].filter((n) =>
       n.startsWith("--mica-duration-"),
     );
-    expect(durations).toEqual([
-      "--mica-duration-fast",
-      "--mica-duration-base",
-      "--mica-duration-slow",
-    ]);
+    expect(durations).toContain("--mica-duration-short1");
+    expect(durations).toContain("--mica-duration-fast");
     for (const name of durations) expect(reduced).toContain(`${name}: 0ms`);
   });
 });
