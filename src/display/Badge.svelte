@@ -18,7 +18,7 @@
     /** dot (default): a colored dot on a soft fill with normal text. soft: tinted text, no dot. outline: a hairline, for counts and states. */
     variant?: "dot" | "soft" | "outline";
     size?: "sm" | "md";
-    /** Set the text in Geist Mono, for short codes and keys (ENG, OPS, v0.9). */
+    /** Set the text in Google Sans Code, for short codes and keys (ENG, OPS, v0.9). */
     mono?: boolean;
     /** Replaces the dot, e.g. a status icon. */
     icon?: Snippet;

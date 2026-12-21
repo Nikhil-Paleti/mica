@@ -21,7 +21,7 @@
     /** Marks the field invalid with no message of its own, when the message shows elsewhere (a `Field` around it). */
     invalid?: boolean;
     size?: "sm" | "md" | "lg";
-    /** Typed text in Geist Mono, for ids, keys, codes and short prefixes. */
+    /** Typed text in Google Sans Code, for ids, keys, codes and short prefixes. */
     mono?: boolean;
     /** Icon inside the field, on the left. */
     icon?: Snippet;

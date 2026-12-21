@@ -15,7 +15,7 @@ describe("TextField", () => {
     expect(screen.getByTestId("echo")).toHaveTextContent("Fix menus");
   });
 
-  it("types in Geist Mono with mono", () => {
+  it("types in Google Sans Code with mono", () => {
     render(TextField, { props: { label: "Prefix", mono: true } });
     const input = screen.getByRole("textbox", { name: "Prefix" });
     expect(input.closest(".mica-text-field-box")).toHaveClass("mono");

@@ -39,7 +39,7 @@
     onchange?: (values: string[]) => void;
     /** Hue of the tags. Default gray. */
     color?: BadgeColor | (string & {});
-    /** Set the tags in Geist Mono, for codes, keys and times. */
+    /** Set the tags in Google Sans Code, for codes, keys and times. */
     mono?: boolean;
     size?: "sm" | "md" | "lg";
     disabled?: boolean;

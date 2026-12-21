@@ -344,30 +344,78 @@
     --mica-space-12: 48px;
     --mica-space-16: 64px;
 
-    /* Type. Families: fonts.css (imported by base.css) serves Geist and
-     Geist Mono from the package; the stacks fall back to system fonts. */
-    --mica-font-sans:
-      "Geist Variable", Geist, -apple-system, BlinkMacSystemFont, "Segoe UI",
-      system-ui, sans-serif;
+    /* Type. Families: fonts.css (imported by base.css) serves Google Sans
+     Flex, Roboto Flex and Google Sans Code from the package. font-web is
+     the face on wide screens and font-app the face on phones (below the sm
+     breakpoint), as Google sets its web apps and Android apps; font-sans is
+     whichever of the two the screen takes, and what everything uses. Set
+     font-sans yourself to keep one face everywhere. */
+    --mica-font-web:
+      "Google Sans Flex", "Roboto Flex", -apple-system, BlinkMacSystemFont,
+      "Segoe UI", system-ui, sans-serif;
+    --mica-font-app:
+      "Roboto Flex", "Google Sans Flex", -apple-system, BlinkMacSystemFont,
+      "Segoe UI", system-ui, sans-serif;
+    --mica-font-sans: var(--mica-font-web);
     --mica-font-mono:
-      "Geist Mono Variable", "Geist Mono", ui-monospace, SFMono-Regular, Menlo,
-      monospace;
+      "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, monospace;
 
-    /* Size scale */
+    /* Type scale: Material 3's, exactly (md.sys.typescale): display, headline,
+     title, body and label, each large, medium and small, as font shorthands
+     (font: var(--mica-type-body-medium)) with their letter spacing beside
+     them (letter-spacing: var(--mica-tracking-body-medium)). Weights are
+     400, and 500 for titles and labels. */
+    --mica-type-display-large: 400 57px / 64px var(--mica-font-sans);
+    --mica-type-display-medium: 400 45px / 52px var(--mica-font-sans);
+    --mica-type-display-small: 400 36px / 44px var(--mica-font-sans);
+    --mica-type-headline-large: 400 32px / 40px var(--mica-font-sans);
+    --mica-type-headline-medium: 400 28px / 36px var(--mica-font-sans);
+    --mica-type-headline-small: 400 24px / 32px var(--mica-font-sans);
+    --mica-type-title-large: 400 22px / 28px var(--mica-font-sans);
+    --mica-type-title-medium: 500 16px / 24px var(--mica-font-sans);
+    --mica-type-title-small: 500 14px / 20px var(--mica-font-sans);
+    --mica-type-body-large: 400 16px / 24px var(--mica-font-sans);
+    --mica-type-body-medium: 400 14px / 20px var(--mica-font-sans);
+    --mica-type-body-small: 400 12px / 16px var(--mica-font-sans);
+    --mica-type-label-large: 500 14px / 20px var(--mica-font-sans);
+    --mica-type-label-medium: 500 12px / 16px var(--mica-font-sans);
+    --mica-type-label-small: 500 11px / 16px var(--mica-font-sans);
+
+    /* Letter spacing for each type role, Material 3's (md.sys.typescale
+     tracking). Set it with the role: a font shorthand can't carry it. */
+    --mica-tracking-display-large: -0.25px;
+    --mica-tracking-display-medium: 0px;
+    --mica-tracking-display-small: 0px;
+    --mica-tracking-headline-large: 0px;
+    --mica-tracking-headline-medium: 0px;
+    --mica-tracking-headline-small: 0px;
+    --mica-tracking-title-large: 0px;
+    --mica-tracking-title-medium: 0.15px;
+    --mica-tracking-title-small: 0.1px;
+    --mica-tracking-body-large: 0.5px;
+    --mica-tracking-body-medium: 0.25px;
+    --mica-tracking-body-small: 0.4px;
+    --mica-tracking-label-large: 0.1px;
+    --mica-tracking-label-medium: 0.5px;
+    --mica-tracking-label-small: 0.5px;
+
+    /* Size scale. The raw sizes behind mica's older roles; prefer a type
+     role above. */
     --mica-font-size-2xs: 11px;
     --mica-font-size-xs: 12px;
-    --mica-font-size-sm: 13px;
+    --mica-font-size-sm: 14px;
     --mica-font-size-md: 14px;
-    --mica-font-size-lg: 15px;
-    --mica-font-size-xl: 17px;
-    --mica-font-size-2xl: 20px;
+    --mica-font-size-lg: 16px;
+    --mica-font-size-xl: 16px;
+    --mica-font-size-2xl: 24px;
     --mica-font-size-3xl: 28px;
     --mica-font-size-4xl: 36px;
     /* Touch text: text typed into fields on touch screens. Below 16px iOS
      zooms the page on focus. */
     --mica-font-size-touch: 16px;
 
-    /* Weights */
+    /* Weights. Material uses 400 and 500, and 700 for a prominent label,
+     such as the current item in navigation; semibold stays for older uses. */
     --mica-weight-regular: 400;
     --mica-weight-medium: 500;
     --mica-weight-semibold: 600;
@@ -380,34 +428,27 @@
     --mica-leading: 1.45;
     --mica-leading-relaxed: 1.6;
 
-    /* Letter spacing: tighten big text, open up small caps labels */
-    --mica-tracking-tighter: -0.025em;
-    --mica-tracking-tight: -0.01em;
+    /* Letter spacing for mica's older roles. Material sets none on headings,
+     so tighter and tight are 0 now. */
+    --mica-tracking-tighter: 0;
+    --mica-tracking-tight: 0;
     --mica-tracking-normal: 0;
     --mica-tracking-wide: 0.04em;
 
-    /* Type roles, as font shorthands: font: var(--mica-type-body). Pair a
-     heading role with its --mica-tracking-* value (see guidelines). */
-    --mica-type-caption: var(--mica-weight-regular) var(--mica-font-size-xs) /
-      var(--mica-leading-snug) var(--mica-font-sans);
-    --mica-type-small: var(--mica-weight-regular) var(--mica-font-size-sm) /
-      var(--mica-leading) var(--mica-font-sans);
-    --mica-type-body: var(--mica-weight-regular) var(--mica-font-size-md) /
-      var(--mica-leading) var(--mica-font-sans);
-    --mica-type-body-lg: var(--mica-weight-regular) var(--mica-font-size-lg) /
-      var(--mica-leading-relaxed) var(--mica-font-sans);
-    --mica-type-label: var(--mica-weight-medium) var(--mica-font-size-md) /
-      var(--mica-leading-snug) var(--mica-font-sans);
-    --mica-type-h4: var(--mica-weight-semibold) var(--mica-font-size-lg) /
-      var(--mica-leading-snug) var(--mica-font-sans);
-    --mica-type-h3: var(--mica-weight-semibold) var(--mica-font-size-xl) /
-      var(--mica-leading-snug) var(--mica-font-sans);
-    --mica-type-h2: var(--mica-weight-semibold) var(--mica-font-size-2xl) /
-      var(--mica-leading-tight) var(--mica-font-sans);
-    --mica-type-h1: var(--mica-weight-semibold) var(--mica-font-size-3xl) /
-      var(--mica-leading-tight) var(--mica-font-sans);
-    --mica-type-display: var(--mica-weight-bold) var(--mica-font-size-4xl) /
-      var(--mica-leading-tight) var(--mica-font-sans);
+    /* mica's type roles, now Material's: caption is body-small, small and
+     body are body-medium, body-lg is body-large, label is label-large, h4
+     title-medium, h3 title-large, h2 headline-small, h1 headline-medium and
+     display display-small. code is Google Sans Code at the text's size. */
+    --mica-type-caption: var(--mica-type-body-small);
+    --mica-type-small: var(--mica-type-body-medium);
+    --mica-type-body: var(--mica-type-body-medium);
+    --mica-type-body-lg: var(--mica-type-body-large);
+    --mica-type-label: var(--mica-type-label-large);
+    --mica-type-h4: var(--mica-type-title-medium);
+    --mica-type-h3: var(--mica-type-title-large);
+    --mica-type-h2: var(--mica-type-headline-small);
+    --mica-type-h1: var(--mica-type-headline-medium);
+    --mica-type-display: var(--mica-type-display-small);
     --mica-type-code: var(--mica-weight-regular) 0.92em / var(--mica-leading)
       var(--mica-font-mono);
 
@@ -515,6 +556,13 @@
     --mica-z-popover: 60;
     --mica-z-toast: 70;
     --mica-z-tooltip: 80;
+  }
+
+  /* Phones take the app face, as Android apps do; the sm breakpoint. */
+  @media (max-width: 639.98px) {
+    :root {
+      --mica-font-sans: var(--mica-font-app);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {

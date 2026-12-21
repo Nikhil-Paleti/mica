@@ -4,12 +4,13 @@ mica's own code, styles, icons and logo are under the MIT licence in [LICENSE](L
 
 ## Bundled with mica
 
-| What       | Files                                                                  | Licence                                                             | Licence text                                               |
-| ---------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------- |
-| Geist      | `src/fonts/geist-*.woff2` (Latin and Latin Extended, roman and italic) | SIL Open Font License 1.1, Copyright 2024 The Geist Project Authors | [src/fonts/Geist-OFL.txt](src/fonts/Geist-OFL.txt)         |
-| Geist Mono | `src/fonts/geist-mono-*.woff2` (Latin and Latin Extended)              | SIL Open Font License 1.1, Copyright 2024 The Geist Project Authors | [src/fonts/GeistMono-OFL.txt](src/fonts/GeistMono-OFL.txt) |
+| What             | Files                                                           | Licence                                                                        | Licence text                                                         |
+| ---------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| Google Sans Flex | `src/fonts/google-sans-flex-*.woff2` (Latin and Latin Extended) | SIL Open Font License 1.1, Copyright 2015 The Google Sans Flex Authors         | [src/fonts/GoogleSansFlex-OFL.txt](src/fonts/GoogleSansFlex-OFL.txt) |
+| Roboto Flex      | `src/fonts/roboto-flex-*.woff2` (Latin and Latin Extended)      | SIL Open Font License 1.1, Copyright 2017 The Roboto Flex Project Authors      | [src/fonts/RobotoFlex-OFL.txt](src/fonts/RobotoFlex-OFL.txt)         |
+| Google Sans Code | `src/fonts/google-sans-code-*.woff2` (Latin and Latin Extended) | SIL Open Font License 1.1, Copyright 2025 The Google Sans Code Project Authors | [src/fonts/GoogleSansCode-OFL.txt](src/fonts/GoogleSansCode-OFL.txt) |
 
-Source: https://github.com/vercel/geist-font. mica ships the Latin and Latin Extended parts of the variable fonts as WOFF2. The OFL lets them be used, bundled and redistributed with any software, but not sold on their own; the full terms are in the licence texts above, which travel with the fonts.
+Source: Google Fonts (fonts.google.com), from github.com/googlefonts/googlesans-flex, github.com/TypeNetwork/Roboto-Flex and github.com/googlefonts/googlesans-code. mica ships the Latin and Latin Extended parts of each variable font as WOFF2, trimmed to weights 400 to 700 (and, for the two sans faces, the optical size axis). The OFL lets them be used, bundled and redistributed with any software, but not sold on their own; the full terms are in the licence texts above, which travel with the fonts.
 
 ## Installed alongside mica
 
