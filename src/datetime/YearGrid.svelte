@@ -187,8 +187,9 @@
     }
     .mica-year-grid-months span {
       overflow: visible;
-      color: var(--mica-text-3);
-      font-size: var(--mica-font-size-xs);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-label-small);
+      letter-spacing: var(--mica-tracking-label-small);
       line-height: var(--mica-leading-none);
       white-space: nowrap;
     }
@@ -204,13 +205,13 @@
       padding: 0;
       border: 0;
       border-radius: 2px;
-      background: var(--mica-gray-4);
+      background: var(--mica-surface-container-highest);
     }
     button.mica-year-grid-cell {
       cursor: pointer;
     }
     button.mica-year-grid-cell:hover {
-      outline: var(--mica-line-width) solid var(--mica-gray-9);
+      outline: var(--mica-line-width) solid var(--mica-on-surface-variant);
     }
     .mica-year-grid-cell.blank {
       background: none;
@@ -219,26 +220,28 @@
     .mica-year-grid-cell.some {
       background: color-mix(
         in srgb,
-        var(--done, var(--mica-accent)) calc(20% + var(--level, 0.5) * 40%),
+        var(--done, var(--mica-primary)) calc(20% + var(--level, 0.5) * 40%),
         transparent
       );
     }
     .mica-year-grid-cell.off {
       background: none;
-      box-shadow: inset 0 0 0 var(--mica-line-width) var(--mica-line);
+      box-shadow: inset 0 0 0 var(--mica-line-width) var(--mica-outline-variant);
     }
     .mica-year-grid-cell.done {
-      background: var(--done, var(--mica-accent));
+      background: var(--done, var(--mica-primary));
     }
     .mica-year-grid-cell.skipped {
       background: repeating-linear-gradient(
         -45deg,
-        var(--mica-gray-6) 0 1px,
-        var(--mica-gray-3) 1px 3px
+        var(--mica-outline-variant) 0 1px,
+        var(--mica-surface-container-highest) 1px 3px
       );
     }
     .mica-year-grid-cell.today {
-      box-shadow: 0 0 0 1px var(--mica-text);
+      box-shadow:
+        0 0 0 var(--mica-line-width) var(--mica-surface),
+        0 0 0 calc(var(--mica-line-width) * 2) var(--mica-primary);
     }
   }
 </style>

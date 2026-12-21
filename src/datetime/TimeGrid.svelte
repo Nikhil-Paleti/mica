@@ -782,7 +782,7 @@
       overflow: auto;
       overscroll-behavior: contain;
       background: var(--mica-surface);
-      color: var(--mica-text);
+      color: var(--mica-on-surface);
     }
     .mica-time-grid-head {
       position: sticky;
@@ -790,7 +790,7 @@
       z-index: 2;
       display: grid;
       grid-template-columns: var(--columns-template);
-      border-bottom: var(--mica-line-width) solid var(--mica-line);
+      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
       background: var(--mica-surface);
     }
     .mica-time-grid-day {
@@ -801,26 +801,32 @@
       padding: var(--mica-space-2);
       overflow: hidden;
       white-space: nowrap;
-      font: var(--mica-type-small);
     }
+    /* Day headers as Google Calendar's: the weekday in label-medium, the
+       date in title-medium, and today in primary. */
     .mica-time-grid-weekday {
-      color: var(--mica-text-2);
-      font-weight: var(--mica-weight-medium);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-label-medium);
+      letter-spacing: var(--mica-tracking-label-medium);
     }
     .mica-time-grid-date {
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-title-medium);
+      letter-spacing: var(--mica-tracking-title-medium);
       font-variant-numeric: tabular-nums;
     }
     .mica-time-grid-day.today .mica-time-grid-weekday,
     .mica-time-grid-day.today .mica-time-grid-date {
-      color: var(--mica-time-grid-now);
+      color: var(--mica-primary);
     }
     .mica-time-grid-all-day-label {
       align-self: start;
       padding: 6px var(--mica-space-2) 0 0;
-      color: var(--mica-text-3);
-      font: var(--mica-type-caption);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-small);
+      letter-spacing: var(--mica-tracking-body-small);
       text-align: right;
+      white-space: nowrap;
     }
     .mica-time-grid-all-day {
       display: flex;
@@ -830,11 +836,11 @@
       max-height: calc(var(--hour) * 1.5);
       padding: 2px;
       overflow-y: auto;
-      border-left: var(--mica-line-width) solid var(--mica-line);
+      border-left: var(--mica-line-width) solid var(--mica-outline-variant);
     }
     .mica-time-grid-all-day > .mica-time-grid-item {
       flex: none;
-      height: 22px;
+      height: var(--mica-space-6);
     }
     .mica-time-grid-body {
       position: relative;
@@ -849,8 +855,9 @@
       position: absolute;
       top: calc(var(--hour) * var(--at));
       right: var(--mica-space-2);
-      color: var(--mica-text-3);
-      font: var(--mica-type-caption);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-small);
+      letter-spacing: var(--mica-tracking-body-small);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
       transform: translateY(-50%);
@@ -858,10 +865,10 @@
     .mica-time-grid-column {
       position: relative;
       min-width: 0;
-      border-left: var(--mica-line-width) solid var(--mica-line);
+      border-left: var(--mica-line-width) solid var(--mica-outline-variant);
       background-image: linear-gradient(
         to bottom,
-        var(--mica-line) var(--mica-line-width),
+        var(--mica-outline-variant) var(--mica-line-width),
         transparent var(--mica-line-width)
       );
       background-size: 100% var(--hour);
@@ -877,7 +884,7 @@
       /* A size container: a CalendarBlock inside goes to one line when short. */
       container-type: size;
       min-width: 0;
-      border-radius: var(--mica-radius-sm);
+      border-radius: var(--mica-shape-small);
       outline: none;
     }
     .mica-time-grid-item[role="button"] {
@@ -894,7 +901,8 @@
     }
     .mica-time-grid-ghost {
       z-index: 3;
-      box-shadow: var(--mica-shadow-popover);
+      border-radius: var(--mica-shape-small);
+      box-shadow: var(--mica-elevation-3);
       pointer-events: none;
     }
     .mica-time-grid-resize {
@@ -912,14 +920,14 @@
       right: 2px;
       left: 2px;
       height: calc(var(--hour) * var(--length));
-      border: 2px dashed var(--mica-accent);
-      border-radius: var(--mica-radius-sm);
-      background: var(--mica-accent-soft);
+      border: var(--mica-line-width-strong) dashed var(--mica-primary);
+      border-radius: var(--mica-shape-small);
+      background: var(--mica-secondary-container);
       pointer-events: none;
     }
     .mica-time-grid-all-day.drop-over {
-      background: var(--mica-accent-soft);
-      box-shadow: inset 0 0 0 2px var(--mica-accent);
+      background: var(--mica-secondary-container);
+      box-shadow: inset 0 0 0 var(--mica-line-width-strong) var(--mica-primary);
     }
     .mica-time-grid-item:focus-visible {
       outline: var(--mica-focus-outline);

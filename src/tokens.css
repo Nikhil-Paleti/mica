@@ -475,10 +475,11 @@
     --mica-control-md: 40px;
     --mica-control-lg: 48px;
     --mica-row: 40px;
-    /* Fields: Material's outlined text field, 56px high (TextField, Select,
-       Combobox and TagField at md and lg; sm is the 40px control). */
-    --mica-field-height: 56px;
     --mica-row-sm: 32px;
+    /* Fields: Material's outlined text field, 56px high (TextField, Select,
+       Combobox, TagField, DateField and TimeField at md and lg; sm is the
+       40px control). */
+    --mica-field-height: 56px;
 
     /* Icons: sm inline with small text, md the default, lg in empty states
      and touch targets. Stroke icons use --mica-icon-stroke. */
@@ -550,9 +551,10 @@
      (ListRow, TreeRow, ColumnRow at size md). */
     --mica-list-item: 56px;
     --mica-list-item-two-line: 72px;
-    /* Calendars: a TimeGrid hour's height and the width of its hour axis. */
+    /* Calendars: a TimeGrid hour's height and the width of its hour axis,
+     wide enough for "10 AM" and "All day" in body-small. */
     --mica-time-grid-hour: 48px;
-    --mica-time-grid-axis-width: 48px;
+    --mica-time-grid-axis-width: 56px;
     /* Canvas dots: the radius of the dots on a CanvasSurface's ground. */
     --mica-canvas-dot-size: 1px;
     /* Canvas handles: the size of an item's resize handles on screen. */

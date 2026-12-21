@@ -413,11 +413,15 @@
 
 <style>
   @layer mica {
+    /* Material 3's date picker: a title-small month, compact weekday
+       headers in body-small, and days as 40px circles in body-large; today
+       a 1px primary ring with primary text, a full day the primary fill. */
     .mica-month-grid {
       display: flex;
       flex-direction: column;
       gap: var(--mica-space-2);
       min-width: 0;
+      color: var(--mica-on-surface);
     }
     .mica-month-grid-head {
       display: flex;
@@ -427,7 +431,9 @@
     .mica-month-grid-title {
       flex: 1;
       min-width: 0;
-      font: var(--mica-type-label);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-title-small);
+      letter-spacing: var(--mica-tracking-title-small);
     }
     .mica-month-grid-cells {
       display: grid;
@@ -436,24 +442,25 @@
       justify-items: center;
     }
     .mica-month-grid-weekday {
-      padding-bottom: 2px;
-      color: var(--mica-text-3);
-      font: var(--mica-weight-medium) var(--mica-font-size-xs) / 1
-        var(--mica-font-sans);
+      padding-bottom: var(--mica-space-1);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-small);
+      letter-spacing: var(--mica-tracking-body-small);
       text-decoration: none;
     }
     .mica-month-grid-cell {
+      position: relative;
       display: grid;
       place-items: center;
-      width: min(40px, 100%);
+      width: min(var(--mica-control-md), 100%);
       aspect-ratio: 1;
       padding: 0;
       border: 0;
-      border-radius: 50%;
-      background: var(--mica-gray-3);
-      color: var(--mica-text-2);
-      font: var(--mica-weight-medium) var(--mica-font-size-sm) / 1
-        var(--mica-font-sans);
+      border-radius: var(--mica-shape-full);
+      background: var(--mica-surface-container-highest);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-large);
+      letter-spacing: 0;
       font-variant-numeric: tabular-nums;
     }
     .mica-month-grid-cell.blank {
@@ -463,11 +470,24 @@
       -webkit-touch-callout: none;
       user-select: none;
       cursor: pointer;
-      transition: background var(--mica-duration-fast) var(--mica-ease);
     }
-    button.mica-month-grid-cell:hover:not(:disabled) {
-      outline: var(--mica-line-width) solid var(--mica-line-strong);
-      outline-offset: 1px;
+    /* State layers: the day's own text color at 8% on hover, 12% pressed. */
+    button.mica-month-grid-cell::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: currentColor;
+      opacity: 0;
+      transition: opacity var(--mica-duration-short2)
+        var(--mica-easing-standard);
+      pointer-events: none;
+    }
+    button.mica-month-grid-cell:hover:not(:disabled)::after {
+      opacity: var(--mica-state-hover);
+    }
+    button.mica-month-grid-cell:active:not(:disabled)::after {
+      opacity: var(--mica-state-pressed);
     }
     button.mica-month-grid-cell:focus-visible {
       outline: var(--mica-focus-outline);
@@ -477,30 +497,27 @@
     .mica-month-grid-cell.some {
       background: color-mix(
         in srgb,
-        var(--done, var(--mica-accent)) calc(15% + var(--level, 0.5) * 30%),
+        var(--done, var(--mica-primary)) calc(15% + var(--level, 0.5) * 30%),
         transparent
       );
-      color: var(--mica-text);
     }
     .mica-month-grid-cell.done {
-      background: var(--done, var(--mica-accent));
-      color: var(--on-done, var(--mica-on-accent));
-      font-weight: var(--mica-weight-semibold);
+      background: var(--done, var(--mica-primary));
+      color: var(--on-done, var(--mica-on-primary));
     }
     .mica-month-grid-cell.skipped {
       background: repeating-linear-gradient(
         -45deg,
-        var(--mica-gray-6) 0 1px,
-        var(--mica-gray-3) 1px 5px
+        var(--mica-outline-variant) 0 1px,
+        var(--mica-surface-container-highest) 1px 5px
       );
     }
     .mica-month-grid-cell.off {
       background: none;
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
     }
     .mica-month-grid-cell.plain {
       background: none;
-      color: var(--mica-text);
     }
     /* A day inside the grid only greys its text, as a disabled list item
      does, so later days look the same with or without onselect. */
@@ -508,19 +525,32 @@
     button.mica-month-grid-cell:disabled {
       opacity: 1;
       background: none;
-      color: var(--mica-text-disabled);
+      color: color-mix(
+        in srgb,
+        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
+        transparent
+      );
       cursor: default;
     }
+    /* Today: a 1px ring and text in the grid's color (primary by default). */
     .mica-month-grid-cell.today {
-      box-shadow: inset 0 0 0 2px var(--mica-text);
+      box-shadow: inset 0 0 0 var(--mica-line-width)
+        var(--done, var(--mica-primary));
+      color: var(--done, var(--mica-primary));
     }
+    .mica-month-grid-cell.some.today {
+      color: var(--mica-on-surface);
+    }
+    /* Today filled: a ring of the page between the fill and its edge. */
     .mica-month-grid-cell.done.today {
       box-shadow:
-        inset 0 0 0 2px var(--done, var(--mica-accent)),
-        inset 0 0 0 4px var(--mica-bg);
+        inset 0 0 0 var(--mica-line-width) var(--done, var(--mica-primary)),
+        inset 0 0 0 calc(var(--mica-line-width) * 3) var(--mica-surface);
+      color: var(--on-done, var(--mica-on-primary));
     }
 
-    /* A month calendar: each day a box with its number and its chips. */
+    /* A month calendar: each day a box with its number and its chips, as
+       Google Calendar's month view. */
     .boxes .mica-month-grid-cells {
       container-type: inline-size;
       column-gap: 0;
@@ -535,7 +565,7 @@
       width: auto;
       aspect-ratio: auto;
       border-radius: 0;
-      border-top: var(--mica-line-width) solid var(--mica-line);
+      border-top: var(--mica-line-width) solid var(--mica-outline-variant);
     }
     .mica-month-grid-day {
       display: flex;
@@ -545,16 +575,17 @@
       /* Room for the number and every row of chips, so rows stay even. */
       min-height: calc(28px + var(--rows, 3) * 20px);
       padding: 2px 2px var(--mica-space-1);
-      border-top: var(--mica-line-width) solid var(--mica-line);
+      border-top: var(--mica-line-width) solid var(--mica-outline-variant);
     }
     .mica-month-grid-day.pressable {
       cursor: pointer;
     }
     .mica-month-grid-day > .mica-month-grid-cell {
       align-self: center;
-      width: 24px;
+      width: var(--mica-icon-xl);
       flex: none;
-      font-size: var(--mica-font-size-xs);
+      font: var(--mica-type-label-medium);
+      letter-spacing: 0;
     }
     .mica-month-grid-items {
       display: flex;
@@ -574,25 +605,25 @@
       padding: 0 var(--mica-space-1);
       overflow: hidden;
       border: 0;
-      border-radius: var(--mica-radius-sm);
-      color: var(--mica-text);
-      font: var(--mica-weight-medium) var(--mica-font-size-xs) / 18px
-        var(--mica-font-sans);
+      border-radius: var(--mica-shape-extra-small);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-label-medium);
+      letter-spacing: var(--mica-tracking-label-medium);
+      line-height: 18px;
       text-align: left;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .mica-month-grid-item {
-      background: var(--hue-soft, var(--mica-muted));
+      background: var(--hue-soft, var(--mica-surface-container-highest));
     }
     .mica-month-grid-item.bar {
-      box-shadow: inset 2px 0 0 var(--hue);
-      padding-left: calc(var(--mica-space-1) + 2px);
+      box-shadow: inset 3px 0 0 var(--hue);
+      padding-left: calc(var(--mica-space-1) + 3px);
     }
     .mica-month-grid-more {
       background: none;
-      color: var(--mica-text-2);
-      font-weight: var(--mica-weight-regular);
+      color: var(--mica-on-surface-variant);
     }
     button.mica-month-grid-item,
     button.mica-month-grid-more {
@@ -601,12 +632,13 @@
     button.mica-month-grid-item:hover {
       background: color-mix(
         in srgb,
-        var(--hue-soft, var(--mica-muted)),
-        var(--mica-text) 6%
+        var(--mica-on-surface) var(--mica-state-hover),
+        var(--hue-soft, var(--mica-surface-container-highest))
       );
     }
     button.mica-month-grid-more:hover {
-      color: var(--mica-text);
+      background: var(--mica-hover);
+      color: var(--mica-on-surface);
     }
     button.mica-month-grid-item:focus-visible,
     button.mica-month-grid-more:focus-visible {
@@ -622,7 +654,7 @@
       .mica-month-grid-item {
         height: 4px;
         padding: 0;
-        background: var(--hue, var(--mica-gray-8));
+        background: var(--hue, var(--mica-outline));
         box-shadow: none;
         font-size: 0;
         pointer-events: none;
