@@ -1,5 +1,5 @@
 // An app's colors from one seed color, as Material 3 makes them.
-//   ./dev.sh theme '#0b57d0'           print a :root block to paste in an app
+//   ./dev.sh theme '#0b57d0'           print a :root, [data-theme] block to paste in an app
 //   ./dev.sh theme '#0b57d0' --tokens  rewrite mica's own defaults in tokens.css
 // The roles come from Google's material-color-utilities (the Tonal Spot
 // scheme, Material 3's default), light and dark, so apps ship no color code.
@@ -155,5 +155,7 @@ if (flag === "--tokens") {
   );
   console.log(`${file}: colors from ${seed}`);
 } else {
-  console.log(`:root {\n${lines.map((line) => `  ${line}`).join("\n")}\n}`);
+  console.log(
+    `:root,\n[data-theme] {\n${lines.map((line) => `  ${line}`).join("\n")}\n}`,
+  );
 }

@@ -9,7 +9,7 @@ Upgrade by changing the tag to `v0.22.0` and running `npm install`, then work th
 mica's colors now come from one seed. mica's own is `#0b57d0`. Pick yours and paste its scheme into your app's CSS (it sits outside mica's layer, so it wins):
 
 ```sh
-./dev.sh theme '#12a594'   # in mica's repo, prints a :root { … } block
+./dev.sh theme '#12a594'   # in mica's repo, prints a :root, [data-theme] { … } block
 ```
 
 `appAccent()` and `--mica-app-accent` still work, but with a seed of your own you can usually drop them.

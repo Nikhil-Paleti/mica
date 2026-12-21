@@ -34,7 +34,13 @@
     }
   }
 
-  :root {
+  /* Every token is set again on each [data-theme] element, so a dark area
+     inside a light page (or the other way) gets its own colors even when a
+     build step (Vite's Lightning CSS) turns light-dark() into variables that
+     would otherwise settle once on :root. An app that sets tokens of its own
+     uses the same selector: :root, [data-theme]. */
+  :root,
+  [data-theme] {
     /* seed:start */
     /* Color roles: Material 3's, from the seed #0b57d0 through Google's material-color-utilities (./dev.sh theme). primary: filled buttons, checked controls, links. secondary-container: selected and current items (nav, chips, segments). surface: the page, and its five containers, lowest to highest, what sits on it. on-surface: text. on-surface-variant: secondary text and icons. outline: field and control borders. outline-variant: dividers. */
     --mica-primary: light-dark(#495d92, #b2c5ff);
@@ -623,13 +629,15 @@
 
   /* Phones take the app face, as Android apps do; the sm breakpoint. */
   @media (max-width: 639.98px) {
-    :root {
+    :root,
+    [data-theme] {
       --mica-font-sans: var(--mica-font-app);
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :root {
+    :root,
+    [data-theme] {
       --mica-duration-short1: 0ms;
       --mica-duration-short2: 0ms;
       --mica-duration-short3: 0ms;

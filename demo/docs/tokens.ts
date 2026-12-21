@@ -1,5 +1,5 @@
 // Reads src/tokens.css into sections of tokens for the Theming guide: each
-// comment in the :root block starts a section, and each token keeps its
+// comment in the :root, [data-theme] block starts a section, and each token keeps its
 // light and dark values. The guide's list is built from it, so it can't drift
 // from the CSS.
 export type Token = { name: string; light: string; dark?: string };
@@ -29,7 +29,7 @@ function values(value: string): Pick<Token, "light" | "dark"> {
 }
 
 export function readTokens(css: string): Section[] {
-  const start = css.search(/^ {2}:root \{$/m);
+  const start = css.search(/^ {2}\[data-theme\] \{$/m);
   const body = css.slice(start, css.indexOf("\n  }\n", start));
   const sections: Section[] = [];
   // A comment, or a declaration that runs to its semicolon.

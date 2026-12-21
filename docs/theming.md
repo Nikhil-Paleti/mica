@@ -21,7 +21,7 @@ mica's colors are Material 3's color roles, made from one seed color by Google's
 ./dev.sh theme '#12a594'
 ```
 
-That prints a `:root { … }` block with every role (`--mica-primary`, `--mica-secondary-container`, `--mica-surface-container-high` and the rest), the gray scale and the priority grays. Your CSS sits outside mica's layer, so it wins wherever it loads.
+That prints a `:root, [data-theme] { … }` block with every role (`--mica-primary`, `--mica-secondary-container`, `--mica-surface-container-high` and the rest), the gray scale and the priority grays. Your CSS sits outside mica's layer, so it wins wherever it loads.
 
 The roles, as Material uses them: **primary** for filled buttons, checked controls and links; **secondary-container** for selected and current items, such as the current nav item; **surface** for the page and its five **containers**, lowest to highest, for what sits on it; **on-surface** for text and **on-surface-variant** for secondary text and icons; **outline** for field and control borders and **outline-variant** for dividers.
 
@@ -82,7 +82,8 @@ Menus and popovers open in the page's theme, so ones opened from that sidebar st
 mica's CSS sits in `@layer mica`, and CSS outside a layer always wins over it. So set a token in your own CSS, wherever it loads, and every component follows:
 
 ```css
-:root {
+:root,
+[data-theme] {
   --mica-radius-md: 8px;
   --mica-font-sans: "Inter", sans-serif;
 }
@@ -92,7 +93,7 @@ mica's CSS sits in `@layer mica`, and CSS outside a layer always wins over it. S
 }
 ```
 
-A token set on an element applies to everything inside it. If your app puts its own CSS in layers, declare mica's first: `@layer mica, app;`.
+A token set on an element applies to everything inside it. Set app-wide tokens on `:root, [data-theme]`, as above: mica sets its tokens again on every `[data-theme]` element, so a dark sidebar or a light dialog in the other theme gets its own colors, and a token set on `:root` alone would not reach inside one. If your app puts its own CSS in layers, declare mica's first: `@layer mica, app;`.
 
 ## Scrollbars
 
