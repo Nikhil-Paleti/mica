@@ -15,6 +15,7 @@ export {
   default as CanvasFrame,
   type CanvasFrameLabels,
 } from "./CanvasFrame.svelte";
+export { default as CanvasMinimap } from "./CanvasMinimap.svelte";
 export {
   default as CanvasConnector,
   type CanvasEnd,
