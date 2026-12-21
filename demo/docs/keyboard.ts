@@ -242,6 +242,15 @@ export const keyboard: Record<string, Keys> = {
     ["Esc", "Puts the item back where it was picked up"],
   ],
 
+  // Canvas
+  CanvasSurface: [
+    ["↑ ↓ ← →", "Moves the view, from the ground"],
+    ["Shift+↑ ↓ ← →", "Moves the view further"],
+    ["+, −", "Zooms in or out around the middle"],
+    ["0", "Goes to 100%"],
+    ["F", "Fits everything in view"],
+  ],
+
   // Charts
   ProgressRing: [
     ["Enter, Space", "Presses the ring, with onpress"],

@@ -2,6 +2,7 @@
 // .md twin of each group and entry page, built from the same registry and
 // props as the HTML pages, so the two can't drift apart.
 import { keyboard } from "./docs/keyboard";
+import { touch } from "./docs/touch";
 import type { ComponentDoc } from "./docs/props";
 import { restNote, usage } from "./docs/usage";
 import { groups, type Entry, type Group } from "./gallery/registry";
@@ -50,6 +51,18 @@ export function component(doc: ComponentDoc) {
     );
     for (const [press, does] of keys)
       lines.push(`| \`${cell(press)}\` | ${cell(does)} |`);
+  }
+  const gestures = touch[doc.name];
+  if (gestures) {
+    lines.push(
+      "",
+      "### Pointer and touch",
+      "",
+      "| Gesture | What it does |",
+      "| --- | --- |",
+    );
+    for (const [gesture, does] of gestures)
+      lines.push(`| ${cell(gesture)} | ${cell(does)} |`);
   }
   return lines.join("\n");
 }

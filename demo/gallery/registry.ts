@@ -15,6 +15,7 @@ import ColumnsDemo from "./ColumnsDemo.svelte";
 import ComboboxDemo from "./ComboboxDemo.svelte";
 import ConfirmDialogDemo from "./ConfirmDialogDemo.svelte";
 import CalendarBlockDemo from "./CalendarBlockDemo.svelte";
+import CanvasSurfaceDemo from "./CanvasSurfaceDemo.svelte";
 import DateDemo from "./DateDemo.svelte";
 import TimeGridDemo from "./TimeGridDemo.svelte";
 import DurationDemo from "./DurationDemo.svelte";
@@ -305,6 +306,10 @@ export const groups: Group[] = [
     name: "Canvas",
     about:
       "A plane of items to pan, zoom and arrange. Opt-in: import it from mica/canvas.",
-    entries: [],
+    entries: [
+      e("canvas-surface", "CanvasSurface", CanvasSurfaceDemo, [
+        "CanvasSurface",
+      ]),
+    ],
   },
 ];

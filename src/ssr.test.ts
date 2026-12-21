@@ -17,8 +17,13 @@ beforeAll(async () => {
     },
   });
   // Imported only now, so the trap is set before mica's modules run.
-  mica = await import("./index");
-});
+  const [rooted, canvas] = await Promise.all([
+    import("./index"),
+    import("./canvas"),
+  ]);
+  mica = { ...rooted, ...canvas };
+  // Compiling every component for the server can be slow on a busy machine.
+}, 30_000);
 
 describe("server rendering", () => {
   it("has props for every exported component", () => {
