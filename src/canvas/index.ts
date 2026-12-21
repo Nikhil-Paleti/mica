@@ -2,6 +2,7 @@
 // the root `mica` import, so apps without a canvas carry none of its code.
 export {
   default as CanvasSurface,
+  type CanvasLink,
   type CanvasMove,
   type CanvasSurfaceLabels,
 } from "./CanvasSurface.svelte";
@@ -18,6 +19,7 @@ export {
   getCanvas,
   type Canvas,
   type CanvasEntry,
+  type CanvasLinking,
   type CanvasMoving,
 } from "./context";
 export {

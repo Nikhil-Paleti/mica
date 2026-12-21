@@ -48,7 +48,7 @@
 
 <Section
   title="CanvasConnector"
-  note="Curves between items, from an item's id to another's, or to a point. Each leaves and arrives square to the sides its items face each other on, picked again as they move, or the sides you give it. Ends are an arrow or plain, and lines solid, dashed or dotted, keeping their width on screen at any zoom. A label sits in a pill at the middle, hidden in the overview when zoomed far out. Drag or resize a card: the lines follow it live. Connectors draw under the items and only when on screen. Give one an id and it selects like an item: click its line or label, Shift-click to add, or Tab to it and press Space; Delete hands the selection to the surface's ondelete."
+  note="Curves between items, from an item's id to another's, or to a point. Each leaves and arrives square to the sides its items face each other on, picked again as they move, or the sides you give it. Ends are an arrow or plain, and lines solid, dashed or dotted, keeping their width on screen at any zoom. A label sits in a pill at the middle, hidden in the overview when zoomed far out. Drag or resize a card: the lines follow it live. Connectors draw under the items and only when on screen. Give one an id and it selects like an item: click its line or label, Shift-click to add, or Tab to it and press Space; Delete hands the selection to the surface's ondelete. With onconnect, hover a card or select it alone and drag one of the handles on its sides to another card, or onto the ground for a new one; from the keyboard, press L on a card, pick another with the arrows and press Enter."
 >
   <div class="v3-stack">
     <div class="v3-row">
@@ -65,6 +65,23 @@
       x={-40}
       y={-48}
       bind:selected
+      onconnect={({ from, to, at }) => {
+        let target = to;
+        // Dropped on the ground: a new card there.
+        if (!target) {
+          target = String(Math.max(...cards.map((c) => +c.id)) + 1);
+          cards.push({
+            id: target,
+            title: "New step",
+            status: "todo",
+            x: Math.round((at.x - 100) / 16) * 16,
+            y: Math.round((at.y - 20) / 16) * 16,
+          });
+        }
+        const id = `${from}-${target}`;
+        if (!links.some((l) => l.id === id))
+          links.push({ id, from, to: target });
+      }}
       ondelete={(ids) => {
         cards = cards.filter((c) => !ids.includes(c.id));
         links = links.filter(

@@ -273,6 +273,10 @@ export const keyboard: Record<string, Keys> = {
     ["Space", "Adds the connector to the selection, or takes it out"],
     ["Enter", "Opens the connector, with onopen"],
     ["Delete, Backspace", "Hands the selection to the surface's ondelete"],
+    [
+      "L, then ↑ ↓ ← →, Enter",
+      "From an item, with onconnect: picks another item and connects to it; Esc cancels",
+    ],
   ],
 
   // Charts
