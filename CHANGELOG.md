@@ -2,7 +2,9 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
-## Unreleased
+## 0.22.2
+
+The App frame keeps its page in view in narrow windows and boxes, and the Sidebar is 240px again. A SplitView now docks its panel only when the panel and the content both fit, so an app that opened a detail panel expecting it to dock should check the new `bind:docked`. Apps that want the 360px drawer set `--mica-sidebar-width: 360px`.
 
 - **Sidebar back to 240px.** `--mica-sidebar-width` is 240px again, within the 220 to 360 that Material 3 allows its expanded navigation rail (the 360 navigation drawer took too much of the page). Set it to 360px for the full drawer.
 - **Fix: an app frame never squeezes its page away.** In a window or box too narrow for everything, the page came off worst: the sidebar kept its full width and a SplitView docked its SidePanel by the screen's width alone, so the docs' App frame lost its Today panel in Both. A SplitView now docks only when it also has room for the panel and the content side by side (`minWidth` plus `minContent`), and opens the panel as a Sheet otherwise; its new read-only `bind:docked` says which. In `.mica-frame` the sidebar gives way before the pages, which keep at least 20rem. The docs check (`npm run verify`) now also opens the App frame at laptop, wide and phone widths and fails if its page drops out of view.
