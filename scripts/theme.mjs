@@ -25,6 +25,7 @@ const {
   Hct,
   SchemeTonalSpot,
   MaterialDynamicColors: M,
+  customColor,
 } = await server.ssrLoadModule("@material/material-color-utilities");
 await server.close();
 
@@ -81,6 +82,19 @@ const grayTones = [
   [10, 90],
 ];
 
+// The label hues' sources, mica's own from before 0.22, which Material
+// harmonizes toward the seed.
+const hues = {
+  red: "#e5484d",
+  orange: "#f76b15",
+  amber: "#ffc53d",
+  green: "#30a46c",
+  teal: "#12a594",
+  blue: "#0090ff",
+  purple: "#8e4ec6",
+  pink: "#d6409f",
+};
+
 const kebab = (name) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 const light = new SchemeTonalSpot(Hct.fromInt(argbFromHex(seed)), false, 0);
 const dark = new SchemeTonalSpot(Hct.fromInt(argbFromHex(seed)), true, 0);
@@ -107,6 +121,22 @@ const lines = [
   `--mica-priority-medium: var(--mica-on-surface);`,
   `--mica-priority-low: light-dark(${hex(light.neutralPalette.tone(32))}, ${hex(dark.neutralPalette.tone(66))});`,
   `--mica-priority-none: light-dark(${hex(light.neutralPalette.tone(55))}, ${hex(dark.neutralPalette.tone(42))});`,
+  note(
+    "Label colors: tags, projects, avatars, and the ok, warn and info states. Each hue is a Material 3 custom color harmonized to the seed: the hue itself for dots and colored text (4.5:1 on the page and on its soft fill), -soft its container for washes, on-label the glyph color on the hue. Gray is the neutral roles, set below.",
+  ),
+  ...Object.entries(hues).flatMap(([name, source]) => {
+    const c = customColor(argbFromHex(seed), {
+      value: argbFromHex(source),
+      name,
+      blend: true,
+    });
+    return [
+      `--mica-label-${name}: light-dark(${hex(c.light.color)}, ${hex(c.dark.color)});`,
+      `--mica-label-${name}-soft: light-dark(${hex(c.light.colorContainer)}, ${hex(c.dark.colorContainer)});`,
+      `--mica-label-${name}-text: var(--mica-label-${name});`,
+      `--mica-on-label-${name}: light-dark(${hex(c.light.onColor)}, ${hex(c.dark.onColor)});`,
+    ];
+  }),
 ];
 
 if (flag === "--tokens") {
