@@ -137,12 +137,13 @@
     /* App frame: the ground an app's sidebar sits on, with its pages as
      inset panels on it (base.css's .mica-frame). frame: the ground. panel:
      a page or side panel on it, and panel-line its edge. sidebar-bg and
-     sidebar-line: a Sidebar's fill and its edge line, which .mica-frame
-     turns clear so the sidebar sits on the frame. */
+     sidebar-line: a Sidebar's fill (surface, as Material's standard
+     navigation drawer) and its edge line, which .mica-frame turns clear so
+     the sidebar sits on the frame. */
     --mica-frame: var(--mica-surface-container);
     --mica-panel: var(--mica-surface);
     --mica-panel-line: transparent;
-    --mica-sidebar-bg: var(--mica-bg-subtle);
+    --mica-sidebar-bg: var(--mica-surface);
     --mica-sidebar-line: var(--mica-line);
 
     /* Lines. line: cards, dividers and floating layers (outline-variant).
@@ -507,8 +508,11 @@
     --mica-tile-lg: 40px;
     --mica-tile-xl: 52px;
 
-    /* Layout */
-    --mica-sidebar-width: 240px;
+    /* Layout. sidebar-width: Material's navigation drawer, 360 wide. */
+    --mica-sidebar-width: 360px;
+    /* Nav items: a NavItem, a NavSection's caption and a Sidebar's
+     Switcher, 56 high as Material's navigation drawer items. */
+    --mica-nav-item-height: 56px;
     /* Frame gap: the space around and between the panels of .mica-frame. */
     --mica-frame-gap: var(--mica-space-2);
     /* Frame fade: how far a page fades out above a TabBar in .mica-frame on
@@ -558,9 +562,10 @@
     /* Canvas text: the least share of its size that text marked
      .mica-canvas-readable draws at on screen, however far out the zoom. */
     --mica-canvas-readable: 0.7;
-    /* TabBar: the height of a tab and the size of its round action. */
-    --mica-tab-bar-height: 52px;
-    --mica-tab-bar-action: 60px;
+    /* TabBar: Material's navigation bar, 80 high (a tab is the bar's full
+     height), and its action, a 56 FAB. */
+    --mica-tab-bar-height: 80px;
+    --mica-tab-bar-action: 56px;
 
     /* Motion: Material 3's easing and durations (md.sys.motion). standard
      for things that move within the screen, decelerate for things

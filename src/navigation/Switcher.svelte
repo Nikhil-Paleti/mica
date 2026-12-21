@@ -159,7 +159,7 @@
         <span class="mica-switcher-name empty">{words.empty}</span>
       {/if}
       <span class="mica-switcher-chevron" aria-hidden="true">
-        <Icon name="chevron-down" size="sm" />
+        <Icon name="chevron-down" size="xl" />
       </span>
     </button>
   {/snippet}
@@ -167,37 +167,54 @@
 
 <style>
   @layer mica {
+    /* The menu's anchor. block: a 56-high, full-round row like the
+       drawer's items, label-large. title: a top app bar title, title-large.
+       The menu itself is a Menu: Material's menu. */
     .mica-switcher {
       display: flex;
       align-items: center;
-      gap: var(--mica-space-2);
+      gap: var(--mica-space-3);
       width: 100%;
       min-width: 0;
-      height: var(--mica-row);
-      padding: 0 var(--mica-space-2);
+      height: var(--mica-nav-item-height);
+      padding: 0 var(--mica-space-3) 0 var(--mica-space-4);
       border: 0;
-      border-radius: var(--mica-radius-sm);
+      border-radius: var(--mica-shape-full);
       background: transparent;
-      color: var(--mica-text);
-      font: var(--mica-type-label);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
       text-align: left;
       cursor: pointer;
-      transition: background-color var(--mica-duration-fast) var(--mica-ease);
+      transition: background-color var(--mica-duration-short2)
+        var(--mica-easing-standard);
     }
     .title {
       width: auto;
       max-width: 100%;
-      font: var(--mica-type-h4);
+      height: var(--mica-control-md);
+      padding: 0 var(--mica-space-2) 0 var(--mica-space-3);
+      font: var(--mica-type-title-large);
+      letter-spacing: var(--mica-tracking-title-large);
     }
     .mica-switcher:hover {
-      background: var(--mica-hover);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-hover),
+        transparent
+      );
     }
+    .mica-switcher:active,
     .mica-switcher[aria-expanded="true"] {
-      background: var(--mica-press);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-pressed),
+        transparent
+      );
     }
     .mica-switcher:focus-visible {
       outline: var(--mica-focus-outline);
-      outline-offset: -2px;
+      outline-offset: calc(-1 * var(--mica-focus-offset));
     }
     .mica-switcher-name {
       flex: 1;
@@ -207,20 +224,20 @@
       white-space: nowrap;
     }
     .empty {
-      color: var(--mica-text-2);
+      color: var(--mica-on-surface-variant);
       font-weight: var(--mica-weight-regular);
     }
     .mica-switcher-placeholder {
       flex: none;
       width: var(--mica-tile-xs);
       height: var(--mica-tile-xs);
-      border: var(--mica-line-width) dashed var(--mica-line-strong);
-      border-radius: var(--mica-radius-xs);
+      border: var(--mica-line-width) dashed var(--mica-outline);
+      border-radius: var(--mica-shape-extra-small);
     }
     .mica-switcher-chevron {
       display: inline-flex;
       flex: none;
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
     }
   }
 </style>

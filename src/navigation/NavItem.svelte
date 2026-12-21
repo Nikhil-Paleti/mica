@@ -15,8 +15,11 @@
     onclick?: (event: MouseEvent) => void;
     /** The current page: highlighted and marked aria-current. */
     active?: boolean;
-    /** 16 px icon, a progress ring or a color dot. */
-    icon?: Snippet;
+    /**
+     * 24 px icon, a progress ring or a color dot. Gets `active`: draw the
+     * current page's icon filled, as Material does (`<Icon filled={active}>`).
+     */
+    icon?: Snippet<[boolean]>;
     /** A number on the right. 0 and undefined show nothing. */
     count?: number;
     /** A key hint on the right, e.g. "C" or ["⌘", "K"]. */
@@ -63,7 +66,7 @@
 
 {#snippet body()}
   {#if icon}<span class="mica-nav-item-icon" aria-hidden="true">
-      {@render icon()}
+      {@render icon(active)}
     </span>{/if}
   <span class="mica-nav-item-label">{label}</span>
   {#if count}<span class="mica-nav-item-count">{count}</span>{/if}
@@ -108,7 +111,7 @@
         aria-label={toggleLabel ?? `Items in ${label}`}
         onclick={toggle}
       >
-        <Icon name="chevron-right" size="sm" />
+        <Icon name="chevron-right" size="xl" />
       </button>
     </div>
     <ul id="{uid}-children" class="mica-nav-item-children" hidden={!open}>
@@ -121,48 +124,74 @@
 
 <style>
   @layer mica {
+    /* Material 3's navigation drawer item: 56 high, a full-round
+       indicator in secondary-container on the current page, label-large. */
     .mica-nav-item {
       display: block;
     }
     .mica-nav-item-item {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: var(--mica-space-3);
       width: 100%;
-      height: var(--mica-row);
-      padding: 0 var(--mica-space-2) 0 10px;
+      height: var(--mica-nav-item-height);
+      padding: 0 var(--mica-space-6) 0 var(--mica-space-4);
       border: 0;
-      border-radius: var(--mica-radius-sm);
+      border-radius: var(--mica-shape-full);
       background: transparent;
-      color: var(--mica-text);
-      font: var(--mica-type-body);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
       text-align: left;
       text-decoration: none;
       cursor: pointer;
-      transition: background-color var(--mica-duration-fast) var(--mica-ease);
+      transition: background-color var(--mica-duration-short2)
+        var(--mica-easing-standard);
     }
     .mica-nav-item-item:hover {
-      background: var(--mica-hover);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-hover),
+        transparent
+      );
+    }
+    .mica-nav-item-item:active {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-pressed),
+        transparent
+      );
     }
     .mica-nav-item-item.active {
-      background: var(--mica-press);
-      font-weight: var(--mica-weight-medium);
+      background: var(--mica-secondary-container);
+      color: var(--mica-on-secondary-container);
+      font-weight: var(--mica-weight-bold);
     }
-    .mica-nav-item-item.active .mica-nav-item-icon {
-      color: var(--mica-app-accent-text);
+    .mica-nav-item-item.active:hover {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-secondary-container) var(--mica-state-hover),
+        var(--mica-secondary-container)
+      );
+    }
+    .mica-nav-item-item.active:active {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-secondary-container) var(--mica-state-pressed),
+        var(--mica-secondary-container)
+      );
     }
     .mica-nav-item-item:focus-visible {
       outline: var(--mica-focus-outline);
-      outline-offset: -2px;
+      outline-offset: calc(-1 * var(--mica-focus-offset));
     }
     .mica-nav-item-icon {
       display: inline-flex;
       flex: none;
       align-items: center;
       justify-content: center;
-      width: var(--mica-icon-md);
-      height: var(--mica-icon-md);
-      color: var(--mica-text-2);
+      width: var(--mica-icon-xl);
+      height: var(--mica-icon-xl);
     }
     .mica-nav-item-icon :global(svg:not([width])) {
       width: 100%;
@@ -180,7 +209,7 @@
     }
     /* Room on the right for the fold arrow, after any count or hint. */
     .mica-nav-item-row > .mica-nav-item-item {
-      padding-right: var(--mica-space-8);
+      padding-right: var(--mica-space-12);
     }
     .mica-nav-item-fold {
       position: absolute;
@@ -188,25 +217,37 @@
       right: var(--mica-space-2);
       display: inline-grid;
       place-items: center;
-      width: var(--mica-space-5);
-      height: var(--mica-space-5);
+      width: var(--mica-control-md);
+      height: var(--mica-control-md);
       padding: 0;
       border: 0;
-      border-radius: var(--mica-radius-xs);
+      border-radius: var(--mica-shape-full);
       background: none;
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
       cursor: pointer;
       transform: translateY(-50%);
     }
     .mica-nav-item-fold:hover {
-      background: var(--mica-hover);
-      color: var(--mica-text);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-hover),
+        transparent
+      );
+    }
+    .mica-nav-item-fold:active {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-pressed),
+        transparent
+      );
     }
     .mica-nav-item-fold:focus-visible {
       outline: var(--mica-focus-outline);
+      outline-offset: calc(-1 * var(--mica-focus-offset));
     }
     .mica-nav-item-fold :global(.mica-icon) {
-      transition: transform var(--mica-duration-base) var(--mica-ease);
+      transition: transform var(--mica-duration-short3)
+        var(--mica-easing-standard);
     }
     .mica-nav-item-fold.open :global(.mica-icon) {
       transform: rotate(90deg);
@@ -215,18 +256,19 @@
     .mica-nav-item-children {
       display: flex;
       flex-direction: column;
-      gap: 1px;
-      margin: 1px 0 0;
+      margin: 0;
       padding: 0 0 0 var(--mica-space-4);
       list-style: none;
     }
     .mica-nav-item-children[hidden] {
       display: none;
     }
+    /* Material's badge label text: label-large, on-surface-variant, or
+       the indicator's on-color on the current page. */
     .mica-nav-item-count {
       flex: none;
-      color: var(--mica-text-3);
-      font: var(--mica-type-small);
+      color: inherit;
+      font-weight: var(--mica-weight-medium);
       font-variant-numeric: tabular-nums;
     }
   }

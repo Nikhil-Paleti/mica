@@ -1,10 +1,12 @@
 <script lang="ts">
   import {
     Button,
+    Icon,
     Menu,
     NavItem,
     NavSection,
     Sidebar,
+    type IconName,
     type MenuItem,
   } from "../../src";
   import Section from "./Section.svelte";
@@ -24,10 +26,10 @@
       onselect: () => (made = "a habit"),
     },
   ];
-  const places = [
-    { label: "Inbox", count: 3 },
-    { label: "My issues", count: 0 },
-    { label: "Today", count: 2 },
+  const places: { label: string; count: number; icon: IconName }[] = [
+    { label: "Inbox", count: 3, icon: "inbox" },
+    { label: "My issues", count: 0, icon: "user" },
+    { label: "Today", count: 2, icon: "today" },
   ];
   // A nested group folds with its arrow; the app keeps whether it is open.
   const areas = [
@@ -39,7 +41,7 @@
 
 <Section
   title="Sidebar, NavSection and NavItem"
-  note="One global New menu at the top, as the interaction patterns say. Product holds nested items: its arrow folds them, and its name still opens its page."
+  note="Material's navigation drawer. One global New menu at the top, as the interaction patterns say. The current page's icon is filled. Product holds nested items: its arrow folds them, and its name still opens its page."
 >
   <div class="frame">
     <Sidebar>
@@ -57,7 +59,11 @@
             count={place.count}
             active={page === place.label}
             onclick={() => (page = place.label)}
-          />
+          >
+            {#snippet icon(active)}
+              <Icon name={place.icon} size="xl" filled={active} />
+            {/snippet}
+          </NavItem>
         {/each}
       </NavSection>
       <NavSection title="Projects">
@@ -94,7 +100,11 @@
             label="Settings"
             active={page === "Settings"}
             onclick={() => (page = "Settings")}
-          />
+          >
+            {#snippet icon(active)}
+              <Icon name="settings" size="xl" filled={active} />
+            {/snippet}
+          </NavItem>
         </NavSection>
       {/snippet}
     </Sidebar>
