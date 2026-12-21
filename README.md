@@ -38,7 +38,7 @@
 mica installs from a GitHub tag. It is not on the npm registry.
 
 ```sh
-npm install github:Nikhil-Paleti/mica#v0.19.3
+npm install github:Nikhil-Paleti/mica#v0.20.0
 ```
 
 You need Svelte 5 and a bundler that compiles `.svelte` files, such as SvelteKit or Vite with `@sveltejs/vite-plugin-svelte`. mica ships its source, so there is nothing else to set up.
@@ -85,21 +85,21 @@ In your own CSS, use `--mica-*` variables, not raw colors or pixel values, so yo
 
 Import from `mica`, or from one group, such as `import { Button, Select } from "mica/inputs"`.
 
-| Group                            | Components                                                                                                                              |
-| -------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `mica/inputs`                    | Button, Checkbox, Combobox, Field, RadioGroup, SegmentedControl, Select, Slider, Switch, TagField, TextField, ToggleButton, ToggleGroup |
-| `mica/datetime`                  | DateField, DayStrip, DurationPicker, HistoryStrip, MonthGrid, RelativeTime, TimeField, YearGrid                                         |
-| `mica/overlays`                  | CommandPalette, ConfirmDialog, Dialog, Menu, Popover, Sheet, Tooltip                                                                    |
-| `mica/layout`                    | Accordion, Card, CardDisclosure, PageHeader, Panel, SidePanel, SplitView, Subhead                                                       |
-| `mica/navigation`                | NavItem, NavSection, Sidebar, Switcher, TabBar, Tabs                                                                                    |
-| `mica/lists`                     | Board, ColumnRow, DragHandle, ListColumns, ListGroup, ListRow, TreeRow                                                                  |
-| `mica/display`                   | Badge, Highlight, Kbd, LinkChip, MediaThumbnail, Stat, StatusDot                                                                        |
-| `mica/feedback`                  | EmptyState, NewItemsPill, Skeleton, SkeletonRows, Toaster                                                                               |
-| `mica/charts`                    | BarList, CapacityMeter, EstimateBar, ProgressBar, ProgressCount, ProgressRing, SlotMeter, Sparkbars, WeekdayBars                        |
-| `mica/icons`                     | AppMark, Icon, IconChip, plus extra activity icons in `mica/icons/extra`                                                                |
-| `mica/patterns`                  | ParentLine, PriorityIcon, StatusIcon, TimerBar, TimerToggle                                                                             |
-| `mica/foundations`, `mica/utils` | Color helpers, breakpoints, `appAccent`, and the formatting and matching helpers the components share                                   |
-| `mica/canvas`                    | CanvasConnector, CanvasItem, CanvasSurface: opt-in, so import it from `mica/canvas`; the root `mica` import leaves it out               |
+| Group                            | Components                                                                                                                                                                               |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `mica/inputs`                    | Button, Checkbox, Combobox, Field, RadioGroup, SegmentedControl, Select, Slider, Switch, TagField, TextField, ToggleButton, ToggleGroup                                                  |
+| `mica/datetime`                  | DateField, DayStrip, DurationPicker, HistoryStrip, MonthGrid, RelativeTime, TimeField, YearGrid                                                                                          |
+| `mica/overlays`                  | CommandPalette, ConfirmDialog, Dialog, Menu, Popover, Sheet, Tooltip                                                                                                                     |
+| `mica/layout`                    | Accordion, Card, CardDisclosure, PageHeader, Panel, SidePanel, SplitView, Subhead                                                                                                        |
+| `mica/navigation`                | NavItem, NavSection, Sidebar, Switcher, TabBar, Tabs                                                                                                                                     |
+| `mica/lists`                     | Board, ColumnRow, DragHandle, ListColumns, ListGroup, ListRow, TreeRow                                                                                                                   |
+| `mica/display`                   | Badge, Highlight, Kbd, LinkChip, MediaThumbnail, Stat, StatusDot                                                                                                                         |
+| `mica/feedback`                  | EmptyState, NewItemsPill, Skeleton, SkeletonRows, Toaster                                                                                                                                |
+| `mica/charts`                    | BarList, CapacityMeter, EstimateBar, ProgressBar, ProgressCount, ProgressRing, SlotMeter, Sparkbars, WeekdayBars                                                                         |
+| `mica/icons`                     | AppMark, Icon, IconChip, plus extra activity icons in `mica/icons/extra`                                                                                                                 |
+| `mica/patterns`                  | ParentLine, PriorityIcon, StatusIcon, TimerBar, TimerToggle                                                                                                                              |
+| `mica/foundations`, `mica/utils` | Color helpers, breakpoints, `appAccent`, and the formatting and matching helpers the components share                                                                                    |
+| `mica/canvas`                    | CanvasSurface, CanvasItem, CanvasFrame, CanvasConnector, CanvasMinimap, CanvasToolbar, CanvasSelectionBar: opt-in, so import it from `mica/canvas`; the root `mica` import leaves it out |
 
 Every component has a page on the [docs site](https://nikhil-paleti.github.io/mica/) with a live demo in light and dark, example source to copy, a usage snippet and its props.
 
