@@ -11,6 +11,10 @@ export {
   type CanvasItemState,
 } from "./CanvasItem.svelte";
 export {
+  default as CanvasConnector,
+  type CanvasEnd,
+} from "./CanvasConnector.svelte";
+export {
   getCanvas,
   type Canvas,
   type CanvasEntry,
