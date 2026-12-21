@@ -17,6 +17,12 @@ export {
 } from "./CanvasFrame.svelte";
 export { default as CanvasMinimap } from "./CanvasMinimap.svelte";
 export {
+  default as CanvasToolbar,
+  type CanvasToolbarLabels,
+  type CanvasZoom,
+} from "./CanvasToolbar.svelte";
+export { canvasIcons } from "./icons";
+export {
   default as CanvasConnector,
   type CanvasEnd,
 } from "./CanvasConnector.svelte";

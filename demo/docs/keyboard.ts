@@ -281,6 +281,11 @@ export const keyboard: Record<string, Keys> = {
     ["Space", "Adds the frame to the selection, or takes it out"],
     ["Enter", "Opens the frame, with onopen"],
   ],
+  CanvasToolbar: [
+    ["← →", "Moves between its buttons"],
+    ["Home, End", "Goes to its first or last button"],
+    ["Space, Enter", "Presses a tool, or zooms"],
+  ],
   CanvasConnector: [
     ["Tab", "Moves to a connector with an id, in page order"],
     ["Space", "Adds the connector to the selection, or takes it out"],
