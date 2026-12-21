@@ -14,5 +14,16 @@ export const touch: Record<string, Gestures> = {
     ["Pinch, Ctrl+wheel", "Zooms around the pointer"],
     ["One finger", "Moves the view"],
     ["Two fingers", "Zoom and move together"],
+    ["Click the ground", "Clears the selection"],
+    [
+      "Shift-drag the ground",
+      'Draws a box that selects what it touches; a plain drag with ground="select"',
+    ],
+  ],
+  CanvasItem: [
+    ["Click, tap", "Selects the item alone"],
+    ["Shift-click", "Adds the item to the selection, or takes it out"],
+    ["Double click", "Opens the item, with onopen"],
+    ["Finger on an item", "Moves the view, as on the ground"],
   ],
 };

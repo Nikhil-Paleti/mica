@@ -4,6 +4,10 @@ export {
   default as CanvasSurface,
   type CanvasSurfaceLabels,
 } from "./CanvasSurface.svelte";
+export {
+  default as CanvasItem,
+  type CanvasItemState,
+} from "./CanvasItem.svelte";
 export { getCanvas, type Canvas, type CanvasEntry } from "./context";
 export {
   boundsOf,

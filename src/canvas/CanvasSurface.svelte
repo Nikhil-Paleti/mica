@@ -18,6 +18,7 @@
   import {
     boundsOf,
     clamp,
+    intersects,
     fitView,
     grow,
     toCanvas as pointAt,
@@ -51,6 +52,14 @@
      * pinch always zooms. Default "pan".
      */
     wheel?: "pan" | "zoom";
+    /** The ids of the selected items: `bind:selected`. */
+    selected?: string[];
+    /**
+     * What dragging the ground does with a mouse: "pan" moves the view and
+     * Shift draws a selection box; "select" draws the box and the middle
+     * button or the wheel moves the view. Default "pan".
+     */
+    ground?: "pan" | "select";
     /** Fits everything in view once the surface has a size. */
     fitOnMount?: boolean;
     /** What sits on the canvas: CanvasItems, or anything placed in canvas units. */
@@ -77,6 +86,8 @@
     grid = 16,
     dots = true,
     wheel = "pan",
+    selected = $bindable([]),
+    ground = "pan",
     fitOnMount = false,
     children,
     overlay,
@@ -89,7 +100,7 @@
   const words = $derived(
     withLabels<CanvasSurfaceLabels>(
       {
-        help: "Arrow keys move the view, Shift and arrows move it further. Plus and minus zoom, 0 goes to 100%, F fits everything.",
+        help: "Arrow keys move the view, or go to the nearest item from an item. Space selects an item, Enter opens it. Plus and minus zoom, 0 goes to 100%, F fits everything.",
         zoomed: (percent) => `Zoom ${percent}`,
       },
       labels,
@@ -180,6 +191,10 @@
         if (items.get(id) === entry) items.delete(id);
       };
     },
+    get selected() {
+      return selected;
+    },
+    select,
     panTo,
     reveal,
     zoomTo,
@@ -187,9 +202,48 @@
     toCanvas,
   } satisfies Canvas);
 
+  /** Selects `ids` alone ("only"), adds them ("add"), or flips each ("toggle"). */
+  export function select(
+    ids: string[],
+    how: "only" | "add" | "toggle" = "only",
+  ) {
+    if (how === "only") selected = [...new Set(ids)];
+    else if (how === "add") selected = [...new Set([...selected, ...ids])];
+    else
+      selected = [
+        ...selected.filter((s) => !ids.includes(s)),
+        ...ids.filter((s) => !selected.includes(s)),
+      ];
+  }
+
+  /** A selection box being drawn, in canvas units, and the selection it started from. */
+  let box = $state<{
+    from: CanvasPoint;
+    to: CanvasPoint;
+    base: string[];
+  } | null>(null);
+  const boxRect = $derived(
+    box && {
+      x: Math.min(box.from.x, box.to.x),
+      y: Math.min(box.from.y, box.to.y),
+      width: Math.abs(box.to.x - box.from.x),
+      height: Math.abs(box.to.y - box.from.y),
+    },
+  );
+  function drawBox(to: CanvasPoint) {
+    if (!box) return;
+    box.to = to;
+    const hit = [...items]
+      .filter(([, entry]) => intersects(entry.rect, boxRect!))
+      .map(([key]) => key);
+    selected = [...new Set([...box.base, ...hit])];
+  }
+
   // Pointers: a drag on the ground pans, the middle button pans anywhere,
   // one finger pans and two pinch.
   const pointers = new Map<number, CanvasPoint>();
+  /** Where a press on the ground began, to tell a click from a drag. */
+  let pressed: CanvasPoint | null = null;
   let pan = $state<{ from: CanvasPoint; view: CanvasView } | null>(null);
   let pinch: { view: CanvasView; mid: CanvasPoint; distance: number } | null =
     null;
@@ -206,6 +260,7 @@
   function startPinch() {
     const [a, b] = [...pointers.values()];
     pan = null;
+    pressed = null;
     pinch = {
       view,
       mid: { x: (a!.x + b!.x) / 2, y: (a!.y + b!.y) / 2 },
@@ -215,24 +270,43 @@
 
   function down(event: PointerEvent) {
     const touch = event.pointerType === "touch";
+    const onAnItem = on(event.target, ".mica-canvas-item");
     // What the overlay holds is its own; an item takes a mouse press, while
     // a finger on it pans until a long press picks it up.
     if (on(event.target, ".mica-canvas-surface-overlay > *")) return;
-    if (!touch && event.button !== 1 && on(event.target, ".mica-canvas-item"))
-      return;
+    if (!touch && event.button !== 1 && onAnItem) return;
     if (!touch) {
       if (event.button === 1) event.preventDefault();
       else if (event.button !== 0) return;
     }
-    pointers.set(event.pointerId, local(event.clientX, event.clientY));
-    ref?.setPointerCapture?.(event.pointerId);
+    const at = local(event.clientX, event.clientY);
+    if (!pointers.size && event.button === 0) pressed = onAnItem ? null : at;
+    if (
+      !touch &&
+      event.button === 0 &&
+      (event.shiftKey || ground === "select")
+    ) {
+      ref?.setPointerCapture?.(event.pointerId);
+      const from = pointAt(view, at);
+      box = { from, to: from, base: event.shiftKey ? selected : [] };
+      return;
+    }
+    pointers.set(event.pointerId, at);
     if (pointers.size === 2) startPinch();
     else if (pointers.size === 1) startPan();
   }
 
   function move(event: PointerEvent) {
-    if (!pointers.has(event.pointerId)) return;
+    if (box) {
+      drawBox(toCanvas(event.clientX, event.clientY));
+      return;
+    }
+    const was = pointers.get(event.pointerId);
+    if (!was) return;
     const at = local(event.clientX, event.clientY);
+    // Held only once it moves, so a tap still clicks what is under it.
+    if (pinch || Math.hypot(at.x - was.x, at.y - was.y) > 0)
+      ref?.setPointerCapture?.(event.pointerId);
     pointers.set(event.pointerId, at);
     if (pinch && pointers.size >= 2) {
       const [a, b] = [...pointers.values()];
@@ -255,6 +329,14 @@
   }
 
   function up(event: PointerEvent) {
+    // A click or tap on the ground, with no drag, clears the selection.
+    if (pressed && event.type === "pointerup" && pointers.size <= 1) {
+      const at = local(event.clientX, event.clientY);
+      const far = Math.hypot(at.x - pressed.x, at.y - pressed.y);
+      if (far < 4 && !event.shiftKey) selected = [];
+    }
+    pressed = null;
+    box = null;
     if (!pointers.delete(event.pointerId)) return;
     pinch = null;
     // The finger left on the glass carries on panning.
@@ -303,8 +385,20 @@
       /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
 
   function keydown(event: KeyboardEvent) {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey) return;
-    if (event.altKey || typing(event.target)) return;
+    if (event.defaultPrevented || event.altKey || typing(event.target)) return;
+    if (event.key === "Escape" && (box || selected.length)) {
+      if (box) selected = box.base;
+      else selected = [];
+      box = null;
+      event.preventDefault();
+      return;
+    }
+    if (event.metaKey || event.ctrlKey) {
+      if (event.key !== "a" && event.key !== "A") return;
+      selected = [...items.keys()];
+      event.preventDefault();
+      return;
+    }
     const far = (event.shiftKey ? 240 : 48) / scale;
     const arrows: Record<string, [number, number]> = {
       ArrowLeft: [-far, 0],
@@ -390,6 +484,16 @@
   >
     {@render children?.()}
   </div>
+  {#if boxRect}
+    <div
+      class="mica-canvas-surface-box"
+      aria-hidden="true"
+      style:left="{(boxRect.x - x) * scale}px"
+      style:top="{(boxRect.y - y) * scale}px"
+      style:width="{boxRect.width * scale}px"
+      style:height="{boxRect.height * scale}px"
+    ></div>
+  {/if}
   {#if overlay}
     <div class="mica-canvas-surface-overlay">{@render overlay()}</div>
   {/if}
@@ -433,6 +537,13 @@
       width: 0;
       height: 0;
       transform-origin: 0 0;
+    }
+    .mica-canvas-surface-box {
+      position: absolute;
+      border: var(--mica-line-width) solid var(--mica-app-accent);
+      border-radius: var(--mica-radius-xs);
+      background: var(--mica-app-accent-soft);
+      pointer-events: none;
     }
     .mica-canvas-surface-overlay {
       position: absolute;
