@@ -32,6 +32,14 @@ export const props: Record<string, Record<string, unknown>> = {
   CalendarBlock: { title: "Design review", start: "10:00", end: "11:00" },
   CanvasSurface: { label: "Canvas" },
   CanvasItem: { id: "a", label: "Item", x: 0, y: 0, width: 120 },
+  CanvasFrame: {
+    id: "f",
+    label: "Frame",
+    x: 0,
+    y: 0,
+    width: 300,
+    height: 200,
+  },
   CanvasConnector: { id: "l", from: { x: 0, y: 0 }, to: { x: 100, y: 50 } },
   TimeGrid: {
     label: "Calendar",

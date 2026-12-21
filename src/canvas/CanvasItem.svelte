@@ -55,6 +55,11 @@
      * new box. Default false.
      */
     resizable?: boolean;
+    /**
+     * Shows the handles that draw a connector out of it, when the surface has
+     * `onconnect`, and lets L start one. Default true.
+     */
+    connectable?: boolean;
     /** The least width and height a resize leaves, in canvas units. Default 48 by 32. */
     minWidth?: number;
     minHeight?: number;
@@ -75,6 +80,7 @@
     width,
     height,
     resizable = false,
+    connectable = true,
     minWidth = 48,
     minHeight = 32,
     onopen,
@@ -116,7 +122,8 @@
    * alone; not in the overview, where they would dwarf the item.
    */
   const linkable = $derived(
-    !!canvas?.connectable &&
+    connectable &&
+      !!canvas?.connectable &&
       canvas.detail !== "overview" &&
       !canvas.linking &&
       !moved &&
@@ -313,13 +320,14 @@
       if (!canvas.nudge(id, dx!, dy!)) return;
       canvas.reveal(rect);
     } else if (direction && plain && !modified) {
+      // Arrows go from item to item; frames are reached with Tab.
       const others = [...canvas.items]
-        .filter(([key]) => key !== id)
+        .filter(([key]) => key !== id && !canvas.frames.has(key))
         .map(([key, entry]) => [key, entry.rect] as const);
       const next = nearestIn(rect, direction, others);
       canvas.items.get(next ?? "")?.element?.focus();
     } else if ((event.key === "l" || event.key === "L") && plain && !modified) {
-      if (!canvas.linkByKeys(id)) return;
+      if (!connectable || !canvas.linkByKeys(id)) return;
     } else if (event.key === "Enter" && plain) {
       onopen?.(id);
     } else if (event.key === " " && !event.altKey) {

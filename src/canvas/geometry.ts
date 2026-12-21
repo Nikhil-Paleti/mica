@@ -113,6 +113,28 @@ export function intersects(a: CanvasRect, b: CanvasRect): boolean {
   );
 }
 
+/** True when all of `inner` lies inside `outer`. */
+export function contains(outer: CanvasRect, inner: CanvasRect): boolean {
+  return (
+    inner.x >= outer.x &&
+    inner.y >= outer.y &&
+    inner.x + inner.width <= outer.x + outer.width &&
+    inner.y + inner.height <= outer.y + outer.height
+  );
+}
+
+/** True when the middle of `inner` lies inside `outer`: how a frame holds an item. */
+export function holds(outer: CanvasRect, inner: CanvasRect): boolean {
+  const x = inner.x + inner.width / 2;
+  const y = inner.y + inner.height / 2;
+  return (
+    x >= outer.x &&
+    x <= outer.x + outer.width &&
+    y >= outer.y &&
+    y <= outer.y + outer.height
+  );
+}
+
 /** A box grown by `by` on every side. */
 export const grow = (r: CanvasRect, by: number): CanvasRect => ({
   x: r.x - by,

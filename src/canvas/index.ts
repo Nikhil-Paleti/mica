@@ -12,6 +12,10 @@ export {
   type CanvasItemState,
 } from "./CanvasItem.svelte";
 export {
+  default as CanvasFrame,
+  type CanvasFrameLabels,
+} from "./CanvasFrame.svelte";
+export {
   default as CanvasConnector,
   type CanvasEnd,
 } from "./CanvasConnector.svelte";
@@ -19,6 +23,7 @@ export {
   getCanvas,
   type Canvas,
   type CanvasEntry,
+  type CanvasFrameEntry,
   type CanvasLinking,
   type CanvasMoving,
 } from "./context";
@@ -27,6 +32,7 @@ export {
   arrowAt,
   boundsOf,
   clamp,
+  contains,
   curveBetween,
   curvePath,
   defaultDetailLevels,
@@ -34,6 +40,7 @@ export {
   facingSides,
   fitView,
   grow,
+  holds,
   intersects,
   nearestIn,
   nearestSide,
