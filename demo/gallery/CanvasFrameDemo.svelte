@@ -6,7 +6,9 @@
   type Box = { id: string; x: number; y: number };
   type Frame = Box & {
     label: string;
-    color: string;
+    color?: string;
+    lane?: boolean;
+    hint?: string;
     width: number;
     height: number;
   };
@@ -30,13 +32,23 @@
       width: 256,
       height: 208,
     },
+    {
+      id: "done",
+      label: "Done",
+      lane: true,
+      hint: "Sets Done",
+      x: 816,
+      y: 0,
+      width: 256,
+      height: 208,
+    },
   ]);
   let cards = $state<Card[]>([
     { id: "1", title: "Sand the doors", status: "done", x: 16, y: 48 },
     { id: "2", title: "Pick a paint", status: "in_progress", x: 256, y: 48 },
     { id: "3", title: "Paint the doors", status: "todo", x: 256, y: 128 },
     { id: "4", title: "Measure the shelves", status: "todo", x: 544, y: 48 },
-    { id: "5", title: "Price a new sink", status: "todo", x: 816, y: 48 },
+    { id: "5", title: "Price a new sink", status: "todo", x: 544, y: 128 },
   ]);
   let selected = $state<string[]>([]);
   const all = () => [...frames, ...cards] as (Box & Partial<Frame>)[];
@@ -44,14 +56,13 @@
 
 <Section
   title="CanvasFrame"
-  note="Named, tinted groups on the canvas, drawn under the items and connectors. Its header holds a dot in its color, its name and how many items sit in it: those whose middle is inside it. Drag a frame by its header (or select it and use Shift and the arrows) and what sits in it moves along; onmove gets the frame and each item. Its body lets the pointer through, so a drag there still pans or draws a selection box, and a box picks a frame only when it takes in all of it. Select a frame alone to resize it. Frames are skipped by the arrow keys and connector handles: Tab reaches them."
+  note="Named, tinted groups on the canvas, drawn under the items and connectors. A lane is drawn dashed, with a hint of what dropping in it does: its onadd gets the items a move brings in, so here a card let go in Done is marked done. Its header holds a dot in its color, its name and how many items sit in it: those whose middle is inside it. Drag a frame by its header (or select it and use Shift and the arrows) and what sits in it moves along; onmove gets the frame and each item. Its body lets the pointer through, so a drag there still pans or draws a selection box, and a box picks a frame only when it takes in all of it. Select a frame alone to resize it. Frames are skipped by the arrow keys and connector handles: Tab reaches them."
 >
   <div class="frame-demo">
     <CanvasSurface
       label="Kitchen plan"
       class="canvas"
-      x={-32}
-      y={-32}
+      fitOnMount
       bind:selected
       onmove={(moves) => {
         for (const move of moves)

@@ -34,6 +34,19 @@
     color?: string;
     /** The number in its header. Default: how many items sit in it (frames inside left out). */
     count?: number;
+    /**
+     * Draws it as a lane: a dashed line and a gray wash, for a frame that
+     * stands for a state, such as Done. Pair it with `onadd` and `hint`.
+     */
+    lane?: boolean;
+    /** A few words in a dashed pill at the right of its header, such as what dropping in it does ("Sets Done"). */
+    hint?: string;
+    /**
+     * Called with the ids of the items a move brings into it: let go with
+     * their middle inside, having been outside. Moving the frame itself
+     * doesn't count. A lane uses it to set what it stands for.
+     */
+    onadd?: (ids: string[]) => void;
     /** Shows handles to resize it when selected alone, as an item's. Default true. */
     resizable?: boolean;
     /** The least width and height a resize leaves, in canvas units. Default 160 by 96. */
@@ -59,6 +72,9 @@
     height,
     color = "gray",
     count,
+    lane = false,
+    hint,
+    onadd,
     resizable = true,
     minWidth = 160,
     minHeight = 96,
@@ -87,7 +103,10 @@
   $effect(() =>
     canvas?.registerFrame(id, {
       get color() {
-        return shades.fill;
+        return lane ? "var(--mica-line-strong)" : shades.fill;
+      },
+      get onadd() {
+        return onadd;
       },
     }),
   );
@@ -98,9 +117,9 @@
   <CanvasItem
     {...rest}
     bind:ref
-    class={["mica-canvas-frame", className]}
+    class={["mica-canvas-frame", lane && "lane", className]}
     {id}
-    label="{label}, {words.count(held)}"
+    label="{label}, {words.count(held)}{hint ? `. ${hint}` : ''}"
     {x}
     {y}
     {width}
@@ -119,6 +138,7 @@
     <span class="mica-canvas-frame-dot"></span>
     <span class="mica-canvas-frame-name">{label}</span>
     <span class="mica-canvas-frame-count">{held}</span>
+    {#if hint}<span class="mica-canvas-frame-hint">{hint}</span>{/if}
   </div>
   {@render children?.(state)}
 {/snippet}
@@ -141,6 +161,14 @@
       border-radius: var(--mica-radius-2xl);
       background: color-mix(in srgb, var(--hue) 5%, transparent);
       pointer-events: none;
+    }
+    .mica-canvas-frame-layer > :global(.mica-canvas-frame.lane) {
+      border-style: dashed;
+      border-color: var(--mica-line-strong);
+      border-width: calc(
+        var(--mica-line-width-strong) / var(--mica-canvas-zoom, 1)
+      );
+      background: color-mix(in srgb, var(--mica-text) 3%, transparent);
     }
     .mica-canvas-frame-layer > :global(.mica-canvas-frame.moving) {
       filter: none;
@@ -174,6 +202,15 @@
     }
     .mica-canvas-frame-count {
       font-variant-numeric: tabular-nums;
+    }
+    .mica-canvas-frame-hint {
+      margin-left: auto;
+      padding: 0.2em 0.7em;
+      border: var(--mica-line-width) dashed var(--mica-line-strong);
+      border-radius: var(--mica-radius-full);
+      color: var(--mica-text-2);
+      font: var(--mica-type-caption);
+      font-weight: var(--mica-weight-medium);
     }
   }
 </style>
