@@ -27,31 +27,69 @@
   }
 
   :root {
-    /* Neutral scale, 12 steps, zinc-tinted neutrals as on bits-ui.com.
-     1-2 backgrounds, 3-5 fills, 6-8 lines, 9-12 text. */
-    --mica-gray-1: light-dark(#ffffff, #0d0d0d);
-    --mica-gray-2: light-dark(#fafafa, #141414);
-    --mica-gray-3: light-dark(#f4f4f5, #1c1c1e);
-    --mica-gray-4: light-dark(#ededee, #232325);
-    --mica-gray-5: light-dark(#e8e8e9, #27272a);
-    --mica-gray-6: light-dark(#d8d8d9, #333336);
-    --mica-gray-7: light-dark(#c4c4c6, #3f3f42);
-    --mica-gray-8: light-dark(#a3a3a5, #5c5c5f);
-    --mica-gray-9: light-dark(#8f8f91, #737375);
-    --mica-gray-10: light-dark(#7a7a7c, #8a8a8c);
-    --mica-gray-11: light-dark(#525252, #b3b3b3);
-    --mica-gray-12: light-dark(#171717, #f2f2f2);
+    /* seed:start */
+    /* Color roles: Material 3's, from the seed #0b57d0 through Google's material-color-utilities (./dev.sh theme). primary: filled buttons, checked controls, links. secondary-container: selected and current items (nav, chips, segments). surface: the page, and its five containers, lowest to highest, what sits on it. on-surface: text. on-surface-variant: secondary text and icons. outline: field and control borders. outline-variant: dividers. */
+    --mica-primary: light-dark(#495d92, #b2c5ff);
+    --mica-on-primary: light-dark(#ffffff, #172e60);
+    --mica-primary-container: light-dark(#dae2ff, #304578);
+    --mica-on-primary-container: light-dark(#304578, #dae2ff);
+    --mica-secondary: light-dark(#585e71, #c0c6dd);
+    --mica-on-secondary: light-dark(#ffffff, #2a3042);
+    --mica-secondary-container: light-dark(#dce2f9, #404659);
+    --mica-on-secondary-container: light-dark(#404659, #dce2f9);
+    --mica-tertiary: light-dark(#735471, #e1bbdd);
+    --mica-on-tertiary: light-dark(#ffffff, #412741);
+    --mica-tertiary-container: light-dark(#fed7f9, #5a3d59);
+    --mica-on-tertiary-container: light-dark(#5a3d59, #fed7f9);
+    --mica-error: light-dark(#ba1a1a, #ffb4ab);
+    --mica-on-error: light-dark(#ffffff, #690005);
+    --mica-error-container: light-dark(#ffdad6, #93000a);
+    --mica-on-error-container: light-dark(#93000a, #ffdad6);
+    --mica-surface-dim: light-dark(#dad9e0, #121318);
+    --mica-surface: light-dark(#faf8ff, #121318);
+    --mica-surface-bright: light-dark(#faf8ff, #38393f);
+    --mica-surface-container-lowest: light-dark(#ffffff, #0d0e13);
+    --mica-surface-container-low: light-dark(#f4f3fa, #1a1b21);
+    --mica-surface-container: light-dark(#eeedf4, #1e1f25);
+    --mica-surface-container-high: light-dark(#e8e7ef, #282a2f);
+    --mica-surface-container-highest: light-dark(#e2e2e9, #33343a);
+    --mica-on-surface: light-dark(#1a1b21, #e2e2e9);
+    --mica-on-surface-variant: light-dark(#45464f, #c5c6d0);
+    --mica-outline: light-dark(#757780, #8f909a);
+    --mica-outline-variant: light-dark(#c5c6d0, #45464f);
+    --mica-inverse-surface: light-dark(#2f3036, #e2e2e9);
+    --mica-inverse-on-surface: light-dark(#f1f0f7, #2f3036);
+    --mica-inverse-primary: light-dark(#b2c5ff, #495d92);
+    /* Gray scale: the same scheme's neutral palette in 12 steps. 1-2 grounds, 3-5 fills, 6-8 lines, 9-12 text. */
+    --mica-gray-1: light-dark(#ffffff, #0d0e13);
+    --mica-gray-2: light-dark(#faf8ff, #121318);
+    --mica-gray-3: light-dark(#f4f3fa, #1a1b21);
+    --mica-gray-4: light-dark(#eeedf4, #1e1f25);
+    --mica-gray-5: light-dark(#e8e7ef, #282a2f);
+    --mica-gray-6: light-dark(#e2e2e9, #33343a);
+    --mica-gray-7: light-dark(#c6c6cd, #45464c);
+    --mica-gray-8: light-dark(#abaab1, #5d5e64);
+    --mica-gray-9: light-dark(#909097, #76777d);
+    --mica-gray-10: light-dark(#76777d, #909097);
+    --mica-gray-11: light-dark(#45464c, #c6c6cd);
+    --mica-gray-12: light-dark(#1a1b21, #e2e2e9);
+    /* Priority grays: a StatusIcon's ring for medium, low and no priority, three neutral tones that step apart clearly (1.8:1 or more) and stay at 3:1 or more on the page. */
+    --mica-priority-medium: var(--mica-on-surface);
+    --mica-priority-low: light-dark(#4a4b51, #a0a0a7);
+    --mica-priority-none: light-dark(#83838a, #626369);
+    /* seed:end */
+    /* The scrim behind dialogs and sheets: Material's scrim at its 32%. */
+    --mica-scrim: rgb(0 0 0 / 32%);
 
-    /* Surfaces. raised: menus, selects, popovers and dialogs, solid with a
-     line and a shadow. hover: a highlighted item; press: pressed or on. */
-    --mica-bg: var(--mica-gray-1);
-    --mica-bg-subtle: var(--mica-gray-2);
-    --mica-surface: light-dark(#ffffff, #141414);
-    --mica-raised: light-dark(#ffffff, #141414);
-    --mica-muted: light-dark(#f4f4f5, #27272a);
-    --mica-hover: light-dark(rgb(24 24 27 / 4.5%), rgb(255 255 255 / 9%));
-    --mica-press: light-dark(rgb(24 24 27 / 10%), rgb(245 245 245 / 13%));
-    --mica-scrim: light-dark(rgb(0 0 0 / 60%), rgb(0 0 0 / 80%));
+    /* Surfaces, on the roles. raised: menus, selects, popovers and dialogs. surface
+     (above) is the page, as in Material.
+     hover and press: Material's state layers, on-surface at 8% and 12%. */
+    --mica-bg: var(--mica-surface);
+    --mica-bg-subtle: var(--mica-surface-container-low);
+    --mica-raised: var(--mica-surface-container);
+    --mica-muted: var(--mica-surface-container-high);
+    --mica-hover: color-mix(in srgb, var(--mica-on-surface) 8%, transparent);
+    --mica-press: color-mix(in srgb, var(--mica-on-surface) 12%, transparent);
     /* Text on the scrim, like a video's length over its picture. */
     --mica-on-scrim: #ffffff;
 
@@ -60,59 +98,64 @@
      a page or side panel on it, and panel-line its edge. sidebar-bg and
      sidebar-line: a Sidebar's fill and its edge line, which .mica-frame
      turns clear so the sidebar sits on the frame. */
-    --mica-frame: light-dark(#ececee, #060607);
+    --mica-frame: var(--mica-surface-container);
     --mica-panel: var(--mica-surface);
-    --mica-panel-line: var(--mica-line);
+    --mica-panel-line: transparent;
     --mica-sidebar-bg: var(--mica-bg-subtle);
     --mica-sidebar-line: var(--mica-line);
 
-    /* Lines */
-    /* Lines are see-through, so they read the same on any surface. line:
-     cards, dividers and floating layers. strong: field and control borders.
-     hover: a field or control border under the pointer. */
-    --mica-line: light-dark(rgb(24 24 27 / 10%), rgb(245 245 245 / 10%));
-    --mica-line-strong: light-dark(rgb(24 24 27 / 17%), rgb(245 245 245 / 17%));
-    --mica-line-hover: light-dark(rgb(24 24 27 / 40%), rgb(245 245 245 / 40%));
+    /* Lines. line: cards, dividers and floating layers (outline-variant).
+     strong: field and control borders (outline). hover: a field or control
+     border under the pointer (on-surface). */
+    --mica-line: var(--mica-outline-variant);
+    --mica-line-strong: var(--mica-outline);
+    --mica-line-hover: var(--mica-on-surface);
 
-    /* Text */
-    --mica-text: var(--mica-gray-12);
-    --mica-text-2: var(--mica-gray-11);
-    --mica-text-3: light-dark(rgb(23 23 23 / 62%), rgb(255 255 255 / 50%));
+    /* Text: on-surface, then on-surface-variant for everything secondary,
+     which reads at 7:1 or more on every surface. Disabled text is
+     on-surface at Material's 38%. */
+    --mica-text: var(--mica-on-surface);
+    --mica-text-2: var(--mica-on-surface-variant);
+    --mica-text-3: var(--mica-on-surface-variant);
     --mica-text-disabled: var(--mica-gray-8);
 
-    /* Disabled: a whole control fades; an item inside a list only greys its text */
-    --mica-disabled-opacity: 0.5;
+    /* Disabled: a whole control fades to Material's 38%; an item inside a
+     list only greys its text */
+    --mica-disabled-opacity: 0.38;
     /* Muted: done or finished work that stays in view, such as a card */
     --mica-muted-opacity: 0.6;
 
-    /* Accent: monochrome, as on bits-ui.com. Primary buttons, checked
-     controls, the focus ring and the current item are near-black in light
-     and near-white in dark; on-accent is the page color on top of it. */
-    --mica-accent: light-dark(#18181b, #f5f5f5);
-    --mica-accent-hover: light-dark(
-      rgb(24 24 27 / 92%),
-      rgb(245 245 245 / 92%)
+    /* Accent, on the roles. accent: primary buttons, checked controls and
+     links (primary). on-accent: what sits on it. accent-soft and
+     accent-text: a selected or current item's fill and its text
+     (secondary-container and on-secondary-container). */
+    --mica-accent: var(--mica-primary);
+    --mica-accent-hover: color-mix(
+      in srgb,
+      var(--mica-on-primary) 8%,
+      var(--mica-primary)
     );
-    --mica-on-accent: light-dark(#ffffff, #0d0d0d);
-    --mica-accent-text: var(--mica-gray-12);
-    --mica-accent-soft: light-dark(rgb(24 24 27 / 7%), rgb(255 255 255 / 12%));
+    --mica-on-accent: var(--mica-on-primary);
+    --mica-accent-text: var(--mica-on-secondary-container);
+    --mica-accent-soft: var(--mica-secondary-container);
 
     /* App accent: the app's own color, for its mark and for "you are here"
      marks (the current nav item's icon, the current row's bar, the current
-     tab, selected rows and cards). Buttons, checked controls and focus keep
-     the monochrome accent. It follows the accent until an app sets all four,
-     on :root or any wrapper; appAccent("blue") gives them for a hue. */
+     tab, selected rows and cards). It follows the accent until an app sets
+     all four, on :root or any wrapper; appAccent("blue") gives them for a
+     hue. With Material colors, an app's seed already colors everything, so
+     most apps leave these alone. */
     --mica-app-accent: var(--mica-accent);
     --mica-app-accent-soft: var(--mica-accent-soft);
     --mica-app-accent-text: var(--mica-accent-text);
     --mica-on-app-accent: var(--mica-on-accent);
 
-    /* State colors, only for state */
-    --mica-danger: light-dark(#e11d48, #f43f5e);
-    --mica-danger-solid: light-dark(#e11d48, #f43f5e);
-    --mica-on-danger: #ffffff;
-    --mica-danger-text: light-dark(#e11d48, #fb7185);
-    --mica-danger-soft: light-dark(rgb(225 29 72 / 9%), rgb(244 63 94 / 16%));
+    /* State colors, only for state. Danger is Material's error roles. */
+    --mica-danger: var(--mica-error);
+    --mica-danger-solid: var(--mica-error);
+    --mica-on-danger: var(--mica-on-error);
+    --mica-danger-text: var(--mica-error);
+    --mica-danger-soft: var(--mica-error-container);
     --mica-ok: light-dark(#218358, #3dd68c);
     --mica-ok-solid: #30a46c;
     --mica-ok-text: light-dark(#1e7a52, #4ee09c);
@@ -131,14 +174,10 @@
     --mica-info-soft: light-dark(rgb(0 144 255 / 11%), rgb(0 144 255 / 20%));
 
     /* Priority colors: a StatusIcon's ring when it is given a priority,
-     the same red and orange as PriorityIcon, then three grays that step
-     down clearly (each 1.8:1 or more from the next, 3:1 or more on the
-     page): medium as dark as text, low a mid gray, none the lightest. */
+     the same red and orange as PriorityIcon. Medium, low and none are
+     grays that come with the seed's colors, above. */
     --mica-priority-urgent: var(--mica-danger-solid);
     --mica-priority-high: var(--mica-warn);
-    --mica-priority-medium: var(--mica-text);
-    --mica-priority-low: var(--mica-gray-11);
-    --mica-priority-none: var(--mica-gray-9);
     /* Now line: a TimeGrid's line at the current time, and today's header. */
     --mica-time-grid-now: var(--mica-danger-solid);
     /* Canvas: a CanvasSurface's ground and the dots on it, and the shadow
