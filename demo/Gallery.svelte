@@ -1,18 +1,18 @@
 <script lang="ts">
-  // The docs site: every component, grouped as in src/, light and dark side
-  // by side. Each page has its own address (see routes.ts); ?theme=light|dark
-  // shows one theme and ?w=phone makes panes 375px wide. Overlays (menus,
-  // dialogs) open in the page's theme, which follows the one chosen here, or
-  // the system for "Both". The search box in the sidebar filters by name, and
-  // the home page has the install line and a card per group. The guides in
-  // docs/ are pages too, read in as HTML by demo/docs/plugin.ts, and each
-  // entry page shows its demo's source to copy (examples.ts).
+  // The docs site: every component, grouped as in src/. It follows the
+  // device's theme until one is picked, which index.html applies before the
+  // first paint. Each page has its own address (see routes.ts);
+  // ?theme=light|dark opens it in that theme and ?w=phone makes demos 375px
+  // wide. The search box in the sidebar filters by name, and the home page has
+  // the install line and a card per group. The guides in docs/ are pages too,
+  // read in as HTML by demo/docs/plugin.ts, and each entry page shows its
+  // demo's source to copy (examples.ts).
+  import { MediaQuery } from "svelte/reactivity";
   import { Button, Icon, SegmentedControl, TextField } from "../src";
   import ComponentDocs from "./docs/ComponentDocs.svelte";
   import CopyButton from "./docs/CopyButton.svelte";
   import Example from "./docs/Example.svelte";
   import { examples } from "./examples";
-  import Pane from "./gallery/Pane.svelte";
   import { groups, type Entry, type Group } from "./gallery/registry";
   import { guides } from "./guides";
   import written from "virtual:mica-guides";
@@ -22,7 +22,7 @@
   import { install, meta, repo, setup } from "./site";
   import logo from "../src/logo/favicon.svg";
 
-  type Themes = "both" | "light" | "dark";
+  type Theme = "light" | "dark";
   type Width = "full" | "phone";
 
   // The page's address: the browser's, or the one a page is built for.
@@ -33,7 +33,13 @@
   const at = new URL(address, "http://docs");
   const params = at.searchParams;
   const start = pageOf(at.pathname, at.search);
-  let themes: Themes = $state((params.get("theme") as Themes) ?? "both");
+  // A ?theme= link keeps its theme in the address until another is picked.
+  let linked = $state(params.has("theme"));
+  // Built pages don't know the theme: neither is chosen until they come alive.
+  const root = globalThis.document?.documentElement;
+  const dark = new MediaQuery("(prefers-color-scheme: dark)");
+  let picked = $state(root?.dataset.theme as Theme | undefined);
+  const theme = $derived(picked ?? (root && (dark.current ? "dark" : "light")));
   let width: Width = $state(params.get("w") === "phone" ? "phone" : "full");
   let only = $state(start.c ?? "");
   let group = $state(start.g ?? "");
@@ -42,7 +48,7 @@
 
   const url = (next: Page) => {
     const search = new URLSearchParams();
-    if (themes !== "both") search.set("theme", themes);
+    if (linked && picked) search.set("theme", picked);
     if (width === "phone") search.set("w", "phone");
     return `${pathOf(next)}${search.size ? `?${search}` : ""}`;
   };
@@ -64,11 +70,13 @@
     history.replaceState(null, "", next + location.hash);
   });
 
-  $effect(() => {
-    const root = document.documentElement;
-    if (themes === "both") delete root.dataset.theme;
-    else root.dataset.theme = themes;
-  });
+  /** Keeps the theme for every page and the next visit. */
+  function pick(next?: Theme) {
+    if (!next) return;
+    linked = false;
+    picked = root.dataset.theme = next;
+    localStorage.setItem("mica-theme", next);
+  }
 
   function onpopstate() {
     const next = pageOf(location.pathname, location.search);
@@ -77,9 +85,6 @@
     guide = next.p ?? "";
   }
 
-  const shown = $derived(
-    themes === "both" ? (["light", "dark"] as const) : ([themes] as const),
-  );
   const version = __MICA_VERSION__;
   const base = import.meta.env.BASE_URL;
 
@@ -153,11 +158,10 @@
     <span class="version">v{version}</span>
     <div class="controls">
       <SegmentedControl
-        label="Themes"
+        label="Theme"
         size="sm"
-        bind:value={themes}
+        bind:value={() => theme, pick}
         options={[
-          { value: "both", label: "Both" },
           { value: "light", label: "Light" },
           { value: "dark", label: "Dark" },
         ]}
@@ -254,11 +258,7 @@
           {/if}
         </div>
         {#each g.entries as e (e.id)}
-          <article id={e.id} class="entry" data-count={shown.length}>
-            {#each shown as theme, index (theme)}
-              <Pane {theme} primary={index === 0} demo={e.demo} />
-            {/each}
-          </article>
+          <article id={e.id} class="entry"><e.demo /></article>
           {@const source = entry && examples[e.id]}
           {#if source}<Example {source} />{/if}
           {#if entry}
@@ -339,14 +339,10 @@
 <style>
   .page {
     --nav: 220px;
-    --pane: 520px;
     display: grid;
     grid-template-columns: var(--nav) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     min-height: 100dvh;
-  }
-  .phone {
-    --pane: 375px;
   }
   .bar {
     position: sticky;
@@ -570,16 +566,10 @@
     color: var(--mica-text-3);
   }
   .entry {
-    display: grid;
-    grid-template-columns: repeat(
-      auto-fill,
-      minmax(min(100%, var(--pane)), 1fr)
-    );
-    gap: var(--mica-space-4);
-    align-items: start;
+    min-width: 0;
   }
   .phone .entry {
-    grid-template-columns: repeat(auto-fill, minmax(0, var(--pane)));
+    max-width: 375px;
   }
   .none {
     color: var(--mica-text-3);

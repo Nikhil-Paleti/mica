@@ -48,6 +48,7 @@
     font-size: var(--mica-font-size-sm);
   }
   .note {
+    max-width: var(--mica-content-width);
     margin: 0 0 var(--mica-space-3);
     color: var(--mica-text-3);
     font: var(--mica-type-small);

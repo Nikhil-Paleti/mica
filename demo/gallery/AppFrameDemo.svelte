@@ -89,9 +89,8 @@
     Inbox: "inbox",
   };
   let page = $state("Today");
-  // The demo is a box on the page, as narrow as half the window in Both, so
-  // it takes its layout from its own width where an app goes by the
-  // screen's: under 640 px the places move to a TabBar.
+  // The demo is a box on the page, narrower than the window, so it takes its
+  // layout from its own width where an app goes by the screen's: under 640 px the places move to a TabBar.
   let frameWidth = $state(0);
   const phone = $derived(frameWidth > 0 && frameWidth < breakpoints.sm);
   let open = $state("Draft the launch post");

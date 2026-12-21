@@ -1,8 +1,8 @@
 // Screenshots of the gallery, for checking components by eye.
 //   ./dev.sh shots              every component
 //   ./dev.sh shots select menu  just these (ids from demo/gallery/registry.ts)
-// Writes shots/<id>-light.png, -dark.png (desktop) and -phone.png (both
-// themes at 375px). Runs inside the dev image, which carries Chromium.
+// Writes shots/<id>-light.png, -dark.png (desktop) and -phone.png (light,
+// at 375px). Runs inside the dev image, which carries Chromium.
 import { mkdir, readFile } from "node:fs/promises";
 import { chromium } from "playwright-core";
 import { createServer } from "vite";
@@ -33,7 +33,11 @@ const modes = [
     viewport: { width: 1280, height: 800 },
   },
   { name: "dark", query: "theme=dark", viewport: { width: 1280, height: 800 } },
-  { name: "phone", query: "w=phone", viewport: { width: 390, height: 844 } },
+  {
+    name: "phone",
+    query: "theme=light&w=phone",
+    viewport: { width: 390, height: 844 },
+  },
 ];
 
 const browser = await chromium.launch();
@@ -65,11 +69,9 @@ try {
         animations: "disabled",
       });
       if (mode.name === "phone") {
-        // Anything wider than its 375px pane would scroll sideways on a phone.
-        const wide = await entry.evaluate((article) =>
-          [...article.querySelectorAll(".pane")].some(
-            (pane) => pane.scrollWidth > pane.clientWidth + 1,
-          ),
+        // Anything wider than that would scroll sideways on a phone.
+        const wide = await entry.evaluate(
+          (article) => article.scrollWidth > article.clientWidth + 1,
         );
         if (wide) overflow.push(id);
       }
