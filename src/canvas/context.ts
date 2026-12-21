@@ -107,6 +107,8 @@ export interface Canvas {
   zoomTo(scale: number, at?: CanvasPoint): void;
   /** Fits `rect`, or every item when left out, in the view. */
   fit(rect?: CanvasRect): void;
+  /** The view `fit` would set, or undefined with nothing to fit. */
+  fitted(rect?: CanvasRect): CanvasView | undefined;
   /** A point on the screen (clientX, clientY) as a canvas point. */
   toCanvas(clientX: number, clientY: number): CanvasPoint;
 }
