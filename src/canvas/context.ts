@@ -6,6 +6,7 @@ import type {
   CanvasDetail,
   CanvasPoint,
   CanvasRect,
+  CanvasSide,
   CanvasView,
 } from "./geometry";
 
@@ -26,6 +27,19 @@ export interface CanvasMoving {
   readonly live: boolean;
 }
 
+/** A connector being drawn out of an item, before it is let go. */
+export interface CanvasLinking {
+  readonly from: string;
+  /** The item it would join, under the pointer or picked by the arrows. */
+  to?: string;
+  /** The side of `from` it leaves. */
+  fromSide: CanvasSide;
+  /** Its loose end, in canvas units. */
+  at: CanvasPoint;
+  /** Drawn from the keyboard, not the pointer. */
+  readonly keys: boolean;
+}
+
 /** A canvas, as the pieces inside its CanvasSurface see it. Reactive. */
 export interface Canvas {
   /** What the screen shows: the canvas point at the top-left, and the zoom. */
@@ -40,6 +54,14 @@ export interface Canvas {
   readonly snap: boolean;
   /** The surface takes resizes (it has `onresize`). */
   readonly resizable: boolean;
+  /** The surface takes new connectors (it has `onconnect`). */
+  readonly connectable: boolean;
+  /** A connector being drawn out of an item, or null. */
+  readonly linking: CanvasLinking | null;
+  /** Starts drawing a connector out of an item's side with the pointer. */
+  link(id: string, side: CanvasSide, event: PointerEvent): boolean;
+  /** Starts a connector from an item with the keyboard. */
+  linkByKeys(id: string): boolean;
   /** Commits an item's new box. */
   resize(id: string, rect: CanvasRect): void;
   /** The canvas box on screen, a little grown, so items just outside draw too. */

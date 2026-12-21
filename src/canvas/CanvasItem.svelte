@@ -29,6 +29,7 @@
     nearestIn,
     snapTo,
     type CanvasDirection,
+    type CanvasSide,
     type CanvasRect,
   } from "./geometry";
 
@@ -107,6 +108,31 @@
   const selected = $derived(canvas?.selected.includes(id) ?? false);
   const sizable = $derived(resizable && !!canvas?.resizable);
   const handles: CanvasHandle[] = ["n", "ne", "e", "se", "s", "sw", "w", "nw"];
+  const sides: CanvasSide[] = ["top", "right", "bottom", "left"];
+  /** A mouse is over the item, which shows its connect handles. */
+  let hovered = $state(false);
+  /**
+   * The handles that draw a connector out, on an item hovered or selected
+   * alone; not in the overview, where they would dwarf the item.
+   */
+  const linkable = $derived(
+    !!canvas?.connectable &&
+      canvas.detail !== "overview" &&
+      !canvas.linking &&
+      !moved &&
+      !sizing &&
+      (hovered || (selected && canvas.selected.length === 1)),
+  );
+  const target = $derived(canvas?.linking?.to === id);
+
+  function pressLink(event: PointerEvent, side: CanvasSide) {
+    if (!canvas || (event.pointerType !== "touch" && event.button !== 0))
+      return;
+    // The handle's press is its own: no drag of the item, no pan.
+    event.stopPropagation();
+    event.preventDefault();
+    canvas.link(id, side, event);
+  }
 
   /** The box a handle dragged by (dx, dy) gives, kept to the least size. */
   function stretch(
@@ -241,6 +267,8 @@
 
   function keydown(event: KeyboardEvent) {
     if (event.defaultPrevented || event.target !== ref || !canvas) return;
+    // While the keys draw a connector, the surface takes them.
+    if (canvas.linking?.keys) return;
     const plain = !event.shiftKey && !event.altKey;
     const direction = directions[event.key];
     const modified = event.metaKey || event.ctrlKey;
@@ -285,6 +313,8 @@
         .map(([key, entry]) => [key, entry.rect] as const);
       const next = nearestIn(rect, direction, others);
       canvas.items.get(next ?? "")?.element?.focus();
+    } else if ((event.key === "l" || event.key === "L") && plain && !modified) {
+      if (!canvas.linkByKeys(id)) return;
     } else if (event.key === "Enter" && plain) {
       onopen?.(id);
     } else if (event.key === " " && !event.altKey) {
@@ -305,6 +335,7 @@
   class:selected
   class:moving={!!moved}
   class:resizing={!!sizing}
+  class:link-target={target}
   data-id={id}
   data-detail={canvas?.detail ?? "full"}
   role="button"
@@ -322,6 +353,10 @@
         ? undefined
         : `${measured}px`}
   onpointerdown={(event) => canvas?.grab(id, event)}
+  onpointerenter={(event) => {
+    if (event.pointerType === "mouse") hovered = true;
+  }}
+  onpointerleave={() => (hovered = false)}
   onclick={click}
   ondblclick={() => onopen?.(id)}
   onkeydown={keydown}
@@ -348,6 +383,16 @@
           data-handle={handle}
           aria-hidden="true"
           onpointerdown={(event) => pressHandle(event, handle)}
+        ></span>
+      {/each}
+    {/if}
+    {#if linkable}
+      {#each sides as side (side)}
+        <span
+          class="mica-canvas-item-link"
+          data-side={side}
+          aria-hidden="true"
+          onpointerdown={(event) => pressLink(event, side)}
         ></span>
       {/each}
     {/if}
@@ -424,6 +469,57 @@
       .mica-canvas-item-handle {
         --size: calc(
           var(--mica-canvas-handle) * 2 / var(--mica-canvas-zoom, 1)
+        );
+      }
+    }
+    /* The item a connector being drawn would join. */
+    .mica-canvas-item.link-target {
+      z-index: 1;
+      box-shadow: 0 0 0 calc(2px / var(--mica-canvas-zoom, 1))
+        var(--mica-app-accent);
+    }
+    /* Connect handles sit out from each side's middle, clear of the resize
+     handles, and keep their size on screen. */
+    .mica-canvas-item-link {
+      --size: calc(
+        var(--mica-canvas-handle) * 1.5 / var(--mica-canvas-zoom, 1)
+      );
+      --out: calc(-1 * var(--size) - 10px / var(--mica-canvas-zoom, 1));
+      position: absolute;
+      z-index: 2;
+      width: var(--size);
+      height: var(--size);
+      box-sizing: border-box;
+      border: calc(var(--mica-line-width-strong) / var(--mica-canvas-zoom, 1))
+        solid var(--mica-app-accent);
+      border-radius: 50%;
+      background: var(--mica-app-accent-soft);
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .mica-canvas-item-link:hover {
+      background: var(--mica-app-accent);
+    }
+    .mica-canvas-item-link[data-side="top"] {
+      top: var(--out);
+      left: calc(50% - var(--size) / 2);
+    }
+    .mica-canvas-item-link[data-side="bottom"] {
+      bottom: var(--out);
+      left: calc(50% - var(--size) / 2);
+    }
+    .mica-canvas-item-link[data-side="left"] {
+      left: var(--out);
+      top: calc(50% - var(--size) / 2);
+    }
+    .mica-canvas-item-link[data-side="right"] {
+      right: var(--out);
+      top: calc(50% - var(--size) / 2);
+    }
+    @media (pointer: coarse) {
+      .mica-canvas-item-link {
+        --size: calc(
+          var(--mica-canvas-handle) * 2.5 / var(--mica-canvas-zoom, 1)
         );
       }
     }

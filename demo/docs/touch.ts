@@ -34,5 +34,9 @@ export const touch: Record<string, Gestures> = {
     ["Click, tap the line or label", "Selects a connector with an id alone"],
     ["Shift-click", "Adds the connector to the selection, or takes it out"],
     ["Double click", "Opens the connector, with onopen"],
+    [
+      "Drag a handle on an item's side",
+      "Draws a new one, with onconnect: let go on another item, or on the ground",
+    ],
   ],
 };

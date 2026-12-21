@@ -13,6 +13,28 @@
     deleteHelp: string;
     /** Said after Delete, given how many things were selected. */
     deleted: (count: number) => string;
+    /** Read after `help` when the surface has `onconnect`. */
+    connectHelp: string;
+    /** Said when L starts a connector from an item, given its name. */
+    connecting: (name: string) => string;
+    /** Said as the arrows pick the item to connect to, given its name. */
+    connectTo: (name: string) => string;
+    /** Said once a connector is made. */
+    connected: string;
+  }
+
+  /** A connector drawn out from an item, for the app to make. */
+  export interface CanvasLink {
+    /** The item it starts from. */
+    from: string;
+    /** The item it was dropped on, or undefined when dropped on the ground. */
+    to?: string;
+    /** Where it was let go, in canvas units. */
+    at: CanvasPoint;
+    /** The side of `from` it was drawn from. */
+    fromSide: CanvasSide;
+    /** The side of `to` nearest where it was let go. */
+    toSide?: CanvasSide;
   }
 
   /** Where an item moved to: its new top-left, in canvas units. */
@@ -29,12 +51,22 @@
   import { SvelteMap } from "svelte/reactivity";
   import "../utils/visually-hidden.css";
   import { withLabels } from "../utils/locale";
-  import { setCanvas, type Canvas, type CanvasEntry } from "./context";
+  import CanvasConnector from "./CanvasConnector.svelte";
+  import {
+    setCanvas,
+    type Canvas,
+    type CanvasEntry,
+    type CanvasLinking,
+  } from "./context";
   import {
     boundsOf,
     clamp,
+    type CanvasDirection,
     detailAt,
+    facingSides,
     intersects,
+    nearestIn,
+    nearestSide,
     snapTo,
     fitView,
     grow,
@@ -44,6 +76,7 @@
     type CanvasDetailLevels,
     type CanvasPoint,
     type CanvasRect,
+    type CanvasSide,
     type CanvasView,
   } from "./geometry";
 
@@ -105,6 +138,15 @@
      * to, and the selection is cleared.
      */
     ondelete?: (ids: string[]) => void;
+    /**
+     * Lets people draw a connector out of an item: drag one of the handles
+     * on the sides of an item that is hovered or selected alone, or press L
+     * on an item, pick another with the arrows and press Enter. Called with
+     * where it started and ended; the app makes the CanvasConnector, so
+     * nothing is kept until it does. Dropped on the ground, `to` is
+     * undefined and `at` says where, say to make a new item there.
+     */
+    onconnect?: (link: CanvasLink) => void;
     /** Moves and resizes snap to the grid; hold Alt while dragging to place freely. Default true. */
     snap?: boolean;
     /**
@@ -149,6 +191,7 @@
     onmove,
     onresize,
     ondelete,
+    onconnect,
     snap = true,
     ondropat,
     canDrop,
@@ -170,6 +213,11 @@
         resized: "Resized",
         deleteHelp: "Delete removes what is selected.",
         deleted: (count) => (count === 1 ? "Deleted" : `Deleted ${count}`),
+        connectHelp: "L on an item starts a connector from it.",
+        connecting: (name) =>
+          `Connecting from ${name}. Arrow keys pick an item, Enter connects, Esc cancels.`,
+        connectTo: (name) => `To ${name}`,
+        connected: "Connected",
       },
       labels,
     ),
@@ -265,6 +313,14 @@
     get resizable() {
       return !!onresize;
     },
+    get connectable() {
+      return !!onconnect;
+    },
+    get linking() {
+      return linking;
+    },
+    link,
+    linkByKeys,
     resize(id, rect) {
       onresize?.(id, rect);
       said = words.resized;
@@ -477,6 +533,147 @@
     if (event.key === "Shift") commit(drop_());
   }
 
+  /** A connector being drawn out of an item, until it is let go. */
+  let linking = $state<
+    (CanvasLinking & { pointerId?: number; client?: CanvasPoint }) | null
+  >(null);
+
+  /** The name an item is read by. */
+  const nameOf = (id: string) =>
+    items.get(id)?.element?.getAttribute("aria-label") ?? id;
+
+  /** The item under a canvas point, other than `not`; the last drawn wins. */
+  function itemAt(point: CanvasPoint, not: string) {
+    let hit: string | undefined;
+    const pad = 8 / scale;
+    for (const [id, entry] of items)
+      if (
+        id !== not &&
+        intersects(grow(entry.rect, pad), { ...point, width: 0, height: 0 })
+      )
+        hit = id;
+    return hit;
+  }
+
+  /** Starts drawing a connector out of an item's side with the pointer. */
+  export function link(id: string, side: CanvasSide, event: PointerEvent) {
+    if (!onconnect || linking || !items.has(id)) return false;
+    const at = toCanvas(event.clientX, event.clientY);
+    linking = {
+      from: id,
+      fromSide: side,
+      at,
+      keys: false,
+      pointerId: event.pointerId,
+      client: { x: event.clientX, y: event.clientY },
+    };
+    window.addEventListener("pointermove", trace);
+    window.addEventListener("pointerup", letGo);
+    window.addEventListener("pointercancel", unlink);
+    return true;
+  }
+
+  function trace(event: PointerEvent) {
+    const l = linking;
+    if (!l || l.keys || event.pointerId !== l.pointerId) return;
+    l.at = toCanvas(event.clientX, event.clientY);
+    l.to = itemAt(l.at, l.from);
+  }
+
+  /** Stops drawing a connector, without making it. */
+  function unlink() {
+    window.removeEventListener("pointermove", trace);
+    window.removeEventListener("pointerup", letGo);
+    window.removeEventListener("pointercancel", unlink);
+    const was = linking;
+    linking = null;
+    return was;
+  }
+
+  /** Hands a drawn connector to the app. */
+  function finish(l: CanvasLinking) {
+    const target = l.to && items.get(l.to)?.rect;
+    const fromRect = items.get(l.from)?.rect;
+    onconnect?.({
+      from: l.from,
+      to: l.to,
+      at: l.at,
+      fromSide: l.fromSide,
+      toSide: target
+        ? l.keys && fromRect
+          ? facingSides(fromRect, target)[1]
+          : nearestSide(target, l.at)
+        : undefined,
+    });
+    said = words.connected;
+  }
+
+  function letGo(event: PointerEvent) {
+    const l = unlink();
+    if (!l?.client) return;
+    // A press with no drag makes nothing.
+    const far = Math.hypot(
+      event.clientX - l.client.x,
+      event.clientY - l.client.y,
+    );
+    if (far < 4) return;
+    const swallow = (e: Event) => e.stopPropagation();
+    window.addEventListener("click", swallow, { capture: true, once: true });
+    setTimeout(() => window.removeEventListener("click", swallow, true));
+    finish(l);
+  }
+
+  /** Starts a connector from an item with the keyboard: the arrows pick where to. */
+  export function linkByKeys(id: string) {
+    const rect = items.get(id)?.rect;
+    if (!onconnect || linking || !rect) return false;
+    const [side] = facingSides(rect, rect);
+    linking = {
+      from: id,
+      fromSide: side,
+      at: { x: rect.x + rect.width, y: rect.y + rect.height / 2 },
+      keys: true,
+    };
+    said = words.connecting(nameOf(id));
+    return true;
+  }
+
+  /** Keys while a connector is drawn from the keyboard: true when taken. */
+  function linkKey(event: KeyboardEvent) {
+    const l = linking;
+    if (!l?.keys) return false;
+    const directions: Record<string, CanvasDirection> = {
+      ArrowUp: "up",
+      ArrowDown: "down",
+      ArrowLeft: "left",
+      ArrowRight: "right",
+    };
+    const direction = directions[event.key];
+    if (event.key === "Escape") linking = null;
+    else if (event.key === "Enter") {
+      if (!l.to) return true;
+      linking = null;
+      finish(l);
+    } else if (direction) {
+      const from = items.get(l.to ?? l.from)?.rect;
+      if (!from) return true;
+      const others = [...items]
+        .filter(([key]) => key !== l.from)
+        .map(([key, entry]) => [key, entry.rect] as const);
+      const next = nearestIn(from, direction, others);
+      const rect = next && items.get(next)?.rect;
+      if (!next || !rect) return true;
+      const start = items.get(l.from)!.rect;
+      const [fromSide] = facingSides(start, rect);
+      l.to = next;
+      l.fromSide = fromSide;
+      l.at = { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 };
+      reveal(rect);
+      said = words.connectTo(nameOf(next));
+    } else return false;
+    return true;
+  }
+
   /** A drag from outside the canvas, over it. */
   let dropping = $state(false);
   function dragOver(event: DragEvent) {
@@ -669,6 +866,10 @@
 
   function keydown(event: KeyboardEvent) {
     if (event.defaultPrevented || event.altKey || typing(event.target)) return;
+    if (linkKey(event)) {
+      event.preventDefault();
+      return;
+    }
     if (event.key === "Escape" && moving) {
       drop_();
       event.preventDefault();
@@ -740,6 +941,7 @@
     root.addEventListener("gesturechange", gestureChange);
     return () => {
       drop_();
+      unlink();
       observer.disconnect();
       root.removeEventListener("wheel", wheeled);
       root.removeEventListener("gesturestart", gestureStart);
@@ -771,6 +973,7 @@
   class:dotted={dots && gap > 0}
   class:panning={!!pan}
   class:moving={!!moving?.live && !moving.keys}
+  class:linking={!!linking && !linking.keys}
   class:drop-over={dropping}
   style:--gap="{gap}px"
   style:--gap-x="{gap ? ((-x * scale) % gap) - gap / 2 : 0}px"
@@ -784,6 +987,7 @@
     // Keys let go of, in effect, when focus leaves the canvas.
     const to = event.relatedTarget as Node | null;
     if (moving?.keys && !(to && ref?.contains(to))) commit(drop_());
+    if (linking?.keys && !(to && ref?.contains(to))) linking = null;
   }}
   ondragenter={dragOver}
   ondragover={dragOver}
@@ -797,6 +1001,15 @@
     data-detail={detail}
   >
     {@render children?.()}
+    {#if linking && (!linking.keys || linking.to)}
+      <CanvasConnector
+        class="mica-canvas-surface-linking"
+        from={linking.from}
+        to={linking.to ?? linking.at}
+        fromSide={linking.fromSide}
+        line="dashed"
+      />
+    {/if}
   </div>
   {#if boxRect}
     <div
@@ -812,7 +1025,9 @@
     <div class="mica-canvas-surface-overlay">{@render overlay()}</div>
   {/if}
   <p id="{uid}-help" class="mica-visually-hidden">
-    {words.help}{ondelete ? ` ${words.deleteHelp}` : ""}
+    {words.help}{ondelete ? ` ${words.deleteHelp}` : ""}{onconnect
+      ? ` ${words.connectHelp}`
+      : ""}
   </p>
   <p class="mica-visually-hidden" aria-live="polite">{said}</p>
 </div>
@@ -846,6 +1061,12 @@
     .mica-canvas-surface.panning,
     .mica-canvas-surface.moving {
       cursor: grabbing;
+    }
+    .mica-canvas-surface.linking {
+      cursor: crosshair;
+    }
+    .mica-canvas-surface-world :global(.mica-canvas-surface-linking) {
+      color: var(--mica-app-accent);
     }
     .mica-canvas-surface.drop-over {
       box-shadow: inset 0 0 0 2px var(--mica-accent);
