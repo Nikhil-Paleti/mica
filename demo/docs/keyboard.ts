@@ -258,6 +258,10 @@ export const keyboard: Record<string, Keys> = {
       "Shift+↑ ↓ ← →",
       "Moves the item and the selection it is in a grid step; let go of Shift to place it",
     ],
+    [
+      "Alt+Shift+↑ ↓ ← →",
+      "Resizes a resizable item from its right and bottom edges",
+    ],
     ["Enter", "Opens the item, with onopen"],
     ["Esc", "Puts a moving item back, or clears the selection"],
   ],

@@ -29,6 +29,12 @@ export interface Canvas {
   readonly size: { width: number; height: number };
   /** Canvas units between grid dots, which moves snap to. */
   readonly grid: number;
+  /** Moves and resizes snap to the grid. */
+  readonly snap: boolean;
+  /** The surface takes resizes (it has `onresize`). */
+  readonly resizable: boolean;
+  /** Commits an item's new box. */
+  resize(id: string, rect: CanvasRect): void;
   /** The canvas box on screen, a little grown, so items just outside draw too. */
   readonly visible: CanvasRect;
   /** Every item placed on the canvas, by id. */

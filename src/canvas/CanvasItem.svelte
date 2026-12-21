@@ -5,14 +5,25 @@
     selected: boolean;
     /** The item is being moved: a drag or the keys, not yet committed. */
     moving: boolean;
+    /** The item is being resized, not yet committed. */
+    resizing: boolean;
   }
+
+  /** A side or corner of an item, by compass point. */
+  export type CanvasHandle = "n" | "ne" | "e" | "se" | "s" | "sw" | "w" | "nw";
 </script>
 
 <script lang="ts">
   import { onMount, type Snippet } from "svelte";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { getCanvas } from "./context";
-  import { intersects, nearestIn, type CanvasDirection } from "./geometry";
+  import {
+    intersects,
+    nearestIn,
+    snapTo,
+    type CanvasDirection,
+    type CanvasRect,
+  } from "./geometry";
 
   type Props = Omit<
     HTMLAttributes<HTMLDivElement>,
@@ -30,6 +41,15 @@
     width: number;
     /** Height, in canvas units. Leave it out to fit the content. */
     height?: number;
+    /**
+     * Shows handles to resize the item when it is selected alone, and lets
+     * Alt, Shift and the arrows resize it; the surface's `onresize` gets the
+     * new box. Default false.
+     */
+    resizable?: boolean;
+    /** The least width and height a resize leaves, in canvas units. Default 48 by 32. */
+    minWidth?: number;
+    minHeight?: number;
     /** A double click, or Enter, on the item. */
     onopen?: (id: string) => void;
     /** What the item shows: its content fills the item's box. */
@@ -46,6 +66,9 @@
     y,
     width,
     height,
+    resizable = false,
+    minWidth = 48,
+    minHeight = 32,
     onopen,
     children,
     class: className,
@@ -63,14 +86,116 @@
       ? canvas.moving
       : null,
   );
-  /** Where the item is drawn: its place, plus a move under way. */
-  const rect = $derived({
-    x: x + (moved?.dx ?? 0),
-    y: y + (moved?.dy ?? 0),
-    width,
-    height: height ?? measured,
-  });
+  /** A resize under way, drawn as a preview until it is committed. */
+  let sizing = $state<CanvasRect | null>(null);
+  /** Where the item is drawn: its place, plus a move or resize under way. */
+  const rect = $derived(
+    sizing ?? {
+      x: x + (moved?.dx ?? 0),
+      y: y + (moved?.dy ?? 0),
+      width,
+      height: height ?? measured,
+    },
+  );
   const selected = $derived(canvas?.selected.includes(id) ?? false);
+  const sizable = $derived(resizable && !!canvas?.resizable);
+  const handles: CanvasHandle[] = ["n", "ne", "e", "se", "s", "sw", "w", "nw"];
+
+  /** The box a handle dragged by (dx, dy) gives, kept to the least size. */
+  function stretch(
+    from: CanvasRect,
+    handle: CanvasHandle,
+    dx: number,
+    dy: number,
+    free: boolean,
+  ): CanvasRect {
+    const grid = canvas && canvas.snap && !free ? canvas.grid : 0;
+    let left = from.x;
+    let top = from.y;
+    let right = from.x + from.width;
+    let bottom = from.y + from.height;
+    if (handle.includes("w"))
+      left = Math.min(snapTo(left + dx, grid), right - minWidth);
+    if (handle.includes("e"))
+      right = Math.max(snapTo(right + dx, grid), left + minWidth);
+    if (handle.includes("n"))
+      top = Math.min(snapTo(top + dy, grid), bottom - minHeight);
+    if (handle.includes("s"))
+      bottom = Math.max(snapTo(bottom + dy, grid), top + minHeight);
+    return { x: left, y: top, width: right - left, height: bottom - top };
+  }
+
+  let resize: {
+    handle: CanvasHandle;
+    from: CanvasRect;
+    start: { x: number; y: number };
+    pointerId?: number;
+  } | null = null;
+
+  function pressHandle(event: PointerEvent, handle: CanvasHandle) {
+    if (!canvas || (event.pointerType !== "touch" && event.button !== 0))
+      return;
+    // The handle's press is its own: no drag of the item, no pan.
+    event.stopPropagation();
+    event.preventDefault();
+    resize = {
+      handle,
+      from: rect,
+      start: canvas.toCanvas(event.clientX, event.clientY),
+      pointerId: event.pointerId,
+    };
+    sizing = rect;
+    window.addEventListener("pointermove", followHandle);
+    window.addEventListener("pointerup", releaseHandle);
+    window.addEventListener("pointercancel", endResize);
+  }
+
+  function followHandle(event: PointerEvent) {
+    if (!resize || !canvas || event.pointerId !== resize.pointerId) return;
+    const at = canvas.toCanvas(event.clientX, event.clientY);
+    sizing = stretch(
+      resize.from,
+      resize.handle,
+      at.x - resize.start.x,
+      at.y - resize.start.y,
+      event.altKey,
+    );
+  }
+
+  /** Ends a resize without committing it. */
+  function endResize() {
+    window.removeEventListener("pointermove", followHandle);
+    window.removeEventListener("pointerup", releaseHandle);
+    window.removeEventListener("pointercancel", endResize);
+    window.removeEventListener("keyup", shiftUp);
+    const was = sizing;
+    sizing = null;
+    resize = null;
+    return was;
+  }
+
+  /** Commits a resize: one call for a drag or a run of key presses. */
+  function commit(to: CanvasRect | null) {
+    const was = { x, y, width, height: height ?? measured };
+    if (!to || !canvas) return;
+    if (
+      to.x !== was.x ||
+      to.y !== was.y ||
+      to.width !== was.width ||
+      to.height !== was.height
+    )
+      canvas.resize(id, to);
+  }
+
+  function releaseHandle() {
+    commit(endResize());
+  }
+
+  function shiftUp(event: KeyboardEvent) {
+    if (event.key === "Shift") commit(endResize());
+  }
+
+  onMount(() => () => endResize());
   let focused = $state(false);
   // Off screen, only the box stays: its content isn't drawn.
   const shown = $derived(
@@ -112,7 +237,32 @@
     const plain = !event.shiftKey && !event.altKey;
     const direction = directions[event.key];
     const modified = event.metaKey || event.ctrlKey;
-    if (direction && event.shiftKey && !event.altKey && !modified) {
+    if (event.key === "Escape" && sizing) {
+      endResize();
+    } else if (direction && event.shiftKey && event.altKey && !modified) {
+      // Alt, Shift and the arrows move the right and bottom edges.
+      if (!sizable) return;
+      const step = canvas.grid > 0 ? canvas.grid : 8;
+      if (!sizing) {
+        sizing = rect;
+        resize = { handle: "se", from: rect, start: { x: 0, y: 0 } };
+        window.addEventListener("keyup", shiftUp);
+      }
+      const r = sizing;
+      sizing = {
+        ...r,
+        width: Math.max(
+          minWidth,
+          r.width +
+            (direction === "right" ? step : direction === "left" ? -step : 0),
+        ),
+        height: Math.max(
+          minHeight,
+          r.height +
+            (direction === "down" ? step : direction === "up" ? -step : 0),
+        ),
+      };
+    } else if (direction && event.shiftKey && !event.altKey && !modified) {
       const step = canvas.grid > 0 ? canvas.grid : 8;
       const [dx, dy] = {
         up: [0, -step],
@@ -147,6 +297,7 @@
   class={["mica-canvas-item", className]}
   class:selected
   class:moving={!!moved}
+  class:resizing={!!sizing}
   data-id={id}
   role="button"
   tabindex="0"
@@ -154,12 +305,14 @@
   aria-pressed={selected}
   style:left="{rect.x}px"
   style:top="{rect.y}px"
-  style:width="{width}px"
-  style:height={height !== undefined
-    ? `${height}px`
-    : shown
-      ? undefined
-      : `${measured}px`}
+  style:width="{rect.width}px"
+  style:height={sizing
+    ? `${sizing.height}px`
+    : height !== undefined
+      ? `${height}px`
+      : shown
+        ? undefined
+        : `${measured}px`}
   onpointerdown={(event) => canvas?.grab(id, event)}
   onclick={click}
   ondblclick={() => onopen?.(id)}
@@ -168,9 +321,24 @@
     focused = true;
     canvas?.reveal(rect);
   }}
-  onblur={() => (focused = false)}
+  onblur={() => {
+    focused = false;
+    if (sizing && !resize?.pointerId) commit(endResize());
+  }}
 >
-  {#if shown}{@render children?.({ selected, moving: !!moved })}{/if}
+  {#if shown}
+    {@render children?.({ selected, moving: !!moved, resizing: !!sizing })}
+    {#if sizable && selected && canvas?.selected.length === 1}
+      {#each handles as handle (handle)}
+        <span
+          class="mica-canvas-item-handle"
+          data-handle={handle}
+          aria-hidden="true"
+          onpointerdown={(event) => pressHandle(event, handle)}
+        ></span>
+      {/each}
+    {/if}
+  {/if}
 </div>
 
 <style>
@@ -185,13 +353,66 @@
       -webkit-user-select: none;
     }
     /* Rings stay the same width on screen at any zoom. */
+    /* Selected items sit above the rest, and moving ones above those. */
     .mica-canvas-item.selected {
+      z-index: 1;
       box-shadow: 0 0 0 calc(2px / var(--mica-canvas-zoom, 1))
         var(--mica-app-accent);
     }
     .mica-canvas-item.moving {
-      z-index: 1;
+      z-index: 2;
       filter: drop-shadow(var(--mica-canvas-lift));
+    }
+    /* Handles keep their size on screen; bigger to the touch. */
+    .mica-canvas-item-handle {
+      --size: calc(var(--mica-canvas-handle) / var(--mica-canvas-zoom, 1));
+      position: absolute;
+      z-index: 2;
+      width: var(--size);
+      height: var(--size);
+      box-sizing: border-box;
+      border: calc(var(--mica-line-width-strong) / var(--mica-canvas-zoom, 1))
+        solid var(--mica-app-accent);
+      border-radius: 50%;
+      background: var(--mica-surface);
+      touch-action: none;
+    }
+    .mica-canvas-item-handle[data-handle*="n"] {
+      top: calc(var(--size) / -2);
+    }
+    .mica-canvas-item-handle[data-handle*="s"] {
+      bottom: calc(var(--size) / -2);
+    }
+    .mica-canvas-item-handle[data-handle*="w"] {
+      left: calc(var(--size) / -2);
+    }
+    .mica-canvas-item-handle[data-handle*="e"] {
+      right: calc(var(--size) / -2);
+    }
+    .mica-canvas-item-handle[data-handle="n"],
+    .mica-canvas-item-handle[data-handle="s"] {
+      left: calc(50% - var(--size) / 2);
+      cursor: ns-resize;
+    }
+    .mica-canvas-item-handle[data-handle="e"],
+    .mica-canvas-item-handle[data-handle="w"] {
+      top: calc(50% - var(--size) / 2);
+      cursor: ew-resize;
+    }
+    .mica-canvas-item-handle[data-handle="nw"],
+    .mica-canvas-item-handle[data-handle="se"] {
+      cursor: nwse-resize;
+    }
+    .mica-canvas-item-handle[data-handle="ne"],
+    .mica-canvas-item-handle[data-handle="sw"] {
+      cursor: nesw-resize;
+    }
+    @media (pointer: coarse) {
+      .mica-canvas-item-handle {
+        --size: calc(
+          var(--mica-canvas-handle) * 2 / var(--mica-canvas-zoom, 1)
+        );
+      }
     }
     .mica-canvas-item:focus-visible {
       outline: var(--mica-focus-outline);

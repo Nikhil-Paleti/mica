@@ -7,6 +7,8 @@
     zoomed: (percent: string) => string;
     /** Said after items move, given how many. */
     moved: (count: number) => string;
+    /** Said after an item is resized. */
+    resized: string;
   }
 
   /** Where an item moved to: its new top-left, in canvas units. */
@@ -39,7 +41,10 @@
     type CanvasView,
   } from "./geometry";
 
-  type Props = Omit<HTMLAttributes<HTMLDivElement>, "class" | "children"> & {
+  type Props = Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "class" | "children" | "onresize"
+  > & {
     /** Name of the canvas, for screen readers ("Project canvas"). */
     label: string;
     /** The canvas x at the view's left edge: `bind:x` to keep or set where it looks. */
@@ -77,7 +82,13 @@
      * top-left; the app moves them, so nothing changes until it does.
      */
     onmove?: (moves: CanvasMove[]) => void;
-    /** Moves snap to the grid; hold Alt while dragging to place freely. Default true. */
+    /**
+     * Makes items with `resizable` resizable: drag a handle of an item
+     * selected alone, or Alt, Shift and the arrows. Called once per drag, or
+     * once the keys are let go, with the item's new box.
+     */
+    onresize?: (id: string, rect: CanvasRect) => void;
+    /** Moves and resizes snap to the grid; hold Alt while dragging to place freely. Default true. */
     snap?: boolean;
     /**
      * Makes the canvas a drop target for things dragged with the browser's own
@@ -97,7 +108,7 @@
     /**
      * Its own words, for another language; each one left out stays English.
      * `zoomed`: (percent) => `Zoom ${percent}`; `moved`: (count) => "Moved" or
-     * `Moved ${count} items`.
+     * `Moved ${count} items`; `resized`: "Resized".
      */
     labels?: Partial<CanvasSurfaceLabels>;
     class?: ClassValue;
@@ -118,6 +129,7 @@
     selected = $bindable([]),
     ground = "pan",
     onmove,
+    onresize,
     snap = true,
     ondropat,
     canDrop,
@@ -133,9 +145,10 @@
   const words = $derived(
     withLabels<CanvasSurfaceLabels>(
       {
-        help: "Arrow keys move the view, or go to the nearest item from an item. Space selects an item, Shift and arrows move it, Enter opens it. Plus and minus zoom, 0 goes to 100%, F fits everything.",
+        help: "Arrow keys move the view, or go to the nearest item from an item. Space selects an item, Shift and arrows move it, Alt, Shift and arrows resize it, Enter opens it. Plus and minus zoom, 0 goes to 100%, F fits everything.",
         zoomed: (percent) => `Zoom ${percent}`,
         moved: (count) => (count === 1 ? "Moved" : `Moved ${count} items`),
+        resized: "Resized",
       },
       labels,
     ),
@@ -220,6 +233,16 @@
     },
     get grid() {
       return grid;
+    },
+    get snap() {
+      return snap;
+    },
+    get resizable() {
+      return !!onresize;
+    },
+    resize(id, rect) {
+      onresize?.(id, rect);
+      said = words.resized;
     },
     items,
     register(id, entry) {
