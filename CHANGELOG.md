@@ -2,6 +2,19 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.19.0
+
+A canvas: a plane of items to pan, zoom, select, move and resize, the base for a canvas view in apps (frames, connectors and a minimap follow in 0.20.0). It is opt-in, imported from `mica/canvas`, and the root `mica` import leaves it out, so apps without a canvas carry none of its code; the root entry's size is unchanged. Nothing else changes, so apps on 0.18.1 can move to `#v0.19.0` with no edits.
+
+- **mica/canvas.** A new entry point of its own, outside the root import. It also exports the plain geometry the pieces use: `toCanvas`, `toScreen`, `zoomAt`, `viewRect`, `boundsOf`, `intersects`, `fitView`, `snapTo`, `detailAt` and `nearestIn`, with types `CanvasPoint`, `CanvasRect` and `CanvasView`.
+- **CanvasSurface.** Pans by dragging the ground, the middle button, the wheel or a two-finger scroll, one finger on touch, and the arrow keys; zooms by pinch, Ctrl or ⌘ and the wheel, two fingers, and `+`, `−` and `0`; fits with `F` or `fit()`. `bind:x`, `bind:y` and `bind:scale` hold the view, between `min` and `max`. Methods `fit`, `zoomTo`, `panTo`, `reveal` and `toCanvas`. A dotted ground every `grid` units thins out as you zoom out. An `overlay` snippet holds what stays put on screen, such as zoom buttons. `getCanvas()` shares the view, the items and the selection with pieces inside it.
+- **CanvasItem.** An item placed by `x`, `y`, `width` and an optional `height` (fits its content without one), named by `label`. Only items on screen draw their content. Click selects, Shift-click adds, a Shift-drag box on the ground selects what it touches (a plain drag with `ground="select"`), Space toggles, Ctrl or ⌘ A selects all and Esc clears; `bind:selected` on the surface. Arrows go to the nearest item; Enter or a double click calls `onopen`.
+- **Moving.** With `onmove(moves)` on the surface, drag an item (a long press first on touch) or use Shift and the arrows; the selection moves with it and the grabbed item snaps to the grid (Alt or `snap={false}` places freely). The app gets one call per drag or per run of key presses, so one undo step; Esc puts things back. `ondropat(point, event)` and `canDrop` take drops from outside the canvas.
+- **Resizing.** A `resizable` item selected alone shows eight handles; drag one, or Alt, Shift and the arrows. `onresize(id, rect)` on the surface gets the new box once, kept to `minWidth` and `minHeight`.
+- **Detail levels.** Content reads `detail` ("full", then "compact" below 75%, then "overview" below 40%; `levels` moves the thresholds) and items carry `data-detail`. Text with the class `mica-canvas-readable` grows as the canvas zooms out so titles stay legible.
+- **Tokens.** `--mica-canvas-ground`, `--mica-canvas-dot`, `--mica-canvas-dot-size`, `--mica-canvas-lift` (the shadow under moving items), `--mica-canvas-handle` and `--mica-canvas-readable`.
+- The docs site has a Canvas group with CanvasSurface, CanvasItem and Detail levels pages, and component pages gain a Pointer and touch table.
+
 ## 0.18.1
 
 Fixes from slate moving its calendar to 0.18.0: short blocks keep their title, a keyboard move is one change, phone pages lose their stray edge and fade above the tab bar, inline labels stay on the first row, and a new calendar-week icon. Nothing breaks, so apps on 0.18.0 can move to `#v0.18.1` with no edits. One behavior to know: a TimeGrid keyboard move now calls `onmove` or `onresize` once, when Shift is let go, instead of on every arrow press.
