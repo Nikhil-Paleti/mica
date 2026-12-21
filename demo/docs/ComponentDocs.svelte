@@ -3,6 +3,7 @@
   import docs from "virtual:mica-props";
   import CopyButton from "./CopyButton.svelte";
   import { keyboard } from "./keyboard";
+  import { touch } from "./touch";
   import { restNote, usage } from "./usage";
 
   let { name, heading = true }: { name: string; heading?: boolean } = $props();
@@ -11,6 +12,7 @@
   const snippet = $derived(doc ? usage(doc) : "");
   const rest = $derived(doc ? restNote(doc) : undefined);
   const keys = $derived(keyboard[name]);
+  const gestures = $derived(touch[name]);
 </script>
 
 {#if doc}
@@ -72,6 +74,28 @@
             {#each keys as [press, does], index (index)}
               <tr>
                 <td class="name"><code>{press}</code></td>
+                <td class="doc">{does}</td>
+              </tr>
+            {/each}
+          </tbody>
+        </table>
+      </div>
+    {/if}
+
+    {#if gestures}
+      <h3>Pointer and touch</h3>
+      <div class="scroll">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Gesture</th>
+              <th scope="col">What it does</th>
+            </tr>
+          </thead>
+          <tbody>
+            {#each gestures as [gesture, does], index (index)}
+              <tr>
+                <td class="name">{gesture}</td>
                 <td class="doc">{does}</td>
               </tr>
             {/each}

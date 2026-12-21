@@ -139,6 +139,9 @@
     --mica-priority-none: var(--mica-gray-9);
     /* Now line: a TimeGrid's line at the current time, and today's header. */
     --mica-time-grid-now: var(--mica-danger-solid);
+    /* Canvas: a CanvasSurface's ground and the dots on it. */
+    --mica-canvas-ground: var(--mica-surface);
+    --mica-canvas-dot: var(--mica-line-strong);
 
     /* Label colors: tags, projects, avatars. Not for state. A label is a dot
      in --mica-label-<hue> on --mica-label-<hue>-soft with normal text. */
@@ -429,6 +432,8 @@
     /* Calendars: a TimeGrid hour's height and the width of its hour axis. */
     --mica-time-grid-hour: 48px;
     --mica-time-grid-axis-width: 48px;
+    /* Canvas dots: the radius of the dots on a CanvasSurface's ground. */
+    --mica-canvas-dot-size: 1px;
     /* TabBar: the height of a tab and the size of its round action. */
     --mica-tab-bar-height: 52px;
     --mica-tab-bar-action: 60px;

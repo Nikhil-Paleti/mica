@@ -8,7 +8,8 @@ import { cleanup, render, waitFor } from "@testing-library/svelte";
 import type { Component } from "svelte";
 import { afterEach, describe, expect, it } from "vitest";
 import { exported, props } from "./fixtures/props";
-import * as mica from "./index";
+import * as rooted from "./index";
+import * as canvas from "./canvas";
 import SidePanelAttrs from "./layout/fixtures/SidePanelAttrs.svelte";
 import ColumnRowAttrs from "./lists/fixtures/ColumnRowAttrs.svelte";
 import BindRef from "./fixtures/BindRef.svelte";
@@ -18,6 +19,9 @@ const attrs = {
   "data-test": "passed",
   "aria-describedby": "mica-attr-note",
 };
+
+/** Every component, opt-in groups included. */
+const mica = { ...rooted, ...canvas };
 
 const kebab = (name: string) =>
   name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();

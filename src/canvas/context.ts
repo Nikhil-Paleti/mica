@@ -1,0 +1,44 @@
+// What a CanvasSurface shares with the pieces inside it: the view, the items
+// placed on it, and ways to move the view. CanvasItem reads it, and so can an
+// app's own pieces (a zoom readout, a minimap) through getCanvas().
+import { getContext, setContext } from "svelte";
+import type { CanvasPoint, CanvasRect, CanvasView } from "./geometry";
+
+/** One item on a canvas, as the surface knows it. */
+export interface CanvasEntry {
+  /** Its box in canvas units, as drawn now. */
+  readonly rect: CanvasRect;
+  /** Its element, for focus. */
+  readonly element: HTMLElement | null;
+}
+
+/** A canvas, as the pieces inside its CanvasSurface see it. Reactive. */
+export interface Canvas {
+  /** What the screen shows: the canvas point at the top-left, and the zoom. */
+  readonly view: CanvasView;
+  /** The surface's size on screen, in pixels; 0 by 0 until mounted. */
+  readonly size: { width: number; height: number };
+  /** The canvas box on screen, a little grown, so items just outside draw too. */
+  readonly visible: CanvasRect;
+  /** Every item placed on the canvas, by id. */
+  readonly items: ReadonlyMap<string, CanvasEntry>;
+  /** Adds an item; call what it returns to take it away again. */
+  register(id: string, entry: CanvasEntry): () => void;
+  /** Moves the view so `point` sits at the center. */
+  panTo(point: CanvasPoint): void;
+  /** Moves the view the least it takes to show all of `rect`. */
+  reveal(rect: CanvasRect): void;
+  /** Zooms to `scale`, keeping `at` (a screen point in the surface) still; default the center. */
+  zoomTo(scale: number, at?: CanvasPoint): void;
+  /** Fits `rect`, or every item when left out, in the view. */
+  fit(rect?: CanvasRect): void;
+  /** A point on the screen (clientX, clientY) as a canvas point. */
+  toCanvas(clientX: number, clientY: number): CanvasPoint;
+}
+
+const key = Symbol("mica-canvas");
+
+export const setCanvas = (canvas: Canvas) => setContext(key, canvas);
+
+/** The CanvasSurface around this component, or undefined outside one. */
+export const getCanvas = () => getContext<Canvas | undefined>(key);
