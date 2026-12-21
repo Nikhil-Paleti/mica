@@ -17,6 +17,7 @@
     facingSides,
     grow,
     intersects,
+    pointOnCurve,
     type CanvasRect,
   } from "./geometry";
 
@@ -38,6 +39,11 @@
     end?: "none" | "arrow";
     /** The line: "solid", "dashed" or "dotted". Default "solid". */
     line?: "solid" | "dashed" | "dotted";
+    /**
+     * Words in a pill at its middle ("blocks"). Hidden in the overview,
+     * when zoomed far out.
+     */
+    label?: string;
     class?: ClassValue;
     /** The root element: `bind:ref`. */
     ref?: HTMLDivElement | null;
@@ -51,6 +57,7 @@
     start = "none",
     end = "arrow",
     line = "solid",
+    label,
     class: className,
     ref = $bindable(null),
     ...rest
@@ -106,8 +113,10 @@
   );
   // Off screen it draws nothing.
   const shown = $derived(!!box && (!canvas || intersects(box, canvas.visible)));
-  /** Arrows keep their size on screen at any zoom. */
-  const arrow = $derived(10 / scale);
+  /** Arrows keep their size on screen, shrinking only when zoomed far out. */
+  const arrow = $derived(10 / Math.max(scale, 0.5));
+  const detail = $derived(canvas?.detail ?? "full");
+  const middle = $derived(curve && pointOnCurve(curve, 0.5));
 </script>
 
 <div
@@ -115,6 +124,7 @@
   bind:this={ref}
   class={["mica-canvas-connector", className]}
   data-line={line}
+  data-detail={detail}
   aria-hidden="true"
 >
   {#if shown && curve && box}
@@ -137,6 +147,15 @@
         <path class="mica-canvas-connector-arrow" d={arrowAt(curve, arrow)} />
       {/if}
     </svg>
+    {#if label && middle && detail !== "overview"}
+      <span
+        class="mica-canvas-connector-label"
+        style:left="{middle.x}px"
+        style:top="{middle.y}px"
+      >
+        {label}
+      </span>
+    {/if}
   {/if}
 </div>
 
@@ -179,6 +198,20 @@
       stroke: currentColor;
       stroke-width: calc(1px / var(--mica-canvas-zoom, 1));
       stroke-linejoin: round;
+    }
+    .mica-canvas-connector-label {
+      position: absolute;
+      translate: -50% -50%;
+      max-width: 160px;
+      overflow: hidden;
+      padding: 1px var(--mica-space-2);
+      border: var(--mica-line-width) solid var(--mica-line);
+      border-radius: var(--mica-radius-full);
+      background: var(--mica-raised);
+      color: var(--mica-text-2);
+      font: var(--mica-type-caption);
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
   }
 </style>

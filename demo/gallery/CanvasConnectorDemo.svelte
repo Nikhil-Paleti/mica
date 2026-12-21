@@ -29,12 +29,13 @@
     from: string;
     to: string;
     line?: "solid" | "dashed" | "dotted";
+    label?: string;
   };
   const links: Link[] = [
     { id: "1-2", from: "1", to: "2" },
     { id: "1-3", from: "1", to: "3", line: "dotted" },
-    { id: "2-4", from: "2", to: "4" },
-    { id: "3-4", from: "3", to: "4", line: "dashed" },
+    { id: "2-4", from: "2", to: "4", label: "blocks" },
+    { id: "3-4", from: "3", to: "4", line: "dashed", label: "if quartz" },
   ];
   let end = $state<"arrow" | "none">("arrow");
   const ends: Option<"arrow" | "none">[] = [
@@ -45,7 +46,7 @@
 
 <Section
   title="CanvasConnector"
-  note="Curves between items, from an item's id to another's, or to a point. Each leaves and arrives square to the sides its items face each other on, picked again as they move, or the sides you give it. Ends are an arrow or plain, and lines solid, dashed or dotted, keeping their width on screen at any zoom. Drag or resize a card: the lines follow it live. Connectors draw under the items and only when on screen."
+  note="Curves between items, from an item's id to another's, or to a point. Each leaves and arrives square to the sides its items face each other on, picked again as they move, or the sides you give it. Ends are an arrow or plain, and lines solid, dashed or dotted, keeping their width on screen at any zoom. A label sits in a pill at the middle, hidden in the overview when zoomed far out. Drag or resize a card: the lines follow it live. Connectors draw under the items and only when on screen."
 >
   <div class="v3-stack">
     <div class="v3-row">
@@ -75,7 +76,13 @@
         )}
     >
       {#each links as link (link.id)}
-        <CanvasConnector from={link.from} to={link.to} line={link.line} {end} />
+        <CanvasConnector
+          from={link.from}
+          to={link.to}
+          line={link.line}
+          label={link.label}
+          {end}
+        />
       {/each}
       {#each cards as card (card.id)}
         <CanvasItem
