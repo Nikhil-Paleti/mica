@@ -1,15 +1,34 @@
-// Icons for canvas tools, on mica's 24px stroke grid. CanvasToolbar adds them
+// Icons for canvas tools, from Material Symbols like mica's own. CanvasToolbar adds them
 // with addIcons when mica/canvas is imported, so <Icon name="frame" /> works
 // anywhere once it is.
 
-/** Path data for each canvas icon. */
+/** Each canvas icon's Material Symbols paths, outlined and filled. */
 export const canvasIcons = {
   /** The select tool: an arrow pointer. */
-  cursor: "M6 4l12 7.5-5.4 1.5-2.4 5.4Z",
-  /** The pan tool: arrows four ways. */
-  pan: "M12 3v18M3 12h18M12 3 9.75 5.25M12 3l2.25 2.25M12 21l-2.25-2.25M12 21l2.25-2.25M3 12l2.25-2.25M3 12l2.25 2.25M21 12l-2.25-2.25M21 12l-2.25 2.25",
-  /** A frame: a box with its edges run long. */
-  frame: "M7.5 3v18M16.5 3v18M3 7.5h18M3 16.5h18",
-  /** Fit everything: four corners. */
-  fit: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
+  cursor: {
+    outline:
+      "m320-410 79-110h170L320-716v306ZM551-80 406-392 240-160v-720l560 440H516l144 309-109 51ZM399-520Z",
+    filled: "M551-80 406-392 240-160v-720l560 440H516l144 309-109 51Z",
+  },
+  /** The pan tool: a hand. */
+  pan: {
+    outline:
+      "M402-40q-30 0-56-13.5T303-92L48-465l24-23q19-19 45-22t47 12l116 81v-383q0-17 11.5-28.5T320-840q17 0 28.5 11.5T360-800v537L212-367l157 229q5 8 14 13t19 5h278q33 0 56.5-23.5T760-200v-560q0-17 11.5-28.5T800-800q17 0 28.5 11.5T840-760v560q0 66-47 113T680-40H402Zm38-440v-400q0-17 11.5-28.5T480-920q17 0 28.5 11.5T520-880v400h-80Zm160 0v-360q0-17 11.5-28.5T640-880q17 0 28.5 11.5T680-840v360h-80ZM486-300Z",
+    filled:
+      "M402-40q-30 0-56-13.5T303-92L48-465l24-23q19-19 45-22t47 12l116 81v-383q0-17 11.5-28.5T320-840q17 0 28.5 11.5T360-800v320h80v-400q0-17 11.5-28.5T480-920q17 0 28.5 11.5T520-880v400h80v-360q0-17 11.5-28.5T640-880q17 0 28.5 11.5T680-840v360h80v-280q0-17 11.5-28.5T800-800q17 0 28.5 11.5T840-760v560q0 66-47 113T680-40H402Z",
+  },
+  /** A frame: a dashed box. */
+  frame: {
+    outline:
+      "M200-200v80q-33 0-56.5-23.5T120-200h80Zm-80-80v-80h80v80h-80Zm0-160v-80h80v80h-80Zm0-160v-80h80v80h-80Zm80-160h-80q0-33 23.5-56.5T200-840v80Zm80 640v-80h80v80h-80Zm0-640v-80h80v80h-80Zm160 640v-80h80v80h-80Zm0-640v-80h80v80h-80Zm160 640v-80h80v80h-80Zm0-640v-80h80v80h-80Zm160 560h80q0 33-23.5 56.5T760-120v-80Zm0-80v-80h80v80h-80Zm0-160v-80h80v80h-80Zm0-160v-80h80v80h-80Zm0-160v-80q33 0 56.5 23.5T840-760h-80Z",
+    filled:
+      "M200-200v80q-33 0-56.5-23.5T120-200h80Zm-80-80v-80h80v80h-80Zm0-160v-80h80v80h-80Zm0-160v-80h80v80h-80Zm80-160h-80q0-33 23.5-56.5T200-840v80Zm80 640v-80h80v80h-80Zm0-640v-80h80v80h-80Zm160 640v-80h80v80h-80Zm0-640v-80h80v80h-80Zm160 640v-80h80v80h-80Zm0-640v-80h80v80h-80Zm160 560h80q0 33-23.5 56.5T760-120v-80Zm0-80v-80h80v80h-80Zm0-160v-80h80v80h-80Zm0-160v-80h80v80h-80Zm0-160v-80q33 0 56.5 23.5T840-760h-80Z",
+  },
+  /** Fit everything: a screen with its corners. */
+  fit: {
+    outline:
+      "M800-600v-120H680v-80h120q33 0 56.5 23.5T880-720v120h-80Zm-720 0v-120q0-33 23.5-56.5T160-800h120v80H160v120H80Zm600 440v-80h120v-120h80v120q0 33-23.5 56.5T800-160H680Zm-520 0q-33 0-56.5-23.5T80-240v-120h80v120h120v80H160Zm80-160v-320h480v320H240Zm80-80h320v-160H320v160Zm0 0v-160 160Z",
+    filled:
+      "M800-600v-120H680v-80h120q33 0 56.5 23.5T880-720v120h-80Zm-720 0v-120q0-33 23.5-56.5T160-800h120v80H160v120H80Zm600 440v-80h120v-120h80v120q0 33-23.5 56.5T800-160H680Zm-520 0q-33 0-56.5-23.5T80-240v-120h80v120h120v80H160Zm80-160v-320h480v320H240Z",
+  },
 } as const;

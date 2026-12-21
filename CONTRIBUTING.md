@@ -49,7 +49,7 @@ The [guidelines](docs/guidelines.md) are the rules for how mica looks and behave
 - **Words are replaceable.** Built-in English words go in a `labels` prop (merged over the English defaults with `withLabels`, keys and defaults listed in its JSDoc); numbers and dates follow `locale`.
 - **Motion** uses the duration tokens in CSS, and `motionSafe` or `motionDuration` from `mica/utils` in script, so reduced motion is respected.
 - **Safe on the server.** Don't read `window`, `document` or `navigator` while rendering; read them after mount. A test renders every component with `svelte/server`.
-- **Icons** come from `Icon`; a new one is added to mica's set on the same 24px stroke grid, never from a second icon library.
+- **Icons** come from `Icon`; a new one is added to mica's set from Google's Material Symbols (Outlined, weight 400, grade 0, 24px optical size), with its outlined and filled paths, never from a second icon library.
 - **Documented props.** Every prop is in the component's `Props` type with a JSDoc line; that is what the docs site shows.
 - **Renames don't break.** To rename or remove a prop, type, class, CSS variable, token or export, keep the old name working as a deprecated alias (JSDoc `@deprecated` naming the new one; for props, accept both and prefer the new) for at least one minor release. See [versioning](docs/versioning.md).
 
