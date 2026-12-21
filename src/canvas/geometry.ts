@@ -377,3 +377,81 @@ export function arrowAt(c: CanvasCurve, size: number, atStart = false) {
     `L${at({ x: back.x + uy * half, y: back.y - ux * half })}Z`
   );
 }
+
+/** Whether a point lies inside a box grown by `margin`. */
+const inside = (p: CanvasPoint, r: CanvasRect, margin: number) =>
+  p.x > r.x - margin &&
+  p.x < r.x + r.width + margin &&
+  p.y > r.y - margin &&
+  p.y < r.y + r.height + margin;
+
+/** How many of `boxes` a curve runs through, `margin` around each counted. */
+export function crossings(
+  c: CanvasCurve,
+  boxes: readonly CanvasRect[],
+  margin = 4,
+): number {
+  const points = Array.from({ length: 19 }, (_, i) =>
+    pointOnCurve(c, (i + 1) / 20),
+  );
+  return boxes.filter((r) => points.some((p) => inside(p, r, margin))).length;
+}
+
+/**
+ * A curve from box `a` to box `b` that leaves and arrives on the same side
+ * of both, bowing out past every box in `boxes` that lies between them, so
+ * it goes over (top), under (bottom) or round (left, right) a row of boxes
+ * instead of through them.
+ */
+export function bowAround(
+  a: CanvasRect,
+  b: CanvasRect,
+  side: CanvasSide,
+  boxes: readonly CanvasRect[],
+  gap = 24,
+): CanvasCurve {
+  const start = anchorOf(a, side);
+  const end = anchorOf(b, side);
+  const o = outward[side];
+  const across = o.x === 0;
+  // Along the line out of this side, how far each box reaches: the farthest
+  // of the two ends and the boxes between them, then a gap.
+  const reach = (r: CanvasRect) =>
+    across ? (o.y < 0 ? -r.y : r.y + r.height) : o.x < 0 ? -r.x : r.x + r.width;
+  // The boxes between the ends: across the span between them, and level
+  // with them (in the band the two ends take up the other way).
+  const span = (r: CanvasRect, x: boolean) =>
+    x ? [r.x, r.x + r.width] : [r.y, r.y + r.height];
+  const [lo, hi] = across
+    ? [Math.min(start.x, end.x), Math.max(start.x, end.x)]
+    : [Math.min(start.y, end.y), Math.max(start.y, end.y)];
+  const band = [
+    Math.min(span(a, !across)[0]!, span(b, !across)[0]!),
+    Math.max(span(a, !across)[1]!, span(b, !across)[1]!),
+  ];
+  const between = boxes.filter((r) => {
+    const [from, to] = span(r, across);
+    const [near, far] = span(r, !across);
+    return from! < hi && to! > lo && near! < band[1]! && far! > band[0]!;
+  });
+  const edge = Math.max(...[a, b, ...between].map(reach)) + gap;
+  // A cubic whose controls stand out by d bows out by 3/4 of d.
+  const out = (p: CanvasPoint) => {
+    const from = across ? p.y * (o.y < 0 ? -1 : 1) : p.x * (o.x < 0 ? -1 : 1);
+    const d = ((edge - from) * 4) / 3;
+    return { x: p.x + o.x * d, y: p.y + o.y * d };
+  };
+  return { start, c1: out(start), c2: out(end), end };
+}
+
+/**
+ * Where along a curve to put its label: the middle, or the nearest share of
+ * the way to it whose point isn't on any of `boxes`.
+ */
+export function labelAt(c: CanvasCurve, boxes: readonly CanvasRect[]) {
+  for (const t of [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]) {
+    const p = pointOnCurve(c, t);
+    if (!boxes.some((r) => inside(p, r, 8))) return p;
+  }
+  return pointOnCurve(c, 0.5);
+}

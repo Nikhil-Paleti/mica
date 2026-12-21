@@ -13,12 +13,14 @@
     anchorOf,
     arrowAt,
     boundsOf,
+    bowAround,
+    crossings,
     curveBetween,
     curvePath,
     facingSides,
     grow,
     intersects,
-    pointOnCurve,
+    labelAt,
     type CanvasRect,
   } from "./geometry";
 
@@ -105,6 +107,22 @@
   }
   const isItem = (at: CanvasEnd) => typeof at === "string";
 
+  /**
+   * What a line could run through: the items but its ends, and the header
+   * band along the top of each frame.
+   */
+  const others = $derived(
+    canvas
+      ? [...canvas.items].flatMap(([key, entry]) =>
+          key === from || key === to
+            ? []
+            : canvas.frames.has(key)
+              ? [{ ...entry.rect, height: Math.min(40, entry.rect.height) }]
+              : [entry.rect],
+        )
+      : [],
+  );
+
   /** The curve, or undefined while an end's item isn't on the canvas. */
   const curve = $derived.by(() => {
     const a = boxOf(from);
@@ -121,12 +139,33 @@
         ? facingB
         : toSide
       : undefined;
-    return curveBetween(
+    const straight = curveBetween(
       sideA ? anchorOf(a, sideA) : a,
       sideA,
       sideB ? anchorOf(b, sideB) : b,
       sideB,
     );
+    // Between two items on auto sides, a line that would run through items
+    // between them bows over or under them (round them, top to bottom).
+    if (
+      !isItem(from) ||
+      !isItem(to) ||
+      fromSide !== "auto" ||
+      toSide !== "auto"
+    )
+      return straight;
+    const hits = crossings(straight, others);
+    if (!hits) return straight;
+    const sideways = facingA === "left" || facingA === "right";
+    const ways: CanvasSide[] = sideways ? ["top", "bottom"] : ["left", "right"];
+    let best = straight;
+    let least = hits;
+    for (const side of ways) {
+      const bowed = bowAround(a, b, side, others);
+      const n = crossings(bowed, others);
+      if (n < least) [best, least] = [bowed, n];
+    }
+    return best;
   });
 
   /** Where to draw: around the curve, with room for its arrows. */
@@ -148,7 +187,15 @@
   /** Arrows keep their size on screen, shrinking only when zoomed far out. */
   const arrow = $derived((weight === "heavy" ? 13 : 10) / Math.max(scale, 0.5));
   const detail = $derived(canvas?.detail ?? "full");
-  const middle = $derived(curve && pointOnCurve(curve, 0.5));
+  /** Where the label sits: the middle, or near it, off any item. */
+  const middle = $derived(
+    curve &&
+      label &&
+      labelAt(curve, [
+        ...others,
+        ...[boxOf(from), boxOf(to)].filter((r) => r && r.width > 0),
+      ] as CanvasRect[]),
+  );
   const shades = $derived(color ? colorShades(color) : undefined);
   /** It takes the pointer and the keys: it has an id and is interactive. */
   const selectable = $derived(!!id && interactive);

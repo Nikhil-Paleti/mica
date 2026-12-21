@@ -47,6 +47,29 @@ describe("CanvasConnector", () => {
     expect(path("ac")).toMatch(/^M50 40C.* 50 200$/);
   });
 
+  it("bows over a card between its ends, and keeps a route it is given", () => {
+    render(ConnectorHarness, {
+      props: {
+        items: [
+          { id: "a", x: 0, y: 100 },
+          { id: "m", x: 200, y: 100 },
+          { id: "b", x: 400, y: 100 },
+        ],
+        links: [
+          { id: "ab", from: "a", to: "b", label: "then" },
+          { id: "set", from: "a", to: "b", fromSide: "right", toSide: "left" },
+        ],
+      },
+    });
+    // Out of a's top middle and into b's, over m.
+    expect(path("ab")).toMatch(/^M50 100C50 68 450 68 450 100$/);
+    const label = link("ab").querySelector<HTMLElement>(
+      ".mica-canvas-connector-label",
+    )!;
+    expect(label.style.top).toBe("76px");
+    expect(path("set")).toMatch(/^M100 120C.* 400 120$/);
+  });
+
   it("takes sides it is given, and points as ends", () => {
     render(ConnectorHarness, {
       props: {
