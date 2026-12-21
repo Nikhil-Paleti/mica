@@ -2,8 +2,10 @@
   A span of time on a calendar: a task, an event or tracked time, as a block
   with its title and times. TimeGrid draws its items with it; it also works
   alone, in an agenda or a popover. It fills the height it is given, and
-  inside a size container under 38px tall it puts the time beside the title
-  by itself, as `short` does; under 88px wide only the title shows, wrapped at words when there is room.
+  inside a size container under 38px tall it goes to one line by itself, as
+  `short` does: the title, with the time beside it only when both fit whole.
+  A time left off that line is still read by screen readers. Under 88px wide
+  only the title shows, wrapped at words when there is room.
 -->
 <script lang="ts">
   import type { Snippet } from "svelte";
@@ -27,7 +29,7 @@
     color?: string;
     /** filled (default): a soft fill. outline: a dashed edge and no fill, for time that isn't a plan, such as tracked or tentative time. */
     variant?: "filled" | "outline";
-    /** Title and time on one line, for a short block. */
+    /** One line, for a short block: the title, with the time beside it when both fit whole. */
     short?: boolean;
     /** Writes the time in the danger color, for something late. */
     overdue?: boolean;
@@ -155,10 +157,17 @@
       flex-direction: column;
       min-width: 0;
     }
+    /*
+     * One line: the title comes first, and the time sits beside it only
+     * when both fit whole. Otherwise the time wraps onto a hidden second
+     * line, still read by screen readers, and the title gets the line.
+     */
     .short .mica-calendar-block-text {
-      flex-direction: row;
-      gap: 6px;
+      flex-flow: row wrap;
+      column-gap: 6px;
       align-items: baseline;
+      height: 16px;
+      overflow: hidden;
     }
     .mica-calendar-block-title,
     .mica-calendar-block-time {
@@ -172,9 +181,6 @@
       font-weight: var(--mica-weight-regular);
       font-variant-numeric: tabular-nums;
     }
-    .short .mica-calendar-block-time {
-      flex: 0 1 auto;
-    }
     .mica-calendar-block-time.overdue {
       color: var(--mica-danger-text);
     }
@@ -187,12 +193,11 @@
         padding-block: 2px;
       }
       .mica-calendar-block-text {
-        flex-direction: row;
-        gap: 6px;
+        flex-flow: row wrap;
+        column-gap: 6px;
         align-items: baseline;
-      }
-      .mica-calendar-block-time {
-        flex: 0 1 auto;
+        height: 16px;
+        overflow: hidden;
       }
     }
     /* Too narrow for both: the title wraps and the time and icon step aside. */
