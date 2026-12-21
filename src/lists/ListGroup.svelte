@@ -14,7 +14,7 @@
   > & {
     /** The group's name: "In progress", "Today". Leave it out for rows with no header. */
     title?: string;
-    /** The group's key in a ListDrag, passed back in its `onmove`: "todo". */
+    /** The group's key in a ListDrag, passed back in its `onmove`: "todo". A row dropped on its header moves into it. */
     key?: string;
     /** A number after the title, usually the row count. */
     count?: number;
@@ -89,6 +89,8 @@
       {#if title !== undefined}<header
           class="mica-list-group-head"
           class:sticky
+          class:drop={!!drag && key !== undefined && drag.over === key}
+          data-drop-group={drag ? key : undefined}
         >
           {#if collapsible}
             <Collapsible.Trigger>
@@ -140,6 +142,11 @@
       padding: 0 var(--mica-space-3) 0 var(--mica-space-2);
       border-bottom: var(--mica-line-width) solid var(--mica-line);
       background: var(--mica-bg-subtle);
+    }
+    /* A row dragged in a ListDrag over this header goes into the group. */
+    .drop {
+      background: var(--mica-accent-soft);
+      box-shadow: inset 0 0 0 var(--mica-line-width-strong) var(--mica-accent);
     }
     /* Below a ListColumns header when there is one. */
     .sticky {

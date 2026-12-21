@@ -26,7 +26,7 @@
     for (const group of groups)
       group.rows = group.rows.filter((row) => row !== next.id);
     const to = groups.find((group) => group.key === next.to)!;
-    to.rows.splice(next.index, 0, next.id);
+    to.rows.splice(next.index ?? to.rows.length, 0, next.id);
   }
 </script>
 
