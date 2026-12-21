@@ -7,8 +7,12 @@
     from?: string;
     /** The key of the group it goes to; left out for a group with no key. */
     to?: string;
-    /** Its new place in `to`, counting the other rows there (0 is the top). */
-    index: number;
+    /**
+     * Its new place in `to`, counting the other rows there (0 is the top).
+     * Left out when it was dropped on the group's header: put it where that
+     * group keeps new rows, such as its end.
+     */
+    index?: number;
   }
 
   /** The words a ListDrag says of its own. Pass any of them in `labels`. */
@@ -21,6 +25,8 @@
     dropped: (position: number, group?: string) => string;
     /** Said when Escape puts the row back. */
     reverted: (position: number, group?: string) => string;
+    /** Said after a row is dropped on a group's header, given the group's title. */
+    into: (group: string) => string;
   }
 </script>
 
@@ -38,7 +44,11 @@
   } from "./drag-context";
 
   type Props = Omit<HTMLAttributes<HTMLDivElement>, "class" | "children"> & {
-    /** ListGroups whose ListRows (or ColumnRows) have a `dragId`. Give each group a `key`. */
+    /**
+     * ListGroups whose ListRows (or ColumnRows) have a `dragId`. Give each
+     * group a `key`: a row dropped on a group's header, open or folded, moves
+     * into that group.
+     */
     children: Snippet;
     /**
      * Called when a row is dropped somewhere new, or moved by its DragHandle
@@ -53,7 +63,7 @@
      * `moved`, `grabbed`, `dropped`, `reverted`: (position, group) =>
      * "Moved to Todo, position 2", "Picked up in …", "Dropped in …", "Put
      * back in …"; with no group title, "Moved to position 2", "Picked up,
-     * position 2" and so on.
+     * position 2" and so on. `into`: (group) => "Moved to Todo".
      */
     labels?: Partial<ListDragLabels>;
     class?: ClassValue;
@@ -91,6 +101,7 @@
         grabbed: say("Picked up in", "Picked up"),
         dropped: say("Dropped in", "Dropped"),
         reverted: say("Put back in", "Put back"),
+        into: (group) => `Moved to ${group}`,
       },
       labels,
     ),
@@ -99,6 +110,8 @@
   const uid = $props.id();
   /** The row being dragged by pointer, by id. */
   let dragging: string | null = $state(null);
+  /** The key of the group header a dragged row is over. */
+  let over: string | null = $state(null);
   /** True between the end of a drag and the click that follows it. */
   let dragged = false;
   let said = $state("");
@@ -129,7 +142,21 @@
 
   function commit(move: ListMove, list?: HTMLElement) {
     onmove?.(move);
-    said = words.moved(move.index + 1, list && titleOf(list));
+    if (move.index !== undefined)
+      said = words.moved(move.index + 1, list && titleOf(list));
+  }
+
+  /** The group header under the pointer while a row is dragged. */
+  function track(event: PointerEvent | TouchEvent) {
+    const point = "touches" in event ? event.touches[0] : event;
+    if (!point) return;
+    const head = document
+      .elementFromPoint(point.clientX, point.clientY)
+      ?.closest<HTMLElement>("[data-drop-group]");
+    over =
+      head && head.closest(".mica-list-drag") === ref
+        ? (head.dataset.dropGroup ?? null)
+        : null;
   }
 
   const controls =
@@ -145,6 +172,13 @@
       list.dataset.dragGroup = group ?? "";
       let home: { parent: Node; next: Node | null } | null = null;
       let cancelled = false;
+
+      function listen(on: boolean) {
+        const method = on ? "addEventListener" : "removeEventListener";
+        window[method]("keydown", escape as EventListener, true);
+        for (const type of ["pointermove", "touchmove"])
+          window[method](type, track as EventListener, true);
+      }
 
       function escape(event: KeyboardEvent) {
         if (event.key !== "Escape") return;
@@ -190,10 +224,12 @@
           };
           cancelled = false;
           dragging = event.item.dataset.dragId ?? null;
-          window.addEventListener("keydown", escape, true);
+          listen(true);
         },
         onEnd(event) {
-          window.removeEventListener("keydown", escape, true);
+          listen(false);
+          const head = over;
+          over = null;
           const id = event.item.dataset.dragId;
           const from = event.from as HTMLElement;
           const to = event.to as HTMLElement;
@@ -206,18 +242,36 @@
           // Swallow the click the browser sends after the drop.
           dragged = true;
           setTimeout(() => (dragged = false));
-          if (cancelled || !moved || !id) return;
-          commit({ id, from: groupOf(from), to: groupOf(to), index }, to);
+          if (cancelled || !id) return;
+          if (head !== null) {
+            // Dropped on a group's header: into that group.
+            if (head === groupOf(from)) return;
+            onmove?.({ id, from: groupOf(from), to: head });
+            const title = ref
+              ?.querySelector(
+                `[data-drop-group="${CSS.escape(head)}"] .mica-list-group-title`,
+              )
+              ?.textContent?.trim();
+            said = words.into(title || head);
+            return;
+          }
+          if (moved)
+            commit({ id, from: groupOf(from), to: groupOf(to), index }, to);
         },
       });
       return () => {
-        window.removeEventListener("keydown", escape, true);
+        listen(false);
         instance.destroy();
       };
     };
   }
 
-  provideListDrag({ rows });
+  provideListDrag({
+    rows,
+    get over() {
+      return over;
+    },
+  });
 
   // Keyboard dragging with a DragHandle in a row: Space picks it up, up and
   // down move it a place (on into the next or last group at an end), Space or
@@ -327,6 +381,7 @@
   bind:this={ref}
   class={["mica-list-drag", className]}
   class:dragging={dragging !== null}
+  class:into={over !== null}
   onclickcapture={(event) => {
     // The click a drop leaves behind doesn't open the row.
     if (dragged) {
@@ -373,6 +428,10 @@
     }
     .mica-list-drag :global(.mica-list-drag-ghost > *) {
       visibility: hidden;
+    }
+    /* Over a group's header, the row goes into that group, not the slot. */
+    .into :global(.mica-list-drag-ghost) {
+      display: none;
     }
     /* The copy that follows the pointer, drawn on the page's body. */
     :global(.mica-list-drag-flying) {

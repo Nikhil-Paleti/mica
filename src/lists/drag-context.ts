@@ -29,6 +29,8 @@ export const keyboardDrag = (): KeyboardDrag | undefined =>
 export interface ListDragGroups {
   /** Makes a group's row list draggable; `group` is its key. */
   rows(group: string | undefined): Attachment<HTMLElement>;
+  /** The key of the group whose header a dragged row is over, or null. */
+  readonly over: string | null;
 }
 
 const listKey = Symbol("mica-list-drag");

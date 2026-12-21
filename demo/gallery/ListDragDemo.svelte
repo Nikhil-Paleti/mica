@@ -29,12 +29,13 @@
   let open = $state("");
 
   /** Puts a row at its new place: the place counts the group's other rows. */
-  function onmove({ id, to, index }: ListMove) {
+  function onmove({ id, to, index = Infinity }: ListMove) {
     const issue = issues.find((i) => i.id === id)!;
     const rest = issues.filter((i) => i !== issue);
     const status = (to as ItemStatus | undefined) ?? issue.status;
     const peers = rest.filter((i) => i.status === status);
     const before = peers[index];
+    // Dropped on a header (no index): at the end of that group.
     rest.splice(before ? rest.indexOf(before) : rest.length, 0, {
       ...issue,
       status,
@@ -47,7 +48,7 @@
 
 <Section
   title="ListDrag"
-  note="Drag a row to reorder it, or into the other group (hold it first on touch). Each row's handle works from the keyboard: Space picks the row up, the up and down arrows move it, on into the next group at an end, Space drops and Escape puts it back. A click that isn't a drag still opens the row."
+  note="Drag a row to reorder it, or into the other group (hold it first on touch). Drop it on a group's header to move it into that group, even when the group is folded. Each row's handle works from the keyboard: Space picks the row up, the up and down arrows move it, on into the next group at an end, Space drops and Escape puts it back. A click that isn't a drag still opens the row."
 >
   <div class="v3-stack">
     <div class="list">
@@ -81,7 +82,7 @@
     <div class="list">
       <ListDrag
         handle
-        onmove={({ id, index }) => {
+        onmove={({ id, index = 0 }) => {
           const rest = steps.filter((step) => step !== id);
           rest.splice(index, 0, id);
           steps = rest;

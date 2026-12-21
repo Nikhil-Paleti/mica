@@ -108,6 +108,13 @@ describe("ListDrag", () => {
     expect(onmove).not.toHaveBeenCalled();
   });
 
+  it("makes each keyed group's header a place to drop, folded too", () => {
+    render(ListDragHarness, { props: { collapsed: true } });
+    const heads = document.querySelectorAll<HTMLElement>("[data-drop-group]");
+    expect([...heads].map((h) => h.dataset.dropGroup)).toEqual(["a", "b"]);
+    expect(heads[1]).toHaveClass("mica-list-group-head");
+  });
+
   it("still opens a row with a click", async () => {
     const onopen = vi.fn();
     render(ListDragHarness, { props: { onopen } });
