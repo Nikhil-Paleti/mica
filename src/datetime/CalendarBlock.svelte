@@ -3,8 +3,10 @@
   with its title and times. TimeGrid draws its items with it; it also works
   alone, in an agenda or a popover. It fills the height it is given, and
   inside a size container under 38px tall it goes to one line by itself, as
-  `short` does: the title, with the time beside it only when both fit whole.
-  A time left off that line is still read by screen readers. Under 88px wide
+  `short` does: the title, then the start time in smaller type, the title
+  giving way to keep the time. Inside a container under 100px wide the time
+  leaves that line; screen readers still read the whole range. A `time` of
+  its own stays beside the title only when both fit whole. Under 88px wide
   only the title shows, wrapped at words when there is room.
 -->
 <script lang="ts">
@@ -13,6 +15,7 @@
   import { colorShades } from "../foundations/color";
   import { splitTime } from "../utils/dates";
   import { dateTimeFormat } from "../utils/locale";
+  import "../utils/visually-hidden.css";
 
   type Props = Omit<
     HTMLAttributes<HTMLDivElement>,
@@ -29,7 +32,7 @@
     color?: string;
     /** filled (default): a soft fill. outline: a dashed edge and no fill, for time that isn't a plan, such as tracked or tentative time. */
     variant?: "filled" | "outline";
-    /** One line, for a short block: the title, with the time beside it when both fit whole. */
+    /** One line, for a short block: the title, then the start time in smaller type. */
     short?: boolean;
     /** Writes the time in the danger color, for something late. */
     overdue?: boolean;
@@ -87,6 +90,18 @@
     const to = at(end);
     return to && to > from ? format.formatRange(from, to) : format.format(from);
   });
+
+  /** The start alone, for the one-line layout: "9:00 AM". */
+  const startText = $derived.by(() => {
+    if (time !== undefined) return "";
+    const from = at(start);
+    if (!from) return "";
+    return dateTimeFormat(locale ?? "en", {
+      hour: "numeric",
+      minute: "2-digit",
+      ...(hourCycle && { hourCycle: hourCycle === 12 ? "h12" : "h23" }),
+    }).format(from);
+  });
 </script>
 
 <div
@@ -96,6 +111,7 @@
   class:short
   class:selected
   class:bar={!!shades}
+  class:timed={!!startText}
   style:--hue={shades?.fill}
   style:--hue-soft={shades?.soft}
 >
@@ -105,7 +121,19 @@
   <span class="mica-calendar-block-text">
     <span class="mica-calendar-block-title">{title}</span>
     {#if written}
-      <span class="mica-calendar-block-time" class:overdue>{written}</span>
+      <span
+        class="mica-calendar-block-time"
+        class:overdue
+        aria-hidden={startText ? "true" : undefined}
+      >
+        {written}
+      </span>
+    {/if}
+    {#if startText}
+      <span class="mica-calendar-block-start" class:overdue aria-hidden="true">
+        {startText}
+      </span>
+      <span class="mica-visually-hidden">{written}</span>
     {/if}
     {#if children}{@render children()}{/if}
   </span>
@@ -175,14 +203,35 @@
       text-overflow: ellipsis;
       white-space: nowrap;
     }
-    .mica-calendar-block-time {
+    .mica-calendar-block-time,
+    .mica-calendar-block-start {
       flex: none;
       color: var(--mica-text-3);
       font-weight: var(--mica-weight-regular);
       font-variant-numeric: tabular-nums;
     }
-    .mica-calendar-block-time.overdue {
+    .mica-calendar-block-time.overdue,
+    .mica-calendar-block-start.overdue {
       color: var(--mica-danger-text);
+    }
+    /* The start alone shows only on one line, below. */
+    .mica-calendar-block-start {
+      display: none;
+      font-size: var(--mica-font-size-2xs);
+    }
+    /*
+     * One line with a start time: the title gives way to the start, which
+     * sits right after it in smaller type. Screen readers read the full
+     * range from a hidden copy.
+     */
+    .short.timed .mica-calendar-block-text {
+      flex-wrap: nowrap;
+    }
+    .short.timed .mica-calendar-block-start {
+      display: inline;
+    }
+    .short.timed .mica-calendar-block-time {
+      display: none;
     }
     /*
      * In a box too short for two lines, such as a short item in a TimeGrid
@@ -198,6 +247,22 @@
         align-items: baseline;
         height: 16px;
         overflow: hidden;
+      }
+      .timed .mica-calendar-block-text {
+        flex-wrap: nowrap;
+      }
+      .timed .mica-calendar-block-start {
+        display: inline;
+      }
+      .timed .mica-calendar-block-time {
+        display: none;
+      }
+    }
+    /* Too narrow to keep a few letters of the title beside the start. */
+    @container (max-width: 100px) {
+      .timed .mica-calendar-block-start,
+      .short.timed .mica-calendar-block-start {
+        display: none;
       }
     }
     /* Too narrow for both: the title wraps and the time and icon step aside. */
