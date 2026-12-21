@@ -227,20 +227,7 @@
     {disabled}
     aria-label={value ? `${label}: ${formatDate(value, locale)}` : label}
   >
-    <svg
-      width="14"
-      height="14"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="2"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="3.5" y="5" width="17" height="15.5" rx="3" />
-      <path d="M3.5 10h17M8 3v4M16 3v4" />
-    </svg>
+    <Icon name="calendar" size={size === "sm" ? "lg" : "xl"} />
     <span class="mica-date-field-value">
       {value ? formatDate(value, locale) : placeholder}
     </span>
@@ -335,7 +322,7 @@
                             class="mica-date-field-nav"
                             aria-label={words.previousMonth}
                           >
-                            <Icon name="chevron-left" size="sm" />
+                            <Icon name="chevron-left" size="xl" />
                           </button>
                         {/snippet}
                       </Calendar.PrevButton>
@@ -346,7 +333,7 @@
                             class="mica-date-field-nav"
                             aria-label={words.nextMonth}
                           >
-                            <Icon name="chevron-right" size="sm" />
+                            <Icon name="chevron-right" size="xl" />
                           </button>
                         {/snippet}
                       </Calendar.NextButton>
@@ -428,137 +415,154 @@
 
 <style>
   @layer mica {
+    /* The trigger: Material 3's outlined text field, as TimeField. */
     .mica-date-field-trigger {
       display: inline-flex;
       align-items: center;
-      gap: var(--mica-space-2);
-      height: var(--mica-control-md);
-      padding: 0 10px;
-      border: var(--mica-line-width) solid var(--mica-line-strong);
-      border-radius: var(--mica-radius-md);
-      background: var(--mica-surface);
-      color: var(--mica-text);
-      font: inherit;
-      font-size: var(--mica-font-size-md);
-      font-family: var(--mica-font-sans);
+      gap: var(--mica-space-4);
+      height: var(--mica-field-height);
+      padding: 0 var(--mica-space-4) 0 var(--mica-space-3);
+      border: var(--mica-line-width) solid var(--mica-outline);
+      border-radius: var(--mica-shape-extra-small);
+      background: transparent;
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-large);
+      letter-spacing: var(--mica-tracking-body-large);
       cursor: pointer;
+      transition:
+        border-color var(--mica-duration-short2) var(--mica-easing-standard),
+        box-shadow var(--mica-duration-short2) var(--mica-easing-standard);
     }
-    .mica-date-field-trigger svg {
-      flex: none;
-      color: var(--mica-text-3);
+    .mica-date-field-trigger :global(.mica-icon) {
+      color: var(--mica-on-surface-variant);
     }
     .sm {
-      height: var(--mica-control-sm);
-      padding: 0 var(--mica-space-2);
-      border-radius: var(--mica-radius-sm);
-      font-size: var(--mica-font-size-sm);
-    }
-    .lg {
-      height: var(--mica-control-lg);
-      padding: 0 var(--mica-space-3);
-      border-radius: var(--mica-radius-lg);
-      font-size: var(--mica-font-size-lg);
+      gap: var(--mica-space-2);
+      height: var(--mica-control-md);
+      padding: 0 var(--mica-space-3) 0 var(--mica-space-2);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
     .mica-date-field-trigger:hover:not(:disabled) {
-      border-color: var(--mica-gray-7);
+      border-color: var(--mica-on-surface);
     }
-    .mica-date-field-trigger[aria-expanded="true"] {
-      border-color: var(--mica-accent);
-      box-shadow: 0 0 0 3px var(--mica-accent-soft);
-    }
+    .mica-date-field-trigger[aria-expanded="true"],
     .mica-date-field-trigger:focus-visible {
-      outline: var(--mica-focus-outline);
-      outline-offset: var(--mica-focus-offset);
+      border-color: var(--mica-primary);
+      box-shadow: var(--mica-focus-field);
+      outline: none;
     }
     .mica-date-field-trigger:disabled {
       opacity: var(--mica-disabled-opacity);
       cursor: not-allowed;
     }
     .empty .mica-date-field-value {
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
     }
     .past,
-    .past svg {
-      color: var(--mica-danger-text);
+    .past :global(.mica-icon) {
+      color: var(--mica-error);
     }
     .mica-date-field-value {
       white-space: nowrap;
     }
 
+    /* The calendar: Material 3's docked date picker, on surface-container-high
+       with a large corner and level 3, its days 40px circles. */
     .mica-date-field-layer-wrap {
       z-index: var(--mica-z-popover) !important;
     }
     .mica-date-field-layer {
-      width: 308px;
+      box-sizing: border-box;
+      width: 360px;
+      max-width: calc(100vw - var(--mica-space-4));
       padding: var(--mica-space-3);
-      border: var(--mica-line-width) solid var(--mica-glass-line);
-      border-radius: var(--mica-radius-xl);
-      background: var(--mica-glass);
-      box-shadow: var(--mica-shadow-popover);
-      color: var(--mica-text);
-      font: var(--mica-type-small);
+      border-radius: var(--mica-shape-large);
+      background: var(--mica-surface-container-high);
+      box-shadow: var(--mica-elevation-3);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-large);
+      letter-spacing: var(--mica-tracking-body-large);
       transform-origin: var(--bits-popover-content-transform-origin);
       outline: none;
     }
     .mica-date-field-layer[data-state="open"] {
-      animation: enter var(--mica-duration-base) var(--mica-ease);
+      animation: enter var(--mica-duration-short3) var(--mica-easing-standard);
     }
     .mica-date-field-layer[data-state="closed"] {
-      animation: leave var(--mica-duration-fast) var(--mica-ease-in);
+      animation: leave var(--mica-duration-short2)
+        var(--mica-easing-standard-accelerate);
     }
+    /* Shortcuts: Material's assist chips; Clear a text button. */
     .mica-date-field-shortcuts {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--mica-space-1);
+      gap: var(--mica-space-2);
       padding-bottom: var(--mica-space-3);
       margin-bottom: var(--mica-space-2);
-      border-bottom: var(--mica-line-width) solid var(--mica-line);
+      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
     }
     .mica-date-field-shortcuts button {
-      height: 28px;
-      padding: 0 var(--mica-space-2);
-      border: 0;
-      border-radius: var(--mica-radius-sm);
-      background: var(--mica-muted);
-      color: var(--mica-text);
-      font: inherit;
-      font-weight: var(--mica-weight-medium);
+      height: var(--mica-control-sm);
+      padding: 0 var(--mica-space-4);
+      border: var(--mica-line-width) solid var(--mica-outline);
+      border-radius: var(--mica-shape-small);
+      background: transparent;
+      color: var(--mica-on-surface);
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
       cursor: pointer;
     }
     .mica-date-field-shortcuts button:hover {
-      background: var(--mica-press);
+      background: color-mix(
+        in srgb,
+        currentColor var(--mica-state-hover),
+        transparent
+      );
+    }
+    .mica-date-field-shortcuts button:active {
+      background: color-mix(
+        in srgb,
+        currentColor var(--mica-state-pressed),
+        transparent
+      );
     }
     .mica-date-field-shortcuts .mica-date-field-clear {
       margin-left: auto;
-      background: none;
-      color: var(--mica-text-2);
+      padding: 0 var(--mica-space-3);
+      border-color: transparent;
+      border-radius: var(--mica-shape-full);
+      color: var(--mica-primary);
     }
     .mica-date-field-month {
       display: flex;
       align-items: center;
-      gap: 2px;
-      height: 36px;
-      padding-left: 6px;
+      height: var(--mica-control-lg);
+      padding-left: var(--mica-space-3);
     }
     .mica-date-field-title {
       flex: 1;
-      font: var(--mica-type-label);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-title-small);
+      letter-spacing: var(--mica-tracking-title-small);
     }
     .mica-date-field-nav {
       display: grid;
       place-items: center;
-      width: 32px;
-      height: 32px;
+      width: var(--mica-control-md);
+      height: var(--mica-control-md);
       padding: 0;
       border: 0;
-      border-radius: var(--mica-radius-md);
+      border-radius: var(--mica-shape-full);
       background: none;
-      color: var(--mica-text-2);
+      color: var(--mica-on-surface-variant);
       cursor: pointer;
     }
     .mica-date-field-nav:hover {
-      background: var(--mica-muted);
-      color: var(--mica-text);
+      background: var(--mica-hover);
+    }
+    .mica-date-field-nav:active {
+      background: var(--mica-press);
     }
     .mica-date-field-grid {
       width: 100%;
@@ -566,61 +570,61 @@
       user-select: none;
     }
     .mica-date-field-dow {
-      height: 32px;
+      height: var(--mica-control-lg);
       padding: 0;
-      color: var(--mica-text-3);
-      font: var(--mica-type-caption);
-      font-weight: var(--mica-weight-medium);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-large);
+      letter-spacing: var(--mica-tracking-body-large);
     }
     .mica-date-field-cell {
-      padding: 1px;
+      padding: var(--mica-space-1) 0;
       text-align: center;
     }
     .mica-date-field-day {
-      position: relative;
-      width: 36px;
-      height: 36px;
+      width: var(--mica-control-md);
+      height: var(--mica-control-md);
       padding: 0;
-      border: var(--mica-line-width) solid transparent;
-      border-radius: var(--mica-radius-md);
+      border: 0;
+      border-radius: var(--mica-shape-full);
       background: none;
-      color: var(--mica-text);
+      color: var(--mica-on-surface);
       font: inherit;
-      font-weight: var(--mica-weight-medium);
       font-variant-numeric: tabular-nums;
       cursor: pointer;
     }
-    .mica-date-field-day:hover:not([data-disabled], [data-selected]) {
-      border-color: var(--mica-text);
+    .mica-date-field-day:hover:not([data-disabled], [data-unavailable]) {
+      background: color-mix(
+        in srgb,
+        currentColor var(--mica-state-hover),
+        transparent
+      );
     }
     .mica-date-field-day[data-outside-month] {
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
     }
-    /* Today: a small dot under the number. */
-    .mica-date-field-day[data-today]::after {
-      content: "";
-      position: absolute;
-      bottom: 5px;
-      left: 50%;
-      width: 4px;
-      height: 4px;
-      margin-left: -2px;
-      border-radius: 50%;
-      background: currentColor;
+    /* Today: a 1px primary ring and primary text. */
+    .mica-date-field-day[data-today] {
+      box-shadow: inset 0 0 0 var(--mica-line-width) var(--mica-primary);
+      color: var(--mica-primary);
     }
-    .mica-date-field-day[data-selected] {
-      background: var(--mica-accent);
-      color: var(--mica-on-accent);
+    .mica-date-field-day[data-selected],
+    .mica-date-field-day[data-selected]:hover {
+      background: var(--mica-primary);
+      color: var(--mica-on-primary);
     }
     .mica-date-field-day:focus-visible,
     .mica-date-field-nav:focus-visible,
     .mica-date-field-shortcuts button:focus-visible {
       outline: var(--mica-focus-outline);
-      outline-offset: 0;
+      outline-offset: var(--mica-focus-offset);
     }
     .mica-date-field-day[data-disabled],
     .mica-date-field-day[data-unavailable] {
-      color: var(--mica-text-disabled);
+      color: color-mix(
+        in srgb,
+        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
+        transparent
+      );
       cursor: not-allowed;
     }
     @keyframes enter {

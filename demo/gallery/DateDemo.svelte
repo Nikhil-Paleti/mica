@@ -15,10 +15,10 @@
     <div style="width: 200px">
       <DateField label="Due date" bind:value={due} warnPast />
     </div>
-    <div style="width: 140px">
+    <div style="width: 160px">
       <TimeField label="Start" bind:value={start} />
     </div>
-    <div style="width: 140px">
+    <div style="width: 160px">
       <TimeField label="End" bind:value={end} />
     </div>
     <span class="v3-muted">

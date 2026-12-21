@@ -82,12 +82,15 @@
 <style>
   .chip {
     display: inline-flex;
+    align-items: center;
     gap: var(--mica-space-2);
-    padding: var(--mica-space-1) var(--mica-space-2);
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-md);
-    background: var(--mica-surface);
-    font: var(--mica-type-small);
+    height: var(--mica-control-sm);
+    padding: 0 var(--mica-space-4);
+    border: var(--mica-line-width) solid var(--mica-outline);
+    border-radius: var(--mica-shape-small);
+    color: var(--mica-on-surface);
+    font: var(--mica-type-label-large);
+    letter-spacing: var(--mica-tracking-label-large);
     cursor: grab;
   }
   .strip {

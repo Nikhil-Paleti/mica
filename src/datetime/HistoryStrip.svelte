@@ -223,8 +223,9 @@
       flex: none;
       width: var(--week);
       overflow: visible;
-      color: var(--mica-text-3);
-      font: var(--mica-type-small);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-small);
+      letter-spacing: var(--mica-tracking-body-small);
       white-space: nowrap;
     }
     .mica-history-strip-cell {
@@ -235,13 +236,13 @@
       padding: 0;
       border: 0;
       border-radius: 2px;
-      background: var(--mica-gray-4);
+      background: var(--mica-surface-container-highest);
     }
     button.mica-history-strip-cell {
       cursor: pointer;
     }
     button.mica-history-strip-cell:hover {
-      outline: var(--mica-line-width) solid var(--mica-gray-9);
+      outline: var(--mica-line-width) solid var(--mica-on-surface-variant);
     }
     button.mica-history-strip-cell:focus-visible {
       outline: var(--mica-focus-outline);
@@ -252,30 +253,30 @@
     }
     .mica-history-strip-cell.off {
       background: none;
-      box-shadow: inset 0 0 0 var(--mica-line-width) var(--mica-line);
+      box-shadow: inset 0 0 0 var(--mica-line-width) var(--mica-outline-variant);
     }
     /* A partial day deepens with its level: 40% at half. */
     .mica-history-strip-cell.some {
       background: color-mix(
         in srgb,
-        var(--done, var(--mica-accent)) calc(20% + var(--level, 0.5) * 40%),
+        var(--done, var(--mica-primary)) calc(20% + var(--level, 0.5) * 40%),
         transparent
       );
     }
     .mica-history-strip-cell.done {
-      background: var(--done, var(--mica-accent));
+      background: var(--done, var(--mica-primary));
     }
     .mica-history-strip-cell.skipped {
       background: repeating-linear-gradient(
         -45deg,
-        var(--mica-gray-6) 0 1px,
-        var(--mica-gray-3) 1px 3px
+        var(--mica-outline-variant) 0 1px,
+        var(--mica-surface-container-highest) 1px 3px
       );
     }
     .mica-history-strip-cell.today {
       box-shadow:
-        0 0 0 1px var(--mica-bg),
-        0 0 0 2px var(--mica-text);
+        0 0 0 var(--mica-line-width) var(--mica-surface),
+        0 0 0 calc(var(--mica-line-width) * 2) var(--mica-primary);
     }
   }
 </style>

@@ -4,6 +4,7 @@
   import { TimeField } from "bits-ui";
   import { addMinutes, splitTime } from "../utils/dates";
   import Field from "../inputs/Field.svelte";
+  import Icon from "../icons/Icon.svelte";
   import { dateTimeFormat } from "../utils/locale";
 
   interface Props extends Omit<
@@ -158,19 +159,7 @@
           data-empty={isEmpty(segments) ? "" : undefined}
           class={["mica-time-field", size, className]}
         >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" />
-          </svg>
+          <Icon name="clock" size={size === "sm" ? "lg" : "xl"} />
           <span class="mica-time-field-segments">
             {#each segments as { part, value: text }, index (index)}
               <TimeField.Segment {part}>
@@ -208,66 +197,74 @@
 
 <style>
   @layer mica {
+    /* Material 3's outlined text field: 56 high (40 at sm), a 1px outline
+       that turns on-surface on hover and 2px primary on focus, a 24px
+       leading icon 12 in from the edge and 16 from the text, and the text
+       in body-large. */
     .mica-time-field {
       display: inline-flex;
       align-items: center;
-      gap: var(--mica-space-2);
-      width: 116px;
-      height: var(--mica-control-md);
-      padding: 0 10px;
-      border: var(--mica-line-width) solid var(--mica-line-strong);
-      border-radius: var(--mica-radius-md);
-      background: var(--mica-surface);
-      color: var(--mica-text);
-      font-size: var(--mica-font-size-md);
+      gap: var(--mica-space-4);
+      width: 152px;
+      height: var(--mica-field-height);
+      padding: 0 var(--mica-space-4) 0 var(--mica-space-3);
+      border: var(--mica-line-width) solid var(--mica-outline);
+      border-radius: var(--mica-shape-extra-small);
+      background: transparent;
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-large);
+      letter-spacing: var(--mica-tracking-body-large);
+      transition:
+        border-color var(--mica-duration-short2) var(--mica-easing-standard),
+        box-shadow var(--mica-duration-short2) var(--mica-easing-standard);
     }
-    .mica-time-field svg {
-      flex: none;
-      color: var(--mica-text-3);
+    .mica-time-field :global(.mica-icon) {
+      color: var(--mica-on-surface-variant);
     }
     .sm {
-      height: var(--mica-control-sm);
-      padding: 0 var(--mica-space-2);
-      border-radius: var(--mica-radius-sm);
-      font-size: var(--mica-font-size-sm);
-    }
-    .lg {
-      height: var(--mica-control-lg);
-      padding: 0 var(--mica-space-3);
-      border-radius: var(--mica-radius-lg);
-      font-size: var(--mica-font-size-lg);
+      gap: var(--mica-space-2);
+      width: 128px;
+      height: var(--mica-control-md);
+      padding: 0 var(--mica-space-3) 0 var(--mica-space-2);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
     .mica-time-field:hover {
-      border-color: var(--mica-gray-7);
+      border-color: var(--mica-on-surface);
     }
     .mica-time-field:focus-within {
-      border-color: var(--mica-accent);
-      box-shadow: 0 0 0 3px var(--mica-accent-soft);
+      border-color: var(--mica-primary);
+      box-shadow: var(--mica-focus-field);
     }
     .mica-time-field[data-invalid] {
-      border-color: var(--mica-danger-solid);
+      border-color: var(--mica-error);
+    }
+    .mica-time-field[data-invalid]:focus-within {
+      box-shadow: 0 0 0 var(--mica-line-width) var(--mica-error);
     }
     .mica-time-field[data-disabled] {
       opacity: var(--mica-disabled-opacity);
       cursor: not-allowed;
+    }
+    .mica-time-field[data-disabled]:hover {
+      border-color: var(--mica-outline);
     }
     .mica-time-field-segments {
       display: flex;
       flex: 1;
       align-items: center;
       min-width: 0;
-      font-family: var(--mica-font-sans);
       font-variant-numeric: tabular-nums;
     }
     .mica-time-field-segment {
-      padding: 1px 2px;
-      border-radius: var(--mica-radius-xs);
+      padding: 0 2px;
+      border-radius: var(--mica-shape-extra-small);
       outline: none;
       caret-color: transparent;
     }
     .mica-time-field-segment[data-segment="literal"] {
       padding: 0;
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
     }
     .mica-time-field-segment[data-segment="dayPeriod"] {
       margin-left: 2px;
@@ -282,11 +279,11 @@
     }
     .mica-time-field-segment[aria-valuetext="Empty"],
     .mica-time-field-segment[data-placeholder] {
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
     }
     .mica-time-field-segment:focus {
-      background: var(--mica-accent-soft);
-      color: var(--mica-accent-text);
+      background: var(--mica-primary-container);
+      color: var(--mica-on-primary-container);
     }
     /* iOS zooms the page into fields with text under 16px. */
     @media (pointer: coarse) {

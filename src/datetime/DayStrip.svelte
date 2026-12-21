@@ -288,11 +288,15 @@
 
 <style>
   @layer mica {
+    /* Material 3's date picker cells in a week: a title-small month,
+       body-small weekdays, and each day a 40px circle in body-large inside
+       its ring of marks; today primary, the chosen day the primary fill. */
     .mica-day-strip {
       display: flex;
       flex-direction: column;
       gap: var(--mica-space-2);
       min-width: 0;
+      color: var(--mica-on-surface);
     }
     .mica-day-strip-head {
       display: flex;
@@ -302,7 +306,9 @@
     .mica-day-strip-title {
       flex: 1;
       min-width: 0;
-      font: var(--mica-type-label);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-title-small);
+      letter-spacing: var(--mica-tracking-title-small);
     }
     .mica-day-strip-days {
       display: grid;
@@ -315,21 +321,25 @@
       align-items: center;
       gap: var(--mica-space-1);
       min-width: 0;
-      min-height: 44px;
       padding: var(--mica-space-1) 0;
       border: 0;
-      border-radius: var(--mica-radius-lg);
+      border-radius: var(--mica-shape-medium);
       background: none;
-      color: var(--mica-text);
+      color: var(--mica-on-surface);
       cursor: pointer;
       font: inherit;
     }
-    .mica-day-strip-day:hover:not(:disabled) .mica-day-strip-disc {
+    .mica-day-strip-day:hover:not(:disabled, [aria-checked="true"])
+      .mica-day-strip-number {
       background: var(--mica-hover);
     }
+    .mica-day-strip-day:active:not(:disabled, [aria-checked="true"])
+      .mica-day-strip-number {
+      background: var(--mica-press);
+    }
     .mica-day-strip-day[data-drop-over] .mica-day-strip-disc {
-      background: var(--mica-accent-soft);
-      box-shadow: inset 0 0 0 2px var(--mica-accent);
+      background: var(--mica-secondary-container);
+      box-shadow: inset 0 0 0 var(--mica-line-width-strong) var(--mica-primary);
     }
     .mica-day-strip-day:focus-visible {
       outline: var(--mica-focus-outline);
@@ -340,20 +350,23 @@
       opacity: var(--mica-disabled-opacity);
     }
     .mica-day-strip-weekday {
-      color: var(--mica-text-3);
-      font: var(--mica-weight-medium) var(--mica-font-size-xs) / 1
-        var(--mica-font-sans);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-small);
+      letter-spacing: var(--mica-tracking-body-small);
     }
     .today .mica-day-strip-weekday {
-      color: var(--mica-text);
+      color: var(--mica-primary);
+      font: var(--mica-type-label-medium);
+      letter-spacing: var(--mica-tracking-label-medium);
     }
+    /* The disc holds the ring of marks, with the 40px day inside it. */
     .mica-day-strip-disc {
       position: relative;
       display: grid;
       place-items: center;
-      width: min(44px, 100%);
+      width: min(52px, 100%);
       aspect-ratio: 1;
-      border-radius: 50%;
+      border-radius: var(--mica-shape-full);
     }
     .mica-day-strip-disc svg {
       position: absolute;
@@ -361,27 +374,33 @@
     }
     circle {
       fill: none;
-      stroke: var(--mica-gray-5);
+      stroke: var(--mica-surface-container-highest);
       stroke-width: 3;
       stroke-linecap: round;
-      transition: stroke var(--mica-duration-base) var(--mica-ease);
+      transition: stroke var(--mica-duration-short3) var(--mica-easing-standard);
     }
     circle.done {
-      stroke: var(--mark, var(--mica-accent));
+      stroke: var(--mark, var(--mica-primary));
     }
     .mica-day-strip-number {
       display: grid;
       place-items: center;
-      width: 73%;
+      width: 77%;
       aspect-ratio: 1;
-      border-radius: 50%;
-      font: var(--mica-weight-medium) var(--mica-font-size-md) / 1
-        var(--mica-font-sans);
+      border-radius: var(--mica-shape-full);
+      font: var(--mica-type-body-large);
       font-variant-numeric: tabular-nums;
+      transition: background var(--mica-duration-short2)
+        var(--mica-easing-standard);
+    }
+    .today .mica-day-strip-number {
+      box-shadow: inset 0 0 0 var(--mica-line-width) var(--mica-primary);
+      color: var(--mica-primary);
     }
     .mica-day-strip-day[aria-checked="true"] .mica-day-strip-number {
-      background: var(--mica-accent);
-      color: var(--mica-on-accent);
+      background: var(--mica-primary);
+      box-shadow: none;
+      color: var(--mica-on-primary);
     }
   }
 </style>

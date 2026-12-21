@@ -170,20 +170,23 @@
 
 <style>
   @layer mica {
+    /* A calm event, as Google Calendar draws one: its label's container
+       color, a small corner, the title in label-medium and the time in
+       body-small on-surface-variant. */
     .mica-calendar-block {
-      --hue-soft: var(--mica-muted);
+      --hue-soft: var(--mica-surface-container-highest);
       display: flex;
       gap: 6px;
       box-sizing: border-box;
       height: 100%;
       min-height: 0;
-      padding: 5px var(--mica-space-2);
+      padding: var(--mica-space-1) var(--mica-space-2);
       overflow: hidden;
-      border-radius: var(--mica-radius-sm);
+      border-radius: var(--mica-shape-small);
       background: var(--hue-soft);
-      color: var(--mica-text);
-      font: var(--mica-weight-medium) var(--mica-font-size-xs) / 16px
-        var(--mica-font-sans);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-label-medium);
+      letter-spacing: var(--mica-tracking-label-medium);
     }
     .bar {
       box-shadow: inset 3px 0 0 var(--hue);
@@ -192,13 +195,13 @@
     .outline {
       background: none;
       box-shadow: none;
-      outline: var(--mica-line-width) dashed var(--hue, var(--mica-line-strong));
+      outline: var(--mica-line-width) dashed var(--hue, var(--mica-outline));
       outline-offset: calc(-1 * var(--mica-line-width));
-      color: var(--mica-text-2);
+      color: var(--mica-on-surface-variant);
     }
     .selected {
-      outline: 2px solid var(--mica-accent);
-      outline-offset: -2px;
+      outline: var(--mica-line-width-strong) solid var(--mica-primary);
+      outline-offset: calc(-1 * var(--mica-line-width-strong));
     }
     .short {
       padding-block: 2px;
@@ -236,18 +239,20 @@
     .mica-calendar-block-time,
     .mica-calendar-block-start {
       flex: none;
-      color: var(--mica-text-3);
-      font-weight: var(--mica-weight-regular);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-small);
+      letter-spacing: var(--mica-tracking-body-small);
       font-variant-numeric: tabular-nums;
     }
     .mica-calendar-block-time.overdue,
     .mica-calendar-block-start.overdue {
-      color: var(--mica-danger-text);
+      color: var(--mica-error);
     }
     /* The start alone shows only on one line, below. */
     .mica-calendar-block-start {
       display: none;
       font-size: var(--mica-font-size-2xs);
+      letter-spacing: var(--mica-tracking-label-small);
     }
     /*
      * One line with a start time: the title gives way to the start, which
@@ -294,6 +299,12 @@
      * room to keep a few letters of the title beside it, so the title stays.
      */
     @container (max-width: 100px) {
+      /* Narrow: no tracking, so a start like "10:00 AM" fits under the title. */
+      .mica-calendar-block,
+      .mica-calendar-block-time,
+      .mica-calendar-block-start {
+        letter-spacing: 0;
+      }
       .timed .mica-calendar-block-time {
         display: none;
       }
