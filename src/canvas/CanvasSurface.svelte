@@ -537,6 +537,50 @@
       .map((id) => ({ id, x: m.from[id]!.x + m.dx, y: m.from[id]!.y + m.dy }));
     onmove?.(moves);
     said = words.moved(moves.length);
+    landed(m);
+  }
+
+  /**
+   * The smallest frame holding `rect`, with the frames in move `m` where
+   * they began (`after` false) or where it took them.
+   */
+  function frameAt(rect: CanvasRect, m: Moving, after: boolean) {
+    let best: string | undefined;
+    let least = Infinity;
+    for (const key of frames.keys()) {
+      const r = items.get(key)?.rect;
+      if (!r) continue;
+      const from = m.from[key];
+      const at = from
+        ? {
+            ...r,
+            x: from.x + (after ? m.dx : 0),
+            y: from.y + (after ? m.dy : 0),
+          }
+        : r;
+      if (holds(at, rect) && at.width * at.height < least) {
+        best = key;
+        least = at.width * at.height;
+      }
+    }
+    return best;
+  }
+
+  /** Tells each frame a move brought items into, through its `onadd`. */
+  function landed(m: Moving) {
+    const into = new Map<string, string[]>();
+    for (const id of m.ids) {
+      const from = m.from[id];
+      const rect = items.get(id)?.rect;
+      if (!from || !rect || frames.has(id)) continue;
+      const was = { ...rect, ...from };
+      const now = { ...rect, x: from.x + m.dx, y: from.y + m.dy };
+      const before = frameAt(was, m, false);
+      const after = frameAt(now, m, true);
+      if (after && after !== before)
+        into.set(after, [...(into.get(after) ?? []), id]);
+    }
+    for (const [frame, ids] of into) frames.get(frame)?.onadd?.(ids);
   }
 
   function release() {

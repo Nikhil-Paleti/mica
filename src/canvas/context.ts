@@ -22,6 +22,8 @@ export interface CanvasEntry {
 export interface CanvasFrameEntry {
   /** Its color as CSS, for a minimap. */
   readonly color: string;
+  /** Called with the items a move brings into it. */
+  readonly onadd?: (ids: string[]) => void;
 }
 
 /** Items being moved and how far, in canvas units, before the move is committed. */
