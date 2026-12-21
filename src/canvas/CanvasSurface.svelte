@@ -290,11 +290,17 @@
     });
   }
 
-  /** Fits `rect`, or every item when left out, in the view. */
-  export function fit(rect?: CanvasRect) {
+  /** The view `fit` would set, or undefined with nothing to fit. */
+  export function fitted(rect?: CanvasRect): CanvasView | undefined {
     const bounds = rect ?? boundsOf([...items.values()].map((i) => i.rect));
     if (!bounds || !size.width) return;
-    setView(fitView(bounds, size, { min: fix(0), max: fix(1) }));
+    return fitView(bounds, size, { min: fix(0), max: fix(1) });
+  }
+
+  /** Fits `rect`, or every item when left out, in the view. */
+  export function fit(rect?: CanvasRect) {
+    const view = fitted(rect);
+    if (view) setView(view);
   }
 
   setCanvas({
@@ -359,6 +365,7 @@
     reveal,
     zoomTo,
     fit,
+    fitted,
     toCanvas,
   } satisfies Canvas);
 

@@ -29,7 +29,6 @@
   import { withLabels } from "../utils/locale";
   import type { Option } from "../utils/option";
   import { getCanvas } from "./context";
-  import { boundsOf, fitView } from "./geometry";
 
   type Props = Omit<HTMLAttributes<HTMLDivElement>, "class" | "children"> & {
     /**
@@ -96,19 +95,30 @@
     ],
   );
 
-  /** True while the view is where the zoom button would put it. */
-  function at(zoom: CanvasZoom) {
+  /** The zoom that fits everything, when the view is there now. */
+  const fitting = $derived.by(() => {
     if (!canvas) return false;
-    const { view, size } = canvas;
-    if (zoom.scale !== "fit") return Math.abs(view.scale - zoom.scale) < 0.001;
-    const bounds = boundsOf([...canvas.items.values()].map((i) => i.rect));
-    if (!bounds || !size.width) return false;
-    const fit = fitView(bounds, size);
+    const { view } = canvas;
+    const fit = canvas.fitted();
     return (
+      !!fit &&
       Math.abs(fit.scale - view.scale) < 0.001 &&
       Math.abs(fit.x - view.x) < 0.5 &&
       Math.abs(fit.y - view.y) < 0.5
     );
+  });
+
+  /**
+   * True while the view is where the zoom button would put it. Where
+   * fitting everything lands at a zoom of its own, such as 100%, only the
+   * button that fits shows pressed.
+   */
+  function at(zoom: CanvasZoom) {
+    if (!canvas) return false;
+    const fits = shownZooms.some((z) => z.scale === "fit");
+    if (zoom.scale === "fit") return fitting;
+    if (fits && fitting) return false;
+    return Math.abs(canvas.view.scale - zoom.scale) < 0.001;
   }
 
   function go(zoom: CanvasZoom) {

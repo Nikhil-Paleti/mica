@@ -69,6 +69,8 @@ describe("CanvasToolbar", () => {
     // A 400 by 200 item fits a 1000 by 600 view at 100%, no larger.
     expect(out("scale")).toBe("1");
     expect(button("Overview")).toHaveAttribute("aria-pressed", "true");
+    // Only Overview shows pressed, though the fit lands at 100%.
+    expect(button("100%")).toHaveAttribute("aria-pressed", "false");
     // An icon stands in for its words on a narrow canvas.
     expect(
       button("Overview").querySelector("[data-icon=fit] path"),
