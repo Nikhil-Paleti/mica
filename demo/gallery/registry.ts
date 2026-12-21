@@ -95,7 +95,7 @@ const e = (
   components: string[] = [],
 ): Entry => ({ id, name, demo, components });
 
-/** Every demo, in the twelve groups of src/. `id` names its page: /<group>/<id>/. */
+/** Every demo, in the groups of src/. `id` names its page: /<group>/<id>/. */
 export const groups: Group[] = [
   {
     id: "foundations",
@@ -299,5 +299,12 @@ export const groups: Group[] = [
         "TimerToggle",
       ]),
     ],
+  },
+  {
+    id: "canvas",
+    name: "Canvas",
+    about:
+      "A plane of items to pan, zoom and arrange. Opt-in: import it from mica/canvas.",
+    entries: [],
   },
 ];
