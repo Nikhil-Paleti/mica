@@ -32,7 +32,7 @@ describe("the token list in the Theming guide", () => {
     expect(tokens.find((t) => t.name === "--mica-gray-1")).toEqual({
       name: "--mica-gray-1",
       light: "#ffffff",
-      dark: "#0d0e13",
+      dark: "#0e0e0e",
     });
     const thumb = tokens.find((t) => t.name === "--mica-scrollbar-thumb");
     expect(thumb?.light).toBe("rgb(24 24 27 / 22%)");

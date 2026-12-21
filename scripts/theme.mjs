@@ -1,8 +1,15 @@
 // An app's colors from one seed color, as Material 3 makes them.
 //   ./dev.sh theme '#0b57d0'           print a :root, [data-theme] block to paste in an app
 //   ./dev.sh theme '#0b57d0' --tokens  rewrite mica's own defaults in tokens.css
-// The roles come from Google's material-color-utilities (the Tonal Spot
-// scheme, Material 3's default), light and dark, so apps ship no color code.
+// The roles come from Google's material-color-utilities, light and dark, so
+// apps ship no color code. The scheme is Material's default, Tonal Spot, in
+// its tones, with three changes that keep the seed clear and the grays
+// gray, as in Gmail and Calendar:
+// - primary and secondary keep the seed's own chroma, as the Fidelity scheme
+//   does, so the seed #0b57d0 stays #0856cf and not Tonal Spot's #495d92;
+// - the neutral palettes have no chroma, as the Monochrome scheme's do, so
+//   surfaces, outlines and text are plain gray and not tinted by the seed;
+// - the light page (surface) is white, neutral tone 100.
 import { readFile, writeFile } from "node:fs/promises";
 import { createServer } from "vite";
 
@@ -24,6 +31,9 @@ const {
   hexFromArgb,
   Hct,
   SchemeTonalSpot,
+  SchemeFidelity,
+  DynamicScheme,
+  TonalPalette,
   MaterialDynamicColors: M,
   customColor,
 } = await server.ssrLoadModule("@material/material-color-utilities");
@@ -96,20 +106,41 @@ const hues = {
 };
 
 const kebab = (name) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-const light = new SchemeTonalSpot(Hct.fromInt(argbFromHex(seed)), false, 0);
-const dark = new SchemeTonalSpot(Hct.fromInt(argbFromHex(seed)), true, 0);
+const source = Hct.fromInt(argbFromHex(seed));
+const gray = TonalPalette.fromHueAndChroma(source.hue, 0);
+const scheme = (isDark) => {
+  const spot = new SchemeTonalSpot(source, isDark, 0);
+  const fidelity = new SchemeFidelity(source, isDark, 0);
+  return new DynamicScheme({
+    sourceColorHct: source,
+    variant: spot.variant,
+    contrastLevel: 0,
+    isDark,
+    primaryPalette: fidelity.primaryPalette,
+    secondaryPalette: fidelity.secondaryPalette,
+    tertiaryPalette: spot.tertiaryPalette,
+    neutralPalette: gray,
+    neutralVariantPalette: gray,
+  });
+};
+const light = scheme(false);
+const dark = scheme(true);
 const hex = (argb) => hexFromArgb(argb);
+// The light page is white, as in Google's web apps.
+const white = new Set(["surface", "surfaceBright"]);
+const lightArgb = (role) =>
+  white.has(role) ? gray.tone(100) : M[role].getArgb(light);
 const note = (text) => `/* ${text} */`;
 const lines = [
   note(
-    `Color roles: Material 3's, from the seed ${seed.toLowerCase()} through Google's material-color-utilities (./dev.sh theme). primary: filled buttons, checked controls, links. secondary-container: selected and current items (nav, chips, segments). surface: the page, and its five containers, lowest to highest, what sits on it. on-surface: text. on-surface-variant: secondary text and icons. outline: field and control borders. outline-variant: dividers.`,
+    `Color roles: Material 3's, from the seed ${seed.toLowerCase()} through Google's material-color-utilities (./dev.sh theme): Tonal Spot's tones, the seed's own chroma for primary and secondary, plain gray neutrals and a white page. primary: filled buttons, checked controls, links. secondary-container: selected and current items (nav, chips, segments). surface: the page, and its five containers, lowest to highest, what sits on it. on-surface: text. on-surface-variant: secondary text and icons. outline: field and control borders. outline-variant: dividers.`,
   ),
   ...roles.map(
     (role) =>
-      `--mica-${kebab(role)}: light-dark(${hex(M[role].getArgb(light))}, ${hex(M[role].getArgb(dark))});`,
+      `--mica-${kebab(role)}: light-dark(${hex(lightArgb(role))}, ${hex(M[role].getArgb(dark))});`,
   ),
   note(
-    "Gray scale: the same scheme's neutral palette in 12 steps. 1-2 grounds, 3-5 fills, 6-8 lines, 9-12 text.",
+    "Gray scale: the scheme's neutral palette, plain gray, in 12 steps. 1-2 grounds, 3-5 fills, 6-8 lines, 9-12 text.",
   ),
   ...grayTones.map(
     ([l, d], i) =>
