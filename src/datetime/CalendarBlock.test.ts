@@ -79,4 +79,36 @@ describe("CalendarBlock", () => {
       container.querySelector(".mica-calendar-block-title"),
     ).toHaveAttribute("title", "Design review with the team");
   });
+
+  it("writes a running block from its start to now, kept on one line", () => {
+    const { container, rerender } = render(CalendarBlock, {
+      props: {
+        title: "Fix the calendar",
+        start: "20:07",
+        end: "20:30",
+        running: true,
+        short: true,
+      },
+    });
+    const text = (selector: string) =>
+      container
+        .querySelector(selector)
+        ?.textContent?.trim()
+        .replace(/\s/g, " ");
+    expect(container.querySelector(".mica-calendar-block")).toHaveClass(
+      "timed",
+    );
+    // The one-line spot holds the whole "start – now", not the start alone.
+    expect(text(".mica-calendar-block-start")).toBe("8:07 PM – now");
+    expect(text(".mica-calendar-block-time")).toBe("8:07 PM – now");
+    expect(text(".mica-visually-hidden")).toBe("8:07 PM – now");
+    rerender({
+      title: "Fix the calendar",
+      start: "20:07",
+      running: true,
+      hourCycle: 24,
+      labels: { running: (from: string) => `${from} – jetzt` },
+    });
+    expect(text(".mica-calendar-block-time")).toBe("20:07 – jetzt");
+  });
 });
