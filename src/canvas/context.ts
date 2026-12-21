@@ -22,6 +22,10 @@ export interface Canvas {
   readonly visible: CanvasRect;
   /** Every item placed on the canvas, by id. */
   readonly items: ReadonlyMap<string, CanvasEntry>;
+  /** The ids of the selected items. */
+  readonly selected: readonly string[];
+  /** Selects `ids` alone ("only"), adds them ("add"), or flips each ("toggle"). */
+  select(ids: string[], how?: "only" | "add" | "toggle"): void;
   /** Adds an item; call what it returns to take it away again. */
   register(id: string, entry: CanvasEntry): () => void;
   /** Moves the view so `point` sits at the center. */

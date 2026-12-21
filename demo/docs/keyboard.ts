@@ -249,6 +249,13 @@ export const keyboard: Record<string, Keys> = {
     ["+, −", "Zooms in or out around the middle"],
     ["0", "Goes to 100%"],
     ["F", "Fits everything in view"],
+    ["Ctrl+A, ⌘A", "Selects every item"],
+  ],
+  CanvasItem: [
+    ["↑ ↓ ← →", "Moves to the nearest item that way"],
+    ["Space", "Adds the item to the selection, or takes it out"],
+    ["Enter", "Opens the item, with onopen"],
+    ["Esc", "Clears the selection, or a selection box being drawn"],
   ],
 
   // Charts

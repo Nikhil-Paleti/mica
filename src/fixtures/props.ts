@@ -31,6 +31,7 @@ export const props: Record<string, Record<string, unknown>> = {
   DayStrip: { label: "Day" },
   CalendarBlock: { title: "Design review", start: "10:00", end: "11:00" },
   CanvasSurface: { label: "Canvas" },
+  CanvasItem: { id: "a", label: "Item", x: 0, y: 0, width: 120 },
   TimeGrid: {
     label: "Calendar",
     dates: ["2026-12-07"],

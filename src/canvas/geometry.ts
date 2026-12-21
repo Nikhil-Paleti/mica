@@ -174,7 +174,7 @@ export function detailAt(
 export function nearestIn<K>(
   from: CanvasRect,
   direction: CanvasDirection,
-  boxes: Iterable<[K, CanvasRect]>,
+  boxes: Iterable<readonly [K, CanvasRect]>,
 ): K | undefined {
   const cx = from.x + from.width / 2;
   const cy = from.y + from.height / 2;
