@@ -62,11 +62,16 @@
             );
           }}
         >
-          {#if item.icon}<Icon
+          {#if iconOnly && item.icon}<Icon
               name={item.icon}
-              size={size === "sm" ? "sm" : "md"}
-            />{/if}
-          {#if !(iconOnly && item.icon)}<span>{item.label}</span>{/if}
+              filled={props["data-state"] === "on"}
+            />{:else}
+            <!-- A pressed segment shows Material's check, in place of its icon. -->
+            {#if props["data-state"] === "on"}<Icon
+                name="check"
+              />{:else if item.icon}<Icon name={item.icon} />{/if}
+            <span>{item.label}</span>
+          {/if}
         </button>
       {/snippet}
     </ToggleGroup.Item>
@@ -111,70 +116,106 @@
 
 <style>
   @layer mica {
+    /* Material 3's segmented button: 40 high, a 1px outline around full
+       corners, label-large, segments split by the outline. A pressed
+       segment is secondary-container with its on-color and a check. */
     .mica-toggle-group {
       display: inline-flex;
       justify-self: start;
       width: fit-content;
       flex-wrap: wrap;
-      gap: 2px;
       max-width: 100%;
-      padding: 3px;
-      border: var(--mica-line-width) solid var(--mica-line);
-      border-radius: var(--mica-radius-md);
-      background: var(--mica-raised);
-      box-shadow: var(--mica-shadow-mini);
+      border: var(--mica-line-width) solid var(--mica-outline);
+      border-radius: var(--mica-shape-full);
     }
     .mica-toggle-group-item {
+      --segment-container: transparent;
+      --segment-label: var(--mica-on-surface);
+      --mica-icon-md: var(--mica-icon-button);
       display: inline-flex;
       flex: none;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      height: calc(var(--mica-control-md) - 8px);
+      gap: var(--mica-space-2);
+      min-width: var(--mica-control-lg);
+      height: calc(var(--mica-control-md) - 2 * var(--mica-line-width));
       padding: 0 var(--mica-space-3);
       border: 0;
-      border-radius: 6px;
-      background: transparent;
-      color: var(--mica-text-2);
-      font: var(--mica-type-label);
-      line-height: 1;
+      border-radius: 0;
+      background: var(--segment-container);
+      color: var(--segment-label);
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
       white-space: nowrap;
       cursor: pointer;
       transition:
-        background-color var(--mica-duration-fast) var(--mica-ease),
-        color var(--mica-duration-fast) var(--mica-ease),
-        transform var(--mica-duration-fast) var(--mica-ease);
+        background-color var(--mica-duration-short2) var(--mica-easing-standard),
+        color var(--mica-duration-short2) var(--mica-easing-standard);
+    }
+    .mica-toggle-group-item:not(:first-child) {
+      border-left: var(--mica-line-width) solid var(--mica-outline);
+    }
+    .mica-toggle-group-item:first-child {
+      border-start-start-radius: var(--mica-shape-full);
+      border-end-start-radius: var(--mica-shape-full);
+      padding-left: var(--mica-space-4);
+    }
+    .mica-toggle-group-item:last-child {
+      border-start-end-radius: var(--mica-shape-full);
+      border-end-end-radius: var(--mica-shape-full);
+      padding-right: var(--mica-space-4);
     }
     .sm .mica-toggle-group-item {
-      height: calc(var(--mica-control-sm) - 8px);
+      min-width: var(--mica-control-md);
+      height: calc(var(--mica-control-sm) - 2 * var(--mica-line-width));
+      gap: var(--mica-space-1);
       padding: 0 var(--mica-space-2);
-      font-size: var(--mica-font-size-sm);
     }
-    .icon-only {
-      width: calc(var(--mica-control-md) - 8px);
-      padding: 0;
+    .sm .mica-toggle-group-item:first-child {
+      padding-left: var(--mica-space-3);
     }
-    .sm .icon-only {
-      width: calc(var(--mica-control-sm) - 8px);
-    }
-    .mica-toggle-group-item:hover:not(:disabled) {
-      background: var(--mica-hover);
-      color: var(--mica-text);
+    .sm .mica-toggle-group-item:last-child {
+      padding-right: var(--mica-space-3);
     }
     .mica-toggle-group-item[data-state="on"] {
-      background: var(--mica-muted);
-      color: var(--mica-text);
+      --segment-container: var(--mica-secondary-container);
+      --segment-label: var(--mica-on-secondary-container);
+    }
+    .mica-toggle-group-item:hover:not(:disabled) {
+      background: color-mix(
+        in srgb,
+        var(--segment-label) var(--mica-state-hover),
+        var(--segment-container)
+      );
     }
     .mica-toggle-group-item:active:not(:disabled) {
-      transform: scale(var(--mica-press-scale));
+      background: color-mix(
+        in srgb,
+        var(--segment-label) var(--mica-state-pressed),
+        var(--segment-container)
+      );
     }
     .mica-toggle-group-item:focus-visible {
+      position: relative;
       outline: var(--mica-focus-outline);
-      outline-offset: 0;
+      outline-offset: var(--mica-focus-offset);
     }
     .mica-toggle-group-item:disabled {
-      color: var(--mica-text-disabled);
+      opacity: 1;
+      color: color-mix(
+        in srgb,
+        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
+        transparent
+      );
       cursor: not-allowed;
+    }
+    .mica-toggle-group[data-disabled] {
+      border-color: color-mix(
+        in srgb,
+        var(--mica-on-surface)
+          calc(var(--mica-disabled-container-opacity) * 100%),
+        transparent
+      );
     }
   }
 </style>

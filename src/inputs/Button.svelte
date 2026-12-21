@@ -13,7 +13,7 @@
   } from "svelte/elements";
 
   type Common = {
-    /** secondary (default), primary for the one main action, ghost for toolbars, danger for destructive actions. */
+    /** secondary (default): Material 3's filled tonal button; primary: the filled button, for the one main action; ghost: the text button (alone with an icon, the standard icon button), for toolbars; danger: the filled button in error colors, for destructive actions. */
     variant?: ButtonVariant;
     size?: ButtonSize;
     /** Icon before the text. With no children the button is icon-only and needs `label`. */
@@ -102,42 +102,60 @@
 
 <style>
   @layer mica {
+    /* Material 3's common buttons: 40 high, full corners, label-large, an
+       18px icon, 24px sides (16 on the icon's side). Each variant sets its
+       container and label color; hover and press lay the label color over
+       the container at Material's state-layer opacities. */
     .mica-button {
+      --button-container: transparent;
+      --button-label: var(--mica-primary);
       display: inline-flex;
       flex: none;
       align-items: center;
       justify-content: center;
       gap: var(--mica-space-2);
       height: var(--mica-control-md);
-      padding: 0 var(--mica-space-3);
-      border: var(--mica-line-width) solid transparent;
-      border-radius: var(--mica-radius-md);
-      font: var(--mica-type-label);
-      font-size: var(--mica-font-size-md);
-      line-height: 1;
+      padding: 0 var(--mica-space-6);
+      border: 0;
+      border-radius: var(--mica-shape-full);
+      background: var(--button-container);
+      color: var(--button-label);
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
       white-space: nowrap;
       text-decoration: none;
       cursor: pointer;
       user-select: none;
       transition:
-        background-color var(--mica-duration-fast) var(--mica-ease),
-        border-color var(--mica-duration-fast) var(--mica-ease),
-        color var(--mica-duration-fast) var(--mica-ease);
+        background-color var(--mica-duration-short2) var(--mica-easing-standard),
+        color var(--mica-duration-short2) var(--mica-easing-standard);
+    }
+    .mica-button:has(> .mica-button-icon, > .mica-button-spinner) {
+      padding-left: var(--mica-space-4);
     }
     .sm {
       height: var(--mica-control-sm);
-      padding: 0 var(--mica-space-2);
-      border-radius: var(--mica-radius-sm);
-      font-size: var(--mica-font-size-sm);
-      gap: 6px;
+      padding: 0 var(--mica-space-3);
+      gap: var(--mica-space-1);
+    }
+    .sm:has(> .mica-button-icon, > .mica-button-spinner) {
+      padding-left: var(--mica-space-2);
     }
     .lg {
       height: var(--mica-control-lg);
-      padding: 0 var(--mica-space-4);
-      border-radius: var(--mica-radius-lg);
-      font-size: var(--mica-font-size-lg);
+      font: var(--mica-type-title-medium);
+      letter-spacing: var(--mica-tracking-title-medium);
     }
-    .icon-only {
+    /* The text button sits closer to its label: 12px sides, 16 after an icon. */
+    .ghost,
+    .ghost:has(> .mica-button-icon, > .mica-button-spinner) {
+      padding: 0 var(--mica-space-3);
+    }
+    .ghost:has(> .mica-button-icon, > .mica-button-spinner) {
+      padding-right: var(--mica-space-4);
+    }
+    .icon-only,
+    .icon-only:has(> .mica-button-icon) {
       width: var(--mica-control-md);
       padding: 0;
     }
@@ -148,64 +166,90 @@
       width: var(--mica-control-lg);
     }
 
-    .secondary {
-      border-color: var(--mica-line-strong);
-      background: var(--mica-surface);
-      color: var(--mica-text);
-    }
-    .secondary:hover:not(:disabled, [aria-busy]) {
-      border-color: var(--mica-gray-7);
-      background: var(--mica-bg-subtle);
-    }
+    /* Filled */
     .primary {
-      background: var(--mica-accent);
-      color: var(--mica-on-accent);
+      --button-container: var(--mica-primary);
+      --button-label: var(--mica-on-primary);
     }
-    .primary:hover:not(:disabled, [aria-busy]) {
-      background: var(--mica-accent-hover);
+    /* Filled tonal, the default */
+    .secondary {
+      --button-container: var(--mica-secondary-container);
+      --button-label: var(--mica-on-secondary-container);
     }
-    .ghost {
-      background: transparent;
-      color: var(--mica-text-2);
-    }
-    .ghost:hover:not(:disabled, [aria-busy]) {
-      background: var(--mica-hover);
-      color: var(--mica-text);
+    /* Text button; alone with an icon, the standard icon button */
+    .ghost.icon-only {
+      --button-label: var(--mica-on-surface-variant);
     }
     .danger {
-      background: var(--mica-danger-solid);
-      color: var(--mica-on-danger);
+      --button-container: var(--mica-error);
+      --button-label: var(--mica-on-error);
     }
-    .danger:hover:not(:disabled, [aria-busy]) {
-      background: var(--mica-danger);
+    .mica-button:hover:not(:disabled, [aria-busy]) {
+      background: color-mix(
+        in srgb,
+        var(--button-label) var(--mica-state-hover),
+        var(--button-container)
+      );
     }
-    .mica-button:active:not(:disabled, [aria-busy]) {
-      transform: translateY(0.5px);
-    }
-
     .mica-button:focus-visible {
+      background: color-mix(
+        in srgb,
+        var(--button-label) var(--mica-state-focus),
+        var(--button-container)
+      );
       outline: var(--mica-focus-outline);
       outline-offset: var(--mica-focus-offset);
     }
+    .mica-button:active:not(:disabled, [aria-busy]) {
+      background: color-mix(
+        in srgb,
+        var(--button-label) var(--mica-state-pressed),
+        var(--button-container)
+      );
+    }
+    /* base.css fades disabled buttons; Material's colors below do it here. */
     .mica-button:disabled {
-      opacity: var(--mica-disabled-opacity);
+      opacity: 1;
+    }
+    .mica-button:disabled:not([aria-busy]) {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface)
+          calc(var(--mica-disabled-container-opacity) * 100%),
+        transparent
+      );
+      color: color-mix(
+        in srgb,
+        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
+        transparent
+      );
       cursor: not-allowed;
     }
+    .ghost:disabled:not([aria-busy]) {
+      background: transparent;
+    }
     .mica-button[aria-busy] {
-      opacity: 1;
       cursor: progress;
     }
 
+    /* An Icon left at its default size takes Material's: 18 beside a label,
+       24 alone (20 in the small button). */
     .mica-button-icon {
+      --mica-icon-md: var(--mica-icon-button);
       display: inline-flex;
-      width: var(--mica-icon-md);
-      height: var(--mica-icon-md);
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: var(--mica-icon-button);
+      height: var(--mica-icon-button);
     }
-    .sm .mica-button-icon {
-      width: var(--mica-icon-sm);
-      height: var(--mica-icon-sm);
+    .icon-only .mica-button-icon {
+      --mica-icon-md: var(--mica-icon-xl);
+      width: var(--mica-icon-xl);
+      height: var(--mica-icon-xl);
     }
-    .lg .mica-button-icon {
+    .icon-only.sm .mica-button-icon {
+      --mica-icon-md: var(--mica-icon-lg);
       width: var(--mica-icon-lg);
       height: var(--mica-icon-lg);
     }
@@ -219,7 +263,7 @@
     }
     /* Caps tinted from the button's own text color, so they read on every variant. */
     .mica-button :global(.mica-button-shortcut) {
-      margin-right: -2px;
+      margin-right: calc(-1 * var(--mica-space-2));
       color: inherit;
     }
     .mica-button :global(.mica-button-shortcut .mica-kbd-cap) {
@@ -234,9 +278,10 @@
     }
 
     .mica-button-spinner {
-      width: var(--mica-icon-sm);
-      height: var(--mica-icon-sm);
-      border: 1.5px solid currentColor;
+      box-sizing: border-box;
+      width: var(--mica-icon-button);
+      height: var(--mica-icon-button);
+      border: var(--mica-line-width-strong) solid currentColor;
       border-right-color: transparent;
       border-radius: 50%;
       animation: spin 700ms linear infinite;

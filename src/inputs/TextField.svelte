@@ -152,58 +152,83 @@
 
 <style>
   @layer mica {
+    /* Material 3's outlined text field: 56 high (40 at sm), extra-small
+       corners, a 1px outline that turns on-surface under the pointer and
+       2px primary with focus (error when invalid), body-large text, 24px
+       icons in on-surface-variant. */
     .mica-text-field-box {
       display: flex;
       flex: 1 1 100%;
       min-width: 0;
       align-items: center;
-      gap: var(--mica-space-2);
-      height: var(--mica-control-md);
-      padding: 0 10px;
-      border: var(--mica-line-width) solid var(--mica-line-strong);
-      border-radius: var(--mica-radius-md);
-      background: var(--mica-surface);
-      color: var(--mica-text);
-      font-size: var(--mica-font-size-md);
+      gap: var(--mica-space-3);
+      height: var(--mica-field-height);
+      padding: 0 var(--mica-space-4);
+      border: var(--mica-line-width) solid var(--mica-outline);
+      border-radius: var(--mica-shape-extra-small);
+      background: transparent;
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-large);
+      letter-spacing: var(--mica-tracking-body-large);
       cursor: text;
       transition:
-        border-color var(--mica-duration-fast) var(--mica-ease),
-        box-shadow var(--mica-duration-fast) var(--mica-ease);
+        border-color var(--mica-duration-short2) var(--mica-easing-standard),
+        box-shadow var(--mica-duration-short2) var(--mica-easing-standard);
+    }
+    .mica-text-field-box:has(> .mica-text-field-icon) {
+      padding-left: var(--mica-space-3);
     }
     .mica-text-field-box.sm {
-      height: var(--mica-control-sm);
-      padding: 0 var(--mica-space-2);
-      border-radius: var(--mica-radius-sm);
-      font-size: var(--mica-font-size-sm);
-    }
-    .mica-text-field-box.lg {
-      height: var(--mica-control-lg);
+      height: var(--mica-control-md);
       padding: 0 var(--mica-space-3);
-      border-radius: var(--mica-radius-lg);
-      font-size: var(--mica-font-size-lg);
+      gap: var(--mica-space-2);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
+    }
+    .mica-text-field-box.sm:has(> .mica-text-field-icon) {
+      padding-left: var(--mica-space-2);
     }
     .mica-text-field-box.multiline {
       align-items: flex-start;
       height: auto;
-      padding-top: 6px;
-      padding-bottom: 6px;
+      padding-top: var(--mica-space-4);
+      padding-bottom: var(--mica-space-4);
+    }
+    .mica-text-field-box.sm.multiline {
+      padding-top: var(--mica-space-2);
+      padding-bottom: var(--mica-space-2);
     }
     .mica-text-field-box:hover {
-      border-color: var(--mica-gray-7);
+      border-color: var(--mica-on-surface);
     }
     .mica-text-field-box:focus-within {
-      border-color: var(--mica-accent);
-      box-shadow: 0 0 0 3px var(--mica-accent-soft);
+      border-color: var(--mica-primary);
+      box-shadow: var(--mica-focus-field);
     }
     .mica-text-field-box.invalid {
-      border-color: var(--mica-danger-solid);
+      border-color: var(--mica-error);
     }
     .mica-text-field-box.invalid:focus-within {
-      box-shadow: 0 0 0 3px var(--mica-danger-soft);
+      box-shadow: 0 0 0 var(--mica-line-width) var(--mica-error);
     }
     .mica-text-field-box:has(:disabled) {
-      opacity: var(--mica-disabled-opacity);
+      border-color: color-mix(
+        in srgb,
+        var(--mica-on-surface)
+          calc(var(--mica-disabled-container-opacity) * 100%),
+        transparent
+      );
+      color: color-mix(
+        in srgb,
+        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
+        transparent
+      );
       cursor: not-allowed;
+    }
+    .mica-text-field-box:has(:disabled) :is(input, textarea)::placeholder,
+    .mica-text-field-box:has(:disabled) .mica-text-field-icon,
+    .mica-text-field-box:has(:disabled) .mica-text-field-end {
+      color: inherit;
     }
 
     .mica-text-field-ink {
@@ -223,18 +248,17 @@
       align-items: center;
       overflow: hidden;
       white-space: pre;
-      color: var(--mica-text);
+      color: var(--mica-on-surface);
       pointer-events: none;
     }
     .multiline .mica-text-field-mirror {
       display: block;
       white-space: pre-wrap;
       overflow-wrap: break-word;
-      line-height: var(--mica-leading);
     }
     .mica-text-field-mark {
-      --hue: var(--mica-accent);
-      border-radius: var(--mica-radius-xs);
+      --hue: var(--mica-primary);
+      border-radius: var(--mica-shape-extra-small);
       background: color-mix(in srgb, var(--hue) 14%, transparent);
       color: var(--hue);
       font-weight: var(--mica-weight-medium);
@@ -244,12 +268,12 @@
     .marked textarea {
       position: relative;
       color: transparent;
-      caret-color: var(--mica-text);
+      caret-color: var(--mica-on-surface);
     }
     .marked input::selection,
     .marked textarea::selection {
       color: transparent;
-      background: var(--mica-accent-soft);
+      background: var(--mica-secondary-container);
     }
 
     .mono {
@@ -268,31 +292,37 @@
       background: transparent;
       color: inherit;
       font: inherit;
+      letter-spacing: inherit;
     }
     textarea {
       min-height: calc(3 * 1.5em);
-      line-height: var(--mica-leading);
       resize: vertical;
     }
     input::placeholder,
     textarea::placeholder {
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
     }
     input:disabled,
     textarea:disabled {
+      opacity: 1;
       cursor: not-allowed;
     }
 
+    /* An Icon left at its default size takes Material's 24 (20 at sm). */
     .mica-text-field-icon {
+      --mica-icon-md: var(--mica-icon-xl);
       display: inline-flex;
       flex: none;
-      width: var(--mica-icon-md);
-      height: var(--mica-icon-md);
-      color: var(--mica-text-3);
+      align-items: center;
+      justify-content: center;
+      width: var(--mica-icon-xl);
+      height: var(--mica-icon-xl);
+      color: var(--mica-on-surface-variant);
     }
     .sm .mica-text-field-icon {
-      width: var(--mica-icon-sm);
-      height: var(--mica-icon-sm);
+      --mica-icon-md: var(--mica-icon-lg);
+      width: var(--mica-icon-lg);
+      height: var(--mica-icon-lg);
     }
     .mica-text-field-icon :global(svg) {
       width: 100%;
@@ -302,8 +332,7 @@
       display: inline-flex;
       flex: none;
       align-items: center;
-      color: var(--mica-text-3);
-      font-size: var(--mica-font-size-sm);
+      color: var(--mica-on-surface-variant);
     }
     /* iOS zooms the page into fields with text under 16px. */
     @media (pointer: coarse) {

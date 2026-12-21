@@ -59,7 +59,7 @@
   >
     {#snippet child({ props, checked: on, indeterminate: some })}
       <button {...props} class="mica-checkbox-box" class:on={on || some}>
-        <Icon name={some ? "minus" : "check"} size={size === "sm" ? 10 : 12} />
+        <Icon name={some ? "minus" : "check"} size={size === "sm" ? 16 : 18} />
       </button>
     {/snippet}
   </Checkbox.Root>
@@ -70,36 +70,67 @@
 
 <style>
   @layer mica {
+    /* Material 3's checkbox: an 18px box with 2px corners and a 2px
+       on-surface-variant border; checked, a primary fill with an on-primary
+       check. Hover and press show a 40px round state layer. */
     .mica-checkbox {
+      --disabled: color-mix(
+        in srgb,
+        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
+        transparent
+      );
       position: relative;
       display: inline-flex;
       align-items: flex-start;
-      gap: 10px;
-      color: var(--mica-text);
-      font: var(--mica-type-body);
+      gap: var(--mica-space-3);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
       cursor: pointer;
     }
     .mica-checkbox-box {
+      --layer: var(--mica-on-surface);
+      position: relative;
       display: grid;
       flex: none;
       place-items: center;
-      width: var(--mica-check-md);
-      height: var(--mica-check-md);
-      margin: 0;
-      padding: 2px;
-      border: var(--mica-line-width) solid var(--mica-line-strong);
-      border-radius: var(--mica-radius-sm);
-      background: var(--mica-surface);
-      color: var(--mica-on-accent);
+      width: var(--mica-checkbox);
+      height: var(--mica-checkbox);
+      /* Line the box up with the middle of the first line of text. */
+      margin: 1px 0 0;
+      padding: 0;
+      border: var(--mica-line-width-strong) solid var(--mica-on-surface-variant);
+      border-radius: calc(var(--mica-shape-extra-small) / 2);
+      background: transparent;
+      color: var(--mica-on-primary);
       cursor: inherit;
       transition:
-        background-color var(--mica-duration-fast) var(--mica-ease),
-        border-color var(--mica-duration-fast) var(--mica-ease),
-        transform var(--mica-duration-fast) var(--mica-ease);
+        background-color var(--mica-duration-short2) var(--mica-easing-standard),
+        border-color var(--mica-duration-short2) var(--mica-easing-standard);
     }
-    /* Line the box up with the first line of text. */
-    .mica-checkbox:not(.bare) .mica-checkbox-box {
-      margin-top: 0;
+    .bare .mica-checkbox-box {
+      margin: 0;
+    }
+    /* The state layer: a 40px circle on the box's center. */
+    .mica-checkbox-box::before {
+      content: "";
+      position: absolute;
+      inset: calc(
+        (var(--mica-checkbox) - var(--mica-control-md)) / 2 -
+          var(--mica-line-width-strong)
+      );
+      border-radius: 50%;
+      background: var(--layer);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--mica-duration-short2)
+        var(--mica-easing-standard);
+    }
+    .mica-checkbox:hover .mica-checkbox-box:not(:disabled)::before {
+      opacity: var(--mica-state-hover);
+    }
+    .mica-checkbox-box:active:not(:disabled)::before {
+      opacity: var(--mica-state-pressed);
     }
     .round .mica-checkbox-box {
       border-radius: 50%;
@@ -107,32 +138,37 @@
     .sm .mica-checkbox-box {
       width: var(--mica-check-sm);
       height: var(--mica-check-sm);
-      padding: 1px;
-      border-radius: var(--mica-radius-xs);
+      margin-top: 2px;
     }
-    .sm.round .mica-checkbox-box {
-      border-radius: 50%;
+    .sm.bare .mica-checkbox-box {
+      margin: 0;
+    }
+    .sm .mica-checkbox-box::before {
+      inset: calc(
+        (var(--mica-check-sm) - var(--mica-control-sm)) / 2 -
+          var(--mica-line-width-strong)
+      );
     }
     .sm {
       gap: var(--mica-space-2);
-      font: var(--mica-type-small);
     }
+    /* The glyph spans the whole box, border and all. */
     .mica-checkbox-box :global(.mica-icon) {
+      margin: calc(-1 * var(--mica-line-width-strong));
       opacity: 0;
       transform: scale(0.7);
       transition:
-        opacity var(--mica-duration-fast) var(--mica-ease),
-        transform var(--mica-duration-fast) var(--mica-ease-out);
+        opacity var(--mica-duration-short2) var(--mica-easing-standard),
+        transform var(--mica-duration-short2)
+          var(--mica-easing-standard-decelerate);
     }
     .mica-checkbox:hover .mica-checkbox-box:not(:disabled, .on) {
-      border-color: var(--mica-line-hover);
-    }
-    .mica-checkbox-box:active:not(:disabled) {
-      transform: scale(var(--mica-press-scale));
+      border-color: var(--mica-on-surface);
     }
     .mica-checkbox-box.on {
-      border-color: var(--mica-accent);
-      background: var(--mica-accent);
+      --layer: var(--mica-primary);
+      border-color: transparent;
+      background: var(--mica-primary);
     }
     .mica-checkbox-box.on :global(.mica-icon) {
       opacity: 1;
@@ -143,11 +179,20 @@
       outline-offset: var(--mica-focus-offset);
     }
     .mica-checkbox:has(.mica-checkbox-box:disabled) {
-      opacity: var(--mica-disabled-opacity);
+      color: var(--disabled);
       cursor: not-allowed;
     }
+    .mica-checkbox-box:disabled {
+      opacity: 1;
+      border-color: var(--disabled);
+    }
+    .mica-checkbox-box.on:disabled {
+      border-color: transparent;
+      background: var(--disabled);
+      color: var(--mica-surface);
+    }
     .round:has(.mica-checkbox-box[data-state="checked"]) .mica-checkbox-text {
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
       text-decoration: line-through;
     }
   }

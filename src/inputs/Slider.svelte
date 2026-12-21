@@ -150,58 +150,69 @@
 
 <style>
   @layer mica {
+    /* Material 3's slider: a 4px track, primary where it is active and
+       surface-container-highest elsewhere, and a 20px primary handle with a
+       40px round state layer on hover, focus and drag. */
     .mica-slider {
       position: relative;
       display: flex;
       align-items: center;
       width: 100%;
-      min-width: 80px;
-      height: 24px;
+      min-width: calc(2 * var(--mica-control-md));
+      height: var(--mica-space-6);
       touch-action: none;
       user-select: none;
       cursor: pointer;
     }
     .sm {
-      height: 20px;
+      height: var(--mica-space-5);
     }
     .mica-slider-track {
       position: relative;
       flex: 1;
-      height: 8px;
+      height: var(--mica-space-1);
       overflow: hidden;
-      border-radius: var(--mica-radius-full);
-      background: color-mix(in srgb, var(--mica-text) 10%, transparent);
-      box-shadow: var(--mica-shadow-mini-inset);
-    }
-    .sm .mica-slider-track {
-      height: 6px;
+      border-radius: var(--mica-shape-full);
+      background: var(--mica-surface-container-highest);
     }
     .mica-slider-range {
       position: absolute;
       height: 100%;
-      background: var(--mica-accent);
+      background: var(--mica-primary);
     }
     .mica-slider-thumb {
       display: block;
-      width: 22px;
-      height: 22px;
-      border: var(--mica-line-width) solid var(--mica-line-strong);
+      width: var(--mica-check-md);
+      height: var(--mica-check-md);
       border-radius: 50%;
-      background: light-dark(#ffffff, var(--mica-gray-12));
-      box-shadow: var(--mica-shadow-mini);
+      background: var(--mica-primary);
       cursor: grab;
-      transition: transform var(--mica-duration-fast) var(--mica-ease);
+      transition: box-shadow var(--mica-duration-short2)
+        var(--mica-easing-standard);
     }
     .sm .mica-slider-thumb {
-      width: 18px;
-      height: 18px;
+      width: var(--mica-check-sm);
+      height: var(--mica-check-sm);
     }
+    /* The state layer, a 40px ring of primary around the handle. */
     .mica-slider-thumb:hover {
-      transform: scale(1.06);
+      box-shadow: 0 0 0
+        calc((var(--mica-control-md) - var(--mica-check-md)) / 2)
+        color-mix(
+          in srgb,
+          var(--mica-primary) var(--mica-state-hover),
+          transparent
+        );
     }
     .mica-slider-thumb:active {
       cursor: grabbing;
-      transform: scale(var(--mica-press-scale));
+      box-shadow: 0 0 0
+        calc((var(--mica-control-md) - var(--mica-check-md)) / 2)
+        color-mix(
+          in srgb,
+          var(--mica-primary) var(--mica-state-pressed),
+          transparent
+        );
     }
     .mica-slider-thumb:focus-visible {
       outline: var(--mica-focus-outline);
@@ -211,9 +222,21 @@
       opacity: var(--mica-disabled-opacity);
       cursor: not-allowed;
     }
+    .mica-slider[data-disabled] .mica-slider-track {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface)
+          calc(var(--mica-disabled-container-opacity) * 100%),
+        transparent
+      );
+    }
+    .mica-slider[data-disabled] .mica-slider-range,
+    .mica-slider[data-disabled] .mica-slider-thumb {
+      background: var(--mica-on-surface);
+    }
     .mica-slider[data-disabled] .mica-slider-thumb {
       cursor: not-allowed;
-      transform: none;
+      box-shadow: none;
     }
   }
 </style>

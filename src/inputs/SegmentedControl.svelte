@@ -4,6 +4,7 @@
   import type { Snippet } from "svelte";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Kbd from "../display/Kbd.svelte";
+  import Icon from "../icons/Icon.svelte";
   import Field, { joinIds } from "./Field.svelte";
 
   type Props = Omit<
@@ -114,14 +115,20 @@
       >
         {#each options as option, index (index)}
           <RadioGroup.Item value={String(index)} disabled={option.disabled}>
-            {#snippet child({ props })}
+            {#snippet child({ props, checked })}
               <button
                 {...itemProps(props)}
                 class="mica-segmented-control-segment"
                 aria-label={iconOnly ? option.label : undefined}
                 title={iconOnly ? option.label : undefined}
               >
-                {#if icon}<span
+                <!-- The chosen segment shows Material's check, in place of its icon when it has a label; shared widths leave it out, as Material does where space is short. -->
+                {#if checked && !iconOnly && !fill}<span
+                    class="mica-segmented-control-icon"
+                    aria-hidden="true"
+                  >
+                    <Icon name="check" />
+                  </span>{:else if icon}<span
                     class="mica-segmented-control-icon"
                     aria-hidden="true"
                   >
@@ -154,76 +161,114 @@
 
 <style>
   @layer mica {
+    /* Material 3's segmented button: 40 high, a 1px outline around full
+       corners, label-large, segments split by the outline. The chosen
+       segment is secondary-container with its on-color and a check. */
     .mica-segmented-control {
       display: inline-flex;
-      gap: 2px;
       max-width: 100%;
-      padding: var(--mica-space-1);
-      border-radius: var(--mica-radius-md);
-      background: color-mix(in srgb, var(--mica-text) 8%, transparent);
-      box-shadow: var(--mica-shadow-mini-inset);
+      border: var(--mica-line-width) solid var(--mica-outline);
+      border-radius: var(--mica-shape-full);
     }
     .fill {
       display: flex;
     }
     .fill .mica-segmented-control-segment {
       flex: 1;
+      min-width: 0;
     }
     .mica-segmented-control-segment {
+      --segment-container: transparent;
+      --segment-label: var(--mica-on-surface);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      min-width: 0;
-      height: calc(var(--mica-control-md) - 8px);
+      gap: var(--mica-space-2);
+      min-width: var(--mica-control-lg);
+      height: calc(var(--mica-control-md) - 2 * var(--mica-line-width));
       padding: 0 var(--mica-space-3);
       border: 0;
-      border-radius: 7px;
-      background: transparent;
-      color: var(--mica-text-2);
-      font: var(--mica-type-label);
-      font-size: var(--mica-font-size-md);
-      font-weight: var(--mica-weight-semibold);
-      line-height: 1;
+      border-radius: 0;
+      background: var(--segment-container);
+      color: var(--segment-label);
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
       white-space: nowrap;
       cursor: pointer;
       transition:
-        background-color var(--mica-duration-fast) var(--mica-ease),
-        color var(--mica-duration-fast) var(--mica-ease);
+        background-color var(--mica-duration-short2) var(--mica-easing-standard),
+        color var(--mica-duration-short2) var(--mica-easing-standard);
+    }
+    .mica-segmented-control-segment:not(:first-child) {
+      border-left: var(--mica-line-width) solid var(--mica-outline);
+    }
+    .mica-segmented-control-segment:first-child {
+      border-start-start-radius: var(--mica-shape-full);
+      border-end-start-radius: var(--mica-shape-full);
+      padding-left: var(--mica-space-4);
+    }
+    .mica-segmented-control-segment:last-child {
+      border-start-end-radius: var(--mica-shape-full);
+      border-end-end-radius: var(--mica-shape-full);
+      padding-right: var(--mica-space-4);
     }
     .sm .mica-segmented-control-segment {
-      height: calc(var(--mica-control-sm) - 8px);
+      min-width: var(--mica-control-md);
+      height: calc(var(--mica-control-sm) - 2 * var(--mica-line-width));
+      gap: var(--mica-space-1);
       padding: 0 var(--mica-space-2);
-      border-radius: var(--mica-radius-xs);
-      font-size: var(--mica-font-size-sm);
     }
-    .mica-segmented-control-segment:hover:not(
-        :disabled,
-        [data-state="checked"]
-      ) {
-      color: var(--mica-text);
+    .sm .mica-segmented-control-segment:first-child {
+      padding-left: var(--mica-space-3);
+    }
+    .sm .mica-segmented-control-segment:last-child {
+      padding-right: var(--mica-space-3);
     }
     .mica-segmented-control-segment[data-state="checked"] {
-      background: light-dark(var(--mica-raised), var(--mica-muted));
-      box-shadow: var(--mica-shadow-mini);
-      color: var(--mica-text);
+      --segment-container: var(--mica-secondary-container);
+      --segment-label: var(--mica-on-secondary-container);
+    }
+    .mica-segmented-control-segment:hover:not(:disabled) {
+      background: color-mix(
+        in srgb,
+        var(--segment-label) var(--mica-state-hover),
+        var(--segment-container)
+      );
+    }
+    .mica-segmented-control-segment:active:not(:disabled) {
+      background: color-mix(
+        in srgb,
+        var(--segment-label) var(--mica-state-pressed),
+        var(--segment-container)
+      );
     }
     .mica-segmented-control-segment:focus-visible {
+      position: relative;
       outline: var(--mica-focus-outline);
-      outline-offset: 0;
+      outline-offset: var(--mica-focus-offset);
     }
     .mica-segmented-control-segment:disabled {
-      color: var(--mica-text-disabled);
+      opacity: 1;
+      color: color-mix(
+        in srgb,
+        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
+        transparent
+      );
       cursor: not-allowed;
     }
     .mica-segmented-control-text {
       overflow: hidden;
       text-overflow: ellipsis;
     }
+    /* Material's 18px icon; an Icon left at its default size takes it. */
     .mica-segmented-control-icon {
+      --mica-icon-md: var(--mica-icon-button);
       display: inline-flex;
-      width: var(--mica-icon-sm);
-      height: var(--mica-icon-sm);
+      flex: none;
+      align-items: center;
+      justify-content: center;
+      width: var(--mica-icon-button);
+      height: var(--mica-icon-button);
     }
     .mica-segmented-control-icon :global(svg) {
       width: 100%;
@@ -231,7 +276,7 @@
     }
     /* The hint is the segment's key, a cap like NavItem's; no keyboard on touch screens. */
     .mica-segmented-control :global(.mica-segmented-control-hint) {
-      margin-right: -4px;
+      margin-right: calc(-1 * var(--mica-space-1));
       box-shadow: none;
     }
     @media (hover: none) {

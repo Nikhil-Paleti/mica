@@ -474,6 +474,9 @@
     --mica-control-md: 40px;
     --mica-control-lg: 48px;
     --mica-row: 40px;
+    /* Fields: Material's outlined text field, 56px high (TextField, Select,
+       Combobox and TagField at md and lg; sm is the 40px control). */
+    --mica-field-height: 56px;
     --mica-row-sm: 32px;
 
     /* Icons: sm inline with small text, md the default, lg in empty states
@@ -482,6 +485,9 @@
     --mica-icon-md: 16px;
     --mica-icon-lg: 20px;
     --mica-icon-xl: 24px;
+    /* Button icons: Material's icon beside a label in a button, segment or
+       chip, 18px. */
+    --mica-icon-button: 18px;
     --mica-icon-stroke: 1.5px;
 
     /* Small parts. Chips: the pills of Badge and the key caps of Kbd. Dots:
@@ -493,6 +499,8 @@
     --mica-dot-md: 8px;
     --mica-check-sm: 16px;
     --mica-check-md: 20px;
+    /* Checkbox: Material's checkbox box, 18px (check-md is the radio's 20). */
+    --mica-checkbox: 18px;
     --mica-tile-xs: 20px;
     --mica-tile-sm: 28px;
     --mica-tile-md: 36px;

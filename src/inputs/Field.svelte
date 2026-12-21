@@ -140,13 +140,14 @@
     .mica-field {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: var(--mica-space-1);
       min-width: 0;
     }
     /* The label sits on the middle of the control's first row, with or
        without a labelWidth, so it stays beside the first control when the
        controls wrap onto more rows. --row is that row's height: the
-       first control's size (sm, md or lg), md when it has none. */
+       first control's size (sm, md or lg), md when it has none; a text
+       field's is Material's 56, 40 at sm. */
     .inline {
       --row: var(--mica-control-md);
       display: grid;
@@ -160,16 +161,47 @@
     .inline:has(> .mica-field-control > :global(:first-child.lg)) {
       --row: var(--mica-control-lg);
     }
+    .inline:has(
+      > .mica-field-control
+        > :global(
+          :first-child:is(
+            .mica-text-field-box,
+            .mica-tag-field-box,
+            .mica-select,
+            .mica-combobox
+          )
+        )
+    ) {
+      --row: var(--mica-field-height);
+    }
+    .inline:has(
+      > .mica-field-control
+        > :global(
+          :first-child.sm:is(
+              .mica-text-field-box,
+              .mica-tag-field-box,
+              .mica-select,
+              .mica-combobox
+            )
+        )
+    ) {
+      --row: var(--mica-control-md);
+    }
     .inline[style*="--label-width"] {
       grid-template-columns: var(--label-width) minmax(0, 1fr);
     }
     .inline .mica-field-note {
       grid-column: 2;
     }
+    /* mica keeps the label above the field, where Material floats it inside:
+       label-large in on-surface-variant. */
     .mica-field-label {
-      font: var(--mica-type-label);
-      font-size: var(--mica-font-size-sm);
-      color: var(--mica-text-2);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
+    }
+    .mica-field:not(.inline) > .mica-field-label {
+      margin-bottom: var(--mica-space-1);
     }
     .inline .mica-field-label {
       align-self: start;
@@ -180,7 +212,7 @@
     }
     .mica-field-required {
       margin-left: 2px;
-      color: var(--mica-danger-text);
+      color: var(--mica-error);
     }
     .mica-field-control {
       display: flex;
@@ -189,13 +221,16 @@
       gap: var(--mica-space-1);
       min-width: 0;
     }
+    /* Material's supporting text: body-small in on-surface-variant, error
+       in error. */
     .mica-field-note {
       margin: 0;
-      font: var(--mica-type-small);
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-small);
+      letter-spacing: var(--mica-tracking-body-small);
     }
     .mica-field-note.error {
-      color: var(--mica-danger-text);
+      color: var(--mica-error);
     }
   }
 </style>
