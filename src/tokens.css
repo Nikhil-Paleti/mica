@@ -223,14 +223,15 @@
     --mica-priority-high: var(--mica-warn);
     /* Now line: a TimeGrid's line at the current time, and today's header. */
     --mica-time-grid-now: var(--mica-danger-solid);
-    /* Canvas: a CanvasSurface's ground and the dots on it, and the shadow
-     under items being moved (a drop-shadow, so it follows their shape). */
+    /* Canvas: a CanvasSurface's ground (Material's surface) and the dots on
+     it (outline-variant), and the shadow under items being moved (a
+     drop-shadow, so it follows their shape). */
     --mica-canvas-ground: var(--mica-surface);
-    --mica-canvas-dot: var(--mica-line-strong);
+    --mica-canvas-dot: var(--mica-outline-variant);
     --mica-canvas-lift: 0 6px 10px
       light-dark(rgb(24 24 27 / 16%), rgb(0 0 0 / 45%));
-    /* Canvas lines: a CanvasConnector between items. */
-    --mica-canvas-line: var(--mica-gray-9);
+    /* Canvas lines: a CanvasConnector between items, in Material's outline. */
+    --mica-canvas-line: var(--mica-outline);
 
     /* Gray label: the neutral roles, beside the hues that come with the
      seed's colors above. */

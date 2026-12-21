@@ -162,6 +162,8 @@
                   >
                     {#if item.icon}<Icon
                         name={item.icon}
+                        size="xl"
+                        filled={item.value === tool}
                       />{:else}{item.label}{/if}
                   </button>
                 {/snippet}
@@ -181,6 +183,7 @@
           >
             {#if zoom.scale === "fit"}<Icon
                 name="fit"
+                size="xl"
                 class="mica-canvas-toolbar-fit"
               />{/if}<span class="mica-canvas-toolbar-label">{zoom.label}</span>
           </Toolbar.Button>
@@ -192,7 +195,10 @@
 
 <style>
   @layer mica {
-    /* Sits in a CanvasSurface's overlay, at its bottom middle; a class moves it. */
+    /* Sits in a CanvasSurface's overlay, at its bottom middle; a class moves
+     it. A Material floating toolbar: a pill on surface container at
+     elevation 3, with 40px icon buttons; the current tool in secondary
+     container with its icon filled. */
     .mica-canvas-toolbar {
       position: absolute;
       left: 50%;
@@ -200,62 +206,85 @@
       translate: -50% 0;
       display: flex;
       align-items: center;
-      gap: 2px;
+      gap: var(--mica-space-1);
       max-width: calc(100% - var(--mica-space-4) * 2);
-      padding: var(--mica-space-1);
+      padding: var(--mica-space-2);
       box-sizing: border-box;
       overflow-x: auto;
-      border: var(--mica-line-width) solid var(--mica-line);
-      border-radius: var(--mica-radius-xl);
-      background: var(--mica-raised);
-      box-shadow: var(--mica-shadow-popover);
+      border-radius: var(--mica-shape-full);
+      background: var(--mica-surface-container);
+      box-shadow: var(--mica-elevation-3);
     }
     .mica-canvas-toolbar-group {
       display: flex;
-      gap: 2px;
+      gap: var(--mica-space-1);
     }
     .mica-canvas-toolbar-tool,
     .mica-canvas-toolbar :global(.mica-canvas-toolbar-zoom) {
       display: inline-grid;
       flex: none;
       place-items: center;
-      min-width: calc(var(--mica-control-md) - 4px);
-      height: calc(var(--mica-control-md) - 4px);
-      padding: 0 var(--mica-space-2);
+      min-width: var(--mica-control-md);
+      height: var(--mica-control-md);
+      padding: 0 var(--mica-space-3);
       box-sizing: border-box;
       border: 0;
-      border-radius: var(--mica-radius-md);
+      border-radius: var(--mica-shape-full);
       background: transparent;
-      color: var(--mica-text-2);
-      font: var(--mica-type-label);
-      line-height: 1;
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-label-large);
+      letter-spacing: var(--mica-tracking-label-large);
       white-space: nowrap;
       cursor: pointer;
       transition:
-        background-color var(--mica-duration-fast) var(--mica-ease),
-        color var(--mica-duration-fast) var(--mica-ease);
+        background-color var(--mica-duration-short2) var(--mica-easing-standard),
+        color var(--mica-duration-short2) var(--mica-easing-standard);
     }
     .mica-canvas-toolbar-tool {
       padding: 0;
     }
     .mica-canvas-toolbar-tool:hover:not(:disabled),
     .mica-canvas-toolbar :global(.mica-canvas-toolbar-zoom:hover) {
-      background: var(--mica-hover);
-      color: var(--mica-text);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-hover),
+        transparent
+      );
+    }
+    .mica-canvas-toolbar-tool:active:not(:disabled),
+    .mica-canvas-toolbar :global(.mica-canvas-toolbar-zoom:active) {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-pressed),
+        transparent
+      );
     }
     .mica-canvas-toolbar-tool[data-state="on"],
     .mica-canvas-toolbar
       :global(.mica-canvas-toolbar-zoom[aria-pressed="true"]) {
-      background: var(--mica-muted);
-      color: var(--mica-text);
+      background: var(--mica-secondary-container);
+      color: var(--mica-on-secondary-container);
+    }
+    .mica-canvas-toolbar-tool[data-state="on"]:hover,
+    .mica-canvas-toolbar
+      :global(.mica-canvas-toolbar-zoom[aria-pressed="true"]:hover) {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-secondary-container) var(--mica-state-hover),
+        var(--mica-secondary-container)
+      );
     }
     .mica-canvas-toolbar-tool:focus-visible,
     .mica-canvas-toolbar :global(.mica-canvas-toolbar-zoom:focus-visible) {
       outline: var(--mica-focus-outline);
-      outline-offset: 0;
+      outline-offset: calc(-1 * var(--mica-line-width-strong));
     }
     .mica-canvas-toolbar-tool:disabled {
-      color: var(--mica-text-disabled);
+      color: color-mix(
+        in srgb,
+        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
+        transparent
+      );
       cursor: not-allowed;
     }
     .mica-canvas-toolbar :global(.mica-canvas-toolbar-fit) {
@@ -264,12 +293,16 @@
     /* A narrow canvas, such as a phone's: smaller buttons, and fitting
        everything as an icon, so the bar fits without scrolling. */
     @container (max-width: 30rem) {
-      .mica-canvas-toolbar-tool,
-      .mica-canvas-toolbar :global(.mica-canvas-toolbar-zoom) {
-        min-width: var(--mica-control-sm);
+      .mica-canvas-toolbar {
+        padding: var(--mica-space-1);
+        gap: 2px;
+      }
+      .mica-canvas-toolbar-group {
+        gap: 2px;
       }
       .mica-canvas-toolbar-tool,
       .mica-canvas-toolbar :global(.mica-canvas-toolbar-zoom) {
+        min-width: var(--mica-control-sm);
         height: var(--mica-control-sm);
         padding: 0 var(--mica-space-1);
       }
@@ -302,9 +335,9 @@
     .mica-canvas-toolbar-divider {
       flex: none;
       width: var(--mica-line-width);
-      height: var(--mica-space-5);
+      height: var(--mica-space-6);
       margin: 0 var(--mica-space-1);
-      background: var(--mica-line-strong);
+      background: var(--mica-outline-variant);
     }
   }
 </style>

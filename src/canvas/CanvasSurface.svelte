@@ -1166,7 +1166,7 @@
       /* Every touch is the canvas's: one finger pans, two pinch. */
       touch-action: none;
       background-color: var(--mica-canvas-ground);
-      color: var(--mica-text);
+      color: var(--mica-on-surface);
       outline: none;
     }
     .mica-canvas-surface.dotted {
@@ -1190,10 +1190,10 @@
       cursor: crosshair;
     }
     .mica-canvas-surface-world :global(.mica-canvas-surface-linking) {
-      color: var(--mica-app-accent);
+      color: var(--mica-primary);
     }
     .mica-canvas-surface.drop-over {
-      box-shadow: inset 0 0 0 2px var(--mica-accent);
+      box-shadow: inset 0 0 0 2px var(--mica-primary);
     }
     .mica-canvas-surface-world {
       position: absolute;
@@ -1205,9 +1205,13 @@
     }
     .mica-canvas-surface-box {
       position: absolute;
-      border: var(--mica-line-width) solid var(--mica-app-accent);
-      border-radius: var(--mica-radius-xs);
-      background: var(--mica-app-accent-soft);
+      border: var(--mica-line-width) solid var(--mica-primary);
+      border-radius: var(--mica-shape-extra-small);
+      background: color-mix(
+        in srgb,
+        var(--mica-primary) var(--mica-state-hover),
+        transparent
+      );
       pointer-events: none;
     }
     /* Text marked readable grows as the canvas zooms out, so it never draws

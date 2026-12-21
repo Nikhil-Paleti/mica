@@ -56,8 +56,8 @@
     weight?: "regular" | "heavy";
     /**
      * Its color: a label hue, a state (ok, warn, danger, info) or any CSS
-     * color, to tell kinds of links apart. Default the canvas line gray;
-     * selected, it takes the app accent.
+     * color, to tell kinds of links apart. Default the outline color;
+     * selected, it takes the primary color.
      */
     color?: string;
     /**
@@ -323,7 +323,7 @@
     }
     .mica-canvas-connector.selected,
     .mica-canvas-connector:focus-visible {
-      color: var(--mica-app-accent);
+      color: var(--mica-primary);
     }
     .mica-canvas-connector.selected .mica-canvas-connector-path,
     .mica-canvas-connector:focus-visible .mica-canvas-connector-path {
@@ -333,8 +333,8 @@
     }
     .mica-canvas-connector.selected .mica-canvas-connector-label,
     .mica-canvas-connector:focus-visible .mica-canvas-connector-label {
-      border-color: var(--mica-app-accent);
-      color: var(--mica-text);
+      border-color: var(--mica-primary);
+      color: var(--mica-on-surface);
     }
     /* Lines keep their width and dashes on screen at any zoom. */
     .mica-canvas-connector-path {
@@ -384,12 +384,13 @@
       translate: -50% -50%;
       max-width: 160px;
       overflow: hidden;
-      padding: 1px var(--mica-space-2);
-      border: var(--mica-line-width) solid var(--mica-line);
-      border-radius: var(--mica-radius-full);
-      background: var(--mica-raised);
-      color: var(--mica-text-2);
-      font: var(--mica-type-caption);
+      padding: 2px var(--mica-space-2);
+      border: var(--mica-line-width) solid transparent;
+      border-radius: var(--mica-shape-small);
+      background: var(--mica-surface-container-high);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-label-medium);
+      letter-spacing: var(--mica-tracking-label-medium);
       text-overflow: ellipsis;
       white-space: nowrap;
     }

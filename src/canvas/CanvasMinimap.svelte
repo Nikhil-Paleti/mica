@@ -140,10 +140,9 @@
       width: var(--mica-canvas-minimap-width);
       height: var(--mica-canvas-minimap-height);
       overflow: hidden;
-      border: var(--mica-line-width) solid var(--mica-line);
-      border-radius: var(--mica-radius-lg);
-      background: var(--mica-raised);
-      box-shadow: var(--mica-shadow-popover);
+      border-radius: var(--mica-shape-medium);
+      background: var(--mica-surface-container);
+      box-shadow: var(--mica-elevation-2);
       cursor: pointer;
       touch-action: none;
       user-select: none;
@@ -166,14 +165,14 @@
       fill: color-mix(in srgb, var(--hue) 45%, transparent);
     }
     .item {
-      fill: var(--mica-gray-8);
+      fill: var(--mica-outline);
     }
     .item.tinted {
       fill: color-mix(in srgb, var(--hue) 80%, transparent);
     }
     .view {
       fill: none;
-      stroke: var(--mica-app-accent);
+      stroke: var(--mica-primary);
       stroke-width: var(--mica-line-width-strong);
     }
   }

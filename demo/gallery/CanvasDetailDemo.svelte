@@ -118,8 +118,8 @@
 <style>
   .v3-stack :global(.canvas) {
     height: 320px;
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-lg);
+    border: var(--mica-line-width) solid var(--mica-outline-variant);
+    border-radius: var(--mica-shape-medium);
   }
   .card {
     box-sizing: border-box;
@@ -130,16 +130,16 @@
     height: 100%;
     padding: 10px var(--mica-space-3);
     overflow: hidden;
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-lg);
-    background: var(--mica-raised);
-    box-shadow: var(--mica-shadow-mini);
-    font: var(--mica-type-small);
+    border-radius: var(--mica-shape-medium);
+    background: var(--mica-surface-container-low);
+    box-shadow: var(--mica-elevation-1);
+    font: var(--mica-type-body-medium);
+    letter-spacing: var(--mica-tracking-body-medium);
   }
   .card.overview {
     justify-content: center;
     border-color: transparent;
-    background: var(--mica-muted);
+    background: var(--mica-surface-container-highest);
     box-shadow: none;
     font-weight: var(--mica-weight-medium);
   }
@@ -154,6 +154,6 @@
   }
   .note {
     margin: 0;
-    color: var(--mica-text-2);
+    color: var(--mica-on-surface-variant);
   }
 </style>
