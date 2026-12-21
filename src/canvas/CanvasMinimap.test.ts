@@ -35,7 +35,12 @@ describe("CanvasMinimap", () => {
     expect(frame.style.getPropertyValue("--hue")).toBe(
       "var(--mica-label-teal)",
     );
-    expect(map().querySelectorAll("rect.item")).toHaveLength(1);
+    expect(map().querySelectorAll("rect.item")).toHaveLength(2);
+    // A tinted item draws in its tint.
+    const tinted = map().querySelector<SVGRectElement>("rect.item.tinted")!;
+    expect(tinted.style.getPropertyValue("--hue")).toBe(
+      "var(--mica-label-amber)",
+    );
     const shown = map().querySelector("rect.view")!;
     expect(Number(shown.getAttribute("width"))).toBeGreaterThan(0);
     // The frame starts at the canvas origin, as the view does.

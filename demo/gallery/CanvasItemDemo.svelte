@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SegmentedControl, StatusIcon, type Option } from "../../src";
+  import { Card, SegmentedControl, StatusIcon, type Option } from "../../src";
   import { CanvasItem, CanvasSurface } from "../../src/canvas";
   import Section from "./Section.svelte";
 
@@ -11,6 +11,7 @@
     y: number;
     width?: number;
     height?: number;
+    tint?: string;
   };
   let cards = $state<Card[]>([
     { id: "1", title: "Measure the walls", status: "done", x: 0, y: 0 },
@@ -21,10 +22,38 @@
       x: 240,
       y: 0,
     },
-    { id: "3", title: "Choose a worktop", status: "todo", x: 240, y: 112 },
-    { id: "4", title: "Order the sink", status: "todo", x: 480, y: 56 },
-    { id: "5", title: "Book the fitter", status: "todo", x: 0, y: 224 },
-    { id: "6", title: "Clear the old kitchen", status: "todo", x: 480, y: 224 },
+    {
+      id: "3",
+      title: "Choose a worktop",
+      status: "todo",
+      x: 240,
+      y: 112,
+      tint: "amber",
+    },
+    {
+      id: "4",
+      title: "Order the sink",
+      status: "todo",
+      x: 480,
+      y: 56,
+      tint: "teal",
+    },
+    {
+      id: "5",
+      title: "Book the fitter",
+      status: "todo",
+      x: 0,
+      y: 224,
+      tint: "purple",
+    },
+    {
+      id: "6",
+      title: "Clear the old kitchen",
+      status: "todo",
+      x: 480,
+      y: 224,
+      tint: "red",
+    },
   ]);
   // Not on the canvas yet: drag one onto it.
   let unplaced = $state([
@@ -43,7 +72,7 @@
 
 <Section
   title="CanvasItem"
-  note="Items placed in canvas units. Click to select, Shift-click to add, or Shift-drag a box on the ground (a plain drag with Drag selects). Drag an item to move it and the selection with it, snapped to the grid (Alt places freely; on touch, a long press first). Select one item alone to resize it by its handles (or Alt, Shift and the arrows). Double-click or Enter opens. From the keyboard, arrows go to the nearest item, Space selects, Shift and arrows move it, Ctrl or ⌘ A selects all and Esc clears. Drag a chip onto the canvas to place it. Items off screen keep their box but don't draw their content."
+  note="Items placed in canvas units. Click to select, Shift-click to add, or Shift-drag a box on the ground (a plain drag with Drag selects). Drag an item to move it and the selection with it, snapped to the grid (Alt places freely; on touch, a long press first). Select one item alone to resize it by its handles (or Alt, Shift and the arrows). Double-click or Enter opens. From the keyboard, arrows go to the nearest item, Space selects, Shift and arrows move it, Ctrl or ⌘ A selects all and Esc clears. Drag a chip onto the canvas to place it. Items off screen keep their box but don't draw their content. A tint washes a Card in the item in a label hue, as a frame's color does."
 >
   <div class="v3-stack">
     <div class="v3-row">
@@ -105,13 +134,18 @@
           y={card.y}
           width={card.width ?? 200}
           height={card.height}
+          tint={card.tint}
           resizable
           onopen={() => (opened = card.title)}
         >
-          <div class="card">
-            <StatusIcon status={card.status} label="" />
-            {card.title}
-          </div>
+          {#snippet children({ selected })}
+            <Card size="sm" {selected} class="card">
+              <span class="title">
+                <StatusIcon status={card.status} label="" />
+                {card.title}
+              </span>
+            </Card>
+          {/snippet}
         </CanvasItem>
       {/each}
     </CanvasSurface>
@@ -132,17 +166,16 @@
     font: var(--mica-type-small);
     cursor: grab;
   }
-  .card {
+  .v3-stack :global(.card) {
     box-sizing: border-box;
     height: 100%;
+    justify-content: center;
+    border-radius: var(--mica-radius-lg);
+  }
+  .title {
     display: flex;
     align-items: center;
     gap: var(--mica-space-2);
-    padding: 10px var(--mica-space-3);
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-lg);
-    background: var(--mica-raised);
-    box-shadow: var(--mica-shadow-mini);
     font: var(--mica-type-small);
   }
 </style>

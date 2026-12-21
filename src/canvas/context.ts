@@ -16,6 +16,8 @@ export interface CanvasEntry {
   readonly rect: CanvasRect;
   /** Its element, for focus. */
   readonly element: HTMLElement | null;
+  /** Its tint as CSS, for a minimap; left out when it has none. */
+  readonly tint?: string;
 }
 
 /** A frame on the canvas, as the surface knows it, beside its entry in `items`. */

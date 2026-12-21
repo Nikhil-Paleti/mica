@@ -22,6 +22,7 @@
 <script lang="ts">
   import { onMount, type Snippet } from "svelte";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
+  import { colorShades } from "../foundations/color";
   import { getCanvas } from "./context";
   import {
     type CanvasDetail,
@@ -60,6 +61,13 @@
      * `onconnect`, and lets L start one. Default true.
      */
     connectable?: boolean;
+    /**
+     * A label hue, a state (ok, warn, danger, info) or any CSS color, as a
+     * frame's `color`: a mica Card in the item takes a soft wash and edge in
+     * it, and the minimap draws the item in it. Content of your own can use
+     * `--mica-canvas-tint` and `--mica-canvas-tint-soft`.
+     */
+    tint?: string;
     /** The least width and height a resize leaves, in canvas units. Default 48 by 32. */
     minWidth?: number;
     minHeight?: number;
@@ -81,6 +89,7 @@
     height,
     resizable = false,
     connectable = true,
+    tint,
     minWidth = 48,
     minHeight = 32,
     onopen,
@@ -91,6 +100,7 @@
   }: Props = $props();
 
   const canvas = getCanvas();
+  const shades = $derived(tint ? colorShades(tint) : undefined);
 
   /** The content's own height, for an item with no `height`. */
   let measured = $state(0);
@@ -256,6 +266,9 @@
       get element() {
         return ref;
       },
+      get tint() {
+        return shades?.fill;
+      },
     });
   });
 
@@ -349,6 +362,9 @@
   class:moving={!!moved}
   class:resizing={!!sizing}
   class:link-target={target}
+  class:tinted={!!shades}
+  style:--mica-canvas-tint={shades?.fill}
+  style:--mica-canvas-tint-soft={shades?.soft}
   data-id={id}
   data-detail={canvas?.detail ?? "full"}
   role="button"
@@ -428,6 +444,21 @@
       cursor: default;
       user-select: none;
       -webkit-user-select: none;
+    }
+    /* A tint washes a mica Card in the item and colors its edge, as a
+     frame's color does; a selected card keeps its accent. */
+    .mica-canvas-item.tinted > :global(.mica-card:not(.selected)) {
+      border-color: color-mix(
+        in srgb,
+        var(--mica-canvas-tint) 40%,
+        transparent
+      );
+      background:
+        linear-gradient(
+          var(--mica-canvas-tint-soft),
+          var(--mica-canvas-tint-soft)
+        ),
+        var(--mica-surface);
     }
     /* Rings stay the same width on screen at any zoom. */
     /* Selected items sit above the rest, and moving ones above those. */

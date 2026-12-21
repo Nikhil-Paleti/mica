@@ -14,6 +14,26 @@ const selectedOf = (c: HTMLElement) =>
 const item = (id: string) => screen.getByRole("button", { name: `Item ${id}` });
 
 describe("CanvasItem", () => {
+  it("takes a tint, as a label hue, a state or any CSS color", () => {
+    render(CanvasItem, {
+      props: { id: "a", label: "Teal", x: 0, y: 0, width: 120, tint: "teal" },
+    });
+    const box = screen.getByRole("button", { name: "Teal" });
+    expect(box).toHaveClass("tinted");
+    expect(box.style.getPropertyValue("--mica-canvas-tint")).toBe(
+      "var(--mica-label-teal)",
+    );
+    expect(box.style.getPropertyValue("--mica-canvas-tint-soft")).toBe(
+      "var(--mica-label-teal-soft)",
+    );
+    render(CanvasItem, {
+      props: { id: "b", label: "Plain", x: 0, y: 0, width: 120 },
+    });
+    expect(screen.getByRole("button", { name: "Plain" })).not.toHaveClass(
+      "tinted",
+    );
+  });
+
   it("places its box in canvas units and names it", () => {
     render(CanvasItem, {
       props: { id: "a", label: "Plan", x: 10, y: 20, width: 120, height: 60 },

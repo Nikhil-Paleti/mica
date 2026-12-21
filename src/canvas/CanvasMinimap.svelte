@@ -59,6 +59,7 @@
       ? [...canvas.items].map(([id, entry]) => ({
           id,
           color: canvas.frames.get(id)?.color,
+          tint: entry.tint,
           at: place(entry.rect)!,
         }))
       : [],
@@ -106,8 +107,8 @@
     <svg {width} {height}>
       {#each ordered as box (box.id)}
         <rect
-          class={box.color ? "frame" : "item"}
-          style:--hue={box.color}
+          class={box.color ? "frame" : ["item", box.tint && "tinted"]}
+          style:--hue={box.color ?? box.tint}
           x={box.at.x}
           y={box.at.y}
           width={box.at.width}
@@ -159,6 +160,9 @@
     }
     .item {
       fill: var(--mica-gray-8);
+    }
+    .item.tinted {
+      fill: color-mix(in srgb, var(--hue) 80%, transparent);
     }
     .view {
       fill: none;

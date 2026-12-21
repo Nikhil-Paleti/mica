@@ -21,6 +21,15 @@
     height={200}
   />
   <CanvasItem id="a" label="Item a" x={1200} y={800} width={100} height={100} />
+  <CanvasItem
+    id="b"
+    label="Item b"
+    tint="amber"
+    x={1200}
+    y={400}
+    width={100}
+    height={100}
+  />
   {#snippet overlay()}
     <CanvasMinimap />
   {/snippet}
