@@ -15,7 +15,7 @@ Each color token holds both values with `light-dark()`, so one variable works in
 
 ## Your app's color
 
-mica's colors are Material 3's color roles, made from one seed color by Google's [material-color-utilities](https://github.com/material-foundation/material-color-utilities), light and dark. mica's own seed is `#0b57d0`. Give your app its own by printing its scheme and pasting it into your app's CSS:
+mica's colors are Material 3's color roles, made from one seed color by Google's [material-color-utilities](https://github.com/material-foundation/material-color-utilities), light and dark. mica's own seed is `#0b57d0`. The scheme takes Material's default tones (Tonal Spot) but keeps the seed's own strength for primary and secondary, as the Fidelity scheme does, and makes the grays plain, as the Monochrome scheme does, with a white page in light mode: so the seed stays the clear blue you picked, and surfaces, lines and text stay gray, as in Gmail and Calendar. Give your app its own by printing its scheme and pasting it into your app's CSS:
 
 ```sh
 ./dev.sh theme '#12a594'
