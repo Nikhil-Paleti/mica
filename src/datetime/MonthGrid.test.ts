@@ -118,4 +118,97 @@ describe("MonthGrid", () => {
       expect(dayButton()).toBeTruthy();
     });
   });
+
+  describe("with items", () => {
+    const items = (date: string) =>
+      date === "2026-12-03"
+        ? ["Review", "Write", "Call", "Pay"].map((title) => ({
+            id: title,
+            title,
+            color: title === "Review" ? "red" : undefined,
+          }))
+        : date === "2026-12-04"
+          ? [{ id: "x", title: "Lunch" }]
+          : [];
+
+    it("draws a day's chips, ending a full day in how many more", async () => {
+      const onopen = vi.fn();
+      const onselect = vi.fn();
+      const { container } = render(MonthGrid, {
+        props: {
+          label: "Calendar",
+          today: "2026-12-07",
+          max: "",
+          items,
+          onopen,
+          onselect,
+        },
+      });
+      expect(container.querySelector(".mica-month-grid")).toHaveClass("boxes");
+      const chips = screen.getAllByRole("button", {
+        name: /^(Review|Write|Call|Pay|Lunch)$/,
+      });
+      expect(chips.map((c) => c.textContent?.trim())).toEqual([
+        "Review",
+        "Write",
+        "Lunch",
+      ]);
+      expect(chips[0]).toHaveClass("bar");
+      await fireEvent.click(chips[1]!);
+      expect(onopen).toHaveBeenCalledWith(
+        { id: "Write", title: "Write" },
+        "2026-12-03",
+      );
+      const more = screen.getByRole("button", { name: "2 more" });
+      expect(more.textContent?.trim()).toBe("+2");
+      await fireEvent.click(more);
+      expect(onselect).toHaveBeenCalledWith("2026-12-03");
+      expect(screen.getByRole("button", { name: "Today, Mon, Dec 7" }));
+    });
+
+    it("picks a day on a press in its box, and calls onmore for more", async () => {
+      const onselect = vi.fn();
+      const onmore = vi.fn();
+      const { container } = render(MonthGrid, {
+        props: {
+          label: "Calendar",
+          today: "2026-12-07",
+          max: "",
+          items,
+          maxItems: 2,
+          onselect,
+          onmore,
+        },
+      });
+      const box = container
+        .querySelector('[data-date="2026-12-04"]')!
+        .closest(".mica-month-grid-day")!;
+      await fireEvent.click(box);
+      expect(onselect).toHaveBeenCalledWith("2026-12-04");
+      expect(screen.getByText("Lunch").tagName).toBe("SPAN");
+      await fireEvent.click(screen.getByRole("button", { name: "3 more" }));
+      expect(onmore).toHaveBeenCalledWith("2026-12-03");
+    });
+
+    it("puts only the focused day's chips in the tab order", () => {
+      render(MonthGrid, {
+        props: {
+          label: "Calendar",
+          today: "2026-12-04",
+          max: "",
+          items,
+          onopen: () => {},
+          onselect: () => {},
+        },
+      });
+      expect(screen.getByRole("button", { name: "Lunch" })).toHaveAttribute(
+        "tabindex",
+        "0",
+      );
+      expect(screen.getByRole("button", { name: "Review" })).toHaveAttribute(
+        "tabindex",
+        "-1",
+      );
+    });
+  });
 });

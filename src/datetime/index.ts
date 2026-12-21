@@ -12,7 +12,11 @@ export {
   type DayMark,
   type DayStripLabels,
 } from "./DayStrip.svelte";
-export { default as MonthGrid, type MonthGridLabels } from "./MonthGrid.svelte";
+export {
+  default as MonthGrid,
+  type MonthGridItem,
+  type MonthGridLabels,
+} from "./MonthGrid.svelte";
 export { default as HistoryStrip } from "./HistoryStrip.svelte";
 export { default as CalendarBlock } from "./CalendarBlock.svelte";
 export {
