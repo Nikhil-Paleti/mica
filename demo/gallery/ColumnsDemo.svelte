@@ -61,9 +61,9 @@
   ];
   // The less a column matters, the higher its hideBelow.
   const columns: ListColumn[] = [
-    { id: "priority", width: "16px" },
+    { id: "priority", width: "24px" },
     { id: "key", label: "ID", width: "64px", hideBelow: 420 },
-    { id: "status", width: "16px" },
+    { id: "status", width: "24px" },
     { id: "title", label: "Title" },
     // "content" fits the widest cell, so short labels take little room.
     { id: "label", label: "Labels", width: "content", hideBelow: 620 },
@@ -74,8 +74,8 @@
       maxWidth: "4rem",
       hideBelow: 520,
     },
-    { id: "subtasks", label: "Subtasks", width: "64px", hideBelow: 560 },
-    { id: "due", label: "Due", width: "48px", align: "end" },
+    { id: "subtasks", label: "Subtasks", width: "72px", hideBelow: 560 },
+    { id: "due", label: "Due", width: "56px", align: "end" },
   ];
   let open = $state("ENG-41");
 </script>
@@ -137,8 +137,8 @@
 <style>
   .list {
     overflow: hidden;
-    border: var(--mica-line-width) solid var(--mica-line);
-    border-radius: var(--mica-radius-lg);
+    border: var(--mica-line-width) solid var(--mica-outline-variant);
+    border-radius: var(--mica-shape-medium);
   }
   .mono {
     font-family: var(--mica-font-mono);

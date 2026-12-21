@@ -109,35 +109,43 @@
     title={words.stop}
     onclick={onstop}
   >
-    <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
-      <rect x="1" y="1" width="8" height="8" rx="1.5" fill="currentColor" />
+    <svg viewBox="0 -960 960 960" aria-hidden="true">
+      <path
+        d="M240-320v-320q0-33 23.5-56.5T320-720h320q33 0 56.5 23.5T720-640v320q0 33-23.5 56.5T640-240H320q-33 0-56.5-23.5T240-320Z"
+      />
     </svg>
   </button>
 </div>
 
 <style>
   @layer mica {
+    /* A pill in the success container: body-medium (sm) or body-large (md)
+       on-surface, with a Material 3 icon button to stop it (32 with a 20px
+       icon at sm, 40 with 24px at md). */
     .mica-timer-bar {
       display: flex;
       align-items: center;
       gap: var(--mica-space-2);
       min-width: 0;
       padding: var(--mica-space-1) var(--mica-space-1) var(--mica-space-1)
-        var(--mica-space-3);
-      border-radius: var(--mica-radius-lg);
+        var(--mica-space-4);
+      border-radius: var(--mica-shape-full);
       background: var(--mica-ok-soft);
-      font: var(--mica-type-small);
+      color: var(--mica-on-surface);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
     }
     .md {
       padding: var(--mica-space-2) var(--mica-space-2) var(--mica-space-2)
-        var(--mica-space-4);
-      font: var(--mica-type-body);
+        var(--mica-space-6);
+      font: var(--mica-type-body-large);
+      letter-spacing: var(--mica-tracking-body-large);
     }
     .mica-timer-bar-live {
       flex: none;
-      width: 7px;
-      height: 7px;
-      border-radius: var(--mica-radius-full);
+      width: var(--mica-dot-md);
+      height: var(--mica-dot-md);
+      border-radius: var(--mica-shape-full);
       background: var(--mica-ok-solid);
       animation: pulse 1.6s ease-in-out infinite;
     }
@@ -159,7 +167,9 @@
       padding: 0;
       border: 0;
       background: none;
-      color: var(--mica-text);
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
       text-align: left;
     }
     button.mica-timer-bar-what {
@@ -168,10 +178,15 @@
     button.mica-timer-bar-what:hover .mica-timer-bar-title {
       text-decoration: underline;
     }
+    button.mica-timer-bar-what:focus-visible {
+      border-radius: var(--mica-shape-extra-small);
+      outline: var(--mica-focus-outline);
+    }
     .mica-timer-bar-tag {
       flex: none;
-      color: var(--mica-text-2);
+      color: var(--mica-on-surface-variant);
       font-family: var(--mica-font-mono);
+      letter-spacing: 0;
     }
     .mica-timer-bar-title {
       overflow: hidden;
@@ -183,6 +198,7 @@
       color: var(--mica-ok-text);
       font-family: var(--mica-font-mono);
       font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
     }
     .mica-timer-bar-stop {
       display: grid;
@@ -192,14 +208,42 @@
       height: var(--mica-control-sm);
       padding: 0;
       border: 0;
-      border-radius: var(--mica-radius-md);
+      border-radius: var(--mica-shape-full);
       background: none;
-      color: var(--mica-text-2);
+      color: var(--mica-on-surface-variant);
       cursor: pointer;
     }
+    .mica-timer-bar-stop svg {
+      width: var(--mica-icon-lg);
+      height: var(--mica-icon-lg);
+      fill: currentColor;
+    }
+    .md .mica-timer-bar-stop {
+      width: var(--mica-control-md);
+      height: var(--mica-control-md);
+    }
+    .md .mica-timer-bar-stop svg {
+      width: var(--mica-icon-xl);
+      height: var(--mica-icon-xl);
+    }
     .mica-timer-bar-stop:hover {
-      background: var(--mica-hover);
-      color: var(--mica-danger-text);
+      background: color-mix(
+        in srgb,
+        var(--mica-error) var(--mica-state-hover),
+        transparent
+      );
+      color: var(--mica-error);
+    }
+    .mica-timer-bar-stop:active {
+      background: color-mix(
+        in srgb,
+        var(--mica-error) var(--mica-state-pressed),
+        transparent
+      );
+      color: var(--mica-error);
+    }
+    .mica-timer-bar-stop:focus-visible {
+      outline: var(--mica-focus-outline);
     }
   }
 </style>

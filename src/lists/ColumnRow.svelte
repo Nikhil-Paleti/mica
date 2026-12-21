@@ -141,8 +141,9 @@
       overflow: clip;
       overflow-clip-margin: 4px;
       pointer-events: none;
-      color: var(--mica-text-2);
-      font: var(--mica-type-small);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
       text-overflow: ellipsis;
       white-space: nowrap;
     }
@@ -194,9 +195,10 @@
       align-items: center;
       pointer-events: auto;
       gap: var(--mica-space-1);
-      padding: 7px 0;
+      padding: var(--mica-space-2) 0;
       color: inherit;
       font: inherit;
+      letter-spacing: inherit;
     }
     /* In a tree, children step in under their parent's fold button. */
     .mica-column-row-cell.main.tree {
@@ -212,8 +214,9 @@
       z-index: 1;
       pointer-events: none;
       overflow: hidden;
-      color: var(--mica-text-2);
-      font: var(--mica-type-small);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
       text-overflow: ellipsis;
       white-space: nowrap;
     }

@@ -30,7 +30,7 @@
     onclick={ontoggle}
     {onkeydown}
   >
-    <Icon name="chevron-right" size="sm" />
+    <Icon name="chevron-right" size="xl" />
   </button>
 {:else}
   <span class="mica-tree-fold leaf" class:tight aria-hidden="true"></span>
@@ -38,33 +38,46 @@
 
 <style>
   @layer mica {
+    /* A 24px icon button: a chevron on-surface-variant with a round state
+       layer. */
     .mica-tree-fold {
       position: relative;
       z-index: 1;
       display: inline-grid;
       flex: none;
       place-items: center;
-      width: 20px;
-      height: 20px;
+      width: var(--mica-icon-xl);
+      height: var(--mica-icon-xl);
       padding: 0;
       border: 0;
-      border-radius: var(--mica-radius-xs);
+      border-radius: var(--mica-shape-full);
       background: none;
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
       cursor: pointer;
     }
     .tight {
-      margin-right: calc(-1 * var(--mica-space-1));
+      margin-right: calc(-1 * var(--mica-space-2));
     }
     button.mica-tree-fold:hover {
-      background: var(--mica-hover);
-      color: var(--mica-text);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-hover),
+        transparent
+      );
+    }
+    button.mica-tree-fold:active {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-pressed),
+        transparent
+      );
     }
     button.mica-tree-fold:focus-visible {
       outline: var(--mica-focus-outline);
     }
     .mica-tree-fold :global(.mica-icon) {
-      transition: transform var(--mica-duration-base) var(--mica-ease);
+      transition: transform var(--mica-duration-short3)
+        var(--mica-easing-standard);
     }
     .unfolded :global(.mica-icon) {
       transform: rotate(90deg);

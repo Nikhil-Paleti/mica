@@ -62,7 +62,7 @@
       white-space: nowrap;
     }
     .muted {
-      color: var(--mica-text-3);
+      color: var(--mica-on-surface-variant);
     }
     .open {
       cursor: pointer;
@@ -76,7 +76,9 @@
     }
     .open:focus-visible::after {
       outline: var(--mica-focus-outline);
-      outline-offset: -2px;
+      outline-offset: calc(
+        -1 * var(--mica-focus-offset) - var(--mica-line-width)
+      );
     }
     /* A field in the row (renaming in place) keeps its focus ring. */
     /* prettier-ignore */

@@ -81,13 +81,16 @@ describe("ListGroup", () => {
     expect(screen.getByRole("region", { name: "Notes" })).toBeTruthy();
   });
 
-  it("lines the leading icon up with the first of two lines", () => {
+  it("centres the leading icon on two lines, as a Material 3 list item", () => {
     const css = readFileSync(
       join(dirname(fileURLToPath(import.meta.url)), "ListRow.svelte"),
       "utf8",
     );
-    expect(css).toMatch(
-      /\.mica-list-row-leading:has\(\s*\+ \.mica-list-row-main > \.mica-list-row-description\s*\)\s*\{\s*align-self: flex-start;/,
+    expect(css).not.toContain("align-self: flex-start");
+    const row = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "RowCore.svelte"),
+      "utf8",
     );
+    expect(row).toContain("min-height: var(--mica-list-item-two-line);");
   });
 });

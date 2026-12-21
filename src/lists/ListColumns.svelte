@@ -121,7 +121,7 @@
   style:--columns={template}
   style:--mica-column-gap={gap}
   style:--mica-list-sticky-top={header && sticky
-    ? "var(--mica-row-sm)"
+    ? "var(--mica-control-lg)"
     : undefined}
   bind:clientWidth={width}
 >
@@ -149,17 +149,20 @@
     .mica-list-columns {
       min-width: 0;
     }
+    /* The column names: title-small on-surface-variant, 48 high, over a
+       divider. */
     .mica-list-columns-head {
       display: grid;
       grid-template-columns: var(--columns);
       column-gap: var(--mica-column-gap, var(--mica-space-3));
       align-items: center;
-      height: var(--mica-row-sm);
+      height: var(--mica-control-lg);
       padding: 0 var(--mica-space-4);
-      border-bottom: var(--mica-line-width) solid var(--mica-line);
-      background: var(--mica-raised);
-      color: var(--mica-text-3);
-      font: var(--mica-type-small);
+      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
+      background: var(--mica-surface);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-title-small);
+      letter-spacing: var(--mica-tracking-title-small);
     }
     .mica-list-columns-head.sticky {
       position: sticky;

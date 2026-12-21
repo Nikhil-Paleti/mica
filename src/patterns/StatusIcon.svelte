@@ -54,7 +54,7 @@
      * out for the status colors.
      */
     priority?: ItemPriority;
-    /** Diameter in px. Default 14. */
+    /** Diameter in px. Default 20, the glyph of a 24px Material icon, for 24px icon slots in rows, menus and cards. */
     size?: number;
     class?: ClassValue;
     /** The root element, for focusing or measuring it: `bind:ref`. */
@@ -67,7 +67,7 @@
     label,
     labels,
     priority,
-    size = 14,
+    size = 20,
     class: className = "",
     ref = $bindable(null),
     ...rest
@@ -127,7 +127,7 @@
        alone, so an in-progress or in-review fill keeps its status. */
     .mica-status-icon {
       flex: none;
-      --tone: var(--mica-text-3);
+      --tone: var(--mica-on-surface-variant);
       --ring: var(--tone);
     }
     .in_progress {
@@ -141,7 +141,7 @@
       --tone-on: var(--mica-on-ok);
     }
     .canceled {
-      --tone: var(--mica-gray-8);
+      --tone: var(--mica-outline);
     }
     .p1 {
       --ring: var(--mica-priority-urgent);
@@ -187,7 +187,7 @@
     }
     .mica-status-icon-mark {
       fill: none;
-      stroke: var(--tone-on, var(--mica-on-accent));
+      stroke: var(--tone-on, var(--mica-on-primary));
       stroke-width: 1.6;
       stroke-linecap: round;
       stroke-linejoin: round;

@@ -90,7 +90,7 @@
 <style>
   .frame {
     max-width: 960px;
-    height: 320px;
+    height: 400px;
     overflow: auto;
   }
   .top {
@@ -100,12 +100,12 @@
   }
   .id {
     display: block;
-    color: var(--mica-text-3);
-    font: var(--mica-type-small);
+    color: var(--mica-on-surface-variant);
+    font: var(--mica-type-label-medium);
     font-family: var(--mica-font-mono);
   }
   .title {
     display: block;
-    margin: 2px 0 var(--mica-space-2);
+    margin: 0 0 var(--mica-space-1);
   }
 </style>

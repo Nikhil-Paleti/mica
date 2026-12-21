@@ -111,7 +111,8 @@
 
 <style>
   @layer mica {
-    /* Never wider than what holds it, so a long title ends in an ellipsis
+    /* Supporting text: body-medium on-surface-variant, with a 20px glyph.
+       Never wider than what holds it, so a long title ends in an ellipsis
        there instead of running past its edge and being cut mid-letter. */
     .mica-parent-line {
       position: relative;
@@ -124,10 +125,11 @@
       margin: 0 calc(-1 * var(--mica-space-1));
       padding: 0 var(--mica-space-1);
       border: 0;
-      border-radius: var(--mica-radius-xs);
+      border-radius: var(--mica-shape-extra-small);
       background: none;
-      color: var(--mica-text-3);
-      font: var(--mica-type-small);
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-body-medium);
+      letter-spacing: var(--mica-tracking-body-medium);
       text-align: left;
       text-decoration: none;
     }
@@ -135,13 +137,28 @@
       cursor: pointer;
     }
     .open:hover {
-      background: var(--mica-hover);
-      color: var(--mica-text);
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-hover),
+        transparent
+      );
+      color: var(--mica-on-surface);
+    }
+    .open:active {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) var(--mica-state-pressed),
+        transparent
+      );
+    }
+    .open:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: 0;
     }
     svg {
       flex: none;
-      width: var(--mica-icon-sm);
-      height: var(--mica-icon-sm);
+      width: var(--mica-icon-lg);
+      height: var(--mica-icon-lg);
       fill: none;
       stroke: currentColor;
       stroke-linecap: round;
@@ -150,8 +167,9 @@
     }
     .mica-parent-line-tag {
       flex: none;
-      font: var(--mica-weight-medium) var(--mica-font-size-xs) / 1
-        var(--mica-font-mono);
+      font: var(--mica-type-label-medium);
+      font-family: var(--mica-font-mono);
+      letter-spacing: 0;
     }
     .mica-parent-line-title {
       min-width: 0;
