@@ -40,6 +40,7 @@
   const dark = new MediaQuery("(prefers-color-scheme: dark)");
   let picked = $state(root?.dataset.theme as Theme | undefined);
   const theme = $derived(picked ?? (root && (dark.current ? "dark" : "light")));
+  const narrow = new MediaQuery("(max-width: 800px)");
   let width: Width = $state(params.get("w") === "phone" ? "phone" : "full");
   let only = $state(start.c ?? "");
   let group = $state(start.g ?? "");
@@ -58,6 +59,8 @@
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.button)
       return;
     event.preventDefault();
+    // On a phone the results are over the page they open: put them away.
+    if (narrow.current) query = "";
     only = next.c ?? "";
     group = next.c ? "" : (next.g ?? "");
     guide = next.p ?? "";
@@ -168,6 +171,7 @@
       />
       <SegmentedControl
         label="Width"
+        class="width"
         size="sm"
         bind:value={width}
         options={[
@@ -195,7 +199,7 @@
         {#snippet icon()}<Icon name="search" size="sm" />{/snippet}
       </TextField>
     </div>
-    <nav aria-label="Docs">
+    <nav aria-label="Docs" class:searching={query.trim()}>
       {#if !query.trim()}
         <span class="label">Guides</span>
         {#each guides as p (p.id)}
@@ -437,6 +441,7 @@
   }
   main {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: start;
     gap: var(--mica-space-5);
     min-width: 0;
@@ -583,14 +588,30 @@
       position: static;
       border-right: 0;
     }
-    .search {
-      padding: var(--mica-space-3) var(--mica-space-3) 0;
+    /* The bar scrolls away and drops the Width switch, so the page gets the
+       screen. */
+    .bar {
+      position: static;
+      padding: var(--mica-space-3) var(--mica-space-4);
     }
-    nav {
+    .bar :global(.width) {
       display: none;
     }
+    .search {
+      padding: var(--mica-space-3) var(--mica-space-4) 0;
+    }
+    /* No list of pages here: search shows the ones that match. */
+    nav:not(.searching) {
+      display: none;
+    }
+    nav {
+      padding: var(--mica-space-2) var(--mica-space-4);
+    }
+    nav a {
+      padding-block: var(--mica-space-3);
+    }
     main {
-      padding: var(--mica-space-3);
+      padding: var(--mica-space-4);
     }
   }
 </style>

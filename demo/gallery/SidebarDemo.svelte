@@ -131,4 +131,14 @@
     flex: 1;
     padding: var(--mica-space-6);
   }
+  /* On a phone the sidebar has the box to itself, as in an app. */
+  @media (max-width: 639.98px) {
+    .frame {
+      --mica-sidebar-width: 100%;
+      --mica-sidebar-line: transparent;
+    }
+    .content {
+      display: none;
+    }
+  }
 </style>

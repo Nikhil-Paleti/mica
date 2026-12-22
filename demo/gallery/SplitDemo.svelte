@@ -16,7 +16,13 @@
     { id: "ENG-45", title: "Interaction patterns page", status: "todo" },
     { id: "ENG-46", title: "Board keyboard moves", status: "todo" },
   ];
-  let openId = $state<string | undefined>("ENG-41");
+  // One starts open only where its panel docks beside the list, not as a
+  // Sheet over the page.
+  let docked = $state(false);
+  let openId = $state<string>();
+  $effect(() => {
+    openId = docked ? "ENG-41" : undefined;
+  });
   let width = $state(320);
   const open = $derived(tasks.find((task) => task.id === openId));
 </script>
@@ -26,7 +32,7 @@
   note="On wide screens an open SidePanel sits beside the content and can be dragged wider or narrower (or use the arrow keys on the line between them). Below dockFrom it opens as a Sheet, as before. Apps leave dockFrom at 1400 (breakpoints.xl); this demo docks from 900 so it fits the gallery."
 >
   <div class="frame">
-    <SplitView bind:width minWidth={240} dockFrom={breakpoints.md}>
+    <SplitView bind:width minWidth={240} dockFrom={breakpoints.md} bind:docked>
       <ul class="rows">
         {#each tasks as task (task.id)}
           <ListRow
