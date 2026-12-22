@@ -16,10 +16,15 @@
      */
     hint?: string;
     /**
+     * An icon in front of the label, after the check. When any item has one,
+     * the others keep its space, so labels line up.
+     */
+    icon?: IconName;
+    /**
      * A small tile in front of the label, as an `IconChip` at `xs`: for a
      * workspace, a person or a category. `icon` draws an icon; without one
      * the tile shows `text`, or the label's first letter. `color` is a label
-     * hue or any CSS color (default gray).
+     * hue or any CSS color (default gray). It takes the place of an `icon`.
      */
     chip?: MenuChip;
     /**
@@ -51,7 +56,7 @@
   export interface MenuHeading {
     heading: string;
   }
-  export type MenuItem = MenuAction | MenuSeparator | MenuHeading;
+  export type MenuItem<A = MenuAction> = A | MenuSeparator | MenuHeading;
   /**
    * Props to spread onto the trigger: a native button or mica's `Button`.
    * They come from Bits UI's menu trigger (ids, ARIA, handlers).
@@ -67,7 +72,7 @@
   }
 </script>
 
-<script lang="ts">
+<script lang="ts" generics="A extends MenuAction = MenuAction">
   import "../utils/menu.css";
   import { reportOpen } from "../utils/open.svelte";
   import { ContextMenu, DropdownMenu } from "bits-ui";
@@ -83,7 +88,13 @@
     HTMLAttributes<HTMLDivElement>,
     "class" | "children"
   > {
-    items: MenuItem[];
+    items: MenuItem<A>[];
+    /**
+     * Draws the icon in front of each label, for one that isn't in mica's set
+     * (a `StatusIcon`). It is given the item, with any fields of your own on
+     * it, and may draw nothing. Screen readers skip it.
+     */
+    icon?: Snippet<[A]>;
     /** Name of the menu, for screen readers ("Issue actions"). */
     label: string;
     /** Line the menu up with the trigger's left (start) or right (end) edge. */
@@ -123,6 +134,7 @@
     open = $bindable(false),
     onopenchange,
     items,
+    icon,
     label,
     align = "start",
     opensOn = "click",
@@ -214,7 +226,7 @@
     enabled?.[enabled.length - 1]?.focus();
   }
 
-  const isAction = (item: MenuItem): item is MenuAction =>
+  const isAction = (item: MenuItem<A>): item is A =>
     !("separator" in item) && !("heading" in item);
 
   /** Any checkable item makes room for the tick on every row, so labels line up. */
@@ -222,9 +234,13 @@
     items.some((item) => isAction(item) && item.checked !== undefined),
   );
 
+  /** Any icon makes room for one on every row too. */
+  const hasIcons = $derived(
+    !!icon || items.some((item) => isAction(item) && item.icon),
+  );
+
   /** Items in render order; neighbouring radio items share one radio group. */
-  type Block =
-    { kind: "item"; item: MenuAction } | { kind: "radio"; items: MenuAction[] };
+  type Block = { kind: "item"; item: A } | { kind: "radio"; items: A[] };
   /** Runs of blocks between separators; a heading starts a named one. */
   type Section =
     | { kind: "separator" }
@@ -294,7 +310,7 @@
     String(group.findIndex((item) => item.checked));
 </script>
 
-{#snippet body(item: MenuAction, checked: boolean, radio: boolean)}
+{#snippet body(item: A, checked: boolean, radio: boolean)}
   {@const keys = caps(item)}
   {#if checkable}
     <span class="mica-menu-check" aria-hidden="true">
@@ -309,6 +325,14 @@
     <IconChip size="xs" icon={item.chip.icon} color={item.chip.color}>
       {item.chip.text ?? item.label.trim().charAt(0).toUpperCase()}
     </IconChip>
+  {:else if hasIcons}
+    <span class="mica-menu-icon" aria-hidden="true">
+      {#if icon}
+        {@render icon(item)}
+      {:else if item.icon}
+        <Icon name={item.icon} size="lg" />
+      {/if}
+    </span>
   {/if}
   <span class="mica-menu-label">{item.label}</span>
   {#if item.hint}<span class="mica-menu-hint">{item.hint}</span>{/if}
@@ -473,6 +497,7 @@
     }
     .mica-menu-item.danger {
       --item-label: var(--mica-error);
+      --item-icon: var(--mica-error);
     }
     .mica-menu-label {
       flex: 1;
@@ -496,14 +521,6 @@
     .mica-menu-shortcut {
       display: inline-flex;
       flex: none;
-    }
-    /* The leading check: the menu's 20px icon. */
-    .mica-menu-check {
-      display: inline-grid;
-      flex: none;
-      place-items: center;
-      width: var(--mica-icon-lg);
-      height: var(--mica-icon-lg);
     }
     .mica-menu-check svg {
       width: 100%;

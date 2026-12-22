@@ -1,5 +1,15 @@
 <script lang="ts">
-  import { Button, ChipSet, FilterChip, type Option } from "../../src";
+  import {
+    Button,
+    ChipSet,
+    FilterChip,
+    PriorityIcon,
+    priorityNames,
+    StatusIcon,
+    type ItemPriority,
+    type ItemStatus,
+    type Option,
+  } from "../../src";
   import Section from "./Section.svelte";
 
   type Kind = "docs" | "slides" | "sheets" | "images";
@@ -17,6 +27,24 @@
     value: d,
     label: d,
   }));
+
+  const statuses: Option<ItemStatus>[] = [
+    { value: "todo", label: "Todo", hint: "8" },
+    { value: "in_progress", label: "In progress", hint: "3" },
+    { value: "in_review", label: "In review", hint: "2" },
+    { value: "done", label: "Done", hint: "12" },
+  ];
+  const priorities = ([1, 2, 3, 4, 0] as const).map(
+    (p): Option<ItemPriority> => ({ value: p, label: priorityNames[p] }),
+  );
+  const places: Option[] = [
+    { value: "home", label: "Home", icon: "home" },
+    { value: "shared", label: "Shared", icon: "user" },
+    { value: "none", label: "No place" },
+  ];
+  let status = $state<ItemStatus[]>(["in_progress", "done"]);
+  let priority = $state<ItemPriority[]>([]);
+  let place = $state<string>();
 
   let kind = $state<Kind[]>(["slides", "sheets"]);
   let owner = $state<string>();
@@ -36,6 +64,21 @@
     <FilterChip label="Type" options={kinds} bind:value={kind} />
     <FilterChip label="Owner" options={owners} bind:value={owner} />
     <FilterChip label="Modified" options={dates} bind:value={modified} />
+  </div>
+</Section>
+
+<Section
+  title="With icons"
+  note="An icon in front of each option, drawn by a snippet or named by the option. An option without one keeps the space."
+>
+  <div class="chips">
+    <FilterChip label="Status" options={statuses} bind:value={status}>
+      {#snippet icon(option)}<StatusIcon status={option.value} />{/snippet}
+    </FilterChip>
+    <FilterChip label="Priority" options={priorities} bind:value={priority}>
+      {#snippet icon(option)}<PriorityIcon priority={option.value} />{/snippet}
+    </FilterChip>
+    <FilterChip label="Place" options={places} bind:value={place} />
   </div>
 </Section>
 

@@ -1,5 +1,12 @@
 <script lang="ts">
-  import { Button, Menu, type MenuItem } from "../../src";
+  import {
+    Button,
+    Menu,
+    StatusIcon,
+    statusNames,
+    type ItemStatus,
+    type MenuItem,
+  } from "../../src";
   import Section from "./Section.svelte";
 
   let last = $state("Nothing yet");
@@ -51,6 +58,31 @@
     { label: "Reading", hint: "−45m", onselect: () => (last = "Park Reading") },
   ];
 
+  const file: MenuItem[] = [
+    { label: "Rename", icon: "edit", onselect: () => (last = "Rename") },
+    { label: "Duplicate", icon: "copy", onselect: () => (last = "Duplicate") },
+    { label: "Move to…", icon: "projects", onselect: () => (last = "Move") },
+    { label: "Archive", icon: "archive", disabled: true, onselect: () => {} },
+    { separator: true },
+    {
+      label: "Delete",
+      icon: "trash",
+      danger: true,
+      onselect: () => (last = "Delete"),
+    },
+  ];
+
+  let status = $state<ItemStatus>("in_progress");
+  const statuses = $derived(
+    (["todo", "in_progress", "in_review", "done"] as const).map((s) => ({
+      label: statusNames[s],
+      status: s,
+      radio: true,
+      checked: status === s,
+      onselect: () => (status = s),
+    })),
+  );
+
   let place = $state("Home");
   const places: MenuItem[] = $derived(
     [
@@ -85,7 +117,7 @@
 
 <Section
   title="Menu"
-  note="Shortcuts, a disabled item, separators and a danger item; aligned to start or end. Headings name the groups under them; a hint puts a muted value at the end of a row; a chip puts a small tile in front of the label; N then S is a key sequence. The row opens its menu on right-click, a held touch or Shift+F10."
+  note="Shortcuts, a disabled item, separators and a danger item; aligned to start or end. Headings name the groups under them; a hint puts a muted value at the end of a row; an icon goes in front of the label, by name or from a snippet, and rows without one keep its space; a chip puts a small tile there; N then S is a key sequence. The row opens its menu on right-click, a held touch or Shift+F10."
 >
   <div class="v3-row">
     <Menu label="Issue actions" {items}>
@@ -117,6 +149,17 @@
       {#snippet trigger(props)}
         <Button {...props}>With values</Button>
       {/snippet}
+    </Menu>
+    <Menu label="File" items={file}>
+      {#snippet trigger(props)}
+        <Button {...props}>With icons</Button>
+      {/snippet}
+    </Menu>
+    <Menu label="Status" items={statuses}>
+      {#snippet trigger(props)}
+        <Button {...props}>With your own icons</Button>
+      {/snippet}
+      {#snippet icon(item)}<StatusIcon status={item.status} />{/snippet}
     </Menu>
     <Menu label="Place" items={places}>
       {#snippet trigger(props)}

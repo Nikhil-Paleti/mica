@@ -88,6 +88,26 @@ describe("FilterChip", () => {
     expect(chip()).toHaveFocus();
   });
 
+  it("draws an option's icon, and keeps its space on the others", async () => {
+    const { user } = setup({ icons: true });
+    await user.click(chip());
+    const todo = await screen.findByRole("menuitemradio", { name: "Todo 8" });
+    expect(
+      todo.querySelector(".mica-menu-icon > [data-icon='flag']"),
+    ).not.toBeNull();
+    expect(document.querySelectorAll(".mica-menu-icon")).toHaveLength(4);
+  });
+
+  it("draws icons from a snippet, given the option", async () => {
+    const { user } = setup({ drawn: true });
+    await user.click(chip());
+    // Named by its label alone, not by what the snippet draws.
+    const done = await screen.findByRole("menuitemradio", { name: "Done" });
+    expect(
+      done.querySelector(".mica-menu-icon > .mica-priority-icon"),
+    ).toHaveAttribute("aria-label", "done");
+  });
+
   describe("on a phone", () => {
     const width = window.innerWidth;
     beforeEach(() => (window.innerWidth = 390));
@@ -111,6 +131,16 @@ describe("FilterChip", () => {
       await waitFor(() => expect(chip()).toHaveFocus());
       await user.click(clear()!);
       expect(value()).toBe("[]");
+    });
+
+    it("draws the same icons in the sheet, on picked and other rows", async () => {
+      const { user } = setup({ drawn: true, value: ["todo"] });
+      await user.click(chip());
+      await screen.findByRole("dialog");
+      expect(
+        document.querySelectorAll(".mica-menu-icon > .mica-priority-icon"),
+      ).toHaveLength(4);
+      expect(screen.getByRole("button", { name: "Done" })).toBeVisible();
     });
 
     it("closes on picking one value", async () => {

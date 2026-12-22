@@ -5,6 +5,8 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 ## Unreleased
 
 - **Light backgrounds no longer lean pink.** Every gray (page, containers, frame, lines, text) now has its accent's own hue, so blue buttons sit on a faint blue instead of a pinkish gray. They are as light as before and equally faint in every accent, which makes red, orange, yellow and magenta fainter than they were. Dark surfaces move by a step or two of 255. A `theme-color` of `#fdfcff` becomes `#fbfcff`, and an app with a seed of its own prints its block again with `./dev.sh theme`.
+- **A `Menu` item can have an `icon`** before its label, by name: `{ label: "Rename", icon: "edit", onselect }`. In a menu where some items have one, the others keep its space, so labels line up. For an icon of your own, such as a `StatusIcon`, pass an `icon` snippet to the `Menu`, as in a `Select`; it is given the item. Menus without icons look the same as before.
+- **A `FilterChip`'s options can have icons**, in its menu and in its sheet on a phone: an `icon` snippet that is given the option, as in a `Select`, or an option's own `icon` by name.
 
 ## 0.23.11
 

@@ -1,8 +1,8 @@
 /*
  * What Menu, Select's list and Combobox's list share: Material 3's vertical
  * menu, in its expressive shape and standard colors. Each imports this file.
- * .mica-menu-surface is the panel, .mica-menu-viewport the part that scrolls
- * and .mica-menu-row an item.
+ * .mica-menu-surface is the panel, .mica-menu-viewport the part that scrolls,
+ * .mica-menu-row an item and .mica-menu-icon the icon before its label.
  */
 
 @layer mica {
@@ -40,6 +40,7 @@
   .mica-menu-row {
     --item-container: transparent;
     --item-label: var(--mica-on-surface);
+    --item-icon: var(--mica-on-surface-variant);
     display: flex;
     align-items: center;
     gap: var(--mica-space-3);
@@ -56,6 +57,7 @@
   .mica-menu-row:is(.selected, [data-state="checked"]) {
     --item-container: var(--mica-secondary-container);
     --item-label: var(--mica-on-secondary-container);
+    --item-icon: var(--mica-on-secondary-container);
     border-radius: var(--mica-shape-medium);
   }
   .mica-menu-row:is([data-highlighted], [data-command-item][data-selected]) {
@@ -71,6 +73,22 @@
       var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
       transparent
     );
+  }
+  /* What leads a row, 20px each: the check, then the item's icon. */
+  .mica-menu-check,
+  .mica-menu-icon {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: var(--mica-icon-lg);
+    height: var(--mica-icon-lg);
+  }
+  .mica-menu-icon {
+    color: var(--item-icon);
+  }
+  .mica-menu-row:is([data-disabled], :disabled) .mica-menu-icon {
+    color: var(--mica-on-surface);
+    opacity: var(--mica-disabled-opacity);
   }
   @keyframes mica-menu-enter {
     from {

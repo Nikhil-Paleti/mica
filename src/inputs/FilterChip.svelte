@@ -12,6 +12,7 @@
   import "../utils/menu.css";
   import "../utils/touch-target.css";
   import { mergeProps } from "bits-ui";
+  import type { Snippet } from "svelte";
   import type { ClassValue, HTMLButtonAttributes } from "svelte/elements";
   import { MediaQuery } from "svelte/reactivity";
   import { breakpoints } from "../foundations/breakpoints";
@@ -29,6 +30,11 @@
     label: string;
     /** What can be picked. A `hint` shows at the end of its row, e.g. how many match. */
     options: Option<T>[];
+    /**
+     * Draws the icon in front of each option, e.g. a status ring. Without it
+     * an option's own `icon` shows, by name. Screen readers skip it.
+     */
+    icon?: Snippet<[Option<T>]>;
     /**
      * What is picked: an array to let several be, else one value, with
      * `undefined` for none. Bindable.
@@ -57,6 +63,7 @@
   let {
     label,
     options,
+    icon,
     value = $bindable(),
     onchange,
     sheetBelow = breakpoints.sm,
@@ -107,8 +114,10 @@
     ref?.focus();
   }
 
+  const hasIcons = $derived(!!icon || options.some((option) => option.icon));
   const items = $derived(
     options.map((option) => ({
+      option,
       label: option.label,
       hint: option.hint,
       disabled: option.disabled,
@@ -135,6 +144,14 @@
     </span>
     {#if !on}<Icon name="chevron-down" size={18} />{/if}
   </button>
+{/snippet}
+
+{#snippet lead({ option }: { option: Option<T> })}
+  {#if icon}
+    {@render icon(option)}
+  {:else if option.icon}
+    <Icon name={option.icon} size="lg" />
+  {/if}
 {/snippet}
 
 <span class={["mica-filter-chip", { on }, className]}>
@@ -165,6 +182,11 @@
             }}
           >
             <Icon name="check" size="lg" />
+            {#if hasIcons}
+              <span class="mica-menu-icon" aria-hidden="true">
+                {@render lead(item)}
+              </span>
+            {/if}
             <span class="mica-filter-chip-text">{item.label}</span>
             {#if item.hint}<span class="mica-filter-chip-hint">
                 {item.hint}
@@ -174,7 +196,7 @@
       </div>
     </Sheet>
   {:else}
-    <Menu {label} {items} {trigger} />
+    <Menu {label} {items} {trigger} icon={hasIcons ? lead : undefined} />
   {/if}
   {#if on}
     <button
@@ -339,7 +361,7 @@
       letter-spacing: var(--mica-tracking-body-large);
       text-align: left;
     }
-    .mica-filter-chip-option:not(.selected) :global(.mica-icon) {
+    .mica-filter-chip-option:not(.selected) > :global(.mica-icon) {
       visibility: hidden;
     }
     .mica-filter-chip-option:disabled {
