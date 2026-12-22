@@ -149,6 +149,8 @@
       bottom: 0;
       left: 0;
       z-index: var(--mica-z-sidebar);
+      box-sizing: content-box;
+      padding-left: env(safe-area-inset-left);
       max-width: calc(100vw - var(--mica-space-12));
       border-right: 0;
       border-radius: 0 var(--mica-shape-large) var(--mica-shape-large) 0;

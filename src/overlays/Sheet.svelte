@@ -173,6 +173,9 @@
     }
     .mica-sheet :global(.mica-sheet-panel) {
       flex: 1;
+      /* Clear of a phone's status bar, home bar and, on its side, notch. */
+      padding: env(safe-area-inset-top) env(safe-area-inset-right)
+        env(safe-area-inset-bottom) 0;
       border-width: 0;
       border-radius: var(--mica-shape-large) 0 0 var(--mica-shape-large);
       background: var(--mica-surface-container-low);
@@ -224,8 +227,6 @@
     .mica-sheet.full :global(.mica-sheet-panel) {
       border-radius: 0;
       box-shadow: none;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: env(safe-area-inset-bottom);
     }
     .mica-sheet.full :global(.mica-sheet-panel > .mica-panel-head) {
       padding-left: var(--mica-space-4);
