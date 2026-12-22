@@ -140,6 +140,7 @@
       transition:
         background-color var(--mica-duration-short2) var(--mica-easing-standard),
         color var(--mica-duration-short2) var(--mica-easing-standard),
+        box-shadow var(--mica-duration-short2) var(--mica-easing-standard),
         border-radius var(--mica-duration-short4) var(--mica-easing-standard);
     }
     .mica-button:has(> .mica-button-icon, > .mica-button-spinner) {
@@ -197,6 +198,9 @@
         var(--button-label) var(--mica-state-hover),
         var(--button-container)
       );
+    }
+    .mica-button:not(.ghost):hover:not(:disabled, [aria-busy], :active) {
+      box-shadow: var(--mica-elevation-1);
     }
     .mica-button:focus-visible {
       background: color-mix(
