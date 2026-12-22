@@ -4,11 +4,12 @@
 // other way), whose every color must match the same page all in that theme.
 // It also checks that the site follows the device's theme until one is picked,
 // and that the App frame demo keeps its page in view at every width, since a
-// frame that squeezes its page away is easy to miss.
+// frame that squeezes its page away is easy to miss. On a phone it opens every
+// page, and none may scroll sideways or open covered by a dialog or sheet.
 // Unit tests run on source CSS, so they can't see what a build step does to
 // it (Vite's Lightning CSS turns light-dark() into variables). Run by
 // `npm run verify`.
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, readFileSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { extname, join } from "node:path";
 import { chromium } from "playwright-core";
@@ -127,6 +128,49 @@ for (const size of widths) {
   await page.close();
 }
 
+// Every page on the narrowest phone, a few at a time.
+const all = [
+  ...readFileSync(join(dist, "sitemap.xml"), "utf8").matchAll(
+    /<loc>https:\/\/[^/]+(.*?)<\/loc>/g,
+  ),
+].map(([, path]) => path);
+if (all.length < 90) failures.push(`the sitemap lists ${all.length} pages`);
+const phone = await browser.newContext({
+  viewport: { width: 320, height: 568 },
+  isMobile: true,
+  hasTouch: true,
+  reducedMotion: "reduce",
+});
+const queue = [...all];
+const visit = async () => {
+  const page = await phone.newPage();
+  for (let path = queue.pop(); path; path = queue.pop()) {
+    await page.goto(`${base}${path}`);
+    await page.evaluate(() => document.fonts.ready);
+    const { wide, covered } = await page.evaluate(() => ({
+      wide: document.documentElement.scrollWidth,
+      covered: document.querySelector("[role$=dialog]") !== null,
+    }));
+    if (wide > 320)
+      failures.push(`phone ${path}: scrolls sideways, ${wide}px wide`);
+    if (covered) failures.push(`phone ${path}: opens under a dialog or sheet`);
+  }
+};
+await Promise.all(Array.from({ length: 6 }, visit));
+
+// A field low on a scrolled page: its calendar opens beside it, on screen.
+const date = await phone.newPage();
+await date.goto(`${base}/datetime/date-field/`);
+const field = date.locator("article .mica-date-field-trigger").first();
+await field.evaluate((el) => el.scrollIntoView({ block: "start" }));
+await field.click();
+const calendar = await date.locator(".mica-date-field-layer").boundingBox();
+if (!calendar || calendar.y < 0 || calendar.y + calendar.height > 568)
+  failures.push(
+    `phone calendar: opens off the screen, ${JSON.stringify(calendar)}`,
+  );
+await phone.close();
+
 const page = await browser.newPage({ colorScheme: "dark" });
 const expectTheme = async (when, theme) => {
   const bg = await page.evaluate(
@@ -157,5 +201,5 @@ if (failures.length) {
   process.exit(1);
 }
 console.log(
-  `Site: ${pages.length} pages in light, dark and one inside the other, the App frame page, at laptop, wide and phone widths, and the theme switch, all right.`,
+  `Site: ${pages.length} pages in light, dark and one inside the other, the App frame page, at laptop, wide and phone widths, all ${all.length} pages on a phone, and the theme switch, all right.`,
 );
