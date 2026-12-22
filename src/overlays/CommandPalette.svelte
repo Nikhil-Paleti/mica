@@ -443,6 +443,12 @@
     /* Rows: one-line list items, 56 high, 16 from the edges, a body-large
        headline, and on-surface's focus state layer on the current row. */
     .mica-command-palette-option {
+      /* A key cap or gray badge stays a step above the row's own fill. */
+      --mica-surface-container-highest: color-mix(
+        in srgb,
+        var(--mica-on-surface) 12%,
+        transparent
+      );
       display: flex;
       align-items: center;
       gap: var(--mica-space-4);
