@@ -70,7 +70,7 @@ document.querySelector("meta[name=theme-color]").content = getComputedStyle(
 ).backgroundColor;
 ```
 
-Label colors and the gray scale stay as they are. Red's buttons look much like Delete's, so leave it out of an app that deletes things.
+Label colors and the gray scale stay as they are. Red's buttons look much like Delete's, so leave it out of an app that deletes things. Try them all on the [Accents page](https://nikhil-paleti.github.io/mica/foundations/accents/).
 
 ## App frame
 
