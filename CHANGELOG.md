@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **Fix: the x in a search field is mica's.** On a TextField with `type="search"`, Chrome, Edge and Safari drew their own x, blue in Chrome whatever the accent. It is now the close icon in the color of the field's other icons, in every theme and accent, and it no longer shows in a field that can't be edited. Firefox draws no x.
+
 ## 0.23.5
 
 Every color is now exactly what Google's own tools make from the seed.
