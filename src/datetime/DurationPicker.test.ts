@@ -72,4 +72,11 @@ describe("DurationPicker", () => {
     await user.type(field, "1d 2h{Enter}");
     expect(screen.getByTestId("echo")).toHaveTextContent("1560");
   });
+
+  it("sits beside its label in a row, as a Field does", () => {
+    render(DurationHarness, { props: { inline: true, labelWidth: "96px" } });
+    const group = screen.getByRole("group", { name: "Estimate" });
+    expect(group).toHaveClass("inline");
+    expect(group.style.getPropertyValue("--label-width")).toBe("96px");
+  });
 });

@@ -32,6 +32,12 @@
     value?: number;
     /** What the length is for ("Estimate"). Names the whole picker. */
     label: string;
+    /** Hide the label visually; it still names the picker. */
+    hideLabel?: boolean;
+    /** Label on the left and the picker on the right, as a Field's `inline`: for a settings row or a properties panel. On phones the label goes above, since the presets need the width. */
+    inline?: boolean;
+    /** With `inline`: the label column's width, any CSS length ("96px"). Give every row of a panel the same value so they line up. */
+    labelWidth?: string;
     /** One-press lengths, in minutes. Default 15m, 30m, 1h, 2h, 4h and 1d. */
     presets?: number[];
     /**
@@ -203,6 +209,13 @@
       flex: 1 1 8rem;
       min-width: 8rem;
       max-width: 12rem;
+    }
+    /* On a phone the presets need the width, so the label goes above. */
+    @media (max-width: 639.98px) {
+      :global(.mica-field.mica-duration-picker.inline) {
+        display: flex;
+        align-items: stretch;
+      }
     }
   }
 </style>
