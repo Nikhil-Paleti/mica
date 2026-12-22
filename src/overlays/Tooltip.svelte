@@ -106,7 +106,7 @@
        body-small, at least 24 high. */
     .mica-tooltip {
       box-sizing: border-box;
-      max-width: min(280px, calc(100vw - var(--mica-space-4)));
+      max-width: min(320px, calc(100vw - var(--mica-space-4)));
       min-height: var(--mica-space-6);
       padding: var(--mica-space-1) var(--mica-space-2);
       border-radius: var(--mica-shape-extra-small);

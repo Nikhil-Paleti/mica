@@ -109,7 +109,7 @@
       align-items: center;
       gap: var(--mica-space-2);
       height: var(--mica-control-md);
-      padding: 0 var(--mica-space-6) 0 var(--mica-space-4);
+      padding: 0 var(--mica-space-4) 0 var(--mica-space-3);
       border: 0;
       border-radius: var(--mica-shape-full);
       background: var(--mica-app-accent);

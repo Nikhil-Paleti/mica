@@ -197,8 +197,8 @@
 <style>
   @layer mica {
     /* Sits in a CanvasSurface's overlay, at its bottom middle; a class moves
-     it. A Material floating toolbar: a pill on surface container at
-     elevation 3, with 40px icon buttons; the current tool in secondary
+     it. A Material floating toolbar: a pill 64 high on surface
+     container at elevation 3, with 40px icon buttons; the current tool in secondary
      container with its icon filled. */
     .mica-canvas-toolbar {
       position: absolute;
@@ -209,7 +209,7 @@
       align-items: center;
       gap: var(--mica-space-1);
       max-width: calc(100% - var(--mica-space-4) * 2);
-      padding: var(--mica-space-2);
+      padding: var(--mica-space-3) var(--mica-space-2);
       box-sizing: border-box;
       overflow-x: auto;
       border-radius: var(--mica-shape-full);
