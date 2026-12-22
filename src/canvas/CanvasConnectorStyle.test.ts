@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import ConnectorHarness from "./fixtures/ConnectorHarness.svelte";
@@ -27,6 +30,8 @@ afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
 });
+
+const here = dirname(fileURLToPath(import.meta.url));
 
 describe("CanvasConnector styles", () => {
   it("draws heavy lines with larger arrows", () => {
@@ -89,5 +94,15 @@ describe("CanvasConnector styles", () => {
     await fireEvent.click(root);
     expect(selection()).toBe("");
     expect(screen.queryByRole("button", { name: /to Item/ })).toBeNull();
+  });
+
+  it("draws its line under the items and its label over them", () => {
+    const source = readFileSync(join(here, "./CanvasConnector.svelte"), "utf8");
+    const rule = (name: string) =>
+      source.match(new RegExp(`\\n    \\.${name} \\{([^}]*)\\}`))![1]!;
+    // A z-index on the root would put the two in one layer, under the items.
+    expect(rule("mica-canvas-connector")).not.toContain("z-index");
+    expect(rule("mica-canvas-connector-line")).toContain("z-index: -1;");
+    expect(rule("mica-canvas-connector-label")).toContain("z-index: 1;");
   });
 });
