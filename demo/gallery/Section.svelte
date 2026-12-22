@@ -55,6 +55,7 @@
   }
   :global(.v3-stack) {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--mica-space-4);
   }
   :global(.v3-muted) {

@@ -3,11 +3,15 @@
     HistoryStrip,
     IconChip,
     addDays,
+    addIcons,
     fromISODate,
     toISODate,
     type DayLevel,
   } from "../../src";
+  import { extraIcons } from "../../src/icons/extra";
   import Section from "./Section.svelte";
+
+  addIcons(extraIcons);
 
   const today = toISODate(new Date());
   // Made-up habits: reading most days, journaling on weekdays only.
@@ -71,5 +75,14 @@
     align-items: center;
     gap: var(--mica-space-2);
     white-space: nowrap;
+  }
+  /* On a phone each name sits over its strip, which gets the whole width. */
+  @media (max-width: 639.98px) {
+    .rows {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .rows > span:first-child {
+      display: none;
+    }
   }
 </style>
