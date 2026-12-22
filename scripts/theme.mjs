@@ -1,6 +1,7 @@
 // An app's colors from one seed color, as Material 3 makes them.
 //   ./dev.sh theme '#0b57d0'           print a :root, [data-theme] block to paste in an app
 //   ./dev.sh theme '#0b57d0' --tokens  rewrite mica's own defaults in tokens.css
+//   ./dev.sh theme --accents           rewrite the ready-made accents in accents.css
 // The roles come from Google's material-color-utilities, light and dark, so
 // apps ship no color code. The scheme is Material's default, Tonal Spot, in
 // its tones, with three changes that keep the seed clear and the grays
@@ -10,12 +11,27 @@
 // - the neutral palettes have no chroma, as the Monochrome scheme's do, so
 //   surfaces, outlines and text are plain gray and not tinted by the seed;
 // - the light page (surface) is white, neutral tone 100.
+// The accents make only the first change: their page, surfaces, outlines and
+// text keep Tonal Spot's own faint tint.
 import { readFile, writeFile } from "node:fs/promises";
 import { createServer } from "vite";
 
+// The accents' seeds, from Material's palettes. Their names are also in
+// src/foundations/accents.ts, for apps.
+const accents = {
+  blue: "#0b57d0",
+  violet: "#673ab7",
+  magenta: "#9c27b0",
+  red: "#f44336",
+  orange: "#ff9800",
+  yellow: "#ffeb3b",
+  green: "#4caf50",
+  cyan: "#00bcd4",
+};
+
 const [seed, flag] = process.argv.slice(2);
-if (!/^#[0-9a-f]{6}$/i.test(seed ?? "")) {
-  console.error("usage: ./dev.sh theme '#rrggbb' [--tokens]");
+if (seed !== "--accents" && !/^#[0-9a-f]{6}$/i.test(seed ?? "")) {
+  console.error("usage: ./dev.sh theme '#rrggbb' [--tokens] | --accents");
   process.exit(1);
 }
 
@@ -106,9 +122,9 @@ const hues = {
 };
 
 const kebab = (name) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-const source = Hct.fromInt(argbFromHex(seed));
-const gray = TonalPalette.fromHueAndChroma(source.hue, 0);
-const scheme = (isDark) => {
+const scheme = (seed, isDark, tinted = false) => {
+  const source = Hct.fromInt(argbFromHex(seed));
+  const gray = TonalPalette.fromHueAndChroma(source.hue, 0);
   const spot = new SchemeTonalSpot(source, isDark, 0);
   const fidelity = new SchemeFidelity(source, isDark, 0);
   return new DynamicScheme({
@@ -119,13 +135,49 @@ const scheme = (isDark) => {
     primaryPalette: fidelity.primaryPalette,
     secondaryPalette: fidelity.secondaryPalette,
     tertiaryPalette: spot.tertiaryPalette,
-    neutralPalette: gray,
-    neutralVariantPalette: gray,
+    neutralPalette: tinted ? spot.neutralPalette : gray,
+    neutralVariantPalette: tinted ? spot.neutralVariantPalette : gray,
   });
 };
-const light = scheme(false);
-const dark = scheme(true);
 const hex = (argb) => hexFromArgb(argb);
+
+if (seed === "--accents") {
+  // The error roles are the same in every scheme, so tokens.css has them.
+  const tinted = roles.filter((role) => !/error/i.test(role));
+  const blocks = Object.entries(accents).map(([name, seed]) => {
+    const [light, dark] = [scheme(seed, false, true), scheme(seed, true, true)];
+    const accent = `[data-mica-accent="${name}"]`;
+    return [
+      `  /* ${name}: ${seed} */`,
+      `  :root${accent},`,
+      `  ${accent} [data-theme] {`,
+      ...tinted.map(
+        (role) =>
+          `    --mica-${kebab(role)}: light-dark(${hex(M[role].getArgb(light))}, ${hex(M[role].getArgb(dark))});`,
+      ),
+      "  }",
+    ].join("\n");
+  });
+  await writeFile(
+    "src/accents.css",
+    `/*
+ * Ready-made accents, for an app that offers a choice of colors: set
+ * data-mica-accent="violet" on <html>. Load it beside tokens.css, in any order.
+ * Written by ./dev.sh theme --accents; don't edit it by hand.
+ */
+
+@layer mica {
+${blocks.join("\n\n")}
+}
+`,
+  );
+  console.log(`src/accents.css: ${Object.keys(accents).join(", ")}`);
+  process.exit();
+}
+
+const light = scheme(seed, false);
+const dark = scheme(seed, true);
+const gray = light.neutralPalette;
 // The light page is white, as in Google's web apps.
 const white = new Set(["surface", "surfaceBright"]);
 const lightArgb = (role) =>

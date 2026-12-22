@@ -105,6 +105,7 @@
       "default": "./src/utils/index.ts"
     },
     "./tokens.css": "./src/tokens.css",
+    "./accents.css": "./src/accents.css",
     "./base.css": "./src/base.css",
     "./fonts.css": "./src/fonts.css",
     "./prose.css": "./src/prose.css",

@@ -27,6 +27,51 @@ The roles, as Material uses them: **primary** for filled buttons, checked contro
 
 `--mica-app-accent` and `appAccent()` still work for an app's mark and "you are here" marks, but with a seed of your own most apps leave them alone.
 
+## Ready-made accents
+
+`mica/accents.css` has eight schemes to choose from: blue, violet, magenta, red, orange, yellow, green and cyan. Each is made like your own seed's above, but keeps Material's faint tint on the page, surfaces, outlines and text. It is optional (2.5 KB zipped), and without it nothing changes. Load it beside `tokens.css` and name one on `<html>`:
+
+```ts
+import "mica/accents.css";
+```
+
+```html
+<html data-mica-accent="violet"></html>
+```
+
+`accents` from `mica/foundations` lists the names, for a picker or for a random one on every load. Set a random one from an inline script in `<head>`, so it is there before anything is drawn. In Astro:
+
+```astro
+---
+import "mica/accents.css";
+import { accents } from "mica/foundations";
+---
+
+<script is:inline define:vars={{ accents }}>
+  document.documentElement.dataset.micaAccent =
+    accents[Math.floor(Math.random() * accents.length)];
+</script>
+```
+
+Without JavaScript the page keeps the accent in its HTML, or mica's own blue if it names none. Astro's `<ClientRouter />` swaps the attributes of `<html>` on each page change, so carry the accent over:
+
+```js
+document.addEventListener("astro:before-swap", ({ newDocument }) => {
+  newDocument.documentElement.dataset.micaAccent =
+    document.documentElement.dataset.micaAccent;
+});
+```
+
+To match a phone browser's bar to the page, give the page a `<meta name="theme-color">` and set it from an inline script at the end of `<body>` (with `<ClientRouter />`, mark that script `data-astro-rerun`):
+
+```js
+document.querySelector("meta[name=theme-color]").content = getComputedStyle(
+  document.body,
+).backgroundColor;
+```
+
+Label colors and the gray scale stay as they are. Red's buttons look much like Delete's, so leave it out of an app that deletes things.
+
 ## App frame
 
 For an app with a sidebar, put `.mica-frame` (from `base.css`) on the element that holds the `Sidebar` and the pages, and put each page in a `Panel`. The frame fills the screen with `--mica-frame`, sets the panels in with `--mica-frame-gap` (8px) around and between them and rounds them to 16px, and the Sidebar sits on the frame with no fill or edge. Below the `sm` breakpoint the panels go edge to edge.
@@ -97,7 +142,7 @@ A token set on an element applies to everything inside it. Set app-wide tokens o
 
 ## Scrollbars
 
-`base.css` gives the page and every scrolling area Material 3's scroll bar for a mouse: a round 8px thumb in `--mica-outline` at 70%, 2px off the edge, on a clear track with no arrows. The thumb gets stronger under the pointer and while you drag it. `--mica-outline` is gray in every scheme `./dev.sh theme` prints, so tinted bars need a tinted `--mica-outline`, or the two thumb tokens below alone. Four tokens set it, on `:root, [data-theme]` for the whole app or on any element for the bars inside it:
+`base.css` gives the page and every scrolling area Material 3's scroll bar for a mouse: a round 8px thumb in `--mica-outline` at 70%, 2px off the edge, on a clear track with no arrows. The thumb gets stronger under the pointer and while you drag it. `--mica-outline` is gray in every scheme `./dev.sh theme` prints, so tinted bars need an accent from `accents.css`, a tinted `--mica-outline`, or the two thumb tokens below alone. Four tokens set it, on `:root, [data-theme]` for the whole app or on any element for the bars inside it:
 
 ```css
 :root,

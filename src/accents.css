@@ -1,0 +1,263 @@
+/*
+ * Ready-made accents, for an app that offers a choice of colors: set
+ * data-mica-accent="violet" on <html>. Load it beside tokens.css, in any order.
+ * Written by ./dev.sh theme --accents; don't edit it by hand.
+ */
+
+@layer mica {
+  /* blue: #0b57d0 */
+  :root[data-mica-accent="blue"],
+  [data-mica-accent="blue"] [data-theme] {
+    --mica-primary: light-dark(#0856cf, #b2c5ff);
+    --mica-on-primary: light-dark(#ffffff, #002b72);
+    --mica-primary-container: light-dark(#dae2ff, #0040a1);
+    --mica-on-primary-container: light-dark(#0040a1, #dae2ff);
+    --mica-secondary: light-dark(#4b5d8c, #b3c5fb);
+    --mica-on-secondary: light-dark(#ffffff, #1c2e5b);
+    --mica-secondary-container: light-dark(#dae2ff, #334573);
+    --mica-on-secondary-container: light-dark(#334573, #dae2ff);
+    --mica-tertiary: light-dark(#735471, #e1bbdd);
+    --mica-on-tertiary: light-dark(#ffffff, #412741);
+    --mica-tertiary-container: light-dark(#fed7f9, #5a3d59);
+    --mica-on-tertiary-container: light-dark(#5a3d59, #fed7f9);
+    --mica-surface-dim: light-dark(#dad9e0, #121318);
+    --mica-surface: light-dark(#faf8ff, #121318);
+    --mica-surface-bright: light-dark(#faf8ff, #38393f);
+    --mica-surface-container-lowest: light-dark(#ffffff, #0d0e13);
+    --mica-surface-container-low: light-dark(#f4f3fa, #1a1b21);
+    --mica-surface-container: light-dark(#eeedf4, #1e1f25);
+    --mica-surface-container-high: light-dark(#e8e7ef, #282a2f);
+    --mica-surface-container-highest: light-dark(#e2e2e9, #33343a);
+    --mica-on-surface: light-dark(#1a1b21, #e2e2e9);
+    --mica-on-surface-variant: light-dark(#45464f, #c5c6d0);
+    --mica-outline: light-dark(#757780, #8f909a);
+    --mica-outline-variant: light-dark(#c5c6d0, #45464f);
+    --mica-inverse-surface: light-dark(#2f3036, #e2e2e9);
+    --mica-inverse-on-surface: light-dark(#f1f0f7, #2f3036);
+    --mica-inverse-primary: light-dark(#b2c5ff, #0856cf);
+  }
+
+  /* violet: #673ab7 */
+  :root[data-mica-accent="violet"],
+  [data-mica-accent="violet"] [data-theme] {
+    --mica-primary: light-dark(#6f43c0, #d3bbff);
+    --mica-on-primary: light-dark(#ffffff, #3f008d);
+    --mica-primary-container: light-dark(#ebddff, #5727a6);
+    --mica-on-primary-container: light-dark(#5727a6, #ebddff);
+    --mica-secondary: light-dark(#675687, #d1bdf5);
+    --mica-on-secondary: light-dark(#ffffff, #372855);
+    --mica-secondary-container: light-dark(#ebddff, #4e3e6d);
+    --mica-on-secondary-container: light-dark(#4e3e6d, #ebddff);
+    --mica-tertiary: light-dark(#7e525d, #f0b7c5);
+    --mica-on-tertiary: light-dark(#ffffff, #4a2530);
+    --mica-tertiary-container: light-dark(#ffd9e1, #643b46);
+    --mica-on-tertiary-container: light-dark(#643b46, #ffd9e1);
+    --mica-surface-dim: light-dark(#ded8e0, #151218);
+    --mica-surface: light-dark(#fef7ff, #151218);
+    --mica-surface-bright: light-dark(#fef7ff, #3b383e);
+    --mica-surface-container-lowest: light-dark(#ffffff, #0f0d13);
+    --mica-surface-container-low: light-dark(#f8f1fa, #1d1b20);
+    --mica-surface-container: light-dark(#f2ecf4, #211f24);
+    --mica-surface-container-high: light-dark(#ede6ee, #2c292f);
+    --mica-surface-container-highest: light-dark(#e7e0e8, #36343a);
+    --mica-on-surface: light-dark(#1d1b20, #e7e0e8);
+    --mica-on-surface-variant: light-dark(#49454e, #cbc4cf);
+    --mica-outline: light-dark(#7a757f, #948f99);
+    --mica-outline-variant: light-dark(#cbc4cf, #49454e);
+    --mica-inverse-surface: light-dark(#322f35, #e7e0e8);
+    --mica-inverse-on-surface: light-dark(#f5eff7, #322f35);
+    --mica-inverse-primary: light-dark(#d3bbff, #6f43c0);
+  }
+
+  /* magenta: #9c27b0 */
+  :root[data-mica-accent="magenta"],
+  [data-mica-accent="magenta"] [data-theme] {
+    --mica-primary: light-dark(#9a25ae, #f9abff);
+    --mica-on-primary: light-dark(#ffffff, #570066);
+    --mica-primary-container: light-dark(#ffd6fe, #7b008f);
+    --mica-on-primary-container: light-dark(#7b008f, #ffd6fe);
+    --mica-secondary: light-dark(#804a86, #f2b1f5);
+    --mica-on-secondary: light-dark(#ffffff, #4d1b55);
+    --mica-secondary-container: light-dark(#ffd6fe, #66326d);
+    --mica-on-secondary-container: light-dark(#66326d, #ffd6fe);
+    --mica-tertiary: light-dark(#82524a, #f6b8ad);
+    --mica-on-tertiary: light-dark(#ffffff, #4c251f);
+    --mica-tertiary-container: light-dark(#ffdad4, #673b34);
+    --mica-on-tertiary-container: light-dark(#673b34, #ffdad4);
+    --mica-surface-dim: light-dark(#e2d7de, #171216);
+    --mica-surface: light-dark(#fff7fa, #171216);
+    --mica-surface-bright: light-dark(#fff7fa, #3e373d);
+    --mica-surface-container-lowest: light-dark(#ffffff, #110d11);
+    --mica-surface-container-low: light-dark(#fcf0f7, #1f1a1f);
+    --mica-surface-container: light-dark(#f6ebf2, #231e23);
+    --mica-surface-container-high: light-dark(#f0e5ec, #2e282d);
+    --mica-surface-container-highest: light-dark(#ebdfe6, #393338);
+    --mica-on-surface: light-dark(#1f1a1f, #ebdfe6);
+    --mica-on-surface-variant: light-dark(#4d444c, #d0c3cc);
+    --mica-outline: light-dark(#7f747d, #998d96);
+    --mica-outline-variant: light-dark(#d0c3cc, #4d444c);
+    --mica-inverse-surface: light-dark(#352f34, #ebdfe6);
+    --mica-inverse-on-surface: light-dark(#f9eef5, #352f34);
+    --mica-inverse-primary: light-dark(#f9abff, #9a25ae);
+  }
+
+  /* red: #f44336 */
+  :root[data-mica-accent="red"],
+  [data-mica-accent="red"] [data-theme] {
+    --mica-primary: light-dark(#bb1614, #ffb4a9);
+    --mica-on-primary: light-dark(#ffffff, #690002);
+    --mica-primary-container: light-dark(#ffdad5, #930005);
+    --mica-on-primary-container: light-dark(#930005, #ffdad5);
+    --mica-secondary: light-dark(#a23d32, #ffb4a9);
+    --mica-on-secondary: light-dark(#ffffff, #630e0a);
+    --mica-secondary-container: light-dark(#ffdad5, #83251d);
+    --mica-on-secondary-container: light-dark(#83251d, #ffdad5);
+    --mica-tertiary: light-dark(#705c2e, #dfc38c);
+    --mica-on-tertiary: light-dark(#ffffff, #3e2e04);
+    --mica-tertiary-container: light-dark(#fcdfa6, #574419);
+    --mica-on-tertiary-container: light-dark(#574419, #fcdfa6);
+    --mica-surface-dim: light-dark(#e8d6d3, #1a1110);
+    --mica-surface: light-dark(#fff8f7, #1a1110);
+    --mica-surface-bright: light-dark(#fff8f7, #423735);
+    --mica-surface-container-lowest: light-dark(#ffffff, #140c0b);
+    --mica-surface-container-low: light-dark(#fff0ee, #231918);
+    --mica-surface-container: light-dark(#fceae7, #271d1c);
+    --mica-surface-container-high: light-dark(#f7e4e1, #322826);
+    --mica-surface-container-highest: light-dark(#f1dedc, #3d3231);
+    --mica-on-surface: light-dark(#231918, #f1dedc);
+    --mica-on-surface-variant: light-dark(#534341, #d8c2be);
+    --mica-outline: light-dark(#857370, #a08c89);
+    --mica-outline-variant: light-dark(#d8c2be, #534341);
+    --mica-inverse-surface: light-dark(#392e2c, #f1dedc);
+    --mica-inverse-on-surface: light-dark(#ffedea, #392e2c);
+    --mica-inverse-primary: light-dark(#ffb4a9, #bb1614);
+  }
+
+  /* orange: #ff9800 */
+  :root[data-mica-accent="orange"],
+  [data-mica-accent="orange"] [data-theme] {
+    --mica-primary: light-dark(#8b5000, #ffb870);
+    --mica-on-primary: light-dark(#ffffff, #4a2800);
+    --mica-primary-container: light-dark(#ffdcbe, #693c00);
+    --mica-on-primary-container: light-dark(#693c00, #ffdcbe);
+    --mica-secondary: light-dark(#815524, #f6bb81);
+    --mica-on-secondary: light-dark(#ffffff, #4a2800);
+    --mica-secondary-container: light-dark(#ffdcbe, #663d0e);
+    --mica-on-secondary-container: light-dark(#663d0e, #ffdcbe);
+    --mica-tertiary: light-dark(#58633a, #c0cc9a);
+    --mica-on-tertiary: light-dark(#ffffff, #2b3410);
+    --mica-tertiary-container: light-dark(#dce8b4, #414b24);
+    --mica-on-tertiary-container: light-dark(#414b24, #dce8b4);
+    --mica-surface-dim: light-dark(#e6d7cd, #19120c);
+    --mica-surface: light-dark(#fff8f5, #19120c);
+    --mica-surface-bright: light-dark(#fff8f5, #403830);
+    --mica-surface-container-lowest: light-dark(#ffffff, #130d07);
+    --mica-surface-container-low: light-dark(#fff1e7, #211a14);
+    --mica-surface-container: light-dark(#faebe0, #261e18);
+    --mica-surface-container-high: light-dark(#f4e5db, #302822);
+    --mica-surface-container-highest: light-dark(#efe0d5, #3c332c);
+    --mica-on-surface: light-dark(#211a14, #efe0d5);
+    --mica-on-surface-variant: light-dark(#51453a, #d5c3b5);
+    --mica-outline: light-dark(#837468, #9d8e81);
+    --mica-outline-variant: light-dark(#d5c3b5, #51453a);
+    --mica-inverse-surface: light-dark(#372f28, #efe0d5);
+    --mica-inverse-on-surface: light-dark(#fdeee3, #372f28);
+    --mica-inverse-primary: light-dark(#ffb870, #8b5000);
+  }
+
+  /* yellow: #ffeb3b */
+  :root[data-mica-accent="yellow"],
+  [data-mica-accent="yellow"] [data-theme] {
+    --mica-primary: light-dark(#695f00, #dbc90a);
+    --mica-on-primary: light-dark(#ffffff, #363100);
+    --mica-primary-container: light-dark(#f9e534, #4f4800);
+    --mica-on-primary-container: light-dark(#4f4800, #f9e534);
+    --mica-secondary: light-dark(#675f21, #d3c87e);
+    --mica-on-secondary: light-dark(#ffffff, #363100);
+    --mica-secondary-container: light-dark(#f0e497, #4e4809);
+    --mica-on-secondary-container: light-dark(#4e4809, #f0e497);
+    --mica-tertiary: light-dark(#406652, #a7d0b7);
+    --mica-on-tertiary: light-dark(#ffffff, #103726);
+    --mica-tertiary-container: light-dark(#c2ecd3, #294e3b);
+    --mica-on-tertiary-container: light-dark(#294e3b, #c2ecd3);
+    --mica-surface-dim: light-dark(#dfdacc, #15130c);
+    --mica-surface: light-dark(#fff9eb, #15130c);
+    --mica-surface-bright: light-dark(#fff9eb, #3b3930);
+    --mica-surface-container-lowest: light-dark(#ffffff, #0f0e07);
+    --mica-surface-container-low: light-dark(#f9f3e5, #1d1c13);
+    --mica-surface-container: light-dark(#f3eee0, #212017);
+    --mica-surface-container-high: light-dark(#ede8da, #2c2a21);
+    --mica-surface-container-highest: light-dark(#e7e2d5, #37352c);
+    --mica-on-surface: light-dark(#1d1c13, #e7e2d5);
+    --mica-on-surface-variant: light-dark(#4a473a, #cbc6b5);
+    --mica-outline: light-dark(#7b7768, #959181);
+    --mica-outline-variant: light-dark(#cbc6b5, #4a473a);
+    --mica-inverse-surface: light-dark(#323027, #e7e2d5);
+    --mica-inverse-on-surface: light-dark(#f6f0e3, #323027);
+    --mica-inverse-primary: light-dark(#dbc90a, #695f00);
+  }
+
+  /* green: #4caf50 */
+  :root[data-mica-accent="green"],
+  [data-mica-accent="green"] [data-theme] {
+    --mica-primary: light-dark(#006e1c, #78dc77);
+    --mica-on-primary: light-dark(#ffffff, #00390a);
+    --mica-primary-container: light-dark(#94f990, #005313);
+    --mica-on-primary-container: light-dark(#005313, #94f990);
+    --mica-secondary: light-dark(#42673f, #a8d1a1);
+    --mica-on-secondary: light-dark(#ffffff, #143815);
+    --mica-secondary-container: light-dark(#c3eebb, #2b4f2a);
+    --mica-on-secondary-container: light-dark(#2b4f2a, #c3eebb);
+    --mica-tertiary: light-dark(#38656a, #a0cfd4);
+    --mica-on-tertiary: light-dark(#ffffff, #00363b);
+    --mica-tertiary-container: light-dark(#bcebf0, #1f4d52);
+    --mica-on-tertiary-container: light-dark(#1f4d52, #bcebf0);
+    --mica-surface-dim: light-dark(#d8dbd2, #10140f);
+    --mica-surface: light-dark(#f7fbf1, #10140f);
+    --mica-surface-bright: light-dark(#f7fbf1, #363a34);
+    --mica-surface-container-lowest: light-dark(#ffffff, #0b0f0a);
+    --mica-surface-container-low: light-dark(#f1f5ec, #191d17);
+    --mica-surface-container: light-dark(#ecefe6, #1d211b);
+    --mica-surface-container-high: light-dark(#e6e9e0, #272b25);
+    --mica-surface-container-highest: light-dark(#e0e4db, #323630);
+    --mica-on-surface: light-dark(#191d17, #e0e4db);
+    --mica-on-surface-variant: light-dark(#424940, #c2c9bd);
+    --mica-outline: light-dark(#72796f, #8c9388);
+    --mica-outline-variant: light-dark(#c2c9bd, #424940);
+    --mica-inverse-surface: light-dark(#2d322c, #e0e4db);
+    --mica-inverse-on-surface: light-dark(#eff2e9, #2d322c);
+    --mica-inverse-primary: light-dark(#78dc77, #006e1c);
+  }
+
+  /* cyan: #00bcd4 */
+  :root[data-mica-accent="cyan"],
+  [data-mica-accent="cyan"] [data-theme] {
+    --mica-primary: light-dark(#006876, #44d8f1);
+    --mica-on-primary: light-dark(#ffffff, #00363e);
+    --mica-primary-container: light-dark(#a1efff, #004e59);
+    --mica-on-primary-container: light-dark(#004e59, #a1efff);
+    --mica-secondary: light-dark(#37656e, #9fced9);
+    --mica-on-secondary: light-dark(#ffffff, #00363e);
+    --mica-secondary-container: light-dark(#bbebf5, #1c4d56);
+    --mica-on-secondary-container: light-dark(#1c4d56, #bbebf5);
+    --mica-tertiary: light-dark(#545d7e, #bcc5eb);
+    --mica-on-tertiary: light-dark(#ffffff, #262f4d);
+    --mica-tertiary-container: light-dark(#dbe1ff, #3c4665);
+    --mica-on-tertiary-container: light-dark(#3c4665, #dbe1ff);
+    --mica-surface-dim: light-dark(#d5dbdc, #0e1416);
+    --mica-surface: light-dark(#f5fafc, #0e1416);
+    --mica-surface-bright: light-dark(#f5fafc, #343a3c);
+    --mica-surface-container-lowest: light-dark(#ffffff, #090f10);
+    --mica-surface-container-low: light-dark(#eff5f6, #171d1e);
+    --mica-surface-container: light-dark(#e9eff0, #1b2122);
+    --mica-surface-container-high: light-dark(#e3e9eb, #252b2c);
+    --mica-surface-container-highest: light-dark(#dee3e5, #303637);
+    --mica-on-surface: light-dark(#171d1e, #dee3e5);
+    --mica-on-surface-variant: light-dark(#3f484a, #bfc8ca);
+    --mica-outline: light-dark(#6f797b, #899295);
+    --mica-outline-variant: light-dark(#bfc8ca, #3f484a);
+    --mica-inverse-surface: light-dark(#2b3133, #dee3e5);
+    --mica-inverse-on-surface: light-dark(#ecf2f3, #2b3133);
+    --mica-inverse-primary: light-dark(#44d8f1, #006876);
+  }
+}

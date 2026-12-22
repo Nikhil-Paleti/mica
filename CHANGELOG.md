@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **Ready-made accents.** The optional `mica/accents.css` has eight color schemes, set with `data-mica-accent="violet"` on `<html>`, and `accents` from `mica/foundations` lists their names. [Theming](docs/theming.md) shows how to pick a random one on every load with no flash. Apps that don't load it don't change.
+
 ## 0.23.3
 
 - **Fix: a Board card dropped on the exact middle of another moves.** In another column it stayed where it came from; now it goes above the card it is dropped on. The same for ListDrag groups side by side.
