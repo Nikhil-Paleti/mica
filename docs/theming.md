@@ -29,7 +29,7 @@ The roles, as Material uses them: **primary** for filled buttons, checked contro
 
 ## Ready-made accents
 
-`mica/accents.css` has eight schemes to choose from: blue, violet, magenta, red, orange, yellow, green and cyan. Each is Material's default scheme for its color, as your own seed's is above. It is optional (3.4 KB zipped), and without it nothing changes. Load it beside `tokens.css` and name one on `<html>`:
+`mica/accents.css` has eight schemes to choose from: blue, violet, magenta, red, orange, yellow, green and cyan. Each takes its buttons, links and everything else colored from Material's default scheme, as your own seed does above. The page, surfaces, lines and text are plain gray instead of tinted, on pure white in light mode and pure black in dark, which reads better and suits OLED screens. It is optional (1.8 KB zipped), and an app that doesn't load it or names no accent keeps the colors it has. Load it beside `tokens.css` and name one on `<html>`:
 
 ```ts
 import "mica/accents.css";
@@ -53,7 +53,7 @@ import { accents } from "mica/foundations";
 </script>
 ```
 
-Without JavaScript the page keeps the accent in its HTML, or mica's own blue if it names none. Astro's `<ClientRouter />` swaps the attributes of `<html>` on each page change, so carry the accent over:
+Without JavaScript the page keeps the accent in its HTML, or mica's own tinted blue if it names none, so name one there too. Astro's `<ClientRouter />` swaps the attributes of `<html>` on each page change, so carry the accent over:
 
 ```js
 document.addEventListener("astro:before-swap", ({ newDocument }) => {
@@ -70,7 +70,7 @@ document.querySelector("meta[name=theme-color]").content = getComputedStyle(
 ).backgroundColor;
 ```
 
-Blue is mica's own scheme. Label colors stay as they are. In dark mode red's buttons look much like Delete's, so leave red out of an app that deletes things. Try them all on the [Accents page](https://nikhil-paleti.github.io/mica/foundations/accents/).
+Blue has the same buttons and links as mica's own colors. Label colors stay as they are. In dark mode red's buttons look much like Delete's, so leave red out of an app that deletes things. Try them all on the [Accents page](https://nikhil-paleti.github.io/mica/foundations/accents/).
 
 ## App frame
 
@@ -142,7 +142,7 @@ A token set on an element applies to everything inside it. Set app-wide tokens o
 
 ## Scrollbars
 
-`base.css` gives the page and every scrolling area Material 3's thin scroll bar: a round 4px thumb in `--mica-outline` at 70%, on a clear track with no arrows. The thumb gets stronger under the pointer and while you drag it. It follows your seed or accent. Four tokens set it, on `:root, [data-theme]` for the whole app or on any element for the bars inside it:
+`base.css` gives the page and every scrolling area Material 3's thin scroll bar: a round 4px thumb in `--mica-outline` at 70%, on a clear track with no arrows. The thumb gets stronger under the pointer and while you drag it. It follows your app's colors. Four tokens set it, on `:root, [data-theme]` for the whole app or on any element for the bars inside it:
 
 ```css
 :root,

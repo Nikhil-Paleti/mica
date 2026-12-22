@@ -1,10 +1,44 @@
 /*
  * Ready-made accents, for an app that offers a choice of colors: set
  * data-mica-accent="violet" on <html>. Load it beside tokens.css, in any order.
+ * With any of them the page is pure white or pure black, and nothing gray is
+ * tinted. Without one, mica's own colors stay as they are.
  * Written by ./dev.sh theme --accents; don't edit it by hand.
  */
 
 @layer mica {
+  :root[data-mica-accent],
+  [data-mica-accent] [data-theme] {
+    --mica-surface-dim: light-dark(#dadada, #000000);
+    --mica-surface: light-dark(#ffffff, #000000);
+    --mica-surface-bright: light-dark(#ffffff, #303030);
+    --mica-surface-container-lowest: light-dark(#ffffff, #000000);
+    --mica-surface-container-low: light-dark(#f3f3f3, #131313);
+    --mica-surface-container: light-dark(#eeeeee, #1b1b1b);
+    --mica-surface-container-high: light-dark(#e8e8e8, #242424);
+    --mica-surface-container-highest: light-dark(#e2e2e2, #303030);
+    --mica-on-surface: light-dark(#1b1b1b, #f1f1f1);
+    --mica-on-surface-variant: light-dark(#474747, #d4d4d4);
+    --mica-outline: light-dark(#777777, #919191);
+    --mica-outline-variant: light-dark(#c6c6c6, #474747);
+    --mica-inverse-surface: light-dark(#303030, #e2e2e2);
+    --mica-inverse-on-surface: light-dark(#f1f1f1, #303030);
+    --mica-gray-1: light-dark(#ffffff, #000000);
+    --mica-gray-2: light-dark(#f9f9f9, #0e0e0e);
+    --mica-gray-3: light-dark(#f3f3f3, #131313);
+    --mica-gray-4: light-dark(#eeeeee, #1b1b1b);
+    --mica-gray-5: light-dark(#e8e8e8, #242424);
+    --mica-gray-6: light-dark(#e2e2e2, #303030);
+    --mica-gray-7: light-dark(#c6c6c6, #474747);
+    --mica-gray-8: light-dark(#ababab, #5e5e5e);
+    --mica-gray-9: light-dark(#919191, #777777);
+    --mica-gray-10: light-dark(#777777, #919191);
+    --mica-gray-11: light-dark(#474747, #d4d4d4);
+    --mica-gray-12: light-dark(#1b1b1b, #f1f1f1);
+    --mica-priority-low: light-dark(#4b4b4b, #a0a0a0);
+    --mica-priority-none: light-dark(#848484, #636363);
+  }
+
   /* blue: #0b57d0 */
   :root[data-mica-accent="blue"],
   [data-mica-accent="blue"] [data-theme] {
@@ -20,35 +54,7 @@
     --mica-on-tertiary: light-dark(#ffffff, #412741);
     --mica-tertiary-container: light-dark(#fed7f9, #5a3d59);
     --mica-on-tertiary-container: light-dark(#5a3d59, #fed7f9);
-    --mica-surface-dim: light-dark(#dad9e0, #121318);
-    --mica-surface: light-dark(#faf8ff, #121318);
-    --mica-surface-bright: light-dark(#faf8ff, #38393f);
-    --mica-surface-container-lowest: light-dark(#ffffff, #0d0e13);
-    --mica-surface-container-low: light-dark(#f4f3fa, #1a1b21);
-    --mica-surface-container: light-dark(#eeedf4, #1e1f25);
-    --mica-surface-container-high: light-dark(#e8e7ef, #282a2f);
-    --mica-surface-container-highest: light-dark(#e2e2e9, #33343a);
-    --mica-on-surface: light-dark(#1a1b21, #e2e2e9);
-    --mica-on-surface-variant: light-dark(#45464f, #c5c6d0);
-    --mica-outline: light-dark(#757780, #8f909a);
-    --mica-outline-variant: light-dark(#c5c6d0, #45464f);
-    --mica-inverse-surface: light-dark(#2f3036, #e2e2e9);
-    --mica-inverse-on-surface: light-dark(#f1f0f7, #2f3036);
     --mica-inverse-primary: light-dark(#b2c5ff, #495d92);
-    --mica-gray-1: light-dark(#ffffff, #0d0e13);
-    --mica-gray-2: light-dark(#faf8ff, #121318);
-    --mica-gray-3: light-dark(#f4f3fa, #1a1b21);
-    --mica-gray-4: light-dark(#eeedf4, #1e1f25);
-    --mica-gray-5: light-dark(#e8e7ef, #282a2f);
-    --mica-gray-6: light-dark(#e2e2e9, #33343a);
-    --mica-gray-7: light-dark(#c6c6cd, #45464c);
-    --mica-gray-8: light-dark(#abaab1, #5d5e64);
-    --mica-gray-9: light-dark(#909097, #76777d);
-    --mica-gray-10: light-dark(#76777d, #909097);
-    --mica-gray-11: light-dark(#45464c, #c6c6cd);
-    --mica-gray-12: light-dark(#1a1b21, #e2e2e9);
-    --mica-priority-low: light-dark(#4a4b51, #a0a0a7);
-    --mica-priority-none: light-dark(#83838a, #626369);
   }
 
   /* violet: #673ab7 */
@@ -66,35 +72,7 @@
     --mica-on-tertiary: light-dark(#ffffff, #4a2530);
     --mica-tertiary-container: light-dark(#ffd9e1, #643b46);
     --mica-on-tertiary-container: light-dark(#643b46, #ffd9e1);
-    --mica-surface-dim: light-dark(#ded8e0, #151218);
-    --mica-surface: light-dark(#fef7ff, #151218);
-    --mica-surface-bright: light-dark(#fef7ff, #3b383e);
-    --mica-surface-container-lowest: light-dark(#ffffff, #0f0d13);
-    --mica-surface-container-low: light-dark(#f8f1fa, #1d1b20);
-    --mica-surface-container: light-dark(#f2ecf4, #211f24);
-    --mica-surface-container-high: light-dark(#ede6ee, #2c292f);
-    --mica-surface-container-highest: light-dark(#e7e0e8, #36343a);
-    --mica-on-surface: light-dark(#1d1b20, #e7e0e8);
-    --mica-on-surface-variant: light-dark(#49454e, #cbc4cf);
-    --mica-outline: light-dark(#7a757f, #948f99);
-    --mica-outline-variant: light-dark(#cbc4cf, #49454e);
-    --mica-inverse-surface: light-dark(#322f35, #e7e0e8);
-    --mica-inverse-on-surface: light-dark(#f5eff7, #322f35);
     --mica-inverse-primary: light-dark(#d3bcfd, #68548e);
-    --mica-gray-1: light-dark(#ffffff, #0f0d13);
-    --mica-gray-2: light-dark(#fef7ff, #151218);
-    --mica-gray-3: light-dark(#f8f1fa, #1d1b20);
-    --mica-gray-4: light-dark(#f2ecf4, #211f24);
-    --mica-gray-5: light-dark(#ede6ee, #2c292f);
-    --mica-gray-6: light-dark(#e7e0e8, #36343a);
-    --mica-gray-7: light-dark(#cac4cc, #49454c);
-    --mica-gray-8: light-dark(#afa9b1, #615d64);
-    --mica-gray-9: light-dark(#948f96, #7a757d);
-    --mica-gray-10: light-dark(#7a757d, #948f96);
-    --mica-gray-11: light-dark(#49454c, #cac4cc);
-    --mica-gray-12: light-dark(#1d1b20, #e7e0e8);
-    --mica-priority-low: light-dark(#4d4a51, #a49fa6);
-    --mica-priority-none: light-dark(#878289, #666269);
   }
 
   /* magenta: #9c27b0 */
@@ -112,35 +90,7 @@
     --mica-on-tertiary: light-dark(#ffffff, #4c251f);
     --mica-tertiary-container: light-dark(#ffdad4, #673b34);
     --mica-on-tertiary-container: light-dark(#673b34, #ffdad4);
-    --mica-surface-dim: light-dark(#e2d7de, #171216);
-    --mica-surface: light-dark(#fff7fa, #171216);
-    --mica-surface-bright: light-dark(#fff7fa, #3e373d);
-    --mica-surface-container-lowest: light-dark(#ffffff, #110d11);
-    --mica-surface-container-low: light-dark(#fcf0f7, #1f1a1f);
-    --mica-surface-container: light-dark(#f6ebf2, #231e23);
-    --mica-surface-container-high: light-dark(#f0e5ec, #2e282d);
-    --mica-surface-container-highest: light-dark(#ebdfe6, #393338);
-    --mica-on-surface: light-dark(#1f1a1f, #ebdfe6);
-    --mica-on-surface-variant: light-dark(#4d444c, #d0c3cc);
-    --mica-outline: light-dark(#7f747d, #998d96);
-    --mica-outline-variant: light-dark(#d0c3cc, #4d444c);
-    --mica-inverse-surface: light-dark(#352f34, #ebdfe6);
-    --mica-inverse-on-surface: light-dark(#f9eef5, #352f34);
     --mica-inverse-primary: light-dark(#ebb5ed, #7b4e7f);
-    --mica-gray-1: light-dark(#ffffff, #110d11);
-    --mica-gray-2: light-dark(#fff7fa, #171216);
-    --mica-gray-3: light-dark(#fcf0f7, #1f1a1f);
-    --mica-gray-4: light-dark(#f6ebf2, #231e23);
-    --mica-gray-5: light-dark(#f0e5ec, #2e282d);
-    --mica-gray-6: light-dark(#ebdfe6, #393338);
-    --mica-gray-7: light-dark(#cec4ca, #4c454a);
-    --mica-gray-8: light-dark(#b2a8af, #645c62);
-    --mica-gray-9: light-dark(#978e94, #7d757b);
-    --mica-gray-10: light-dark(#7d757b, #978e94);
-    --mica-gray-11: light-dark(#4c454a, #cec4ca);
-    --mica-gray-12: light-dark(#1f1a1f, #ebdfe6);
-    --mica-priority-low: light-dark(#50494f, #a79ea4);
-    --mica-priority-none: light-dark(#8a8187, #696167);
   }
 
   /* red: #f44336 */
@@ -158,35 +108,7 @@
     --mica-on-tertiary: light-dark(#ffffff, #3e2e04);
     --mica-tertiary-container: light-dark(#fcdfa6, #574419);
     --mica-on-tertiary-container: light-dark(#574419, #fcdfa6);
-    --mica-surface-dim: light-dark(#e8d6d3, #1a1110);
-    --mica-surface: light-dark(#fff8f7, #1a1110);
-    --mica-surface-bright: light-dark(#fff8f7, #423735);
-    --mica-surface-container-lowest: light-dark(#ffffff, #140c0b);
-    --mica-surface-container-low: light-dark(#fff0ee, #231918);
-    --mica-surface-container: light-dark(#fceae7, #271d1c);
-    --mica-surface-container-high: light-dark(#f7e4e1, #322826);
-    --mica-surface-container-highest: light-dark(#f1dedc, #3d3231);
-    --mica-on-surface: light-dark(#231918, #f1dedc);
-    --mica-on-surface-variant: light-dark(#534341, #d8c2be);
-    --mica-outline: light-dark(#857370, #a08c89);
-    --mica-outline-variant: light-dark(#d8c2be, #534341);
-    --mica-inverse-surface: light-dark(#392e2c, #f1dedc);
-    --mica-inverse-on-surface: light-dark(#ffedea, #392e2c);
     --mica-inverse-primary: light-dark(#ffb4a9, #904a42);
-    --mica-gray-1: light-dark(#ffffff, #140c0b);
-    --mica-gray-2: light-dark(#fff8f7, #1a1110);
-    --mica-gray-3: light-dark(#fff0ee, #231918);
-    --mica-gray-4: light-dark(#fceae7, #271d1c);
-    --mica-gray-5: light-dark(#f7e4e1, #322826);
-    --mica-gray-6: light-dark(#f1dedc, #3d3231);
-    --mica-gray-7: light-dark(#d4c3c0, #504442);
-    --mica-gray-8: light-dark(#b8a8a5, #685b5a);
-    --mica-gray-9: light-dark(#9c8d8b, #827472);
-    --mica-gray-10: light-dark(#827472, #9c8d8b);
-    --mica-gray-11: light-dark(#504442, #d4c3c0);
-    --mica-gray-12: light-dark(#231918, #f1dedc);
-    --mica-priority-low: light-dark(#554947, #ad9d9b);
-    --mica-priority-none: light-dark(#8f807e, #6d605e);
   }
 
   /* orange: #ff9800 */
@@ -204,35 +126,7 @@
     --mica-on-tertiary: light-dark(#ffffff, #2b3410);
     --mica-tertiary-container: light-dark(#dce8b4, #414b24);
     --mica-on-tertiary-container: light-dark(#414b24, #dce8b4);
-    --mica-surface-dim: light-dark(#e6d7cd, #19120c);
-    --mica-surface: light-dark(#fff8f5, #19120c);
-    --mica-surface-bright: light-dark(#fff8f5, #403830);
-    --mica-surface-container-lowest: light-dark(#ffffff, #130d07);
-    --mica-surface-container-low: light-dark(#fff1e7, #211a14);
-    --mica-surface-container: light-dark(#faebe0, #261e18);
-    --mica-surface-container-high: light-dark(#f4e5db, #302822);
-    --mica-surface-container-highest: light-dark(#efe0d5, #3c332c);
-    --mica-on-surface: light-dark(#211a14, #efe0d5);
-    --mica-on-surface-variant: light-dark(#51453a, #d5c3b5);
-    --mica-outline: light-dark(#837468, #9d8e81);
-    --mica-outline-variant: light-dark(#d5c3b5, #51453a);
-    --mica-inverse-surface: light-dark(#372f28, #efe0d5);
-    --mica-inverse-on-surface: light-dark(#fdeee3, #372f28);
     --mica-inverse-primary: light-dark(#fdb975, #855318);
-    --mica-gray-1: light-dark(#ffffff, #130d07);
-    --mica-gray-2: light-dark(#fff8f5, #19120c);
-    --mica-gray-3: light-dark(#fff1e7, #211a14);
-    --mica-gray-4: light-dark(#faebe0, #261e18);
-    --mica-gray-5: light-dark(#f4e5db, #302822);
-    --mica-gray-6: light-dark(#efe0d5, #3c332c);
-    --mica-gray-7: light-dark(#d2c4ba, #4e453d);
-    --mica-gray-8: light-dark(#b6a99f, #675c54);
-    --mica-gray-9: light-dark(#9b8f85, #80756c);
-    --mica-gray-10: light-dark(#80756c, #9b8f85);
-    --mica-gray-11: light-dark(#4e453d, #d2c4ba);
-    --mica-gray-12: light-dark(#211a14, #efe0d5);
-    --mica-priority-low: light-dark(#534a42, #ab9e94);
-    --mica-priority-none: light-dark(#8d8278, #6c6159);
   }
 
   /* yellow: #ffeb3b */
@@ -250,35 +144,7 @@
     --mica-on-tertiary: light-dark(#ffffff, #103726);
     --mica-tertiary-container: light-dark(#c2ecd3, #294e3b);
     --mica-on-tertiary-container: light-dark(#294e3b, #c2ecd3);
-    --mica-surface-dim: light-dark(#dfdacc, #15130c);
-    --mica-surface: light-dark(#fff9eb, #15130c);
-    --mica-surface-bright: light-dark(#fff9eb, #3b3930);
-    --mica-surface-container-lowest: light-dark(#ffffff, #0f0e07);
-    --mica-surface-container-low: light-dark(#f9f3e5, #1d1c13);
-    --mica-surface-container: light-dark(#f3eee0, #212017);
-    --mica-surface-container-high: light-dark(#ede8da, #2c2a21);
-    --mica-surface-container-highest: light-dark(#e7e2d5, #37352c);
-    --mica-on-surface: light-dark(#1d1c13, #e7e2d5);
-    --mica-on-surface-variant: light-dark(#4a473a, #cbc6b5);
-    --mica-outline: light-dark(#7b7768, #959181);
-    --mica-outline-variant: light-dark(#cbc6b5, #4a473a);
-    --mica-inverse-surface: light-dark(#323027, #e7e2d5);
-    --mica-inverse-on-surface: light-dark(#f6f0e3, #323027);
     --mica-inverse-primary: light-dark(#d4c871, #685f12);
-    --mica-gray-1: light-dark(#ffffff, #0f0e07);
-    --mica-gray-2: light-dark(#fff9eb, #15130c);
-    --mica-gray-3: light-dark(#f9f3e5, #1d1c13);
-    --mica-gray-4: light-dark(#f3eee0, #212017);
-    --mica-gray-5: light-dark(#ede8da, #2c2a21);
-    --mica-gray-6: light-dark(#e7e2d5, #37352c);
-    --mica-gray-7: light-dark(#cbc6b9, #49473d);
-    --mica-gray-8: light-dark(#afab9f, #615e54);
-    --mica-gray-9: light-dark(#949185, #7a776c);
-    --mica-gray-10: light-dark(#7a776c, #949185);
-    --mica-gray-11: light-dark(#49473d, #cbc6b9);
-    --mica-gray-12: light-dark(#1d1c13, #e7e2d5);
-    --mica-priority-low: light-dark(#4e4b41, #a4a094);
-    --mica-priority-none: light-dark(#878478, #666359);
   }
 
   /* green: #4caf50 */
@@ -296,35 +162,7 @@
     --mica-on-tertiary: light-dark(#ffffff, #00363b);
     --mica-tertiary-container: light-dark(#bcebf0, #1f4d52);
     --mica-on-tertiary-container: light-dark(#1f4d52, #bcebf0);
-    --mica-surface-dim: light-dark(#d8dbd2, #10140f);
-    --mica-surface: light-dark(#f7fbf1, #10140f);
-    --mica-surface-bright: light-dark(#f7fbf1, #363a34);
-    --mica-surface-container-lowest: light-dark(#ffffff, #0b0f0a);
-    --mica-surface-container-low: light-dark(#f1f5ec, #191d17);
-    --mica-surface-container: light-dark(#ecefe6, #1d211b);
-    --mica-surface-container-high: light-dark(#e6e9e0, #272b25);
-    --mica-surface-container-highest: light-dark(#e0e4db, #323630);
-    --mica-on-surface: light-dark(#191d17, #e0e4db);
-    --mica-on-surface-variant: light-dark(#424940, #c2c9bd);
-    --mica-outline: light-dark(#72796f, #8c9388);
-    --mica-outline-variant: light-dark(#c2c9bd, #424940);
-    --mica-inverse-surface: light-dark(#2d322c, #e0e4db);
-    --mica-inverse-on-surface: light-dark(#eff2e9, #2d322c);
     --mica-inverse-primary: light-dark(#a1d39a, #3b6939);
-    --mica-gray-1: light-dark(#ffffff, #0b0f0a);
-    --mica-gray-2: light-dark(#f7fbf1, #10140f);
-    --mica-gray-3: light-dark(#f1f5ec, #191d17);
-    --mica-gray-4: light-dark(#ecefe6, #1d211b);
-    --mica-gray-5: light-dark(#e6e9e0, #272b25);
-    --mica-gray-6: light-dark(#e0e4db, #323630);
-    --mica-gray-7: light-dark(#c4c8bf, #444841);
-    --mica-gray-8: light-dark(#a9aca4, #5b6059);
-    --mica-gray-9: light-dark(#8e928a, #747871);
-    --mica-gray-10: light-dark(#747871, #8e928a);
-    --mica-gray-11: light-dark(#444841, #c4c8bf);
-    --mica-gray-12: light-dark(#191d17, #e0e4db);
-    --mica-priority-low: light-dark(#484d46, #9ea29a);
-    --mica-priority-none: light-dark(#81857d, #60645d);
   }
 
   /* cyan: #00bcd4 */
@@ -342,34 +180,6 @@
     --mica-on-tertiary: light-dark(#ffffff, #262f4d);
     --mica-tertiary-container: light-dark(#dbe1ff, #3c4665);
     --mica-on-tertiary-container: light-dark(#3c4665, #dbe1ff);
-    --mica-surface-dim: light-dark(#d5dbdc, #0e1416);
-    --mica-surface: light-dark(#f5fafc, #0e1416);
-    --mica-surface-bright: light-dark(#f5fafc, #343a3c);
-    --mica-surface-container-lowest: light-dark(#ffffff, #090f10);
-    --mica-surface-container-low: light-dark(#eff5f6, #171d1e);
-    --mica-surface-container: light-dark(#e9eff0, #1b2122);
-    --mica-surface-container-high: light-dark(#e3e9eb, #252b2c);
-    --mica-surface-container-highest: light-dark(#dee3e5, #303637);
-    --mica-on-surface: light-dark(#171d1e, #dee3e5);
-    --mica-on-surface-variant: light-dark(#3f484a, #bfc8ca);
-    --mica-outline: light-dark(#6f797b, #899295);
-    --mica-outline-variant: light-dark(#bfc8ca, #3f484a);
-    --mica-inverse-surface: light-dark(#2b3133, #dee3e5);
-    --mica-inverse-on-surface: light-dark(#ecf2f3, #2b3133);
     --mica-inverse-primary: light-dark(#83d3e3, #006876);
-    --mica-gray-1: light-dark(#ffffff, #090f10);
-    --mica-gray-2: light-dark(#f5fafc, #0e1416);
-    --mica-gray-3: light-dark(#eff5f6, #171d1e);
-    --mica-gray-4: light-dark(#e9eff0, #1b2122);
-    --mica-gray-5: light-dark(#e3e9eb, #252b2c);
-    --mica-gray-6: light-dark(#dee3e5, #303637);
-    --mica-gray-7: light-dark(#c2c7c9, #424849);
-    --mica-gray-8: light-dark(#a6acae, #595f61);
-    --mica-gray-9: light-dark(#8c9293, #72787a);
-    --mica-gray-10: light-dark(#72787a, #8c9293);
-    --mica-gray-11: light-dark(#424849, #c2c7c9);
-    --mica-gray-12: light-dark(#171d1e, #dee3e5);
-    --mica-priority-low: light-dark(#464c4e, #9ca1a3);
-    --mica-priority-none: light-dark(#7f8586, #5e6466);
   }
 }
