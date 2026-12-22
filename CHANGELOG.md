@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.23.3
+
+- **Fix: a Board card dropped on the exact middle of another moves.** In another column it stayed where it came from; now it goes above the card it is dropped on. The same for ListDrag groups side by side.
+
 ## 0.23.2
 
 One fix for dragging. Take it with 0.23.1's Sidebar.
