@@ -11,6 +11,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/reveal.css";
   import "../utils/touch-target.css";
   import "../utils/visually-hidden.css";
   import type { HTMLButtonAttributes } from "svelte/elements";
@@ -21,8 +22,8 @@
     /** What dragging does, for screen readers. */
     label?: string;
     /**
-     * Only show on hover or focus of the nearest `.mica-reveal-scope` ancestor
-     * (a row, a card), the same scope `TimerToggle` uses. Always shown on touch
+     * Only show while the pointer or the focus is in its row: a ListRow, a
+     * ColumnRow or whatever has `mica-reveal-scope`. Always shown on touch
      * screens.
      */
     reveal?: boolean;
@@ -155,7 +156,7 @@
   {...rest}
   bind:this={ref}
   class={["mica-drag-handle mica-touch-target", className]}
-  class:reveal
+  class:mica-reveal={reveal && !grabbed}
   class:grabbed
   data-drag-handle=""
   aria-label={label}
@@ -195,6 +196,8 @@
       color: var(--mica-on-surface-variant);
       cursor: grab;
       touch-action: none;
+      transition: opacity var(--mica-duration-short2)
+        var(--mica-easing-standard);
     }
     .mica-drag-handle:hover {
       background: color-mix(
@@ -224,23 +227,6 @@
       width: var(--mica-icon-xl);
       height: var(--mica-icon-xl);
       fill: currentColor;
-    }
-    .reveal {
-      opacity: 0;
-      transition: opacity var(--mica-duration-short2)
-        var(--mica-easing-standard);
-    }
-    :global(.mica-reveal-scope:hover) .reveal,
-    :global(.mica-reveal-scope:focus-within) .reveal,
-    .reveal:focus-visible,
-    .reveal.grabbed {
-      opacity: 1;
-    }
-    /* Touch screens can't hover, so the handle always shows there. */
-    @media (hover: none) {
-      .reveal {
-        opacity: 1;
-      }
     }
   }
 </style>
