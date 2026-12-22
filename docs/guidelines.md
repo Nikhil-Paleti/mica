@@ -170,6 +170,9 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Short and quiet: 100 ms (`--mica-duration-fast`) for hover and press, 150 ms (`-base`) for menus and popovers, 200 ms (`-slow`) for dialogs, sheets, accordions and sidebars sliding in.
 - Floating layers and dialogs fade in from `--mica-enter-scale` (95%); pressed buttons shrink to `--mica-press-scale` (98%).
 - Easing: `--mica-ease` for hover, press and small moves; `--mica-ease-out` for things arriving; `--mica-ease-in` for things leaving, which should also be a little faster than they arrived.
+- Pages change with `pageTransition` (see [interaction patterns](patterns.md#moving-between-pages)): a short slide for a level in or out, a full slide between neighbors, and a card that grows into its page for a moment worth it.
+- Something that stays on screen while it moves or grows a long way takes `--mica-easing-emphasized` over `--mica-duration-long2` (500 ms), and comes back faster than it went. Never a bounce.
+- Fade one thing out before the next fades in, so two never show through each other.
 - Animate opacity and transform only.
 - Respect reduced motion: a short fade in place of a slide or a scale, and nothing that repeats. The tokens set durations to 0 for it, which stops loops too; what arrives or leaves takes `max(<duration>, var(--mica-reduced-fade))` and multiplies its distance by `var(--mica-motion)`, and `motionSafe` does the same for a Svelte transition.
 

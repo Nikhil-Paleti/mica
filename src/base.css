@@ -10,6 +10,8 @@
 @import "./utils/visually-hidden.css";
 /* .mica-touch-target: a 48px press area on touch screens around a smaller control. */
 @import "./utils/touch-target.css";
+/* The motion of pageTransition(). */
+@import "./navigation/page-transition.css";
 
 @layer mica {
   *,

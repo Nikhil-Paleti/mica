@@ -253,7 +253,7 @@
             <h1>{g.name}</h1>
             <p>{g.about}</p>
           {/if}
-          {#if names(g).length && g.id !== "foundations"}
+          {#if (entry ? entry.components : names(g)).length}
             <code class="import">
               import {"{"}
               {(entry ? entry.components : names(g)).join(", ")}
