@@ -124,6 +124,16 @@ describe("Select", () => {
     await waitFor(() => expect(search).not.toBeInTheDocument());
   });
 
+  it("opens a searchable list without scrolling the page to it", async () => {
+    const scroll = vi.spyOn(Element.prototype, "scrollIntoView");
+    const { user, trigger } = setup({ searchable: true, value: "done" });
+    await user.click(trigger);
+    const search = await screen.findByRole("combobox");
+    await waitFor(() => expect(search).toHaveFocus());
+    expect(scroll).not.toHaveBeenCalled();
+    scroll.mockRestore();
+  });
+
   it("does not open when disabled", async () => {
     const { user, trigger } = setup({ disabled: true });
     await user.click(trigger);

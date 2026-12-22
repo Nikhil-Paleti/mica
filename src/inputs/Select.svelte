@@ -262,6 +262,16 @@
     fromEnd = false;
     highlighted = lastEnabled();
   }
+
+  /**
+   * Attachment: a searchable list opens at the chosen option. It scrolls the
+   * list itself; Bits UI's own way also scrolls the page, to where the list
+   * was before it had its place.
+   */
+  function openAtChosen(list: HTMLElement) {
+    const chosen = list.querySelector<HTMLElement>(".selected");
+    if (chosen) list.scrollTop = chosen.offsetTop - list.offsetTop;
+  }
 </script>
 
 {#snippet face()}
@@ -375,6 +385,7 @@
             >
               <Command.Root
                 shouldFilter={false}
+                disableInitialScroll
                 bind:value={highlighted}
                 {label}
               >
@@ -404,6 +415,7 @@
                       {#snippet child({ props })}
                         <div
                           {...props}
+                          {@attach openAtChosen}
                           class="mica-select-viewport"
                           aria-label={label}
                         >
@@ -549,6 +561,8 @@
         var(--mica-combobox-max-width),
         calc(100vw - var(--mica-space-4))
       );
+      /* Never taller than the room beside the trigger: the options scroll. */
+      max-height: var(--bits-floating-available-height);
       padding: var(--mica-space-2) 0;
       border-radius: var(--mica-shape-extra-small);
       background: var(--mica-surface-container);
@@ -573,6 +587,7 @@
       min-height: 0;
     }
     .mica-select-search {
+      flex: none;
       height: var(--mica-control-lg);
       margin: calc(-1 * var(--mica-space-2)) 0 var(--mica-space-2);
       padding: 0 var(--mica-space-3);
@@ -590,16 +605,8 @@
       color: var(--mica-on-surface-variant);
     }
     .mica-select-viewport {
-      max-height: min(
-        var(--mica-combobox-max-height),
-        calc(
-          var(
-              --bits-floating-available-height,
-              var(--mica-combobox-max-height)
-            ) -
-            var(--mica-space-4)
-        )
-      );
+      min-height: 0;
+      max-height: var(--mica-combobox-max-height);
       overflow-y: auto;
     }
     .mica-select-option {

@@ -2,6 +2,11 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **Fix: opening a DateField or a searchable Select no longer moves the page.** On a page that had scrolled, opening either jumped the page to its top, so the field and its list were off the screen.
+- **Fix: calendars and lists fit small screens.** A DateField's calendar, and a Select's or Combobox's list, opened off the top of a phone (or of any short window) when neither side of the field had room. Each now stops at the room there is and scrolls.
+
 ## 0.22.2
 
 The App frame keeps its page in view in narrow windows and boxes, and the Sidebar is 240px again. A SplitView now docks its panel only when the panel and the content both fit, so an app that opened a detail panel expecting it to dock should check the new `bind:docked`. Apps that want the 360px drawer set `--mica-sidebar-width: 360px`.

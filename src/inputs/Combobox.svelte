@@ -424,6 +424,8 @@
       z-index: var(--mica-z-popover) !important;
     }
     .mica-combobox-list {
+      display: flex;
+      flex-direction: column;
       min-width: max(
         var(--mica-combobox-min-width),
         var(--bits-combobox-anchor-width)
@@ -432,6 +434,8 @@
         var(--mica-combobox-max-width),
         calc(100vw - var(--mica-space-4))
       );
+      /* Never taller than the room beside the field: the options scroll. */
+      max-height: var(--bits-combobox-content-available-height);
       padding: var(--mica-space-2) 0;
       border-radius: var(--mica-shape-extra-small);
       background: var(--mica-surface-container);
@@ -451,10 +455,8 @@
         var(--mica-easing-standard-accelerate);
     }
     .mica-combobox-viewport {
-      max-height: min(
-        var(--mica-combobox-max-height),
-        var(--bits-combobox-content-available-height)
-      );
+      min-height: 0;
+      max-height: var(--mica-combobox-max-height);
       overflow-y: auto;
     }
     .mica-combobox-option {

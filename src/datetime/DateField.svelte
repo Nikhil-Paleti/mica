@@ -166,12 +166,15 @@
 
   let layer: HTMLElement | null = $state(null);
 
-  /** Focus starts on the chosen day, else today: the day Bits UI makes tabbable. */
+  /**
+   * Focus starts on the chosen day, else today: the day Bits UI makes
+   * tabbable. The calendar isn't placed yet, so the page must not scroll to it.
+   */
   function focusDay(event: Event) {
     event.preventDefault();
     layer
       ?.querySelector<HTMLElement>(".mica-date-field-day[tabindex='0']")
-      ?.focus();
+      ?.focus({ preventScroll: true });
   }
 
   /** "December 2026", naming a month's grid. */
@@ -476,6 +479,9 @@
       box-sizing: border-box;
       width: 360px;
       max-width: calc(100vw - var(--mica-space-4));
+      /* Never taller than the room beside the field: it scrolls instead. */
+      max-height: var(--bits-popover-content-available-height);
+      overflow-y: auto;
       padding: var(--mica-space-3);
       border-radius: var(--mica-shape-large);
       background: var(--mica-surface-container-high);
