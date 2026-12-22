@@ -23,6 +23,11 @@
     size?: "sm" | "md" | "lg";
     /** Typed text in Google Sans Code, for ids, keys, codes and short prefixes. */
     mono?: boolean;
+    /**
+     * Reads as plain text, in the size and weight of the text around it, until
+     * the pointer or the focus is on it: a page's title, an item in a list.
+     */
+    quiet?: boolean;
     /** Icon inside the field, on the left. */
     icon?: Snippet;
     /** Content inside the field, on the right, e.g. a unit or a clear button. */
@@ -36,14 +41,19 @@
   };
   type Props = Common &
     (
-      | ({ multiline?: false } & Omit<
+      | ({ multiline?: false; grow?: never } & Omit<
           HTMLInputAttributes,
           "size" | "value" | "class" | "children"
         >)
-      | ({ multiline: true } & Omit<
-          HTMLTextareaAttributes,
-          "value" | "class" | "children"
-        >)
+      | ({
+          multiline: true;
+          /**
+           * With `multiline`: starts at one row and grows with its text,
+           * which wraps instead of being cut off. Enter still starts a new
+           * row; for a title, take it in `onkeydown`.
+           */
+          grow?: boolean;
+        } & Omit<HTMLTextareaAttributes, "value" | "class" | "children">)
     );
 
   let {
@@ -54,12 +64,14 @@
     invalid = false,
     size = "md",
     mono = false,
+    quiet = false,
     icon,
     end,
     value = $bindable(""),
     highlight,
     ref = $bindable(null),
     multiline = false,
+    grow = false,
     class: className,
     id: givenId,
     ...rest
@@ -67,9 +79,12 @@
 
   const bad = $derived(!!error || invalid);
 
+  // The copy of the text under the field: colored, or the size it grows to.
   const runs = $derived.by(() => {
-    if (!highlight) return undefined;
+    if (!highlight && !grow) return undefined;
     const text = value ?? "";
+    if (!highlight)
+      return [{ text: text || rest.placeholder || "", mark: undefined }];
     return splitMarks(
       text,
       typeof highlight === "function" ? highlight(text) : highlight,
@@ -109,12 +124,14 @@
       class="mica-text-field-box {size}"
       class:multiline
       class:mono
+      class:quiet
+      class:grow
       class:invalid={bad}
     >
       {#if icon}<span class="mica-text-field-icon" aria-hidden="true">
           {@render icon()}
         </span>{/if}
-      <div class="mica-text-field-ink" class:marked={!!runs}>
+      <div class="mica-text-field-ink" class:marked={!!highlight}>
         {#if runs}
           <!-- One span holds the runs: as flex items of their own, the spaces between marks would be dropped. -->
           <!-- prettier-ignore -->
@@ -276,6 +293,52 @@
       background: var(--mica-secondary-container);
     }
 
+    /* Its copy of the text takes the room, and the field covers it. */
+    .grow .mica-text-field-ink {
+      flex-wrap: wrap;
+      min-height: 1lh;
+    }
+    .grow .mica-text-field-mirror {
+      position: static;
+      flex: 1;
+      min-width: 0;
+    }
+    .grow .mica-text-field-ink:not(.marked) .mica-text-field-mirror {
+      visibility: hidden;
+    }
+    .grow textarea {
+      position: absolute;
+      inset: 0;
+      min-height: 0;
+      overflow: hidden;
+      resize: none;
+    }
+
+    /* Quiet: the text of whatever holds it, lined up with it, and a state
+       layer under the pointer in place of the outline. */
+    .mica-text-field-box.quiet.quiet {
+      height: auto;
+      margin: 0 calc(-1 * var(--mica-space-2));
+      padding: var(--mica-space-1) calc(var(--mica-space-2) - 1px);
+      border-color: transparent;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+    }
+    .mica-text-field-box.quiet:hover:not(:focus-within, :has(:disabled)) {
+      background: color-mix(
+        in srgb,
+        var(--mica-on-surface) var(--mica-state-hover),
+        transparent
+      );
+    }
+    .mica-text-field-box.quiet:focus-within {
+      border-color: var(--mica-primary);
+    }
+    .mica-text-field-box.quiet.invalid {
+      border-color: var(--mica-error);
+    }
+
     .mono {
       font-family: var(--mica-font-mono);
     }
@@ -336,6 +399,7 @@
     }
     /* iOS zooms the page into fields with text under 16px. */
     @media (pointer: coarse) {
+      .mica-text-field-mirror,
       input,
       textarea {
         font-size: max(var(--mica-font-size-touch), 1em);
