@@ -209,7 +209,10 @@
       outline: var(--mica-focus-outline);
       outline-offset: var(--mica-focus-offset);
     }
+    /* Positioned, so text hidden for screen readers scrolls with the body
+       instead of reaching past the panel and scrolling the page. */
     .mica-panel-body {
+      position: relative;
       flex: 1 1 auto;
       min-height: 0;
       overflow: auto;
