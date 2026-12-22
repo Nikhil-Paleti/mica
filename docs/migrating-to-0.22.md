@@ -23,9 +23,9 @@ mica's colors now come from one seed. mica's own is `#0b57d0`. Pick yours and pa
 
 The rename script below lists every file that uses it.
 
-## 3. Move your own CSS to the Material names (before 0.23)
+## 3. Move your own CSS to the Material names (before 0.24)
 
-The older names (`--mica-text`, `--mica-text-2`, `--mica-line`, `--mica-accent`, `--mica-radius-md`, `--mica-type-body`, `--mica-shadow-card`, `--mica-ease` and the rest) are deprecated aliases that work through 0.22.x and are removed in 0.23.0, as with every rename. To move your app's CSS, Svelte and TypeScript over in one go:
+The older names (`--mica-text`, `--mica-text-2`, `--mica-line`, `--mica-accent`, `--mica-radius-md`, `--mica-type-body`, `--mica-shadow-card`, `--mica-ease` and the rest) are deprecated aliases that work through 0.23.x and are removed in 0.24.0, as with every rename. To move your app's CSS, Svelte and TypeScript over in one go:
 
 ```sh
 node node_modules/mica/scripts/migrate-0.22.mjs src --dry   # list what changes
