@@ -2,7 +2,9 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
-## Unreleased
+## 0.23.11
+
+Filter chips, for filtering a list. Nothing else changes, so apps on 0.23.10 can move to `#v0.23.11` with no edits.
 
 - **FilterChip**, for filters over a list: Google's filter chip with a menu. Outlined with an arrow while off; on, it is filled, shows what is picked and has an x that clears it. Pass an array as its `value` to let several be picked. On a phone it opens a sheet from the bottom.
 - **ChipSet**, a row of chips 8px apart that scrolls sideways when it doesn't fit.
