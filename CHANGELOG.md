@@ -2,6 +2,13 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.23.10
+
+Two small fixes to text fields. Apps on 0.23.9 can move to `#v0.23.10` with no edits.
+
+- **A narrow search field shows its whole hint.** The clear button takes no room until you type, and a hint that is too long for any `TextField` ends in "…".
+- **A `TagField`'s hint and typed text line up with its tags** and label when they are on a line of their own; they were 4px to the right. At `sm` it has the same 12px sides as a small text field, so its tags sit 3px further in.
+
 ## 0.23.9
 
 Every component that Google has too now follows its newest Material 3 specs. Most of what changes is lists, buttons, fields and the phone bar. No props or exports change.
