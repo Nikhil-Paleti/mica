@@ -2,7 +2,9 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
-## Unreleased
+## 0.22.3
+
+mica on phones: pickers, dialogs and sheets stay on the screen, presses land in Material's 48px, and weekday toggles keep their shape. Nothing to change in an app; one that hid key hints or grew small buttons on touch screens itself can drop that.
 
 - **Fix: opening a DateField or a searchable Select no longer moves the page.** On a page that had scrolled, opening either jumped the page to its top, so the field and its list were off the screen.
 - **Fix: calendars and lists fit small screens.** A DateField's calendar, and a Select's or Combobox's list, opened off the top of a phone (or of any short window) when neither side of the field had room. Each now stops at the room there is and scrolls.
