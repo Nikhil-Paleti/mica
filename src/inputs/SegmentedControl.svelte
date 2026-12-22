@@ -1,4 +1,5 @@
 <script lang="ts" generics="T">
+  import "../utils/segments.css";
   import "../utils/touch-target.css";
   import type { Option } from "../utils/option";
   import { RadioGroup } from "bits-ui";
@@ -34,7 +35,7 @@
     size?: "sm" | "md";
     /** Segments share the width equally (sidebars), instead of fitting their text. */
     fill?: boolean;
-    /** Leading content for a segment, e.g. an icon. */
+    /** Leading content for a segment, e.g. an icon. Fill the chosen one's: `filled={option.value === view}`. */
     icon?: Snippet<[Option<T>]>;
     /** Show only the icon; the label becomes the segment's name. */
     iconOnly?: boolean;
@@ -112,7 +113,7 @@
     {#snippet child({ props })}
       <div
         {...props}
-        class={["mica-segmented-control", size, className]}
+        class={["mica-segmented-control mica-segments", size, className]}
         class:fill
       >
         {#each options as option, index (index)}
@@ -126,21 +127,19 @@
                 {#snippet control(props)}
                   <button
                     {...props}
-                    class="mica-segmented-control-segment mica-touch-target"
+                    class="mica-segmented-control-segment mica-segment mica-touch-target"
+                    class:icon-only={iconOnly}
                     aria-label={iconOnly ? option.label : undefined}
                     title={iconOnly ? option.label : undefined}
                   >
-                    <!-- The chosen segment shows Material's check, in place of its icon when it has a label; shared widths leave it out, as Material does where space is short. -->
-                    {#if checked && !iconOnly && !fill}<span
+                    <!-- A chosen segment with no icon shows a check; shared widths leave it out, as Material does where space is short. -->
+                    {#if icon || (checked && !iconOnly && !fill)}<span
                         class="mica-segmented-control-icon"
                         aria-hidden="true"
                       >
-                        <Icon name="check" />
-                      </span>{:else if icon}<span
-                        class="mica-segmented-control-icon"
-                        aria-hidden="true"
-                      >
-                        {@render icon(option)}
+                        {#if icon}{@render icon(option)}{:else}<Icon
+                            name="check"
+                          />{/if}
                       </span>{/if}
                     {#if !iconOnly}<span class="mica-segmented-control-text">
                         {option.label}
@@ -166,114 +165,21 @@
 
 <style>
   @layer mica {
-    /* Material 3's segmented button: 40 high, a 1px outline around full
-       corners, label-large, segments split by the outline. The chosen
-       segment is secondary-container with its on-color and a check. */
-    .mica-segmented-control {
-      display: inline-flex;
-      max-width: 100%;
-      border: var(--mica-line-width) solid var(--mica-outline);
-      border-radius: var(--mica-shape-full);
-    }
     .fill {
       display: flex;
     }
+    /* Shared widths center the text, so the sides only keep it off the edge. */
     .fill .mica-segmented-control-segment {
+      --segment-space: var(--mica-space-2);
       flex: 1;
       min-width: 0;
     }
-    .mica-segmented-control-segment {
-      --segment-container: transparent;
-      --segment-label: var(--mica-on-surface);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--mica-space-2);
-      min-width: var(--mica-control-lg);
-      height: calc(var(--mica-control-md) - 2 * var(--mica-line-width));
-      padding: 0 var(--mica-space-3);
-      border: 0;
-      border-radius: 0;
-      background: var(--segment-container);
-      color: var(--segment-label);
-      font: var(--mica-type-label-large);
-      letter-spacing: var(--mica-tracking-label-large);
-      white-space: nowrap;
-      cursor: pointer;
-      transition:
-        background-color var(--mica-duration-short2) var(--mica-easing-standard),
-        color var(--mica-duration-short2) var(--mica-easing-standard);
-    }
-    .mica-segmented-control-segment:not(:first-child) {
-      border-left: var(--mica-line-width) solid var(--mica-outline);
-    }
-    .mica-segmented-control-segment:first-child {
-      border-start-start-radius: var(--mica-shape-full);
-      border-end-start-radius: var(--mica-shape-full);
-      padding-left: var(--mica-space-4);
-    }
-    .mica-segmented-control-segment:last-child {
-      border-start-end-radius: var(--mica-shape-full);
-      border-end-end-radius: var(--mica-shape-full);
-      padding-right: var(--mica-space-4);
-    }
-    .sm .mica-segmented-control-segment {
-      min-width: var(--mica-control-md);
-      height: calc(var(--mica-control-sm) - 2 * var(--mica-line-width));
-      gap: var(--mica-space-1);
-      padding: 0 var(--mica-space-2);
-    }
-    .sm .mica-segmented-control-segment:first-child {
-      padding-left: var(--mica-space-3);
-    }
-    .sm .mica-segmented-control-segment:last-child {
-      padding-right: var(--mica-space-3);
-    }
-    .mica-segmented-control-segment[data-state="checked"] {
-      --segment-container: var(--mica-secondary-container);
-      --segment-label: var(--mica-on-secondary-container);
-    }
-    .mica-segmented-control-segment:hover:not(:disabled) {
-      background: color-mix(
-        in srgb,
-        var(--segment-label) var(--mica-state-hover),
-        var(--segment-container)
-      );
-    }
-    .mica-segmented-control-segment:active:not(:disabled) {
-      background: color-mix(
-        in srgb,
-        var(--segment-label) var(--mica-state-pressed),
-        var(--segment-container)
-      );
-    }
-    .mica-segmented-control-segment:focus-visible {
-      position: relative;
-      outline: var(--mica-focus-outline);
-      outline-offset: var(--mica-focus-offset);
-    }
-    .mica-segmented-control-segment:disabled {
-      opacity: 1;
-      color: color-mix(
-        in srgb,
-        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
-        transparent
-      );
-      cursor: not-allowed;
-    }
-    .mica-segmented-control-text {
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    /* Material's 18px icon; an Icon left at its default size takes it. */
+    /* Material's 20px icon; an Icon left at its default size takes it. */
     .mica-segmented-control-icon {
-      --mica-icon-md: var(--mica-icon-button);
       display: inline-flex;
       flex: none;
-      align-items: center;
-      justify-content: center;
-      width: var(--mica-icon-button);
-      height: var(--mica-icon-button);
+      width: var(--mica-icon-md);
+      height: var(--mica-icon-md);
     }
     .mica-segmented-control-icon :global(svg) {
       width: 100%;
