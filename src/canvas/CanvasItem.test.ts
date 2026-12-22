@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { fireEvent, render, screen } from "@testing-library/svelte";
 import { describe, expect, it, vi } from "vitest";
 import CanvasItem from "./CanvasItem.svelte";
@@ -12,6 +15,8 @@ const items = [
 const selectedOf = (c: HTMLElement) =>
   c.querySelector("output")!.dataset.selected!.split(",").filter(Boolean);
 const item = (id: string) => screen.getByRole("button", { name: `Item ${id}` });
+
+const here = dirname(fileURLToPath(import.meta.url));
 
 describe("CanvasItem", () => {
   it("takes a tint, as a label hue, a state or any CSS color", () => {
@@ -168,5 +173,14 @@ describe("CanvasItem", () => {
     });
     expect(selectedOf(container)).toEqual(["c"]);
     expect(container.querySelector(".mica-canvas-surface-box")).toBeNull();
+  });
+
+  it("has a Card in it fill the height it is given", () => {
+    const source = readFileSync(join(here, "./CanvasItem.svelte"), "utf8");
+    const card = source.match(
+      /\.mica-canvas-item > :global\(\.mica-card\) \{([^}]*)\}/,
+    )![1]!;
+    expect(card).toContain("height: 100%;");
+    expect(card).toContain("box-sizing: border-box;");
   });
 });
