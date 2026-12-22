@@ -488,5 +488,8 @@ describe("component sizes", () => {
       /:where\(\*\) \{\s*scrollbar-width: auto;\s*scrollbar-color: auto;/,
     );
     expect(drawn).toMatch(/-thumb \{[^}]*var\(--mica-scrollbar-thumb\)/);
+    // A 4px thumb: an 8px strip, less 2px of clear border on each side.
+    expect(base).toMatch(/--scrollbar-size \{[^}]*initial-value: 8px;/);
+    expect(drawn).toMatch(/-thumb \{[^}]*border: 2px solid transparent;/);
   });
 });
