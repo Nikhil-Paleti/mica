@@ -24,6 +24,48 @@ describe("TextField", () => {
     expect(plain.closest(".mica-text-field-box")).not.toHaveClass("mono");
   });
 
+  it("grows over a hidden copy of its text", async () => {
+    const { container } = render(TextField, {
+      props: {
+        label: "Title",
+        multiline: true,
+        grow: true,
+        placeholder: "New",
+      },
+    });
+    const copy = container.querySelector(".mica-text-field-mirror")!;
+    expect(copy).toHaveTextContent("New");
+    expect(copy).toHaveAttribute("aria-hidden", "true");
+    const field = screen.getByRole("textbox", { name: "Title" });
+    await userEvent.setup().type(field, "One{Enter}Two");
+    expect(copy.textContent).toBe("One\nTwo\u200b");
+    expect(container.querySelector(".marked")).toBeNull();
+  });
+
+  it("still colors what is highlighted while it grows", () => {
+    const { container } = render(TextField, {
+      props: {
+        label: "Title",
+        multiline: true,
+        grow: true,
+        value: "Call #work",
+        highlight: [{ start: 5, end: 10, color: "blue" }],
+      },
+    });
+    expect(container.querySelector(".marked")).toBeTruthy();
+    expect(container.querySelector(".mica-text-field-mark")).toHaveTextContent(
+      "#work",
+    );
+  });
+
+  it("reads as plain text with quiet, still a labelled field", () => {
+    render(TextField, {
+      props: { label: "Title", hideLabel: true, quiet: true, value: "Shed" },
+    });
+    const field = screen.getByRole("textbox", { name: "Title" });
+    expect(field.closest(".mica-text-field-box")).toHaveClass("quiet");
+  });
+
   it("describes the field with its help text", () => {
     render(TextFieldHarness, { props: { description: "Short and plain" } });
     expect(screen.getByRole("textbox")).toHaveAccessibleDescription(

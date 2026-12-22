@@ -1,10 +1,16 @@
 <script lang="ts">
-  import { Button, TextField } from "../../src";
+  import { Button, Checkbox, TextField } from "../../src";
   import Section from "./Section.svelte";
 
   let title = $state("");
   let query = $state("");
   let notes = $state("");
+  let heading = $state("What the site visit changed about the shed");
+  let items = $state([
+    "Mark the new corner posts",
+    "Ask the neighbor whether the drain along the fence is shared, and who pays when it needs work",
+    "Order gravel",
+  ]);
   let titleField: HTMLInputElement | HTMLTextAreaElement | null = $state(null);
 </script>
 
@@ -76,11 +82,69 @@
   </div>
 </Section>
 
+<Section
+  title="Quiet, and growing with its text"
+  note="quiet reads as the text around it until you point at it or focus it. multiline with grow starts at one row and wraps, so nothing is cut off. Both together make a page's title or a list you edit in place."
+>
+  <div class="page">
+    <div class="heading">
+      <TextField
+        label="Title"
+        hideLabel
+        quiet
+        multiline
+        grow
+        bind:value={heading}
+      />
+    </div>
+    {#each items, i (i)}
+      <div class="item">
+        <Checkbox aria-label={items[i]!} shape="round" />
+        <TextField
+          label="Item {i + 1}"
+          hideLabel
+          quiet
+          multiline
+          grow
+          placeholder="Add an item"
+          bind:value={items[i]}
+        />
+      </div>
+    {/each}
+    <TextField
+      label="Comment"
+      multiline
+      grow
+      placeholder="Without quiet, it grows in its outline"
+    />
+  </div>
+</Section>
+
 <style>
   .fields {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: var(--mica-space-4);
     align-items: start;
+  }
+  .page {
+    display: grid;
+    gap: var(--mica-space-2);
+    max-width: 480px;
+  }
+  .heading {
+    font: var(--mica-type-headline-medium);
+    letter-spacing: var(--mica-tracking-headline-medium);
+  }
+  .item {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--mica-space-4);
+    align-items: start;
+    font: var(--mica-type-body-large);
+    letter-spacing: var(--mica-tracking-body-large);
+  }
+  .item :global(.mica-checkbox) {
+    margin-top: var(--mica-space-2);
   }
 </style>
