@@ -4,9 +4,14 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 
 ## 0.23.8
 
-A color picker, so people can choose an app's color in its settings.
+A color picker, so people can choose an app's color in its settings, rounder menus, and three fixes.
 
 - **AccentPicker**, for an app's settings: a row of the eight colors in `mica/accents.css` to pick the app's own from. It reports the choice, and [theming](docs/theming.md#let-people-pick) shows how to apply it, remember it with no flash, and give each workspace its own.
+- A `Button`'s `shortcut` and a `SegmentedControl` option's `hint` show in a tooltip, on hover and keyboard focus, instead of as key caps on the control. Nothing to change in an app. A button in a `Tooltip` of yours shows only that one: put the keys in its content if they should show. The classes `mica-button-shortcut` and `mica-segmented-control-hint` are gone.
+- `Tooltip` opens on keyboard focus only, so it no longer shows when a click sends focus back to its trigger. New `triggerId`, for a trigger with an `id` of its own.
+- A `NavItem`'s drag handle no longer hangs over the item's edge and icon. It shows only with keyboard focus, in the icon's place. By pointer and touch the whole item drags, as before.
+- A `Menu` is as high as its items and scrolls only when the window has no room for them. It stopped at 420px. Set `--mica-menu-max-height` to cap it again.
+- `Menu`, `Switcher` and the lists of `Select` and `Combobox` have the shape of Material's newer menu: 16px corners, a rounded highlight set in from the edges (12px corners on the chosen item), dividers that stop short of the edges, 44px items and a slightly lighter surface. Nothing to change in an app. New token `--mica-menu-item` (44px); `--mica-combobox-max-height` goes from 280px to 286px, so a long list shows half of its next item.
 
 ## 0.23.7
 
