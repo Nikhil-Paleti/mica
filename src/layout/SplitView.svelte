@@ -187,7 +187,9 @@
       min-width: 0;
       min-height: 0;
     }
-    /* A wider hit area than the line it sits on. */
+    /* Material's drag handle: 4x48 in outline, wider while it is dragged. The
+       line around it drags too, 8px wide so it clears a scroll bar, 24 on
+       touch. */
     .mica-split-view-handle {
       position: relative;
       z-index: 2;
@@ -201,23 +203,36 @@
       position: absolute;
       inset: 0 -4px;
     }
+    @media (pointer: coarse) {
+      .mica-split-view-handle::before {
+        inset: 0 -12px;
+      }
+    }
     .mica-split-view-handle::after {
       content: "";
       position: absolute;
-      top: 0;
-      bottom: 0;
-      left: -1px;
-      width: var(--mica-line-width-strong);
-      background: transparent;
-      transition: background var(--mica-duration-short3)
-        var(--mica-easing-standard-decelerate);
-    }
-    .mica-split-view-handle:hover::after,
-    .mica-split-view-handle:active::after {
+      top: 50%;
+      left: 0;
+      width: 4px;
+      height: 48px;
+      border-radius: var(--mica-shape-full);
       background: var(--mica-outline);
+      translate: -50% -50%;
+      transition:
+        width var(--mica-duration-short3) var(--mica-easing-standard),
+        height var(--mica-duration-short3) var(--mica-easing-standard),
+        border-radius var(--mica-duration-short3) var(--mica-easing-standard),
+        background-color var(--mica-duration-short3) var(--mica-easing-standard);
+    }
+    .mica-split-view-handle:active::after {
+      width: 12px;
+      height: 52px;
+      border-radius: var(--mica-shape-medium);
+      background: var(--mica-on-surface);
     }
     .mica-split-view-handle:focus-visible::after {
-      background: var(--mica-secondary);
+      outline: var(--mica-focus-outline);
+      outline-offset: var(--mica-focus-offset);
     }
   }
 </style>
