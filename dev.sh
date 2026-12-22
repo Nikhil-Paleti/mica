@@ -7,6 +7,7 @@
 #   ./dev.sh shots [id...] screenshot gallery entries into shots/
 #   ./dev.sh readme      redraw the README's showcase pictures
 #   ./dev.sh theme '#hex' Material 3 colors from a seed, to paste in an app
+#   ./dev.sh theme --accents  rewrite the ready-made accents, accents.css
 #   ./dev.sh npm ...     any npm command, e.g. ./dev.sh npm install bits-ui
 #   ./dev.sh shell       a shell inside the image
 #
@@ -92,7 +93,7 @@ case "$cmd" in
     run "$image" bash
     ;;
   -h | --help | help)
-    sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
     ;;
   *)
     echo "unknown command: $cmd (try ./dev.sh help)" >&2
