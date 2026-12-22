@@ -415,7 +415,7 @@ describe("component sizes", () => {
     "--mica-popover-sm": "240px",
     "--mica-popover-md": "320px",
     "--mica-menu-min-width": "220px",
-    "--mica-menu-max-height": "420px",
+    "--mica-menu-max-height": "100vh",
     "--mica-combobox-min-width": "180px",
     "--mica-combobox-max-width": "360px",
     "--mica-combobox-max-height": "280px",
