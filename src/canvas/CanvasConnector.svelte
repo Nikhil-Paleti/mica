@@ -287,17 +287,19 @@
 
 <style>
   @layer mica {
-    /* Under the items, whatever order they come in. */
+    /* The line goes under the items and the label over them, whatever order
+       they come in, so a label wider than the gap between two items still
+       reads. The root sets no z-index, which would keep the two together. */
     .mica-canvas-connector {
       position: absolute;
       top: 0;
       left: 0;
-      z-index: -1;
       color: var(--line, var(--mica-canvas-line));
       pointer-events: none;
     }
     .mica-canvas-connector-line {
       position: absolute;
+      z-index: -1;
       overflow: visible;
     }
     .mica-canvas-connector:focus {
@@ -381,6 +383,7 @@
     }
     .mica-canvas-connector-label {
       position: absolute;
+      z-index: 1;
       translate: -50% -50%;
       max-width: 160px;
       overflow: hidden;
