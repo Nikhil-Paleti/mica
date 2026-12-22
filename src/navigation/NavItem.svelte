@@ -42,7 +42,11 @@
     key?: string;
     /** For a nested item in a ListDrag: its id there, unlike any other in the list. Give it a `handle` too. */
     dragId?: string;
-    /** A DragHandle with `reveal`, before the icon: how a `dragId` item moves from the keyboard. */
+    /**
+     * A DragHandle: how a `dragId` item moves from the keyboard. It shows in
+     * the icon's place while it has focus, and only then: by pointer and touch
+     * the whole item drags.
+     */
     handle?: Snippet;
     /** Called when the fold arrow opens or closes the nested items. */
     ontoggle?: (open: boolean) => void;
@@ -125,7 +129,12 @@
 <li
   {...rest}
   bind:this={ref}
-  class={["mica-nav-item", handle && "mica-reveal-scope", className]}
+  class={[
+    "mica-nav-item",
+    handle && "mica-reveal-scope",
+    !icon && "no-icon",
+    className,
+  ]}
   data-drag-id={dragId}
   data-drop-group={children ? undefined : key}
 >
@@ -248,15 +257,27 @@
       width: 100%;
       height: 100%;
     }
-    /* In the round end before the icon. The whole item drags, so on touch,
-       where a handle always shows, it stays away until it has focus. */
+    /* For the keyboard alone, since the whole item drags: it shows in the
+       icon's place while it has focus, or before the label with no icon. */
     .mica-nav-item-handle {
       position: absolute;
       top: calc(var(--mica-nav-item-height) / 2);
-      left: calc(-1.5 * var(--mica-space-1));
+      left: var(--mica-space-4);
       z-index: 1;
       display: flex;
       transform: translateY(-50%);
+    }
+    .no-icon > .mica-nav-item-handle {
+      left: calc(-1 * var(--mica-space-3));
+    }
+    .mica-nav-item-handle:not(:focus-within) {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .mica-nav-item-handle:focus-within
+      ~ :is(.mica-nav-item-item, .mica-nav-item-row)
+      .mica-nav-item-icon {
+      visibility: hidden;
     }
     /* Picked up from the keyboard, the ListDrag's own look shows through. */
     .mica-nav-item-handle:has(:global([aria-pressed="true"]))
@@ -267,12 +288,6 @@
     :global(.mica-nav-item.mica-list-drag-flying) {
       border-radius: var(--mica-shape-full);
       translate: var(--mica-space-3) 75%;
-    }
-    @media (hover: none) {
-      .mica-nav-item-handle:not(:focus-within) {
-        opacity: 0;
-        pointer-events: none;
-      }
     }
     .mica-nav-item-label {
       flex: 1;
