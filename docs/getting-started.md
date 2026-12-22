@@ -44,7 +44,7 @@ Every component has a page on the docs site with a live demo, a usage snippet an
 
 The theme follows the system. Set `data-theme="light"` or `data-theme="dark"` on `<html>`, or on any element, to force one.
 
-Actions use a monochrome accent. Give your app its own color with `appAccent`, from a label hue such as `"teal"` or any CSS color:
+Actions use Material's primary color, a blue. Give your app its own color with `appAccent`, from a label hue such as `"teal"` or any CSS color:
 
 ```ts
 import { appAccent } from "mica/foundations";

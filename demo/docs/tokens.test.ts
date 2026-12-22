@@ -32,7 +32,7 @@ describe("the token list in the Theming guide", () => {
     expect(tokens.find((t) => t.name === "--mica-gray-1")).toEqual({
       name: "--mica-gray-1",
       light: "#ffffff",
-      dark: "#0e0e0e",
+      dark: "#0d0e13",
     });
     const nested = readTokens(
       "  [data-theme] {\n/* A */ --mica-a: light-dark(rgb(1, 2, 3), #fff);\n  }\n",

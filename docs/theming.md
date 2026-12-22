@@ -15,7 +15,7 @@ Each color token holds both values with `light-dark()`, so one variable works in
 
 ## Your app's color
 
-mica's colors are Material 3's color roles, made from one seed color by Google's [material-color-utilities](https://github.com/material-foundation/material-color-utilities), light and dark. mica's own seed is `#0b57d0`. The scheme takes Material's default tones (Tonal Spot) but keeps the seed's own strength for primary and secondary, as the Fidelity scheme does, and makes the grays plain, as the Monochrome scheme does, with a white page in light mode: so the seed stays the clear blue you picked, and surfaces, lines and text stay gray, as in Gmail and Calendar. Give your app its own by printing its scheme and pasting it into your app's CSS:
+mica's colors are Material 3's color roles, made from one seed color by Google's [material-color-utilities](https://github.com/material-foundation/material-color-utilities), light and dark. mica's own seed is `#0b57d0`. The scheme is Material's default, Tonal Spot, with nothing changed: buttons and links are a softer tone of the seed, and the page, surfaces, lines and text carry a faint tint of it. Give your app its own by printing its scheme and pasting it into your app's CSS:
 
 ```sh
 ./dev.sh theme '#12a594'
@@ -29,7 +29,7 @@ The roles, as Material uses them: **primary** for filled buttons, checked contro
 
 ## Ready-made accents
 
-`mica/accents.css` has eight schemes to choose from: blue, violet, magenta, red, orange, yellow, green and cyan. Each is made like your own seed's above, but keeps Material's faint tint on the page, surfaces, outlines and text. It is optional (2.5 KB zipped), and without it nothing changes. Load it beside `tokens.css` and name one on `<html>`:
+`mica/accents.css` has eight schemes to choose from: blue, violet, magenta, red, orange, yellow, green and cyan. Each is Material's default scheme for its color, as your own seed's is above. It is optional (2.5 KB zipped), and without it nothing changes. Load it beside `tokens.css` and name one on `<html>`:
 
 ```ts
 import "mica/accents.css";
@@ -142,7 +142,7 @@ A token set on an element applies to everything inside it. Set app-wide tokens o
 
 ## Scrollbars
 
-`base.css` gives the page and every scrolling area Material 3's thin scroll bar: a round 4px thumb in `--mica-outline` at 70%, on a clear track with no arrows. The thumb gets stronger under the pointer and while you drag it. `--mica-outline` is gray in every scheme `./dev.sh theme` prints, so tinted bars need an accent from `accents.css`, a tinted `--mica-outline`, or the two thumb tokens below alone. Four tokens set it, on `:root, [data-theme]` for the whole app or on any element for the bars inside it:
+`base.css` gives the page and every scrolling area Material 3's thin scroll bar: a round 4px thumb in `--mica-outline` at 70%, on a clear track with no arrows. The thumb gets stronger under the pointer and while you drag it. It follows your seed or accent. Four tokens set it, on `:root, [data-theme]` for the whole app or on any element for the bars inside it:
 
 ```css
 :root,

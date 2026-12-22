@@ -56,12 +56,12 @@ mica sets all type. Apps import `mica/base.css` and use the roles; they never lo
 
 Gray is the base; color is for meaning. Use it where it tells the person something at a glance (what's done, what's late, what belongs to what, where they are) and nowhere else.
 
-- Grays do almost everything. Steps 1-2 backgrounds, 3-5 fills, 6-8 lines, 9-12 text. The look follows bits-ui.com: neutral zinc grays, near-black on white and near-white on near-black.
-- The accent is monochrome: `--mica-accent` is near-black in light and near-white in dark, with `--mica-on-accent` (the page color) on top. It marks actions: the primary button, checked controls and focus. One primary button per view.
+- Grays do almost everything. Steps 1-2 backgrounds, 3-5 fills, 6-8 lines, 9-12 text. They come from the scheme's neutral palette, which carries a faint tint of the seed.
+- The accent is the scheme's primary color: `--mica-accent`, with `--mica-on-accent` on top. It marks actions: the primary button, checked controls and focus. One primary button per view.
 - Color comes from three places, and each means one thing:
   - **State**: `ok` (done, healthy, synced), `warn` (needs a look soon: in progress, at risk, high priority), `danger` (wrong, blocked, urgent, or an action that destroys something) and `info` (moving or waiting on someone: in review, syncing). State colors mean state only, never decoration or a label.
   - **Labels**: nine hues, `gray`, `red`, `orange`, `amber`, `green`, `teal`, `blue`, `purple`, `pink`, for things the person names and colors (tags, projects, habits, people). Label hues never mean state; a red label is just red.
-  - **App accent**: the app's own color (`--mica-app-accent`), for its mark and for where you are: the current nav item's icon, the current row, the current tab, selected rows and cards. Set it once with `appAccent("teal")` on the root element. Without it, it follows the monochrome accent.
+  - **App accent**: the app's own color (`--mica-app-accent`), for its mark and for where you are: the current nav item's icon, the current row, the current tab, selected rows and cards. Set it once with `appAccent("teal")` on the root element. Without it, it follows the accent.
 - Any component that takes a `color` (`Badge`, `Panel`, `ProgressRing`, `ProgressBar`, `IconChip`, `MonthGrid`, `YearGrid`, `HistoryStrip`, `WeekdayBars`, and `DayStrip`'s marks) takes a state or a hue by name. Prefer a name to a raw color: names come with checked shades.
 - Status and priority always use their components: `StatusIcon` (in progress amber, in review blue, done green), `PriorityIcon` (urgent red, high amber, medium and low gray), `StatusDot` (synced green, syncing blue, delayed amber, offline red). The same state looks the same in every app.
 - Each color has four shades, and each shade has one job:

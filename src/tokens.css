@@ -42,15 +42,15 @@
   :root,
   [data-theme] {
     /* seed:start */
-    /* Color roles: Material 3's, from the seed #0b57d0 through Google's material-color-utilities (./dev.sh theme): Tonal Spot's tones, the seed's own chroma for primary and secondary, plain gray neutrals and a white page. primary: filled buttons, checked controls, links. secondary-container: selected and current items (nav, chips, segments). surface: the page, and its five containers, lowest to highest, what sits on it. on-surface: text. on-surface-variant: secondary text and icons. outline: field and control borders. outline-variant: dividers. */
-    --mica-primary: light-dark(#0856cf, #b2c5ff);
-    --mica-on-primary: light-dark(#ffffff, #002b72);
-    --mica-primary-container: light-dark(#dae2ff, #0040a1);
-    --mica-on-primary-container: light-dark(#0040a1, #dae2ff);
-    --mica-secondary: light-dark(#4b5d8c, #b3c5fb);
-    --mica-on-secondary: light-dark(#ffffff, #1c2e5b);
-    --mica-secondary-container: light-dark(#dae2ff, #334573);
-    --mica-on-secondary-container: light-dark(#334573, #dae2ff);
+    /* Color roles: Material 3's, from the seed #0b57d0 through Google's material-color-utilities (./dev.sh theme), in its default scheme, Tonal Spot, unchanged. primary: filled buttons, checked controls, links. secondary-container: selected and current items (nav, chips, segments). surface: the page, and its five containers, lowest to highest, what sits on it. on-surface: text. on-surface-variant: secondary text and icons. outline: field and control borders. outline-variant: dividers. */
+    --mica-primary: light-dark(#495d92, #b2c5ff);
+    --mica-on-primary: light-dark(#ffffff, #172e60);
+    --mica-primary-container: light-dark(#dae2ff, #304578);
+    --mica-on-primary-container: light-dark(#304578, #dae2ff);
+    --mica-secondary: light-dark(#585e71, #c0c6dd);
+    --mica-on-secondary: light-dark(#ffffff, #2a3042);
+    --mica-secondary-container: light-dark(#dce2f9, #404659);
+    --mica-on-secondary-container: light-dark(#404659, #dce2f9);
     --mica-tertiary: light-dark(#735471, #e1bbdd);
     --mica-on-tertiary: light-dark(#ffffff, #412741);
     --mica-tertiary-container: light-dark(#fed7f9, #5a3d59);
@@ -59,38 +59,38 @@
     --mica-on-error: light-dark(#ffffff, #690005);
     --mica-error-container: light-dark(#ffdad6, #93000a);
     --mica-on-error-container: light-dark(#93000a, #ffdad6);
-    --mica-surface-dim: light-dark(#dadada, #131313);
-    --mica-surface: light-dark(#ffffff, #131313);
-    --mica-surface-bright: light-dark(#ffffff, #393939);
-    --mica-surface-container-lowest: light-dark(#ffffff, #0e0e0e);
-    --mica-surface-container-low: light-dark(#f3f3f3, #1b1b1b);
-    --mica-surface-container: light-dark(#eeeeee, #1f1f1f);
-    --mica-surface-container-high: light-dark(#e8e8e8, #2a2a2a);
-    --mica-surface-container-highest: light-dark(#e2e2e2, #353535);
-    --mica-on-surface: light-dark(#1b1b1b, #e2e2e2);
-    --mica-on-surface-variant: light-dark(#474747, #c6c6c6);
-    --mica-outline: light-dark(#777777, #919191);
-    --mica-outline-variant: light-dark(#c6c6c6, #474747);
-    --mica-inverse-surface: light-dark(#303030, #e2e2e2);
-    --mica-inverse-on-surface: light-dark(#f1f1f1, #303030);
-    --mica-inverse-primary: light-dark(#b2c5ff, #0856cf);
-    /* Gray scale: the scheme's neutral palette, plain gray, in 12 steps. 1-2 grounds, 3-5 fills, 6-8 lines, 9-12 text. */
-    --mica-gray-1: light-dark(#ffffff, #0e0e0e);
-    --mica-gray-2: light-dark(#f9f9f9, #131313);
-    --mica-gray-3: light-dark(#f3f3f3, #1b1b1b);
-    --mica-gray-4: light-dark(#eeeeee, #1f1f1f);
-    --mica-gray-5: light-dark(#e8e8e8, #2a2a2a);
-    --mica-gray-6: light-dark(#e2e2e2, #353535);
-    --mica-gray-7: light-dark(#c6c6c6, #474747);
-    --mica-gray-8: light-dark(#ababab, #5e5e5e);
-    --mica-gray-9: light-dark(#919191, #777777);
-    --mica-gray-10: light-dark(#777777, #919191);
-    --mica-gray-11: light-dark(#474747, #c6c6c6);
-    --mica-gray-12: light-dark(#1b1b1b, #e2e2e2);
+    --mica-surface-dim: light-dark(#dad9e0, #121318);
+    --mica-surface: light-dark(#faf8ff, #121318);
+    --mica-surface-bright: light-dark(#faf8ff, #38393f);
+    --mica-surface-container-lowest: light-dark(#ffffff, #0d0e13);
+    --mica-surface-container-low: light-dark(#f4f3fa, #1a1b21);
+    --mica-surface-container: light-dark(#eeedf4, #1e1f25);
+    --mica-surface-container-high: light-dark(#e8e7ef, #282a2f);
+    --mica-surface-container-highest: light-dark(#e2e2e9, #33343a);
+    --mica-on-surface: light-dark(#1a1b21, #e2e2e9);
+    --mica-on-surface-variant: light-dark(#45464f, #c5c6d0);
+    --mica-outline: light-dark(#757780, #8f909a);
+    --mica-outline-variant: light-dark(#c5c6d0, #45464f);
+    --mica-inverse-surface: light-dark(#2f3036, #e2e2e9);
+    --mica-inverse-on-surface: light-dark(#f1f0f7, #2f3036);
+    --mica-inverse-primary: light-dark(#b2c5ff, #495d92);
+    /* Gray scale: the scheme's neutral palette in 12 steps. 1-2 grounds, 3-5 fills, 6-8 lines, 9-12 text. */
+    --mica-gray-1: light-dark(#ffffff, #0d0e13);
+    --mica-gray-2: light-dark(#faf8ff, #121318);
+    --mica-gray-3: light-dark(#f4f3fa, #1a1b21);
+    --mica-gray-4: light-dark(#eeedf4, #1e1f25);
+    --mica-gray-5: light-dark(#e8e7ef, #282a2f);
+    --mica-gray-6: light-dark(#e2e2e9, #33343a);
+    --mica-gray-7: light-dark(#c6c6cd, #45464c);
+    --mica-gray-8: light-dark(#abaab1, #5d5e64);
+    --mica-gray-9: light-dark(#909097, #76777d);
+    --mica-gray-10: light-dark(#76777d, #909097);
+    --mica-gray-11: light-dark(#45464c, #c6c6cd);
+    --mica-gray-12: light-dark(#1a1b21, #e2e2e9);
     /* Priority grays: a StatusIcon's ring for medium, low and no priority, three neutral tones that step apart clearly (1.8:1 or more) and stay at 3:1 or more on the page. */
     --mica-priority-medium: var(--mica-on-surface);
-    --mica-priority-low: light-dark(#4b4b4b, #a0a0a0);
-    --mica-priority-none: light-dark(#848484, #636363);
+    --mica-priority-low: light-dark(#4a4b51, #a0a0a7);
+    --mica-priority-none: light-dark(#83838a, #626369);
     /* Label colors: tags, projects, avatars, and the ok, warn and info states. Each hue is a Material 3 custom color harmonized to the seed: the hue itself for dots and colored text (4.5:1 on the page and on its soft fill), -soft its container for washes, on-label the glyph color on the hue. Gray is the neutral roles, set below. */
     --mica-label-red: light-dark(#b41d55, #ffb1c1);
     --mica-label-red-soft: light-dark(#ffd9df, #8f003f);
