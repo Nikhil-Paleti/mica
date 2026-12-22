@@ -1,5 +1,8 @@
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createRawSnippet } from "svelte";
 import { describe, expect, it, vi } from "vitest";
 import NavDropHarness from "./fixtures/NavDropHarness.svelte";
@@ -136,6 +139,17 @@ describe("NavItem with nested items", () => {
     await userEvent.setup().click(button);
     expect(onclick).toHaveBeenCalledOnce();
   });
+});
+
+it("shows a handle only with focus, in its icon's place", () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const css = readFileSync(join(here, "NavItem.svelte"), "utf8");
+  expect(css).toMatch(
+    /\.mica-nav-item-handle:not\(:focus-within\) \{\s*opacity: 0;\s*pointer-events: none;/,
+  );
+  expect(css).toMatch(
+    /\.mica-nav-item-handle:focus-within[^{]*\.mica-nav-item-icon \{\s*visibility: hidden;/,
+  );
 });
 
 // Dropping with a pointer needs real layout, so it is checked in a browser.
