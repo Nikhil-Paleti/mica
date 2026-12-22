@@ -1,6 +1,6 @@
 {
   "name": "mica",
-  "version": "0.23.6",
+  "version": "0.23.7",
   "description": "A quiet, dense design system for Svelte 5: design tokens, guidelines and 70+ accessible components on Bits UI.",
   "private": true,
   "type": "module",
