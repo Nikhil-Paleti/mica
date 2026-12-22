@@ -12,7 +12,7 @@
   type Choice = "default" | "teal" | "purple" | "orange";
   let choice = $state<Choice>("default");
   const options: { value: Choice; label: string }[] = [
-    { value: "default", label: "Mono" },
+    { value: "default", label: "Default" },
     { value: "teal", label: "Teal" },
     { value: "purple", label: "Purple" },
     { value: "orange", label: "Orange" },
@@ -23,7 +23,7 @@
 
 <Section
   title="App accent"
-  note="An app's own color, set once with appAccent(). It marks where you are (the current nav item, row and tab) and the app's mark; buttons, checked controls and focus stay monochrome. Default follows the monochrome accent."
+  note="An app's own color, set once with appAccent(). It marks where you are (the current nav item, row and tab) and the app's mark; buttons, checked controls and focus keep the primary color. Default follows it."
 >
   <div class="v3-stack">
     <div class="picker">

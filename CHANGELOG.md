@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **Colors are exactly Google's.** mica's own colors, and every scheme `./dev.sh theme` prints, are Material 3's default scheme with nothing changed: a softer blue (`#495d92`, was `#0856cf`) and a page, surfaces, lines and text with a faint blue tint (the light page is `#faf8ff`, was white). This takes back the clearer blue and plain grays of 0.22.1. Apps that pasted a scheme print it again to get the same.
+
 ## 0.23.4
 
 Eight colors to choose from, for a site that wants more than one, and a thinner scroll bar.

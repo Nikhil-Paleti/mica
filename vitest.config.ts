@@ -18,6 +18,8 @@ export default defineConfig({
           include: ["src/**/*.test.ts", "demo/**/*.test.ts"],
           exclude: [...configDefaults.exclude, ...server],
           setupFiles: ["src/test-setup.ts"],
+          // Its files name each other without extensions, which only Vite reads.
+          server: { deps: { inline: ["@material/material-color-utilities"] } },
         },
       },
       {
