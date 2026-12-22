@@ -16,6 +16,8 @@
     onclick?: (event: MouseEvent) => void;
     /** The current page: highlighted and marked aria-current. */
     active?: boolean;
+    /** Quieter, for a place kept but not in use now, such as a paused project. Its nested items keep their own look. */
+    muted?: boolean;
     /**
      * 24 px icon, a progress ring or a color dot. Gets `active`: draw the
      * current page's icon filled, as Material does (`<Icon filled={active}>`).
@@ -45,6 +47,7 @@
     href,
     onclick,
     active = false,
+    muted = false,
     icon,
     count,
     hint,
@@ -80,6 +83,7 @@
     <a
       class="mica-nav-item-item"
       class:active
+      class:muted
       {href}
       {onclick}
       aria-current={active ? "page" : undefined}
@@ -91,6 +95,7 @@
       type="button"
       class="mica-nav-item-item"
       class:active
+      class:muted
       {onclick}
       aria-current={active ? "page" : undefined}
     >
@@ -193,6 +198,13 @@
       justify-content: center;
       width: var(--mica-icon-xl);
       height: var(--mica-icon-xl);
+    }
+    /* Lighter words and a faded icon: the words keep their contrast. */
+    .muted:not(.active) {
+      font-weight: var(--mica-weight-regular);
+    }
+    .muted:not(.active) .mica-nav-item-icon {
+      opacity: var(--mica-muted-opacity);
     }
     .mica-nav-item-icon :global(svg:not([width])) {
       width: 100%;

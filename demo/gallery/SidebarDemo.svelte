@@ -35,13 +35,14 @@
   const areas = [
     { label: "Product", projects: ["Website redesign", "Beta launch"] },
     { label: "Mobile app", projects: [] },
+    { label: "Conference talk", projects: [], paused: true },
   ];
   let open = $state<Record<string, boolean>>({ Product: true });
 </script>
 
 <Section
   title="Sidebar, NavSection and NavItem"
-  note="Material 3's expanded navigation rail, 240px wide (set --mica-sidebar-width to 360px for the full navigation drawer). One global New menu at the top, as the interaction patterns say. The current page's icon is filled. Product holds nested items: its arrow folds them, and its name still opens its page."
+  note="Material 3's expanded navigation rail, 240px wide (set --mica-sidebar-width to 360px for the full navigation drawer). One global New menu at the top, as the interaction patterns say. The current page's icon is filled. Product holds nested items: its arrow folds them, and its name still opens its page. Conference talk is paused, so it is muted."
 >
   <div class="frame">
     <Sidebar>
@@ -88,6 +89,7 @@
           {:else}
             <NavItem
               label={area.label}
+              muted={area.paused}
               active={page === area.label}
               onclick={() => (page = area.label)}
             />
