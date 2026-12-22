@@ -25,7 +25,7 @@
 
 <Section
   title="FilterChip"
-  note="Outlined with an arrow while off; on, it is filled, shows what is picked and gets an x that clears it. An array as its value lets several be picked, and the menu stays open; a single value closes it. Three or more show as a count."
+  note="Outlined with an arrow while off; on, it is filled, shows what is picked and gets an x that clears it. An array as its value lets several be picked, and the menu stays open; a single value closes it. Three or more show as a count. On a phone a bottom sheet takes the menu's place."
 >
   <div class="chips">
     <FilterChip label="Type" options={kinds} bind:value={kind} />
