@@ -9,6 +9,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - **Fix: the scrim fades out.** Behind a dialog or sheet it vanished at once on closing.
 - **A reading size for Prose.** `class="mica-prose large"` sets long text in Material's body-large (16px on 24px), with headings a step up.
 - **Bottom sheets on phones.** `bottom` on `Sheet` and `SidePanel` makes them Material's bottom sheet below `fullscreenBelow`, instead of the whole screen: as tall as the content, half the screen at first, with a drag handle that opens the rest and closes it, by drag, press or key. Wider screens don't change. New label `handle` ("Drag handle").
+- **PageHeader `back`.** A back button before the title, from an address or a function, named by the new label `back` ("Back"). With `size="lg"` it sits with the actions in a bar over the title, which then takes up to two lines, as in Material's medium app bar.
 
 ## 0.22.3
 
