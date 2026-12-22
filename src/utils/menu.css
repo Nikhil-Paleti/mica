@@ -86,7 +86,7 @@
   .mica-menu-icon {
     color: var(--item-icon);
   }
-  .mica-menu-row[data-disabled] .mica-menu-icon {
+  .mica-menu-row:is([data-disabled], :disabled) .mica-menu-icon {
     color: var(--mica-on-surface);
     opacity: var(--mica-disabled-opacity);
   }
