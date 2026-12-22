@@ -108,6 +108,7 @@ The same keys do the same things in every app. Single-letter shortcuts only fire
 ## Reordering lists
 
 - **Drag rows, or move them from the keyboard.** A list people order by hand sits in a `ListDrag`: a row drags by a press anywhere on it (a hold on touch), and its `DragHandle` moves it from the keyboard with Space, the up and down arrows and Space again. Escape puts it back.
+- **Move a row by dropping it on a place.** When rows belong to groups but have no order of their own in them, like the projects under each area in a `Sidebar`, use `<ListDrag reorder={false}>`: a row is dropped on another `NavItem` or `ListGroup` header, which lights up, and nothing else moves. Its `DragHandle` does the same from the keyboard: the arrows go from place to place and Space drops. Put the `ListDrag` around both the list and the `Sidebar` to drop rows from a page there too.
 - **Drop on a group to change the group.** In a grouped list, dropping a row on a group's header moves it into that group, even a folded one, so changing a status or a frame is one drag. The app decides where in the group it lands.
 - **One move, one save.** A drag reaches the app as one `onmove` when it is let go, so it saves once and offers one Undo.
 

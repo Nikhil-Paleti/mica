@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { createRawSnippet } from "svelte";
 import { describe, expect, it, vi } from "vitest";
+import NavDropHarness from "./fixtures/NavDropHarness.svelte";
 import NavItem from "./NavItem.svelte";
 import NavFoldHarness from "./fixtures/NavFoldHarness.svelte";
 
@@ -134,5 +135,65 @@ describe("NavItem with nested items", () => {
     expect(button).toHaveClass("muted");
     await userEvent.setup().click(button);
     expect(onclick).toHaveBeenCalledOnce();
+  });
+});
+
+// Dropping with a pointer needs real layout, so it is checked in a browser.
+describe("NavItem in a ListDrag", () => {
+  const handle = (item: string) =>
+    screen.getByRole("button", { name: `Move ${item}` });
+  const place = (name: string) => screen.getByRole("button", { name });
+  const frame = () => new Promise((done) => requestAnimationFrame(done));
+
+  it("moves onto another item from the keyboard, and lights it up", async () => {
+    const onmove = vi.fn();
+    render(NavDropHarness, { props: { onmove } });
+    const user = userEvent.setup();
+    handle("a1").focus();
+    await user.keyboard(" {ArrowDown}");
+    expect(place("Bravo")).toHaveClass("drop");
+    expect(screen.getByText("Over Bravo")).toBeInTheDocument();
+    await user.keyboard("{ArrowDown}");
+    expect(place("Bravo")).not.toHaveClass("drop");
+    expect(place("Charlie")).toHaveClass("drop");
+    // The last one: it stays there, and nothing has moved yet.
+    await user.keyboard("{ArrowDown}");
+    expect(place("Charlie")).toHaveClass("drop");
+    expect(onmove).not.toHaveBeenCalled();
+    await user.keyboard(" ");
+    expect(onmove).toHaveBeenCalledExactlyOnceWith({
+      id: "a1",
+      from: "a",
+      to: "c",
+    });
+    expect(screen.getByText("Moved to Charlie")).toBeInTheDocument();
+    await frame();
+    expect(handle("a1")).toHaveFocus();
+  });
+
+  it("skips its own parent, and focuses a folded place it went into", async () => {
+    render(NavDropHarness);
+    const user = userEvent.setup();
+    handle("c1").focus();
+    await user.keyboard(" {ArrowUp}");
+    expect(place("Bravo")).toHaveClass("drop");
+    await user.keyboard("{Enter}");
+    await frame();
+    expect(place("Bravo")).toHaveFocus();
+    expect(place("Bravo")).not.toHaveClass("drop");
+  });
+
+  it("goes nowhere with Escape, or with nothing chosen", async () => {
+    const onmove = vi.fn();
+    render(NavDropHarness, { props: { onmove } });
+    const user = userEvent.setup();
+    handle("a2").focus();
+    await user.keyboard(" {ArrowUp}{ArrowDown}{Escape}");
+    expect(place("Bravo")).not.toHaveClass("drop");
+    expect(screen.getByText("Put back in Alpha, position 2")).toBeVisible();
+    await user.keyboard("  ");
+    expect(screen.getByText("Dropped in Alpha, position 2")).toBeVisible();
+    expect(onmove).not.toHaveBeenCalled();
+    expect(handle("a2")).toHaveFocus();
   });
 });

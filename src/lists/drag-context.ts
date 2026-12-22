@@ -1,6 +1,6 @@
 // Internal: how a DragHandle moves the card or row it sits in from the
-// keyboard, and how a ListGroup's rows join a ListDrag. Board and ListDrag
-// provide them; a DragHandle finds its item's id from the nearest [data-card]
+// keyboard, and how the rows of a ListGroup or a NavItem join a ListDrag. Board
+// and ListDrag provide them; a DragHandle finds its item's id from the nearest [data-card]
 // (a Board card) or [data-drag-id] (a row). Not exported from mica.
 import { getContext, setContext } from "svelte";
 import type { Attachment } from "svelte/attachments";
@@ -25,7 +25,7 @@ export const provideKeyboardDrag = (drag: KeyboardDrag): void => {
 export const keyboardDrag = (): KeyboardDrag | undefined =>
   getContext<KeyboardDrag | undefined>(key);
 
-/** What a ListGroup inside a ListDrag uses. */
+/** What a ListGroup or a NavItem inside a ListDrag uses. */
 export interface ListDragGroups {
   /** Makes a group's row list draggable; `group` is its key. */
   rows(group: string | undefined): Attachment<HTMLElement>;
