@@ -4,6 +4,8 @@
 //   ./dev.sh theme --accents           rewrite the ready-made accents in accents.css
 // The roles come from Google's material-color-utilities (Tonal Spot, Material
 // 3's default scheme, unchanged), light and dark, so apps ship no color code.
+// Only the accents depart from it: their neutral roles have no tint, on a pure
+// white page, or a pure black one for OLED screens.
 import { readFile, writeFile } from "node:fs/promises";
 import { createServer } from "vite";
 
@@ -38,6 +40,7 @@ const {
   hexFromArgb,
   Hct,
   SchemeTonalSpot,
+  TonalPalette,
   MaterialDynamicColors: M,
   customColor,
 } = await server.ssrLoadModule("@material/material-color-utilities");
@@ -96,6 +99,38 @@ const grayTones = [
   [10, 90],
 ];
 
+// The accents' neutral roles and gray scale, as tones of plain gray.
+const plain = {
+  surfaceDim: [87, 0],
+  surface: [100, 0],
+  surfaceBright: [100, 20],
+  surfaceContainerLowest: [100, 0],
+  surfaceContainerLow: [96, 6],
+  surfaceContainer: [94, 10],
+  surfaceContainerHigh: [92, 14],
+  surfaceContainerHighest: [90, 20],
+  onSurface: [10, 95],
+  onSurfaceVariant: [30, 85],
+  outline: [50, 60],
+  outlineVariant: [80, 30],
+  inverseSurface: [20, 90],
+  inverseOnSurface: [95, 20],
+  "gray-1": [100, 0],
+  "gray-2": [98, 4],
+  "gray-3": [96, 6],
+  "gray-4": [94, 10],
+  "gray-5": [92, 14],
+  "gray-6": [90, 20],
+  "gray-7": [80, 30],
+  "gray-8": [70, 40],
+  "gray-9": [60, 50],
+  "gray-10": [50, 60],
+  "gray-11": [30, 85],
+  "gray-12": [10, 95],
+  "priority-low": [32, 66],
+  "priority-none": [55, 42],
+};
+
 // The label hues' sources, mica's own from before 0.22, which Material
 // harmonizes toward the seed.
 const hues = {
@@ -125,7 +160,12 @@ const priorityGrays = (light, dark) => [
 
 if (seed === "--accents") {
   // The error roles are the same in every scheme, so tokens.css has them.
-  const tinted = roles.filter((role) => !/error/i.test(role));
+  const colored = roles.filter((r) => !/error/i.test(r) && !(r in plain));
+  const gray = TonalPalette.fromHueAndChroma(0, 0);
+  const shared = Object.entries(plain).map(
+    ([role, [light, dark]]) =>
+      `    --mica-${kebab(role)}: light-dark(${hex(gray.tone(light))}, ${hex(gray.tone(dark))});`,
+  );
   const blocks = Object.entries(accents).map(([name, seed]) => {
     const [light, dark] = [scheme(seed, false), scheme(seed, true)];
     const accent = `[data-mica-accent="${name}"]`;
@@ -133,14 +173,10 @@ if (seed === "--accents") {
       `  /* ${name}: ${seed} */`,
       `  :root${accent},`,
       `  ${accent} [data-theme] {`,
-      ...[
-        ...tinted.map(
-          (role) =>
-            `--mica-${kebab(role)}: light-dark(${hex(M[role].getArgb(light))}, ${hex(M[role].getArgb(dark))});`,
-        ),
-        ...grays(light, dark),
-        ...priorityGrays(light, dark),
-      ].map((line) => `    ${line}`),
+      ...colored.map(
+        (role) =>
+          `    --mica-${kebab(role)}: light-dark(${hex(M[role].getArgb(light))}, ${hex(M[role].getArgb(dark))});`,
+      ),
       "  }",
     ].join("\n");
   });
@@ -149,10 +185,17 @@ if (seed === "--accents") {
     `/*
  * Ready-made accents, for an app that offers a choice of colors: set
  * data-mica-accent="violet" on <html>. Load it beside tokens.css, in any order.
+ * With any of them the page is pure white or pure black, and nothing gray is
+ * tinted. Without one, mica's own colors stay as they are.
  * Written by ./dev.sh theme --accents; don't edit it by hand.
  */
 
 @layer mica {
+  :root[data-mica-accent],
+  [data-mica-accent] [data-theme] {
+${shared.join("\n")}
+  }
+
 ${blocks.join("\n\n")}
 }
 `,

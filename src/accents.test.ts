@@ -23,6 +23,7 @@ const blocks = Object.fromEntries(
     ([, name, block]) => [name!, block!],
   ),
 );
+const shared = pairs(css.slice(0, css.indexOf('[data-mica-accent="')));
 const defaults = pairs(tokens);
 
 const luminance = (hex: string) => {
@@ -75,12 +76,15 @@ describe("accents.css", () => {
     const seed = tokens.slice(0, tokens.indexOf("--mica-label-"));
     const names = Object.keys(pairs(seed)).filter((n) => !n.includes("error"));
     for (const name of accents)
-      expect(Object.keys(pairs(blocks[name]!)), name).toEqual(names);
+      expect(
+        Object.keys({ ...shared, ...pairs(blocks[name]!) }).sort(),
+        name,
+      ).toEqual(names.sort());
   });
 
   it("keeps text at 4.5:1, and outlines at 3:1 on the page, in every accent", () => {
     for (const name of accents) {
-      const color = { ...defaults, ...pairs(blocks[name]!) };
+      const color = { ...defaults, ...shared, ...pairs(blocks[name]!) };
       for (const theme of [0, 1] as const) {
         const ratio = (on: string, ground: string) =>
           contrast(color[on]![theme], color[ground]![theme]);
