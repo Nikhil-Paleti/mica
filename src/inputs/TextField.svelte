@@ -129,7 +129,7 @@
       class:grow
       class:invalid={bad}
     >
-      {#if icon}<span class="mica-text-field-icon" aria-hidden="true">
+      {#if icon}<span class="mica-field-lead" aria-hidden="true">
           {@render icon()}
         </span>{/if}
       <div class="mica-text-field-ink" class:marked={!!highlight}>
@@ -145,6 +145,7 @@
         {#if multiline}
           <textarea
             rows={3}
+            placeholder=" "
             {...rest as HTMLTextareaAttributes}
             {id}
             bind:value
@@ -154,6 +155,7 @@
         {:else}
           <input
             type="text"
+            placeholder=" "
             {...rest as HTMLInputAttributes}
             {id}
             bind:value
@@ -183,8 +185,8 @@
     .mica-text-field-box.multiline {
       align-items: flex-start;
       height: auto;
-      padding-top: var(--mica-space-4);
-      padding-bottom: var(--mica-space-4);
+      padding-top: calc(var(--mica-space-4) - var(--field-lift, 0px) / 2);
+      padding-bottom: calc(var(--mica-space-4) - var(--field-lift, 0px) / 2);
     }
     .mica-text-field-box.sm.multiline {
       padding-top: var(--mica-space-2);
@@ -205,12 +207,13 @@
       cursor: not-allowed;
     }
     .mica-text-field-box:has(:disabled) :is(input, textarea)::placeholder,
-    .mica-text-field-box:has(:disabled) .mica-text-field-icon,
+    .mica-text-field-box:has(:disabled) .mica-field-lead,
     .mica-text-field-box:has(:disabled) .mica-text-field-end {
       color: inherit;
     }
 
     .mica-text-field-ink {
+      margin-top: var(--field-lift, 0px);
       position: relative;
       display: flex;
       flex: 1;
@@ -347,22 +350,7 @@
     }
 
     /* An Icon left at its default size takes Material's 24 (20 at sm). */
-    .mica-text-field-icon {
-      --mica-icon-md: var(--mica-icon-xl);
-      display: inline-flex;
-      flex: none;
-      align-items: center;
-      justify-content: center;
-      width: var(--mica-icon-xl);
-      height: var(--mica-icon-xl);
-      color: var(--mica-on-surface-variant);
-    }
-    .sm .mica-text-field-icon {
-      --mica-icon-md: var(--mica-icon-lg);
-      width: var(--mica-icon-lg);
-      height: var(--mica-icon-lg);
-    }
-    .mica-text-field-icon :global(svg) {
+    .mica-field-lead :global(svg) {
       width: 100%;
       height: 100%;
     }

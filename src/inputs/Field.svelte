@@ -74,6 +74,9 @@
     ...rest
   }: Props = $props();
 
+  /** A label inside a field keeps the field at least as wide as itself. */
+  let labelRoom = $state(0);
+
   const uid = $props.id();
   const group = $derived(mode === "group");
   const id = $derived((group ? undefined : givenId) ?? `${uid}-control`);
@@ -110,12 +113,14 @@
     rest["aria-describedby"],
   )}
   style:--label-width={inline ? labelWidth : undefined}
+  style:--label-room="{labelRoom}px"
 >
   {#if mode !== "label"}
     <span
       id={labelId}
       class="mica-field-label"
       class:mica-visually-hidden={hideLabel}
+      bind:offsetWidth={labelRoom}
     >
       {@render text()}
     </span>
@@ -125,6 +130,7 @@
       for={id}
       class="mica-field-label"
       class:mica-visually-hidden={hideLabel}
+      bind:offsetWidth={labelRoom}
     >
       {@render text()}
     </label>
@@ -193,8 +199,8 @@
     .inline .mica-field-note {
       grid-column: 2;
     }
-    /* mica keeps the label above the field, where Material floats it inside:
-       label-large in on-surface-variant. */
+    /* Above a control, or beside it when inline: label-large in
+       on-surface-variant. */
     .mica-field-label {
       color: var(--mica-on-surface-variant);
       font: var(--mica-type-label-large);
@@ -212,6 +218,59 @@
       line-height: var(--row);
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+    /* In a full-height text field the label sits inside, as Material's does:
+       small above the text, or in its place while there is none. Small and
+       quiet fields have no room for it. */
+    .mica-field:not(.inline):has(
+        > .mica-field-label:not(.mica-visually-hidden)
+          + .mica-field-control
+          > :global(.mica-field-box:not(.sm, .quiet))
+      ) {
+      --label-start: var(--mica-space-4);
+      --label-end: var(--mica-space-4);
+      --field-lift: var(--mica-space-4);
+      position: relative;
+
+      &:has(:global(.mica-field-lead)) {
+        --label-start: 56px;
+      }
+      &:has(:global(:is(.mica-select, .mica-combobox))) {
+        --label-end: 56px;
+      }
+      & > .mica-field-label {
+        position: absolute;
+        z-index: 1;
+        top: var(--mica-space-2);
+        left: var(--label-start);
+        margin: 0;
+        font: var(--mica-type-body-small);
+        letter-spacing: var(--mica-tracking-body-small);
+        white-space: nowrap;
+        pointer-events: none;
+        transition:
+          top var(--mica-duration-short3) var(--mica-easing-standard),
+          font-size var(--mica-duration-short3) var(--mica-easing-standard);
+      }
+      &:has(:global(.mica-field-box :disabled, .mica-field-box:disabled))
+        > .mica-field-label {
+        color: color-mix(
+          in srgb,
+          var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
+          transparent
+        );
+      }
+      &:has(:global([placeholder=" "]:placeholder-shown:not(:focus)))
+        > .mica-field-label {
+        top: var(--mica-space-4);
+        font: var(--mica-type-body-large);
+        letter-spacing: var(--mica-tracking-body-large);
+      }
+      & :global(.mica-field-box) {
+        min-width: calc(
+          var(--label-room) + var(--label-start) + var(--label-end)
+        );
+      }
     }
     .mica-field-required {
       margin-left: 2px;

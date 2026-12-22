@@ -76,3 +76,15 @@ describe("required mark", () => {
     }
   });
 });
+
+describe("label inside a field", () => {
+  it("gives an empty field a blank placeholder, so the label can rest in its place", async () => {
+    const { rerender } = render(TagField, { label: "Name" });
+    const input = () => screen.getByRole("textbox", { name: "Name" });
+    expect(input()).toHaveAttribute("placeholder", " ");
+    await rerender({ label: "Name", values: ["one"] });
+    expect(input()).not.toHaveAttribute("placeholder");
+    await rerender({ label: "Name", placeholder: "One value" });
+    expect(input()).toHaveAttribute("placeholder", "One value");
+  });
+});

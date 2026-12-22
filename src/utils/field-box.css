@@ -32,6 +32,22 @@
     font: var(--mica-type-body-medium);
     letter-spacing: var(--mica-tracking-body-medium);
   }
+  /* An icon before the text: 24px wide, 20 at sm, so labels line up. */
+  .mica-field-lead {
+    --mica-icon-md: var(--mica-icon-xl);
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: var(--mica-icon-xl);
+    height: var(--mica-icon-xl);
+    color: var(--mica-on-surface-variant);
+  }
+  .sm > .mica-field-lead {
+    --mica-icon-md: var(--mica-icon-lg);
+    width: var(--mica-icon-lg);
+    height: var(--mica-icon-lg);
+  }
   .mica-field-box:hover:not(
       :disabled,
       .disabled,

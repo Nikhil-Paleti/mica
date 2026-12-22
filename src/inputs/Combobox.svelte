@@ -238,7 +238,7 @@
       class:disabled
     >
       {#if selected && icon && !typing}
-        <span class="mica-combobox-lead">{@render icon(selected)}</span>
+        <span class="mica-field-lead">{@render icon(selected)}</span>
       {/if}
       <Combobox.Input {...rest} bind:ref aria-label={label} id={inputId}>
         {#snippet child({ props })}
@@ -366,15 +366,11 @@
     .disabled {
       opacity: var(--mica-disabled-opacity);
     }
-    .mica-combobox-lead {
-      display: inline-flex;
-      flex: none;
-    }
     input {
       flex: 1;
       min-width: 0;
       height: 100%;
-      padding: 0;
+      padding: var(--field-lift, 0px) 0 0;
       border: 0;
       background: none;
       color: inherit;

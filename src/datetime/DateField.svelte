@@ -232,7 +232,7 @@
     {disabled}
     aria-label={value ? `${label}: ${formatDate(value, locale)}` : label}
   >
-    <Icon name="calendar" size={size === "sm" ? "lg" : "xl"} />
+    <span class="mica-field-lead"><Icon name="calendar" /></span>
     <span class="mica-date-field-value">
       {value ? formatDate(value, locale) : placeholder}
     </span>
@@ -425,9 +425,6 @@
       height: var(--mica-field-height);
       cursor: pointer;
     }
-    .mica-date-field-trigger :global(.mica-icon) {
-      color: var(--mica-on-surface-variant);
-    }
     .sm {
       height: var(--mica-control-md);
     }
@@ -443,6 +440,7 @@
       color: var(--mica-error);
     }
     .mica-date-field-value {
+      margin-top: var(--field-lift, 0px);
       white-space: nowrap;
     }
 
