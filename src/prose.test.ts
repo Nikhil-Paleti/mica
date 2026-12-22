@@ -14,7 +14,7 @@ describe("prose.css", () => {
   });
 
   it("keeps every element rule at zero specificity past the class", () => {
-    // Each selector is .mica-prose (optionally .small) and then :where(...),
+    // Each selector is .mica-prose (optionally .small or .large) and then :where(...),
     // so an app's own rule on the same element still wins.
     const rules = prose.replace(/\/\*[\s\S]*?\*\//g, "");
     const selectors = [...rules.matchAll(/(?:^|[{}])\s*([^{}]+)\{/g)]
@@ -25,9 +25,15 @@ describe("prose.css", () => {
     expect(selectors.length).toBeGreaterThan(10);
     for (const selector of selectors) {
       expect(selector, selector).toMatch(
-        /^\.mica-prose(\.small)?( > :where\(.*\))?( :where\(.*\))?( > :where\(.*\))?(::marker)?$/,
+        /^\.mica-prose(\.small|\.large)?( > :where\(.*\))?( :where\(.*\))?( > :where\(.*\))?(::marker)?$/,
       );
     }
+  });
+
+  it("has a reading size in Material's body-large", () => {
+    expect(prose).toMatch(
+      /\.mica-prose\.large \{[^}]*font: var\(--mica-type-body-large\)/,
+    );
   });
 
   it("styles task lists from GitHub and from plain renderers", () => {
