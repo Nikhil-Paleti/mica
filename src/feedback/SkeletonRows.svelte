@@ -1,6 +1,7 @@
 <script lang="ts">
   import "../utils/visually-hidden.css";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
+  import ListRow from "../lists/ListRow.svelte";
   import Skeleton from "./Skeleton.svelte";
 
   type Props = Omit<HTMLAttributes<HTMLDivElement>, "class" | "children"> & {
@@ -44,60 +45,53 @@
   role="status"
 >
   <span class="mica-visually-hidden">{label}</span>
-  {#each { length: count }, i (i)}
-    <div class="mica-skeleton-rows-row" aria-hidden="true">
-      {#if leading === "icon"}
-        <Skeleton shape="circle" />
-      {:else if leading === "media"}
-        <Skeleton shape="block" class="mica-skeleton-rows-media" />
-      {/if}
-      <div class="mica-skeleton-rows-main">
+  <!-- Real ListRows with bones in them, so both are always the same size. -->
+  <ul class="mica-skeleton-rows-list" aria-hidden="true">
+    {#each { length: count }, i (i)}
+      <ListRow
+        {size}
+        class="mica-skeleton-rows-row"
+        leading={leading === "none" ? undefined : lead}
+        description={description ? second : undefined}
+        end={end ? last : undefined}
+      >
         <Skeleton width={widths[i % widths.length]} />
-        {#if description}<Skeleton
-            width="28%"
-            class="mica-skeleton-rows-second"
-          />{/if}
-      </div>
-      {#if end}<Skeleton width="3rem" class="mica-skeleton-rows-end" />{/if}
-    </div>
-  {/each}
+      </ListRow>
+    {/each}
+  </ul>
 </div>
+
+{#snippet lead()}
+  {#if leading === "icon"}
+    <Skeleton shape="circle" />
+  {:else}
+    <Skeleton shape="block" class="mica-skeleton-rows-media" />
+  {/if}
+{/snippet}
+{#snippet second()}<Skeleton
+    width="28%"
+    class="mica-skeleton-rows-second"
+  />{/snippet}
+{#snippet last()}<Skeleton
+    width="3rem"
+    class="mica-skeleton-rows-end"
+  />{/snippet}
 
 <style>
   @layer mica {
-    .mica-skeleton-rows-row {
-      display: flex;
-      align-items: center;
-      gap: var(--mica-space-3);
-      min-height: var(--mica-row);
-      padding: 0 var(--mica-space-4);
-      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
-      font: var(--mica-type-body-large);
+    .mica-skeleton-rows-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
     }
-    .sm .mica-skeleton-rows-row {
-      gap: 10px;
-      min-height: var(--mica-row-sm);
-      padding: 0 var(--mica-space-3);
+    /* Each bone sits in the middle of the line of text it stands for. */
+    .mica-skeleton-rows-list :global(.mica-skeleton.text) {
+      margin-block: calc((1lh - 0.75em) / 2);
     }
-    .mica-skeleton-rows-main {
-      display: flex;
-      flex: 1;
-      flex-direction: column;
-      gap: var(--mica-space-2);
-      min-width: 0;
-      padding: 12px 0;
-    }
-    .mica-skeleton-rows-main :global(.mica-skeleton-rows-second) {
-      font: var(--mica-type-body-medium);
-    }
-    .mica-skeleton-rows-row :global(.mica-skeleton-rows-media) {
+    .mica-skeleton-rows-list :global(.mica-skeleton-rows-media) {
       width: 64px;
       height: 36px;
-      margin: var(--mica-space-2) 0;
       border-radius: var(--mica-shape-small);
-    }
-    .mica-skeleton-rows-row :global(.mica-skeleton-rows-end) {
-      font: var(--mica-type-body-medium);
     }
   }
 </style>
