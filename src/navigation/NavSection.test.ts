@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/svelte";
+import userEvent from "@testing-library/user-event";
 import { createRawSnippet } from "svelte";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import NavSection from "./NavSection.svelte";
 
 const items = createRawSnippet(() => ({
@@ -36,5 +37,28 @@ describe("NavSection", () => {
       props: { title: "Projects", action, children: items },
     });
     expect(screen.getByRole("button", { name: "Add project" })).toBeTruthy();
+  });
+
+  it("makes its caption a link, which still names the group", () => {
+    render(NavSection, {
+      props: { title: "Projects", href: "#all", active: true, children: items },
+    });
+    const link = screen.getByRole("link", { name: "Projects" });
+    expect(link).toHaveAttribute("href", "#all");
+    expect(link).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("navigation", { name: "Projects" })).toBeTruthy();
+  });
+
+  it("makes its caption a button with onclick, for the caption alone", async () => {
+    const onclick = vi.fn();
+    render(NavSection, {
+      props: { title: "Projects", onclick, children: items },
+    });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("link", { name: "Home" }));
+    expect(onclick).not.toHaveBeenCalled();
+    screen.getByRole("button", { name: "Projects" }).focus();
+    await user.keyboard("{Enter}");
+    expect(onclick).toHaveBeenCalledOnce();
   });
 });

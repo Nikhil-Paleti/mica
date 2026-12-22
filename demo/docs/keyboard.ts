@@ -194,6 +194,7 @@ export const keyboard: Record<string, Keys> = {
       "Moves between its links, staying inside the open overlay",
     ],
   ],
+  NavSection: [["Enter", "On a title that is a link, opens its page"]],
   NavItem: [
     ["Enter", "Opens the item's page"],
     ["Enter, Space", "On the fold arrow, shows or hides the nested items"],
