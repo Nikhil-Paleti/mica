@@ -198,6 +198,13 @@
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
+    /* A dot between amounts, at the end of the line when they wrap. */
+    .mica-capacity-meter-numbers > :not(:last-child)::after {
+      content: "·";
+      margin-left: var(--mica-space-2);
+      color: var(--mica-on-surface-variant);
+      font-weight: var(--mica-weight-regular);
+    }
     .mica-capacity-meter-planned {
       color: var(--mica-on-surface-variant);
     }

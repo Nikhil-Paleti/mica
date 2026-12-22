@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { render, screen } from "@testing-library/svelte";
 import { describe, expect, it } from "vitest";
 import CapacityMeter from "./CapacityMeter.svelte";
@@ -8,6 +11,8 @@ const parts = (container: HTMLElement) =>
     i.className.replace(/\s*svelte-\S+/, "").replace("mica-meter-track-", ""),
     parseFloat((i as HTMLElement).style.width),
   ]);
+
+const here = dirname(fileURLToPath(import.meta.url));
 
 describe("CapacityMeter", () => {
   it("is a meter of used against the limit, with what's planned", () => {
@@ -80,5 +85,12 @@ describe("CapacityMeter", () => {
     ).toBeTruthy();
     expect(container.querySelector(".mica-meter-track")).toHaveClass("unset");
     expect(container).toHaveTextContent("1h 30m · No limit set");
+  });
+
+  it("puts a dot between its amounts, and none after the last", () => {
+    const source = readFileSync(join(here, "./CapacityMeter.svelte"), "utf8");
+    expect(source).toMatch(
+      /\.mica-capacity-meter-numbers > :not\(:last-child\)::after \{\s*content: "·";/,
+    );
   });
 });
