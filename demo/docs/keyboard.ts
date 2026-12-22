@@ -58,6 +58,16 @@ export const keyboard: Record<string, Keys> = {
     ["Enter, Space", "Presses or releases the focused button"],
     ["Tab", "Enters the group on one button, then leaves it"],
   ],
+  FilterChip: [
+    ["Enter, Space, ↓", "Opens the menu"],
+    ["↑ ↓, Home, End", "Moves between options, wrapping at the ends"],
+    [
+      "Enter, Space",
+      "Picks the focused option; the menu stays open when several can be picked",
+    ],
+    ["Esc", "Closes the menu and returns focus to the chip"],
+    ["Tab", "Moves from the chip to its clear button, while it is on"],
+  ],
   Slider: [
     ["→ ↑", "Raises the value by one step"],
     ["← ↓", "Lowers the value by one step"],
