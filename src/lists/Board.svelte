@@ -1,10 +1,18 @@
 <script lang="ts" module>
+  import type { ClassValue, HTMLAttributes } from "svelte/elements";
+
   export interface BoardColumn<T> {
     /** Stable key, passed back in `onmove`. */
     key: string;
     title: string;
     items: T[];
   }
+
+  /** What `cardAttributes` can put on a card; the rest is the Board's. */
+  export type BoardCardAttributes = Omit<
+    HTMLAttributes<HTMLDivElement>,
+    "children" | "role" | "tabindex" | "onclick" | "onkeydown"
+  >;
 
   export interface CardState {
     selected: boolean;
@@ -31,7 +39,6 @@
 <script lang="ts" generics="T">
   import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
-  import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Sortable from "sortablejs";
   import { formatNumber, withLabels } from "../utils/locale";
   import { motionDuration } from "../utils/motion.svelte";
@@ -47,6 +54,11 @@
     id: (item: T) => string;
     /** The card's content. mica draws the card itself. */
     card: Snippet<[T, CardState]>;
+    /**
+     * Attributes for a card's element, which mica draws: a `class`, an `id`,
+     * `data-*` to find it by, or handlers of your own.
+     */
+    cardAttributes?: (item: T) => BoardCardAttributes;
     /** Called when a card is dropped or moved with Shift and the arrows: the item, its new column and its place there (0 is the top, counting the other cards). */
     onmove?: (item: T, to: string, index: number) => void;
     /** A click, tap or Enter on a card. Presses on controls inside the card don't open it. */
@@ -82,6 +94,7 @@
     columns,
     id,
     card,
+    cardAttributes,
     onmove,
     onopen,
     selected,
@@ -434,9 +447,11 @@
         {#each column.items as item, index (id(item))}
           {@const itemId = id(item)}
           {@const isDragged = dragging === itemId}
+          {@const attributes = cardAttributes?.(item)}
           <li class="mica-board-slot" data-id={itemId}>
             <div
-              class="mica-board-card"
+              {...attributes}
+              class={["mica-board-card", attributes?.class]}
               class:selected={selected === itemId}
               class:grabbed={grabbed === itemId}
               data-card={itemId}

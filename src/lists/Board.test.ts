@@ -171,4 +171,13 @@ describe("Board keyboard dragging with a DragHandle", () => {
     expect(column).toContain("flex: 0 1 var(--mica-board-column-width);");
     expect(column).toContain("min-width: var(--mica-board-column-min-width);");
   });
+
+  it("puts the app's attributes on its cards, beside its own", () => {
+    render(BoardHarness);
+    const card = cardEl("Bravo");
+    expect(card).toHaveClass("mica-board-card", "card-b", "selected");
+    expect(card).toHaveAttribute("data-item", "b");
+    expect(card).toHaveAttribute("data-card", "b");
+    expect(card).toHaveAttribute("role", "button");
+  });
 });
