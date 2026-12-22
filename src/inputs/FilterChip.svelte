@@ -9,11 +9,15 @@
 </script>
 
 <script lang="ts" generics="T, V extends T | T[] | undefined">
+  import "../utils/menu.css";
   import "../utils/touch-target.css";
   import { mergeProps } from "bits-ui";
   import type { ClassValue, HTMLButtonAttributes } from "svelte/elements";
+  import { MediaQuery } from "svelte/reactivity";
+  import { breakpoints } from "../foundations/breakpoints";
   import Icon from "../icons/Icon.svelte";
   import Menu, { type MenuTriggerProps } from "../overlays/Menu.svelte";
+  import Sheet from "../overlays/Sheet.svelte";
   import { withLabels } from "../utils/locale";
   import type { Option } from "../utils/option";
 
@@ -33,6 +37,12 @@
     /** Called with the new value after a pick or a clear. */
     onchange?: (value: V) => void;
     /**
+     * Below this screen width, in px, a sheet from the bottom takes the
+     * menu's place. Default 640 (`breakpoints.sm`). Set it to the width where
+     * the app's own phone layout starts.
+     */
+    sheetBelow?: number;
+    /**
      * Its own words, for another language; each one left out stays English.
      * `picked`: (names, label) => the names, or `${label}: ${names.length}`
      * from three on; `clear`: (label) => `Clear ${label}`.
@@ -49,6 +59,7 @@
     options,
     value = $bindable(),
     onchange,
+    sheetBelow = breakpoints.sm,
     labels,
     disabled,
     class: className,
@@ -66,6 +77,10 @@
       labels,
     ),
   );
+
+  const phone = $derived(new MediaQuery(`(width < ${sheetBelow}px)`, false));
+  /** Whether the sheet is open; a menu keeps its own. */
+  let open = $state(false);
 
   const several = $derived(Array.isArray(value));
   const values = $derived((several ? value : [value]) as T[]);
@@ -123,7 +138,44 @@
 {/snippet}
 
 <span class={["mica-filter-chip", { on }, className]}>
-  <Menu {label} {items} {trigger} />
+  {#if phone.current}
+    {@render trigger({
+      "aria-haspopup": "dialog",
+      "aria-expanded": open,
+      onclick: () => (open = true),
+    })}
+    <Sheet
+      bind:open
+      bottom
+      fullscreenBelow={sheetBelow}
+      title={label}
+      padded={false}
+    >
+      <div class="mica-filter-chip-options" role="group" aria-label={label}>
+        {#each items as item, index (index)}
+          <button
+            type="button"
+            class="mica-filter-chip-option mica-menu-row"
+            class:selected={item.checked}
+            aria-pressed={item.checked}
+            disabled={item.disabled}
+            onclick={() => {
+              item.onselect();
+              open = item.keepOpen;
+            }}
+          >
+            <Icon name="check" size="lg" />
+            <span class="mica-filter-chip-text">{item.label}</span>
+            {#if item.hint}<span class="mica-filter-chip-hint">
+                {item.hint}
+              </span>{/if}
+          </button>
+        {/each}
+      </div>
+    </Sheet>
+  {:else}
+    <Menu {label} {items} {trigger} />
+  {/if}
   {#if on}
     <button
       type="button"
@@ -272,7 +324,60 @@
       outline: var(--mica-focus-outline);
       outline-offset: calc(-1 * var(--mica-focus-offset) - 1px);
     }
-    /* On touch it takes 48px: 4 past the chip's edge, half the gap to the
+    /* In the sheet: the menu's rows at a list's size, the check under the
+       title. */
+    .mica-filter-chip-options {
+      display: grid;
+      gap: 2px;
+      padding: 0 var(--mica-space-3) var(--mica-space-4);
+    }
+    .mica-filter-chip-option {
+      height: var(--mica-list-item);
+      border: 0;
+      cursor: pointer;
+      font: var(--mica-type-body-large);
+      letter-spacing: var(--mica-tracking-body-large);
+      text-align: left;
+    }
+    .mica-filter-chip-option:not(.selected) :global(.mica-icon) {
+      visibility: hidden;
+    }
+    .mica-filter-chip-option:disabled {
+      color: color-mix(
+        in srgb,
+        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
+        transparent
+      );
+      cursor: not-allowed;
+    }
+    .mica-filter-chip-option:enabled:hover {
+      background: color-mix(
+        in srgb,
+        var(--item-label) var(--mica-state-hover),
+        var(--item-container)
+      );
+    }
+    .mica-filter-chip-option:enabled:active {
+      background: color-mix(
+        in srgb,
+        var(--item-label) var(--mica-state-pressed),
+        var(--item-container)
+      );
+    }
+    .mica-filter-chip-option:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: calc(-1 * var(--mica-focus-offset) - 1px);
+    }
+    .mica-filter-chip-hint {
+      margin-left: auto;
+      color: var(--mica-on-surface-variant);
+      font: var(--mica-type-label-large);
+      font-variant-numeric: tabular-nums;
+    }
+    .selected .mica-filter-chip-hint {
+      color: inherit;
+    }
+    /* On touch the clear button takes 48px: 4 past the chip's edge, half the gap to the
        next one, and the rest over the text's end. */
     @media (pointer: coarse) {
       .mica-filter-chip .mica-filter-chip-clear::before {

@@ -4,7 +4,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 
 ## Unreleased
 
-- **FilterChip**, for filters over a list: Google's filter chip with a menu. Outlined with an arrow while off; on, it is filled, shows what is picked and has an x that clears it. Pass an array as its `value` to let several be picked.
+- **FilterChip**, for filters over a list: Google's filter chip with a menu. Outlined with an arrow while off; on, it is filled, shows what is picked and has an x that clears it. Pass an array as its `value` to let several be picked. On a phone it opens a sheet from the bottom.
 
 ## 0.23.10
 

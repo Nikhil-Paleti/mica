@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import FilterChipHarness from "./fixtures/FilterChipHarness.svelte";
 
 function setup(props: Record<string, unknown> = {}) {
@@ -86,6 +86,41 @@ describe("FilterChip", () => {
     await user.keyboard("{Enter}");
     expect(value()).toBe("[]");
     expect(chip()).toHaveFocus();
+  });
+
+  describe("on a phone", () => {
+    const width = window.innerWidth;
+    beforeEach(() => (window.innerWidth = 390));
+    afterEach(() => (window.innerWidth = width));
+    const row = (name: string) =>
+      screen.getByRole("button", { name: new RegExp(`^${name}`) });
+
+    it("picks several in a sheet that stays open", async () => {
+      const { user } = setup({ value: [] });
+      expect(chip()).toHaveAttribute("aria-haspopup", "dialog");
+      await user.click(chip());
+      const sheet = await screen.findByRole("dialog", { name: "Status" });
+      expect(sheet).toHaveClass("bottom");
+      await user.click(row("Todo"));
+      await user.click(row("Done"));
+      expect(row("Todo")).toHaveAttribute("aria-pressed", "true");
+      expect(row("Archived")).toBeDisabled();
+      expect(value()).toBe('["todo","done"]');
+      await user.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+      await waitFor(() => expect(chip()).toHaveFocus());
+      await user.click(clear()!);
+      expect(value()).toBe("[]");
+    });
+
+    it("closes on picking one value", async () => {
+      const { user, onchange } = setup();
+      await user.click(chip());
+      await screen.findByRole("dialog");
+      await user.click(row("Done"));
+      expect(onchange).toHaveBeenCalledExactlyOnceWith("done");
+      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    });
   });
 
   it("can't be opened or cleared while disabled", async () => {
