@@ -4,9 +4,10 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 
 ## 0.23.4
 
-Eight colors to choose from, for a site that wants more than one.
+Eight colors to choose from, for a site that wants more than one, and a thinner scroll bar.
 
 - **Ready-made accents.** The optional `mica/accents.css` has eight color schemes, set with `data-mica-accent="violet"` on `<html>`, and `accents` from `mica/foundations` lists their names. [Theming](docs/theming.md) shows how to pick a random one on every load with no flash. Apps that don't load it don't change.
+- **The scroll bar is thinner:** a round 4px thumb, the size of Material's thin one, in an 8px strip a mouse can grab. It was 8px in 12px, so content gets 4px back.
 
 ## 0.23.3
 
