@@ -75,6 +75,7 @@
       inset: 0;
     }
     .open:focus-visible::after {
+      border-radius: var(--mica-shape-large);
       outline: var(--mica-focus-outline);
       outline-offset: calc(
         -1 * var(--mica-focus-offset) - var(--mica-line-width)

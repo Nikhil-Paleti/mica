@@ -42,12 +42,14 @@
     </div>
     <div class="scroller" bind:this={scroller}>
       <NewItemsPill count={waiting.length} noun="posts" onclick={show} />
-      {#each rows as row (row.id)}
-        <ListRow>
-          {row.title}
-          {#snippet end()}<RelativeTime value={row.at} />{/snippet}
-        </ListRow>
-      {/each}
+      <ul>
+        {#each rows as row (row.id)}
+          <ListRow>
+            {row.title}
+            {#snippet end()}<RelativeTime value={row.at} />{/snippet}
+          </ListRow>
+        {/each}
+      </ul>
     </div>
   </div>
 </Section>
@@ -61,5 +63,10 @@
     border: var(--mica-line-width) solid var(--mica-line);
     border-radius: var(--mica-radius-lg);
     background: var(--mica-surface);
+  }
+  ul {
+    margin: 0;
+    padding: var(--mica-space-4);
+    list-style: none;
   }
 </style>

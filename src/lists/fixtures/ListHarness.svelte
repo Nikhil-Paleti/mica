@@ -20,9 +20,7 @@
   <ListRow href="#42" data-id="42" data-kind="issue" current>
     Glass dropdowns
   </ListRow>
-  <ListRow onclick={() => onopen?.("43")} selected current={false}>
-    Picked row
-  </ListRow>
+  <ListRow onclick={() => onopen?.("43")} selected>Picked row</ListRow>
 </ListGroup>
 <ListGroup title="Notes" collapsible={false}>
   <ListRow>Static row</ListRow>

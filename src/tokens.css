@@ -581,6 +581,13 @@
      (ListRow, TreeRow, ColumnRow at size md). */
     --mica-list-item: 56px;
     --mica-list-item-two-line: 72px;
+    /* A list item's fill: surface-container on the page, and one step up on
+     any gray surface, so rows show on both. transparent gives plain rows. */
+    --mica-list-item-container: color-mix(
+      in srgb,
+      var(--mica-on-surface) 6%,
+      transparent
+    );
     /* Calendars: a TimeGrid hour's height and the width of its hour axis,
      wide enough for "10 AM" and "All day" in body-small. */
     --mica-time-grid-hour: 48px;

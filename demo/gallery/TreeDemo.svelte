@@ -106,9 +106,6 @@
     max-width: 640px;
     margin: 0;
     padding: 0;
-    overflow: hidden;
-    border-radius: var(--mica-shape-medium);
-    background: var(--mica-surface);
     list-style: none;
   }
   .id {

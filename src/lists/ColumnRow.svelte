@@ -25,7 +25,7 @@
     onkeydown?: (event: KeyboardEvent) => void;
     /** The row the keyboard is on, or one of several picked: a soft accent fill. */
     selected?: boolean;
-    /** The row that is open now (in a side panel): a bar on the left and `aria-current`. */
+    /** The row that is open now (in a side panel): the same fill, and `aria-current`. */
     current?: boolean;
     /** A second, quieter line under the main column's text. */
     description?: Snippet;
@@ -141,7 +141,7 @@
       overflow: clip;
       overflow-clip-margin: 4px;
       pointer-events: none;
-      color: var(--mica-on-surface-variant);
+      color: var(--row-quiet, var(--mica-on-surface-variant));
       font: var(--mica-type-body-medium);
       letter-spacing: var(--mica-tracking-body-medium);
       text-overflow: ellipsis;
@@ -195,7 +195,7 @@
       align-items: center;
       pointer-events: auto;
       gap: var(--mica-space-1);
-      padding: var(--mica-space-2) 0;
+      padding: var(--row-space) 0;
       color: inherit;
       font: inherit;
       letter-spacing: inherit;
@@ -214,7 +214,7 @@
       z-index: 1;
       pointer-events: none;
       overflow: hidden;
-      color: var(--mica-on-surface-variant);
+      color: var(--row-quiet, var(--mica-on-surface-variant));
       font: var(--mica-type-body-medium);
       letter-spacing: var(--mica-tracking-body-medium);
       text-overflow: ellipsis;

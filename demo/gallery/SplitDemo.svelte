@@ -72,7 +72,7 @@
   .rows {
     flex: 1;
     margin: 0;
-    padding: 0;
+    padding: var(--mica-space-4);
     list-style: none;
     overflow: auto;
   }

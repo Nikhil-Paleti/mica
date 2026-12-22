@@ -48,15 +48,6 @@ describe("ListRow states and attributes", () => {
     expect(picked.closest("li")).not.toHaveClass("current");
   });
 
-  it("keeps the bar on a row that is only selected, without aria-current", () => {
-    render(ListHarness);
-    const open = screen.getByRole("button", { name: "Opaque panel" });
-    expect(open).not.toHaveAttribute("aria-current");
-    const row = open.closest("li")!;
-    expect(row).toHaveClass("selected");
-    expect(row).toHaveClass("current");
-  });
-
   it("puts a field in the row's text without a link or button around it", () => {
     render(ListHarness);
     const field = screen.getByRole("textbox", { name: "Rename" });
@@ -92,5 +83,30 @@ describe("ListGroup", () => {
       "utf8",
     );
     expect(row).toContain("min-height: var(--mica-list-item-two-line);");
+  });
+
+  it("has Material's segmented shapes: 4 inside, 12 hovered, 16 at the ends and selected", () => {
+    const css = readFileSync(
+      join(dirname(fileURLToPath(import.meta.url)), "RowCore.svelte"),
+      "utf8",
+    );
+    /** The declarations of a rule, by its selector. */
+    const rule = (selector: string) => {
+      const start = css.indexOf(`    ${selector} {`);
+      expect(start, selector).toBeGreaterThan(-1);
+      return css.slice(start, css.indexOf("}", start));
+    };
+    expect(rule("li")).toContain(
+      "border-radius: var(--row-corner, var(--mica-shape-extra-small));",
+    );
+    expect(rule("li:not(:last-child)")).toContain("margin-bottom: 2px;");
+    for (const end of ["li:first-child", "li:last-child"])
+      expect(rule(end)).toContain("var(--mica-shape-large)");
+    expect(rule(".interactive:hover:not(.selected, .current)")).toContain(
+      "--row-corner: var(--mica-shape-medium);",
+    );
+    expect(rule(".selected,\n    .current")).toContain(
+      "--row-corner: var(--mica-shape-large);",
+    );
   });
 });
