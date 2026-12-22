@@ -110,7 +110,7 @@ describe("Switcher", () => {
     ]);
     expect(actions[0]!.querySelector("[data-icon='plus']")).not.toBeNull();
     expect(actions[1]!.querySelector(".mica-icon-chip")).toBeNull();
-    expect(menu.lastElementChild).toBe(actions[1]);
+    expect([...menu.querySelectorAll("[role]")].at(-1)).toBe(actions[1]);
     await user.click(actions[0]!);
     expect(add).toHaveBeenCalledOnce();
     expect(onchange).not.toHaveBeenCalled();

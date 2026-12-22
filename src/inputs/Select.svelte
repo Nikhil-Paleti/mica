@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts" generics="T">
+  import "../utils/menu.css";
   import { reportOpen } from "../utils/open.svelte";
   import { Command, Popover, Select } from "bits-ui";
   import type { Snippet } from "svelte";
@@ -322,13 +323,16 @@
           <div {...wrapperProps} class="mica-select-layer">
             <div
               {...props}
-              class="mica-select-list"
+              class="mica-select-list mica-menu-surface"
               data-theme={theme}
               aria-label={label}
             >
               <Select.Viewport>
                 {#snippet child({ props })}
-                  <div {...props} class="mica-select-viewport">
+                  <div
+                    {...props}
+                    class="mica-select-viewport mica-menu-viewport"
+                  >
                     {#each options as option, index (index)}
                       <Select.Item
                         value={String(index)}
@@ -338,7 +342,7 @@
                         {#snippet child({ props, selected })}
                           <div
                             {...props}
-                            class="mica-select-option"
+                            class="mica-select-option mica-menu-row"
                             class:selected
                           >
                             {@render row(option, selected)}
@@ -380,7 +384,7 @@
           <div {...wrapperProps} class="mica-select-layer">
             <div
               {...listKeys(props)}
-              class="mica-select-list"
+              class="mica-select-list mica-menu-surface"
               data-theme={theme}
             >
               <Command.Root
@@ -416,7 +420,7 @@
                         <div
                           {...props}
                           {@attach openAtChosen}
-                          class="mica-select-viewport"
+                          class="mica-select-viewport mica-menu-viewport"
                           aria-label={label}
                         >
                           {#each shown as { option, index } (index)}
@@ -428,7 +432,7 @@
                               {#snippet child({ props })}
                                 <div
                                   {...props}
-                                  class="mica-select-option"
+                                  class="mica-select-option mica-menu-row"
                                   class:selected={index === current}
                                 >
                                   {@render row(option, index === current)}
@@ -544,15 +548,11 @@
       color: inherit;
     }
 
-    /* The list is Material 3's menu: surface-container, extra-small corners,
-       elevation 2, 8px above and below, 48px items in label-large with 12px
-       sides; the chosen item is secondary-container. */
+    /* The list is Material 3's menu: utils/menu.css. */
     .mica-select-layer {
       z-index: var(--mica-z-popover) !important;
     }
     .mica-select-list {
-      display: flex;
-      flex-direction: column;
       min-width: max(
         var(--mica-combobox-min-width),
         var(--bits-floating-anchor-width)
@@ -563,40 +563,22 @@
       );
       /* Never taller than the room beside the trigger: the options scroll. */
       max-height: var(--bits-floating-available-height);
-      padding: var(--mica-space-2) 0;
-      border-radius: var(--mica-shape-extra-small);
-      background: var(--mica-surface-container);
-      box-shadow: var(--mica-elevation-2);
-      color: var(--mica-on-surface);
-      font: var(--mica-type-label-large);
-      letter-spacing: var(--mica-tracking-label-large);
       transform-origin: var(--bits-floating-transform-origin);
-      outline: none;
-    }
-    .mica-select-list[data-state="open"] {
-      animation: enter
-        max(var(--mica-duration-short3), var(--mica-reduced-fade))
-        var(--mica-easing-standard-decelerate);
-    }
-    .mica-select-list[data-state="closed"] {
-      animation: leave
-        max(var(--mica-duration-short2), var(--mica-reduced-fade))
-        var(--mica-easing-standard-accelerate);
     }
     .mica-select-command {
       display: flex;
       flex-direction: column;
       min-height: 0;
     }
+    /* Its line stops short of the edges, as a menu's dividers do. */
     .mica-select-search {
       flex: none;
       height: var(--mica-control-lg);
-      margin: calc(-1 * var(--mica-space-2)) 0 var(--mica-space-2);
-      padding: 0 var(--mica-space-3);
+      margin: 0 var(--mica-space-3) var(--mica-space-1);
+      padding: 0;
       border: 0;
       border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
-      border-radius: var(--mica-shape-extra-small) var(--mica-shape-extra-small)
-        0 0;
+      border-radius: 0;
       background: transparent;
       color: var(--mica-on-surface);
       font: var(--mica-type-body-large);
@@ -607,43 +589,7 @@
       color: var(--mica-on-surface-variant);
     }
     .mica-select-viewport {
-      min-height: 0;
       max-height: var(--mica-combobox-max-height);
-      overflow-y: auto;
-    }
-    .mica-select-option {
-      --item-container: transparent;
-      --item-label: var(--mica-on-surface);
-      display: flex;
-      align-items: center;
-      gap: var(--mica-space-3);
-      height: var(--mica-control-lg);
-      padding: 0 var(--mica-space-3);
-      background: var(--item-container);
-      color: var(--item-label);
-      white-space: nowrap;
-      cursor: default;
-      outline: none;
-      user-select: none;
-    }
-    .mica-select-option.selected {
-      --item-container: var(--mica-secondary-container);
-      --item-label: var(--mica-on-secondary-container);
-    }
-    .mica-select-option[data-highlighted],
-    .mica-select-option[data-selected]:is([data-command-item]) {
-      background: color-mix(
-        in srgb,
-        var(--item-label) var(--mica-state-hover),
-        var(--item-container)
-      );
-    }
-    .mica-select-option[data-disabled] {
-      color: color-mix(
-        in srgb,
-        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
-        transparent
-      );
     }
     .mica-select-label {
       flex: 1;
@@ -652,11 +598,11 @@
       text-overflow: ellipsis;
     }
     .mica-select-check {
-      --mica-icon-md: var(--mica-icon-xl);
+      --mica-icon-md: var(--mica-icon-lg);
       display: inline-grid;
       flex: none;
       place-items: center;
-      width: var(--mica-icon-xl);
+      width: var(--mica-icon-lg);
       color: inherit;
     }
     .mica-select-hint {
@@ -673,18 +619,6 @@
       text-align: center;
     }
 
-    @keyframes enter {
-      from {
-        opacity: 0;
-        transform: scale(var(--mica-enter-scale));
-      }
-    }
-    @keyframes leave {
-      to {
-        opacity: 0;
-        transform: scale(var(--mica-enter-scale));
-      }
-    }
     /* iOS zooms the page into fields with text under 16px. */
     @media (pointer: coarse) {
       input {
