@@ -155,19 +155,25 @@
       border-right: 0;
       border-radius: 0 var(--mica-shape-large) var(--mica-shape-large) 0;
       box-shadow: var(--mica-elevation-1);
-      transform: translateX(-100%);
+      /* It slides, or with reduced motion fades. */
+      transform: translateX(calc(-100% * var(--mica-motion)));
+      opacity: var(--mica-motion);
       visibility: hidden;
       transition:
         transform var(--mica-duration-short4)
           var(--mica-easing-emphasized-accelerate),
-        visibility 0s linear var(--mica-duration-short4);
+        opacity var(--mica-reduced-fade) linear,
+        visibility 0s linear
+          max(var(--mica-duration-short4), var(--mica-reduced-fade));
     }
     .overlay.open {
       transform: none;
+      opacity: 1;
       visibility: visible;
       transition:
         transform var(--mica-duration-medium2)
           var(--mica-easing-emphasized-decelerate),
+        opacity var(--mica-reduced-fade) linear,
         visibility 0s;
     }
     .mica-sidebar-nav {

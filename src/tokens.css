@@ -641,6 +641,13 @@
      size, as in Material, and show a state layer instead. */
     --mica-enter-scale: 0.95;
     --mica-press-scale: 1;
+    /* Reduced motion: every duration above is 0 while the person asks their
+     system for less motion, so nothing moves or loops. What arrives or
+     leaves still fades: its duration is max(<duration>, reduced-fade), and
+     the distance it travels is multiplied by --mica-motion, 1 or 0. Never
+     use reduced-fade for something that repeats. */
+    --mica-reduced-fade: 0ms;
+    --mica-motion: 1;
 
     /* Layers, lowest to highest */
     --mica-z-panel: 10;
@@ -675,6 +682,9 @@
       --mica-duration-fast: 0ms;
       --mica-duration-base: 0ms;
       --mica-duration-slow: 0ms;
+      --mica-enter-scale: 1;
+      --mica-reduced-fade: 100ms;
+      --mica-motion: 0;
     }
   }
 }

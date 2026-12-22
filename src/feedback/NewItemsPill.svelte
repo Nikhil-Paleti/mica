@@ -119,7 +119,8 @@
       letter-spacing: var(--mica-tracking-label-large);
       white-space: nowrap;
       cursor: pointer;
-      animation: enter var(--mica-duration-short4)
+      animation: enter
+        max(var(--mica-duration-short4), var(--mica-reduced-fade))
         var(--mica-easing-emphasized-decelerate);
     }
     /* Material's filled button, floating: state layers of its label color. */
@@ -146,7 +147,7 @@
     @keyframes enter {
       from {
         opacity: 0;
-        transform: translateY(-8px);
+        transform: translateY(calc(-8px * var(--mica-motion)));
       }
     }
   }

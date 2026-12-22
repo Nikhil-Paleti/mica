@@ -23,7 +23,10 @@ export function reducedMotion(): boolean {
   return window.matchMedia(QUERY).matches;
 }
 
-/** `ms`, or 0 while reduced motion is asked for. */
+/**
+ * `ms`, or 0 while reduced motion is asked for. For things that move or
+ * repeat; what arrives or leaves still fades, through `motionSafe`.
+ */
 export function motionDuration(ms: number): number {
   return reducedMotion() ? 0 : ms;
 }
@@ -34,8 +37,11 @@ type Transition<P> = (
   options: { direction: "in" | "out" | "both" },
 ) => TransitionConfig | (() => TransitionConfig);
 
+/** How long that fade takes: --mica-reduced-fade. */
+const FADE = 100;
+
 /**
- * A Svelte transition that takes no time while reduced motion is asked for.
+ * A Svelte transition that is a short fade while reduced motion is asked for.
  * Svelte needs a name for it: `const flyIn = motionSafe(fly)`, then
  * `transition:flyIn={{ y: 8 }}`.
  */
@@ -43,9 +49,10 @@ export function motionSafe<P extends { duration?: number } | undefined>(
   transition: Transition<P>,
 ): Transition<P> {
   return (node, params, options) =>
-    transition(
-      node,
-      (reducedMotion() ? { ...params, duration: 0 } : params) as P,
-      options,
-    );
+    reducedMotion()
+      ? {
+          duration: Math.min(params?.duration ?? FADE, FADE),
+          css: (t) => `opacity: ${t}`,
+        }
+      : transition(node, params, options);
 }

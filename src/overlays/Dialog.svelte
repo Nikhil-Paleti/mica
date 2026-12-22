@@ -201,11 +201,13 @@
       outline: none;
     }
     .mica-dialog[data-state="open"] {
-      animation: arrive var(--mica-duration-medium2)
+      animation: arrive
+        max(var(--mica-duration-medium2), var(--mica-reduced-fade))
         var(--mica-easing-emphasized-decelerate);
     }
     .mica-dialog[data-state="closed"] {
-      animation: leave var(--mica-duration-short3)
+      animation: leave
+        max(var(--mica-duration-short3), var(--mica-reduced-fade))
         var(--mica-easing-emphasized-accelerate);
     }
 

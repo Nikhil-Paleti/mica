@@ -171,7 +171,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - Floating layers and dialogs fade in from `--mica-enter-scale` (95%); pressed buttons shrink to `--mica-press-scale` (98%).
 - Easing: `--mica-ease` for hover, press and small moves; `--mica-ease-out` for things arriving; `--mica-ease-in` for things leaving, which should also be a little faster than they arrived.
 - Animate opacity and transform only.
-- Respect reduced motion; the tokens set durations to 0 for it.
+- Respect reduced motion: a short fade in place of a slide or a scale, and nothing that repeats. The tokens set durations to 0 for it, which stops loops too; what arrives or leaves takes `max(<duration>, var(--mica-reduced-fade))` and multiplies its distance by `var(--mica-motion)`, and `motionSafe` does the same for a Svelte transition.
 
 ## Accessibility
 

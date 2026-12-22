@@ -299,6 +299,26 @@ describe("motion", () => {
     expect(durations).toContain("--mica-duration-fast");
     for (const name of durations) expect(reduced).toContain(`${name}: 0ms`);
   });
+
+  it("still fades what arrives and leaves, and never what repeats", () => {
+    const reduced = tokens.slice(tokens.indexOf("prefers-reduced-motion"));
+    expect(reduced).toContain("--mica-reduced-fade: 100ms");
+    expect(reduced).toContain("--mica-motion: 0");
+    expect(reduced).toContain("--mica-enter-scale: 1");
+    const files = readdirSync(dirname(fileURLToPath(import.meta.url)), {
+      recursive: true,
+      encoding: "utf8",
+    }).filter((file) => file.endsWith(".svelte"));
+    for (const file of files) {
+      const source = read(`./${file}`);
+      for (const [animation] of source.matchAll(/animation: [^;]+;/g)) {
+        if (animation.includes("infinite"))
+          expect(animation, file).not.toContain("--mica-reduced-fade");
+        else if (animation.includes("--mica-duration-"))
+          expect(animation, file).toContain("--mica-reduced-fade");
+      }
+    }
+  });
 });
 
 describe("layers", () => {
