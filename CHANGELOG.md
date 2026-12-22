@@ -2,6 +2,13 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.23.1
+
+Two small additions to the Sidebar: a section's caption can open a page of its own, and a row can be dropped on another item. Nothing looks different until you use them.
+
+- **NavSection's caption can open a page.** `href` or `onclick` makes it a link, and `active` marks the current page. The new token `--mica-nav-caption-height` sets its height apart from the items'; by default they stay the same. On a NavSection with a `title`, `onclick` is now the caption's own; it used to listen on the whole section.
+- **Drop a row on a NavItem.** In a `ListDrag`, a NavItem with a `key` takes rows, open or folded, and nested ones with a `dragId` and a `handle` can be dragged, by pointer, touch or keyboard. `reorder={false}` on ListDrag is for rows that move between groups but have no order in them. New label `over` ("Over Projects").
+
 ## 0.23.0
 
 Moving between pages the Material way, and the pieces a full page needs: page transitions, a PageHeader that goes back and reacts to scrolling, a reading size, bottom sheets on phones, text edited where it stands and row actions on hover. Boards, canvas cards, durations and the Sidebar gain small options, and several drawing faults are fixed. Reduced motion now fades. One look changes on its own: a `sticky` PageHeader fills on scroll, and at `size="lg"` it collapses. The token names deprecated in 0.22.0 keep working through 0.23.x and are removed in 0.24.0, one minor later than planned, so nothing is removed here.
