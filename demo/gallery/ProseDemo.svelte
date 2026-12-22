@@ -30,3 +30,23 @@
     </table>
   </div>
 </Section>
+
+<Section
+  title="Reading size"
+  note={'Add "large" for a page people read, like a long note: body-large text. Keep it to about 60 characters a line, as Material asks.'}
+>
+  <div class="mica-prose large" style="max-width: 60ch">
+    <h2>What the site visit changed</h2>
+    <p>
+      The slope is steeper than the drawings show, so the shed sits a meter
+      further back. That gives the path a gentle turn and keeps the old pear
+      tree where it is.
+    </p>
+    <h3>Before the slab is poured</h3>
+    <ul>
+      <li>Mark the new corner posts and measure both diagonals.</li>
+      <li>Ask the neighbor about the shared drain.</li>
+    </ul>
+    <blockquote>Measure twice, pour once.</blockquote>
+  </div>
+</Section>

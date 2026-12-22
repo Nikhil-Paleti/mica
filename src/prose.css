@@ -126,6 +126,25 @@
     border-radius: var(--mica-shape-medium);
   }
 
+  /* Larger text, for a page people read: Material's body-large, with the
+     headings a step up so they still stand out. */
+  .mica-prose.large {
+    font: var(--mica-type-body-large);
+    letter-spacing: var(--mica-tracking-body-large);
+  }
+  .mica-prose.large :where(h1) {
+    font: var(--mica-type-headline-small);
+    letter-spacing: var(--mica-tracking-headline-small);
+  }
+  .mica-prose.large :where(h2) {
+    font: var(--mica-type-title-large);
+    letter-spacing: var(--mica-tracking-title-large);
+  }
+  .mica-prose.large :where(h3, h4, h5, h6) {
+    font: var(--mica-type-title-medium);
+    letter-spacing: var(--mica-tracking-title-medium);
+  }
+
   /* Smaller text, for a description in a side panel. */
   .mica-prose.small {
     font: var(--mica-type-body-small);
