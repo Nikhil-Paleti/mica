@@ -35,7 +35,7 @@ describe("TimerToggle", () => {
       props: { running: false, label: "Timer", reveal: true },
     });
     const button = screen.getByRole("button", { name: "Timer" });
-    expect(button.classList.contains("reveal")).toBe(true);
+    expect(button).toHaveClass("mica-reveal");
     await userEvent.setup().click(button);
     expect(onrow).not.toHaveBeenCalled();
     row.remove();

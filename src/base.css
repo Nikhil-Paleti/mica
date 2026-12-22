@@ -10,6 +10,8 @@
 @import "./utils/visually-hidden.css";
 /* .mica-touch-target: a 48px press area on touch screens around a smaller control. */
 @import "./utils/touch-target.css";
+/* .mica-reveal: a row's button that shows on hover or focus. */
+@import "./utils/reveal.css";
 /* The motion of pageTransition(). */
 @import "./navigation/page-transition.css";
 

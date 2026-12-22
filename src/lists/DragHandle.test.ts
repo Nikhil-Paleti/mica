@@ -74,7 +74,7 @@ describe("DragHandle", () => {
     render(DragHandle, { props: { reveal: true } });
     expect(screen.getByRole("button")).toHaveClass(
       "mica-drag-handle",
-      "reveal",
+      "mica-reveal",
     );
   });
 });

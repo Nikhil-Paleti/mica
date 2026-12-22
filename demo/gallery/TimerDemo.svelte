@@ -33,7 +33,7 @@
 <Section title="TimerToggle">
   <div style="max-width: 420px">
     {#each rows as row (row.tag)}
-      <ListRow class="mica-reveal-scope" onclick={() => {}}>
+      <ListRow onclick={() => {}}>
         {row.title}
         {#snippet end()}
           <TimerToggle

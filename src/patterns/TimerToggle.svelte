@@ -4,6 +4,7 @@
   while running. Pair it with one TimerBar for the timer that runs.
 -->
 <script lang="ts">
+  import "../utils/reveal.css";
   import "../utils/touch-target.css";
   import type { ClassValue, HTMLButtonAttributes } from "svelte/elements";
 
@@ -22,8 +23,8 @@
     /** Shown as the tooltip while running. */
     stopLabel?: string;
     /**
-     * Only show while stopped on hover or focus of the nearest
-     * `.mica-reveal-scope` ancestor (a row, a card). Always shown while
+     * Only show while stopped on hover or focus of its row: a ListRow, a
+     * ColumnRow or whatever has `mica-reveal-scope`. Always shown while
      * running, and on touch screens.
      */
     reveal?: boolean;
@@ -56,7 +57,7 @@
   bind:this={ref}
   class={["mica-timer-toggle mica-touch-target", size, className]}
   class:running
-  class:reveal
+  class:mica-reveal={reveal && !running}
   aria-label={label}
   aria-pressed={running}
   title={hint}
@@ -150,20 +151,6 @@
     .mica-timer-toggle:focus-visible {
       outline: var(--mica-focus-outline);
       outline-offset: var(--mica-focus-offset);
-    }
-    .reveal:not(.running) {
-      opacity: 0;
-    }
-    :global(.mica-reveal-scope:hover) .reveal,
-    :global(.mica-reveal-scope:focus-within) .reveal,
-    .reveal:focus-visible {
-      opacity: 1;
-    }
-    /* Touch screens can't hover, so the toggle always shows there. */
-    @media (hover: none) {
-      .reveal:not(.running) {
-        opacity: 1;
-      }
     }
   }
 </style>

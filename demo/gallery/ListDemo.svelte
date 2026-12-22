@@ -1,8 +1,10 @@
 <script lang="ts">
   import {
     Badge,
+    Button,
     TextField,
     Checkbox,
+    Icon,
     ListGroup,
     ListRow,
     StatusIcon,
@@ -50,7 +52,7 @@
 
 <Section
   title="ListRow and ListGroup"
-  note="Click a row to make it current (bar on the left). Click a group's title to collapse it. The last row renames in place without clipping its focus ring."
+  note="Click a row to make it current (bar on the left). Click a group's title to collapse it. The last row renames in place without clipping its focus ring. In Shopping, a button with class mica-reveal shows only while the pointer or the focus is in its row, and always on touch screens."
 >
   <div class="list">
     {#each ["in_progress", "todo"] as const as status (status)}
@@ -91,6 +93,18 @@
             />
           {/snippet}
           {item.name}
+          {#snippet end()}
+            <Button
+              variant="ghost"
+              size="sm"
+              class="mica-reveal"
+              label="Remove {item.name}"
+              onclick={() =>
+                (shopping = shopping.filter((other) => other !== item))}
+            >
+              {#snippet icon()}<Icon name="close" />{/snippet}
+            </Button>
+          {/snippet}
         </ListRow>
       {/each}
       <ListRow>

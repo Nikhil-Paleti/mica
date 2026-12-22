@@ -1,0 +1,23 @@
+/*
+ * .mica-reveal: a button that shows only while the pointer or the focus is in
+ * its row, for actions that would crowd a dense list. The row is a ListRow, a
+ * ColumnRow or whatever has .mica-reveal-scope. It keeps its room and its
+ * place in the Tab order, stays while a menu it opened is open, and always
+ * shows on touch screens, which can't hover. base.css imports it.
+ */
+
+@layer mica {
+  @media (hover: hover) {
+    .mica-reveal:not(
+      :is(.mica-reveal-scope, .mica-list-row, .mica-column-row):is(
+          :hover,
+          :focus-within
+        )
+        *,
+      :focus-visible,
+      [aria-expanded="true"]
+    ) {
+      opacity: 0;
+    }
+  }
+}
