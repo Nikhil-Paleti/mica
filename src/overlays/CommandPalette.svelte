@@ -370,9 +370,10 @@
 
 <style>
   @layer mica {
-    /* Material 3's search view as a dialog: surface-container-high and
-       extra-large corners (from Dialog), a 56 high body-large search field,
-       and the results as list items. */
+    /* Material 3's contained search view as a dialog: surface-container-high
+       and extra-large corners (from Dialog), a round 56 high search bar 12
+       from the edges, and each group's results 2px apart in a shape of their
+       own. */
     :global(.mica-dialog.mica-command-palette) {
       max-width: 600px;
     }
@@ -380,6 +381,7 @@
       padding: 0;
     }
     .mica-command-palette-palette {
+      --row: color-mix(in srgb, var(--mica-on-surface) 6%, transparent);
       display: flex;
       flex-direction: column;
       max-height: min(
@@ -394,9 +396,11 @@
       align-items: center;
       gap: var(--mica-space-4);
       height: calc(var(--mica-space-12) + var(--mica-space-2));
+      margin: var(--mica-space-3) var(--mica-space-3) 0;
       padding: 0 var(--mica-space-4);
-      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
-      color: var(--mica-on-surface-variant);
+      border-radius: var(--mica-shape-full);
+      background: var(--row);
+      color: var(--mica-on-surface);
     }
     input {
       flex: 1;
@@ -422,7 +426,8 @@
     .mica-command-palette-viewport {
       flex: 1;
       min-height: 0;
-      padding: var(--mica-space-2) 0;
+      margin: var(--mica-space-2) 0 0;
+      padding: 0 var(--mica-space-3) var(--mica-space-3);
       overflow-y: auto;
     }
     /* Group headers: title-small on-surface-variant, as list subheaders. */
@@ -443,19 +448,31 @@
       gap: var(--mica-space-4);
       height: calc(var(--mica-space-12) + var(--mica-space-2));
       padding: 0 var(--mica-space-4);
-      border-radius: var(--mica-shape-none);
+      border-radius: var(--mica-shape-extra-small);
+      background: var(--row);
       color: var(--mica-on-surface);
       font: var(--mica-type-body-large);
       letter-spacing: var(--mica-tracking-body-large);
       cursor: default;
       outline: none;
     }
-    .mica-command-palette-option[data-selected] {
-      background: color-mix(
-        in srgb,
-        var(--mica-on-surface) var(--mica-state-focus),
-        transparent
-      );
+    /* Bits puts a wrapper around each row. */
+    :global([data-item-wrapper]:not(:first-child))
+      > .mica-command-palette-option {
+      margin-top: 2px;
+    }
+    :global([data-item-wrapper]:first-child) > .mica-command-palette-option {
+      border-start-start-radius: var(--mica-shape-medium);
+      border-start-end-radius: var(--mica-shape-medium);
+    }
+    :global([data-item-wrapper]:last-child) > .mica-command-palette-option {
+      border-end-start-radius: var(--mica-shape-medium);
+      border-end-end-radius: var(--mica-shape-medium);
+    }
+    .mica-command-palette-palette .mica-command-palette-option[data-selected] {
+      border-radius: var(--mica-shape-medium);
+      background: var(--mica-secondary-container);
+      color: var(--mica-on-secondary-container);
     }
     .mica-command-palette-icon {
       display: inline-grid;
