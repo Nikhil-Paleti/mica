@@ -97,11 +97,7 @@
   }
   .mica-segment:disabled {
     opacity: 1;
-    background: color-mix(
-      in srgb,
-      var(--mica-on-surface) calc(var(--mica-disabled-container-opacity) * 100%),
-      transparent
-    );
+    background: color-mix(in srgb, var(--mica-on-surface) 10%, transparent);
     color: color-mix(
       in srgb,
       var(--mica-on-surface-variant) calc(var(--mica-disabled-opacity) * 100%),
@@ -111,6 +107,9 @@
   }
   /* Labels are cut before the buttons would wrap. */
   .mica-segment > span {
+    /* Room for the last letter, which can reach past its advance. */
+    margin-inline-end: -2px;
+    padding-inline-end: 2px;
     overflow: hidden;
     text-overflow: ellipsis;
   }
