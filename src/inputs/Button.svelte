@@ -109,11 +109,15 @@
 
 <style>
   @layer mica {
-    /* Material 3's common buttons: 40 high, full corners, label-large, an
-       18px icon, 24px sides (16 on the icon's side). Each variant sets its
-       container and label color; hover and press lay the label color over
-       the container at Material's state-layer opacities. */
+    /* Material 3's buttons: 40 high (32 at sm), round, label-large, a 20px
+       icon, 16px sides (12 on an icon's side, and 12 on both at sm). Each
+       variant sets its container and label color; hover and press lay the
+       label color over the container at Material's state-layer opacities,
+       and pressing squares the corners. Round is half the height,
+       not shape-full, so the change can animate. */
     .mica-button {
+      --button-height: var(--mica-control-md);
+      --button-space: var(--mica-space-4);
       --button-container: transparent;
       --button-label: var(--mica-primary);
       display: inline-flex;
@@ -121,10 +125,10 @@
       align-items: center;
       justify-content: center;
       gap: var(--mica-space-2);
-      height: var(--mica-control-md);
-      padding: 0 var(--mica-space-6);
+      height: var(--button-height);
+      padding: 0 var(--button-space);
       border: 0;
-      border-radius: var(--mica-shape-full);
+      border-radius: calc(var(--button-height) / 2);
       background: var(--button-container);
       color: var(--button-label);
       font: var(--mica-type-label-large);
@@ -135,21 +139,23 @@
       user-select: none;
       transition:
         background-color var(--mica-duration-short2) var(--mica-easing-standard),
-        color var(--mica-duration-short2) var(--mica-easing-standard);
+        color var(--mica-duration-short2) var(--mica-easing-standard),
+        border-radius var(--mica-duration-short4) var(--mica-easing-standard);
     }
     .mica-button:has(> .mica-button-icon, > .mica-button-spinner) {
-      padding-left: var(--mica-space-4);
+      padding-left: calc(var(--button-space) - var(--mica-space-1));
     }
     .sm {
-      height: var(--mica-control-sm);
-      padding: 0 var(--mica-space-3);
+      --button-height: var(--mica-control-sm);
+      --button-space: var(--mica-space-3);
       gap: var(--mica-space-1);
     }
     .sm:has(> .mica-button-icon, > .mica-button-spinner) {
-      padding-left: var(--mica-space-2);
+      padding-left: var(--button-space);
     }
     .lg {
-      height: var(--mica-control-lg);
+      --button-height: var(--mica-control-lg);
+      --button-space: var(--mica-space-6);
       font: var(--mica-type-title-medium);
       letter-spacing: var(--mica-tracking-title-medium);
     }
@@ -163,14 +169,8 @@
     }
     .icon-only,
     .icon-only:has(> .mica-button-icon) {
-      width: var(--mica-control-md);
+      width: var(--button-height);
       padding: 0;
-    }
-    .icon-only.sm {
-      width: var(--mica-control-sm);
-    }
-    .icon-only.lg {
-      width: var(--mica-control-lg);
     }
 
     /* Filled */
@@ -208,6 +208,7 @@
       outline-offset: var(--mica-focus-offset);
     }
     .mica-button:active:not(:disabled, [aria-busy]) {
+      border-radius: var(--mica-shape-small);
       background: color-mix(
         in srgb,
         var(--button-label) var(--mica-state-pressed),
@@ -219,15 +220,10 @@
       opacity: 1;
     }
     .mica-button:disabled:not([aria-busy]) {
-      background: color-mix(
-        in srgb,
-        var(--mica-on-surface)
-          calc(var(--mica-disabled-container-opacity) * 100%),
-        transparent
-      );
+      background: color-mix(in srgb, var(--mica-on-surface) 10%, transparent);
       color: color-mix(
         in srgb,
-        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
+        var(--mica-on-surface-variant) calc(var(--mica-disabled-opacity) * 100%),
         transparent
       );
       cursor: not-allowed;
@@ -239,7 +235,7 @@
       cursor: progress;
     }
 
-    /* An Icon left at its default size takes Material's: 18 beside a label,
+    /* An Icon left at its default size takes Material's: 20 beside a label,
        24 alone (20 in the small button). */
     .mica-button-icon {
       --mica-icon-md: var(--mica-icon-button);
@@ -265,6 +261,9 @@
       height: 100%;
     }
     .mica-button-text {
+      /* Room for the last letter, which can reach past its advance. */
+      margin-inline-end: -2px;
+      padding-inline-end: 2px;
       overflow: hidden;
       text-overflow: ellipsis;
     }

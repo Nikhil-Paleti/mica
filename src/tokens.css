@@ -130,7 +130,7 @@
 
     /* Surfaces, on the roles. raised: menus, selects, popovers and dialogs. surface
      (above) is the page, as in Material.
-     hover and press: Material's state layers, on-surface at 8% and 12%. */
+     hover and press: Material's state layers, on-surface at 8% and 10%. */
     --mica-bg: var(--mica-surface);
     --mica-bg-subtle: var(--mica-surface-container-low);
     --mica-raised: var(--mica-surface-container);
@@ -320,11 +320,11 @@
     --mica-line-width-strong: 2px;
 
     /* State layers: Material 3's opacities (md.sys.state) for the
-     on-color laid over an item: hover 8%, focus 12%, pressed 12%, dragged
+     on-color laid over an item: hover 8%, focus 10%, pressed 10%, dragged
      16%. --mica-hover and --mica-press use them on on-surface. */
     --mica-state-hover: 8%;
-    --mica-state-focus: 12%;
-    --mica-state-pressed: 12%;
+    --mica-state-focus: 10%;
+    --mica-state-pressed: 10%;
     --mica-state-dragged: 16%;
     /* Disabled containers: Material dims a filled control's container to
      12% and its content to 38% (--mica-disabled-opacity). */
@@ -509,7 +509,7 @@
     --mica-icon-xl: 24px;
     /* Button icons: Material's icon beside a label in a button, segment or
        chip, 18px. */
-    --mica-icon-button: 18px;
+    --mica-icon-button: 20px;
     --mica-icon-stroke: 1.5px;
 
     /* Small parts. Chips: the pills of Badge and the key caps of Kbd. Dots:

@@ -64,23 +64,25 @@
 
 <style>
   @layer mica {
-    /* Material 3's toggle icon button, and with a label its toggle button:
-       40 high, full corners, label-large. Off: no container, the label in
-       on-surface-variant. On: secondary-container and its on-color, as
-       Material's tonal toggle. Hover and press lay the label color over the
+    /* Material 3's tonal toggle button, and with no label its tonal toggle
+       icon button: 40 high (32 at sm), label-large. Off it is round, in
+       secondary-container; on it is squarer, in secondary. Pressing squares
+       it further, and hover and press lay the label color over the
        container. */
     .mica-toggle-button {
-      --toggle-container: transparent;
-      --toggle-label: var(--mica-on-surface-variant);
+      --toggle-height: var(--mica-control-md);
+      --toggle-space: var(--mica-space-4);
+      --toggle-container: var(--mica-secondary-container);
+      --toggle-label: var(--mica-on-secondary-container);
       display: inline-flex;
       flex: none;
       align-items: center;
       justify-content: center;
       gap: var(--mica-space-2);
-      height: var(--mica-control-md);
-      padding: 0 var(--mica-space-4);
+      height: var(--toggle-height);
+      padding: 0 var(--toggle-space);
       border: 0;
-      border-radius: var(--mica-shape-full);
+      border-radius: calc(var(--toggle-height) / 2);
       background: var(--toggle-container);
       color: var(--toggle-label);
       font: var(--mica-type-label-large);
@@ -89,23 +91,29 @@
       cursor: pointer;
       transition:
         background-color var(--mica-duration-short2) var(--mica-easing-standard),
-        color var(--mica-duration-short2) var(--mica-easing-standard);
+        color var(--mica-duration-short2) var(--mica-easing-standard),
+        border-radius var(--mica-duration-short4) var(--mica-easing-standard);
+    }
+    .mica-toggle-button:has(> .mica-toggle-button-icon) {
+      padding-left: calc(var(--toggle-space) - var(--mica-space-1));
     }
     .sm {
-      height: var(--mica-control-sm);
-      padding: 0 var(--mica-space-3);
+      --toggle-height: var(--mica-control-sm);
+      --toggle-space: var(--mica-space-3);
       gap: var(--mica-space-1);
     }
-    .icon-only {
-      width: var(--mica-control-md);
+    .sm:has(> .mica-toggle-button-icon) {
+      padding-left: var(--toggle-space);
+    }
+    .icon-only,
+    .icon-only:has(> .mica-toggle-button-icon) {
+      width: var(--toggle-height);
       padding: 0;
     }
-    .icon-only.sm {
-      width: var(--mica-control-sm);
-    }
     .mica-toggle-button[data-state="on"] {
-      --toggle-container: var(--mica-secondary-container);
-      --toggle-label: var(--mica-on-secondary-container);
+      --toggle-container: var(--mica-secondary);
+      --toggle-label: var(--mica-on-secondary);
+      border-radius: var(--mica-shape-medium);
     }
     .mica-toggle-button:hover:not(:disabled) {
       background: color-mix(
@@ -115,6 +123,7 @@
       );
     }
     .mica-toggle-button:active:not(:disabled) {
+      border-radius: var(--mica-shape-small);
       background: color-mix(
         in srgb,
         var(--toggle-label) var(--mica-state-pressed),
@@ -126,10 +135,16 @@
       outline-offset: var(--mica-focus-offset);
     }
     .mica-toggle-button:disabled {
-      opacity: var(--mica-disabled-opacity);
+      opacity: 1;
+      background: color-mix(in srgb, var(--mica-on-surface) 10%, transparent);
+      color: color-mix(
+        in srgb,
+        var(--mica-on-surface-variant) calc(var(--mica-disabled-opacity) * 100%),
+        transparent
+      );
       cursor: not-allowed;
     }
-    /* An Icon left at its default size takes Material's: 18 beside a label,
+    /* An Icon left at its default size takes Material's: 20 beside a label,
        24 alone (20 in the small one). */
     .mica-toggle-button-icon {
       --mica-icon-md: var(--mica-icon-button);
