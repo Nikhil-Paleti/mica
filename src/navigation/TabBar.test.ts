@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { toastClearance } from "../feedback/toast.svelte";
 import TabBar from "./fixtures/TabBarHarness.svelte";
 
 describe("TabBar", () => {
@@ -27,5 +28,16 @@ describe("TabBar", () => {
     expect(screen.queryByRole("tablist")).toBeNull();
     for (const tab of screen.getAllByRole("button"))
       expect(tab).not.toHaveAttribute("tabindex", "-1");
+  });
+
+  it("keeps the toasts at the bottom above it", () => {
+    const box = vi
+      .spyOn(HTMLElement.prototype, "getBoundingClientRect")
+      .mockReturnValue(new DOMRect(0, innerHeight - 80, innerWidth, 80));
+    const { unmount } = render(TabBar);
+    expect(toastClearance()).toBe(80);
+    unmount();
+    expect(toastClearance()).toBe(0);
+    box.mockRestore();
   });
 });

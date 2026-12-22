@@ -19,9 +19,9 @@
   import { dismiss, toastClearance, toasts, type Toast } from "./toast.svelte";
 
   type Props = Omit<HTMLAttributes<HTMLElement>, "class" | "children"> & {
-    /** Where the stack sits. Default bottom center; phones keep it above a tab bar with `offset`. */
+    /** Where the stack sits. Default bottom center. */
     position?: "bottom" | "bottom-end" | "top";
-    /** Extra space from the edge, e.g. a tab bar's height. Toasts at the bottom also stack above anything marked with `keepToastsClear`, such as a CanvasToolbar. */
+    /** Extra space from the edge. Toasts at the bottom already stack above a TabBar, a CanvasToolbar and anything of the app's marked with `keepToastsClear`. */
     offset?: number;
     /**
      * Its own words, for another language; each one left out stays English.

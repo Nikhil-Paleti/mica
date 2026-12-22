@@ -12,11 +12,13 @@
   A bottom bar of app sections: navigation, not a tab list. Each tab is a
   button in a named nav and the current one is aria-current="page", so Tab
   moves between them like links and arrow keys stay with the page. For tabs
-  that switch panels in place, use Tabs (a WAI-ARIA tab list).
+  that switch panels in place, use Tabs (a WAI-ARIA tab list). Toasts at the
+  bottom stack above it.
 -->
 <script lang="ts" generics="T">
   import type { Snippet } from "svelte";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
+  import { keepToastsClear } from "../feedback/toast.svelte";
 
   interface Props extends Omit<
     HTMLAttributes<HTMLDivElement>,
@@ -68,6 +70,7 @@
   bind:this={ref}
   class={["mica-tab-bar", className]}
   class:floating
+  {@attach keepToastsClear}
 >
   <nav class="mica-tab-bar-tabs" aria-label={label}>
     {#each tabs as tab, index (index)}
