@@ -7,7 +7,8 @@
   giving way to keep the time. Inside a container under 100px wide, such as
   two blocks side by side in a week, a block with room for two lines writes
   the start alone under the title, and a one-line block keeps only its
-  title; screen readers still read the whole range. A `time` of its own
+  title; screen readers still read the whole range. A range with AM or PM
+  needs more room, so it gives way to its start under 156px (184 with an icon). A `time` of its own
   stays beside the title only when both fit whole, and under 88px wide
   steps aside for the title. A `running` block, such as a timer still
   going, writes its start to now in place of the start. The title stays on one line and ends in an
@@ -141,6 +142,7 @@
   class:selected
   class:bar={!!shades}
   class:timed={!!startText}
+  class:long={written.length > 13}
   style:--hue={shades?.fill}
   style:--hue-soft={shades?.soft}
 >
@@ -294,6 +296,28 @@
       }
     }
     /*
+     * A range with AM or PM ("10:00 AM – 12:30 PM") is longer than one on a
+     * 24-hour clock: in a week's columns it gives way to its start sooner,
+     * instead of being cut.
+     */
+    @container (min-width: 100.02px) and (max-width: 156px) {
+      .long.timed .mica-calendar-block-time {
+        display: none;
+      }
+      .long.timed .mica-calendar-block-start {
+        display: block;
+      }
+    }
+    /* Its icon takes 28px of that. */
+    @container (min-width: 100.02px) and (max-width: 184px) {
+      .long.timed:has(> .mica-calendar-block-icon) .mica-calendar-block-time {
+        display: none;
+      }
+      .long.timed:has(> .mica-calendar-block-icon) .mica-calendar-block-start {
+        display: block;
+      }
+    }
+    /*
      * Narrow, such as two blocks side by side in a week: the range doesn't
      * fit, so the start alone goes under the title. On one line there is no
      * room to keep a few letters of the title beside it, so the title stays.
@@ -315,6 +339,12 @@
         display: none;
       }
     }
+    /* No room for the start beside an icon: the icon steps aside. */
+    @container (max-width: 108px) {
+      .timed > .mica-calendar-block-icon {
+        display: none;
+      }
+    }
     /* One line, or too narrow for the start to read: the title alone. */
     @container (max-width: 100px) and (max-height: 38px) {
       .timed .mica-calendar-block-start {
@@ -323,6 +353,12 @@
     }
     @container (max-width: 56px) {
       .timed .mica-calendar-block-start {
+        display: none;
+      }
+    }
+    /* "10:00 AM" needs 68px, its padding and bar included. */
+    @container (max-width: 68px) {
+      .long.timed .mica-calendar-block-start {
         display: none;
       }
     }
