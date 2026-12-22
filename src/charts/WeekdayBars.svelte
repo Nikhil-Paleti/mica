@@ -123,23 +123,26 @@
       <span class="mica-weekday-bars-name">{bar.short}</span>
     </div>
   {/each}
-  <table class="mica-visually-hidden">
-    <caption>{label}</caption>
-    <thead>
-      <tr>
-        <th scope="col">{words.day}</th>
-        <th scope="col">{words.value}</th>
-      </tr>
-    </thead>
-    <tbody>
-      {#each bars as bar (bar.index)}
+  <!-- Hidden by a box around it: Firefox draws a hidden table's caption. -->
+  <div class="mica-visually-hidden">
+    <table>
+      <caption>{label}</caption>
+      <thead>
         <tr>
-          <th scope="row">{bar.long}</th>
-          <td>{bar.value === null ? words.none : bar.text}</td>
+          <th scope="col">{words.day}</th>
+          <th scope="col">{words.value}</th>
         </tr>
-      {/each}
-    </tbody>
-  </table>
+      </thead>
+      <tbody>
+        {#each bars as bar (bar.index)}
+          <tr>
+            <th scope="row">{bar.long}</th>
+            <td>{bar.value === null ? words.none : bar.text}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
 </div>
 
 <style>
