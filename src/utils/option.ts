@@ -17,7 +17,7 @@ export interface Option<T = string> {
   hint?: string;
   /** One line under the label, where the control has room (RadioGroup). */
   description?: string;
-  /** An icon before the label, where the control draws one (ToggleGroup). */
+  /** An icon before the label, where the control draws one (ToggleGroup, FilterChip). */
   icon?: IconName;
   disabled?: boolean;
 }
