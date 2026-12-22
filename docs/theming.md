@@ -15,7 +15,7 @@ Each color token holds both values with `light-dark()`, so one variable works in
 
 ## Your app's color
 
-mica's colors are Material 3's color roles, made from one seed color by Google's [material-color-utilities](https://github.com/material-foundation/material-color-utilities), light and dark. mica's own seed is `#0b57d0`. The scheme is Material's default, Tonal Spot, with nothing changed: buttons and links are a softer tone of the seed, and the page, surfaces, lines and text carry a faint tint of it. Give your app its own by printing its scheme and pasting it into your app's CSS:
+mica's colors are Material 3's color roles, made from one seed color by Google's [material-color-utilities](https://github.com/material-foundation/material-color-utilities), light and dark. mica's own seed is `#0b57d0`. Everything colored is Material's default scheme, Tonal Spot, unchanged: buttons and links are a softer tone of the seed. The page is mica's own, closer to Google's websites than to its apps: close to white in light mode and close to black in dark, with a faint tint of the seed that is equally strong for every color, and text on it at about 17:1. Give your app its own by printing its scheme and pasting it into your app's CSS:
 
 ```sh
 ./dev.sh theme '#12a594'
@@ -29,7 +29,7 @@ The roles, as Material uses them: **primary** for filled buttons, checked contro
 
 ## Ready-made accents
 
-`mica/accents.css` has eight schemes to choose from: blue, violet, magenta, red, orange, yellow, green and cyan. Each takes its buttons, links and everything else colored from Material's default scheme, as your own seed does above. The page, surfaces, lines and text are plain gray instead of tinted, on pure white in light mode and pure black in dark, which reads better and suits OLED screens. It is optional (1.8 KB zipped), and an app that doesn't load it or names no accent keeps the colors it has. Load it beside `tokens.css` and name one on `<html>`:
+`mica/accents.css` has eight schemes to choose from: blue, violet, magenta, red, orange, yellow, green and cyan. Each is made the same way as your own seed's, above. It is optional (3.1 KB zipped), and without it nothing changes. Load it beside `tokens.css` and name one on `<html>`:
 
 ```ts
 import "mica/accents.css";
@@ -53,7 +53,7 @@ import { accents } from "mica/foundations";
 </script>
 ```
 
-Without JavaScript the page keeps the accent in its HTML, or mica's own tinted blue if it names none, so name one there too. Astro's `<ClientRouter />` swaps the attributes of `<html>` on each page change, so carry the accent over:
+Without JavaScript the page keeps the accent in its HTML, or mica's own blue if it names none. Astro's `<ClientRouter />` swaps the attributes of `<html>` on each page change, so carry the accent over:
 
 ```js
 document.addEventListener("astro:before-swap", ({ newDocument }) => {
@@ -62,15 +62,22 @@ document.addEventListener("astro:before-swap", ({ newDocument }) => {
 });
 ```
 
-To match a phone browser's bar to the page, give the page a `<meta name="theme-color">` and set it from an inline script at the end of `<body>` (with `<ClientRouter />`, mark that script `data-astro-rerun`):
+The page is so close to white or black in every accent that one pair of colors matches a phone browser's bar to all of them (with a light and dark button of your own, set both from it):
 
-```js
-document.querySelector("meta[name=theme-color]").content = getComputedStyle(
-  document.body,
-).backgroundColor;
+```html
+<meta
+  name="theme-color"
+  content="#fdfcff"
+  media="(prefers-color-scheme: light)"
+/>
+<meta
+  name="theme-color"
+  content="#0f1116"
+  media="(prefers-color-scheme: dark)"
+/>
 ```
 
-Blue has the same buttons and links as mica's own colors. Label colors stay as they are. In dark mode red's buttons look much like Delete's, so leave red out of an app that deletes things. Try them all on the [Accents page](https://nikhil-paleti.github.io/mica/foundations/accents/).
+Blue is mica's own scheme. Label colors stay as they are. In dark mode red's buttons look much like Delete's, so leave red out of an app that deletes things. Try them all on the [Accents page](https://nikhil-paleti.github.io/mica/foundations/accents/).
 
 ## App frame
 

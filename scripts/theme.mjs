@@ -2,10 +2,10 @@
 //   ./dev.sh theme '#0b57d0'           print a :root, [data-theme] block to paste in an app
 //   ./dev.sh theme '#0b57d0' --tokens  rewrite mica's own defaults in tokens.css
 //   ./dev.sh theme --accents           rewrite the ready-made accents in accents.css
-// The roles come from Google's material-color-utilities (Tonal Spot, Material
-// 3's default scheme, unchanged), light and dark, so apps ship no color code.
-// Only the accents depart from it: their neutral roles have no tint, on a pure
-// white page, or a pure black one for OLED screens.
+// The colored roles come from Google's material-color-utilities (Tonal Spot,
+// Material 3's default scheme, unchanged), light and dark, so apps ship no
+// color code. The neutral ones are mica's: a page closer to white or black, as on
+// Google's own websites, and text further from it, so it is easy to read.
 import { readFile, writeFile } from "node:fs/promises";
 import { createServer } from "vite";
 
@@ -82,54 +82,41 @@ const roles = [
 ];
 // scrim and shadow are black in every scheme: tokens.css sets the scrim with
 // Material's 32% and the shadows with their own opacities.
-// mica's 12-step gray scale on the scheme's neutral palette: 1-2 grounds,
-// 3-5 fills, 6-8 lines, 9-12 text, as before.
-const grayTones = [
-  [100, 4],
-  [98, 6],
-  [96, 10],
-  [94, 12],
-  [92, 17],
-  [90, 22],
-  [80, 30],
-  [70, 40],
-  [60, 50],
-  [50, 60],
-  [30, 80],
-  [10, 90],
-];
-
-// The accents' neutral roles and gray scale, as tones of plain gray.
-const plain = {
-  surfaceDim: [87, 0],
-  surface: [100, 0],
-  surfaceBright: [100, 20],
-  surfaceContainerLowest: [100, 0],
-  surfaceContainerLow: [96, 6],
-  surfaceContainer: [94, 10],
-  surfaceContainerHigh: [92, 14],
+// The neutrals' tones, light and dark. 99 is the light page: Google's own,
+// halfway to white.
+const tones = {
+  surfaceDim: [88, 5],
+  surface: [99, 5],
+  surfaceBright: [99, 22],
+  surfaceContainerLowest: [100, 3],
+  surfaceContainerLow: [96, 9],
+  surfaceContainer: [94, 11],
+  surfaceContainerHigh: [92, 15],
   surfaceContainerHighest: [90, 20],
-  onSurface: [10, 95],
-  onSurfaceVariant: [30, 85],
-  outline: [50, 60],
+  onSurface: [8, 96],
+  onSurfaceVariant: [28, 86],
+  outline: [48, 60],
   outlineVariant: [80, 30],
   inverseSurface: [20, 90],
   inverseOnSurface: [95, 20],
-  "gray-1": [100, 0],
-  "gray-2": [98, 4],
-  "gray-3": [96, 6],
-  "gray-4": [94, 10],
-  "gray-5": [92, 14],
+  // mica's 12-step gray scale: 1-2 grounds, 3-5 fills, 6-8 lines, 9-12 text.
+  "gray-1": [100, 3],
+  "gray-2": [99, 5],
+  "gray-3": [96, 9],
+  "gray-4": [94, 11],
+  "gray-5": [92, 15],
   "gray-6": [90, 20],
   "gray-7": [80, 30],
   "gray-8": [70, 40],
   "gray-9": [60, 50],
-  "gray-10": [50, 60],
-  "gray-11": [30, 85],
-  "gray-12": [10, 95],
+  "gray-10": [48, 60],
+  "gray-11": [28, 86],
+  "gray-12": [8, 96],
   "priority-low": [32, 66],
   "priority-none": [55, 42],
 };
+const grays = Object.keys(tones).filter((name) => name.startsWith("gray-"));
+const priorityGrays = ["priority-low", "priority-none"];
 
 // The label hues' sources, mica's own from before 0.22, which Material
 // harmonizes toward the seed.
@@ -145,38 +132,71 @@ const hues = {
 };
 
 const kebab = (name) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
-const scheme = (seed, isDark) =>
-  new SchemeTonalSpot(Hct.fromInt(argbFromHex(seed)), isDark, 0);
 const hex = (argb) => hexFromArgb(argb);
-const grays = (light, dark) =>
-  grayTones.map(
-    ([l, d], i) =>
-      `--mica-gray-${i + 1}: light-dark(${hex(light.neutralPalette.tone(l))}, ${hex(dark.neutralPalette.tone(d))});`,
+/** How strong a color's tint looks: its chroma in OKLab. */
+const strength = (argb) => {
+  const [r, g, b] = [16, 8, 0].map((shift) => {
+    const v = ((argb >> shift) & 255) / 255;
+    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+  });
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  return Math.hypot(
+    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
   );
-const priorityGrays = (light, dark) => [
-  `--mica-priority-low: light-dark(${hex(light.neutralPalette.tone(32))}, ${hex(dark.neutralPalette.tone(66))});`,
-  `--mica-priority-none: light-dark(${hex(light.neutralPalette.tone(55))}, ${hex(dark.neutralPalette.tone(42))});`,
-];
+};
+/** The chroma that tints a dark page as strongly in every hue, as Google's blue. */
+const darkChroma = (hue) => {
+  const off = (c) => Math.abs(strength(Hct.from(hue, c, 5).toInt()) - 0.0115);
+  const chromas = Array.from({ length: 135 }, (_, i) => 0.5 + i / 10);
+  return chromas.reduce((best, c) => (off(c) < off(best) ? c : best));
+};
+/** The CSS for some of a seed's colors: roles, grays or priority grays. */
+const colors = (seed, names) => {
+  const source = Hct.fromInt(argbFromHex(seed));
+  const light = new SchemeTonalSpot(source, false, 0);
+  const dark = new SchemeTonalSpot(source, true, 0);
+  // A third of Google's tint, but more on dark surfaces, where it would not show.
+  const faint = TonalPalette.fromHueAndChroma(source.hue, 2);
+  const surfaces = TonalPalette.fromHueAndChroma(
+    source.hue,
+    darkChroma(source.hue),
+  );
+  // Mixed, since tone 99 itself comes out pink for warm hues.
+  const page = M.surface.getArgb(light);
+  const nearWhite = argbFromHex(
+    hex(page).replace(/\w\w/g, (c) =>
+      Math.round((parseInt(c, 16) + 255) / 2).toString(16),
+    ),
+  );
+  return names.map((name) => {
+    const [l, d] = tones[name] ?? [];
+    const pair = tones[name]
+      ? [
+          l === 99 ? nearWhite : faint.tone(l),
+          (name.startsWith("surface") ? surfaces : faint).tone(d),
+        ]
+      : [M[name].getArgb(light), M[name].getArgb(dark)];
+    return `--mica-${kebab(name)}: light-dark(${pair.map(hex).join(", ")});`;
+  });
+};
 
 if (seed === "--accents") {
   // The error roles are the same in every scheme, so tokens.css has them.
-  const colored = roles.filter((r) => !/error/i.test(r) && !(r in plain));
-  const gray = TonalPalette.fromHueAndChroma(0, 0);
-  const shared = Object.entries(plain).map(
-    ([role, [light, dark]]) =>
-      `    --mica-${kebab(role)}: light-dark(${hex(gray.tone(light))}, ${hex(gray.tone(dark))});`,
-  );
+  const names = [
+    ...roles.filter((role) => !/error/i.test(role)),
+    ...grays,
+    ...priorityGrays,
+  ];
   const blocks = Object.entries(accents).map(([name, seed]) => {
-    const [light, dark] = [scheme(seed, false), scheme(seed, true)];
     const accent = `[data-mica-accent="${name}"]`;
     return [
       `  /* ${name}: ${seed} */`,
       `  :root${accent},`,
       `  ${accent} [data-theme] {`,
-      ...colored.map(
-        (role) =>
-          `    --mica-${kebab(role)}: light-dark(${hex(M[role].getArgb(light))}, ${hex(M[role].getArgb(dark))});`,
-      ),
+      ...colors(seed, names).map((line) => `    ${line}`),
       "  }",
     ].join("\n");
   });
@@ -185,17 +205,10 @@ if (seed === "--accents") {
     `/*
  * Ready-made accents, for an app that offers a choice of colors: set
  * data-mica-accent="violet" on <html>. Load it beside tokens.css, in any order.
- * With any of them the page is pure white or pure black, and nothing gray is
- * tinted. Without one, mica's own colors stay as they are.
  * Written by ./dev.sh theme --accents; don't edit it by hand.
  */
 
 @layer mica {
-  :root[data-mica-accent],
-  [data-mica-accent] [data-theme] {
-${shared.join("\n")}
-  }
-
 ${blocks.join("\n\n")}
 }
 `,
@@ -204,26 +217,21 @@ ${blocks.join("\n\n")}
   process.exit();
 }
 
-const light = scheme(seed, false);
-const dark = scheme(seed, true);
 const note = (text) => `/* ${text} */`;
 const lines = [
   note(
-    `Color roles: Material 3's, from the seed ${seed.toLowerCase()} through Google's material-color-utilities (./dev.sh theme), in its default scheme, Tonal Spot, unchanged. primary: filled buttons, checked controls, links. secondary-container: selected and current items (nav, chips, segments). surface: the page, and its five containers, lowest to highest, what sits on it. on-surface: text. on-surface-variant: secondary text and icons. outline: field and control borders. outline-variant: dividers.`,
+    `Color roles: Material 3's, from the seed ${seed.toLowerCase()} through Google's material-color-utilities (./dev.sh theme), in its default scheme, Tonal Spot. The neutral ones, from surface-dim to inverse-on-surface, are mica's: a page close to white or black with a faint tint of the seed, as on Google's own websites, and text at about 17:1. primary: filled buttons, checked controls, links. secondary-container: selected and current items (nav, chips, segments). surface: the page, and its five containers, lowest to highest, what sits on it. on-surface: text. on-surface-variant: secondary text and icons. outline: field and control borders. outline-variant: dividers.`,
   ),
-  ...roles.map(
-    (role) =>
-      `--mica-${kebab(role)}: light-dark(${hex(M[role].getArgb(light))}, ${hex(M[role].getArgb(dark))});`,
-  ),
+  ...colors(seed, roles),
   note(
-    "Gray scale: the scheme's neutral palette in 12 steps. 1-2 grounds, 3-5 fills, 6-8 lines, 9-12 text.",
+    "Gray scale: gray with a trace of the seed, in 12 steps. 1-2 grounds, 3-5 fills, 6-8 lines, 9-12 text.",
   ),
-  ...grays(light, dark),
+  ...colors(seed, grays),
   note(
     "Priority grays: a StatusIcon's ring for medium, low and no priority, three neutral tones that step apart clearly (1.8:1 or more) and stay at 3:1 or more on the page.",
   ),
   `--mica-priority-medium: var(--mica-on-surface);`,
-  ...priorityGrays(light, dark),
+  ...colors(seed, priorityGrays),
   note(
     "Label colors: tags, projects, avatars, and the ok, warn and info states. Each hue is a Material 3 custom color harmonized to the seed: the hue itself for dots and colored text (4.5:1 on the page and on its soft fill), -soft its container for washes, on-label the glyph color on the hue. Gray is the neutral roles, set below.",
   ),

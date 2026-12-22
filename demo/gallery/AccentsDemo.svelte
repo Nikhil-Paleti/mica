@@ -7,13 +7,11 @@
     value,
     label: value[0]!.toUpperCase() + value.slice(1),
   }));
-  // None until you pick one, so the page opens in mica's own colors.
-  let accent = $state("");
+  let accent = $state("blue");
   let on = $state(true);
 
   // On <html>, so the whole page takes it, until you leave this page.
   $effect(() => {
-    if (!accent) return;
     document.documentElement.dataset.micaAccent = accent;
     return () => delete document.documentElement.dataset.micaAccent;
   });
@@ -21,7 +19,7 @@
 
 <Section
   title="Accents"
-  note="Eight ready-made colors in mica/accents.css, each made by Material's default scheme. Pick one and this whole page takes it, on pure white in light and pure black in dark, with plain grays. Without one, mica's own colors stay."
+  note="Eight ready-made colors in mica/accents.css, each made by Material's default scheme. Pick one and this whole page takes it, in light and dark. Blue is mica's own."
 >
   <div class="v3-stack">
     <RadioGroup
