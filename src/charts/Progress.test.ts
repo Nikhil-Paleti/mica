@@ -42,6 +42,20 @@ describe("ProgressRing", () => {
     expect(on).toBeCloseTo(length / 4);
   });
 
+  it("keeps its track clear of the arc on both sides", () => {
+    const { container } = render(ProgressRing, {
+      props: { value: 1, max: 4, size: 20, thickness: 2 },
+    });
+    const track = container.querySelector(".mica-progress-ring-track")!;
+    const length = 2 * Math.PI * 9;
+    expect(parseFloat(track.getAttribute("stroke-dasharray")!)).toBeCloseTo(
+      length * 0.75 - 8,
+    );
+    expect(Number(track.getAttribute("stroke-dashoffset"))).toBeCloseTo(
+      -(length / 4 + 4),
+    );
+  });
+
   it("shows nothing done when max is 0", () => {
     const { container } = render(ProgressRing, {
       props: { value: 0, max: 0 },
