@@ -224,7 +224,7 @@ for (const [theme, other] of [
   const plain = await tint.$eval("article", colors);
   await tint.getByRole("radio", { name: "Violet" }).click();
   tinted[theme] = await tint.$eval("article", colors);
-  if (plain[0] === tinted[theme][0])
+  if (plain.join() === tinted[theme].join())
     failures.push(`accents: Violet changes nothing in ${theme}`);
   tinted[`${other} inside`] = await tint.$eval("article", colors, other);
 }

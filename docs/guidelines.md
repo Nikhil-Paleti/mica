@@ -56,7 +56,7 @@ mica sets all type. Apps import `mica/base.css` and use the roles; they never lo
 
 Gray is the base; color is for meaning. Use it where it tells the person something at a glance (what's done, what's late, what belongs to what, where they are) and nowhere else.
 
-- Grays do almost everything. Steps 1-2 backgrounds, 3-5 fills, 6-8 lines, 9-12 text. They come from the scheme's neutral palette, which carries a faint tint of the seed.
+- Grays do almost everything. Steps 1-2 backgrounds, 3-5 fills, 6-8 lines, 9-12 text. They carry only a trace of the seed, on a page close to white in light mode and close to black in dark.
 - The accent is the scheme's primary color: `--mica-accent`, with `--mica-on-accent` on top. It marks actions: the primary button, checked controls and focus. One primary button per view.
 - Color comes from three places, and each means one thing:
   - **State**: `ok` (done, healthy, synced), `warn` (needs a look soon: in progress, at risk, high priority), `danger` (wrong, blocked, urgent, or an action that destroys something) and `info` (moving or waiting on someone: in review, syncing). State colors mean state only, never decoration or a label.
