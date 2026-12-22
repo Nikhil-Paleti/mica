@@ -132,6 +132,10 @@ export const keyboard: Record<string, Keys> = {
   Sheet: [
     ["Esc", "Closes the sheet"],
     ["Tab, Shift+Tab", "Moves between controls, staying inside a modal sheet"],
+    [
+      "Enter, Space on the drag handle",
+      "Opens the rest of a taller bottom sheet, then closes it",
+    ],
   ],
   Popover: [
     ["Enter, Space", "Opens or closes the popover from its trigger"],

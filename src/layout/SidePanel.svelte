@@ -30,6 +30,8 @@
     width?: string;
     /** As a Sheet: below this screen width, in px, it takes the whole screen. */
     fullscreenBelow?: number;
+    /** As a Sheet: below that width, a bottom sheet with a drag handle instead of the whole screen. */
+    bottom?: boolean;
     /** Beside the content: move focus into the panel when it opens. Default true, as a Sheet does. */
     focusOnOpen?: boolean;
     /** The panel's element while it is open: `bind:ref`. */
@@ -52,6 +54,7 @@
     modal = true,
     width,
     fullscreenBelow,
+    bottom,
     focusOnOpen = true,
     ref = $bindable(null),
     onclose,
@@ -150,6 +153,7 @@
     {modal}
     {width}
     {fullscreenBelow}
+    {bottom}
     {onclose}
     labels={{ close: closeLabel }}
     class={className}

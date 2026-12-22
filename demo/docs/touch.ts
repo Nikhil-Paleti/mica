@@ -4,6 +4,11 @@
 export type Gestures = [gesture: string, does: string][];
 
 export const touch: Record<string, Gestures> = {
+  Sheet: [
+    ["Drag a bottom sheet's handle up", "Opens the rest of a taller sheet"],
+    ["Drag it down", "Closes the sheet, or half closes a fully open one"],
+    ["Tap it", "Opens the rest, then closes the sheet"],
+  ],
   CanvasSurface: [
     ["Drag the ground", "Moves the view"],
     ["Middle button drag", "Moves the view, over items too"],
