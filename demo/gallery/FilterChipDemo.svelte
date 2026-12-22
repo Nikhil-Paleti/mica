@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { FilterChip, type Option } from "../../src";
+  import { Button, ChipSet, FilterChip, type Option } from "../../src";
   import Section from "./Section.svelte";
 
   type Kind = "docs" | "slides" | "sheets" | "images";
@@ -20,6 +20,11 @@
 
   let kind = $state<Kind[]>(["slides", "sheets"]);
   let owner = $state<string>();
+  const labels = ["Design", "Research", "Travel"].map((l) => ({
+    value: l,
+    label: l,
+  }));
+  let label = $state<string[]>([]);
   let modified = $state<string | undefined>("Last 7 days");
 </script>
 
@@ -31,6 +36,31 @@
     <FilterChip label="Type" options={kinds} bind:value={kind} />
     <FilterChip label="Owner" options={owners} bind:value={owner} />
     <FilterChip label="Modified" options={dates} bind:value={modified} />
+  </div>
+</Section>
+
+<Section
+  title="ChipSet"
+  note="A row of chips, 8px apart, on one line that scrolls sideways when it doesn't fit. The arrow keys move along it. Anything can sit in it, like a button that clears every filter."
+>
+  <div class="narrow">
+    <ChipSet label="Filters">
+      <FilterChip label="Type" options={kinds} bind:value={kind} />
+      <FilterChip label="Owner" options={owners} bind:value={owner} />
+      <FilterChip label="Modified" options={dates} bind:value={modified} />
+      <FilterChip label="Label" options={labels} bind:value={label} />
+      <Button
+        variant="ghost"
+        size="sm"
+        onclick={() => {
+          kind = [];
+          owner = modified = undefined;
+          label = [];
+        }}
+      >
+        Clear all
+      </Button>
+    </ChipSet>
   </div>
 </Section>
 
@@ -46,5 +76,8 @@
     display: flex;
     flex-wrap: wrap;
     gap: var(--mica-space-2);
+  }
+  .narrow {
+    max-width: 360px;
   }
 </style>

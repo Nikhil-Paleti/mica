@@ -58,6 +58,10 @@ export const keyboard: Record<string, Keys> = {
     ["Enter, Space", "Presses or releases the focused button"],
     ["Tab", "Enters the group on one button, then leaves it"],
   ],
+  ChipSet: [
+    ["← →", "Moves between its chips and their clear buttons"],
+    ["Home, End", "Moves to the first or last one"],
+  ],
   FilterChip: [
     ["Enter, Space, ↓", "Opens the menu"],
     ["↑ ↓, Home, End", "Moves between options, wrapping at the ends"],
