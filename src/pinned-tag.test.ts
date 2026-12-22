@@ -8,7 +8,11 @@ const { version } = JSON.parse(read("../package.json")) as { version: string };
 // The release pull request sets the version and the tag people copy to
 // install it, so the two can't drift apart.
 describe("pinned install tag", () => {
-  for (const file of ["../README.md", "../docs/versioning.md"]) {
+  for (const file of [
+    "../README.md",
+    "../docs/getting-started.md",
+    "../docs/versioning.md",
+  ]) {
     it(`${file.slice(3)} pins v${version}`, () => {
       const tags = [
         ...read(file).matchAll(/Nikhil-Paleti\/mica#v(\d+\.\d+\.\d+)/g),
