@@ -1,6 +1,6 @@
 // Moves an app's own CSS, Svelte and TypeScript from mica's older token names
 // to the Material 3 names mica 0.22 uses. The older names still work through
-// 0.22.x as deprecated aliases and are removed in 0.23.0.
+// 0.23.x as deprecated aliases and are removed in 0.24.0.
 //   node node_modules/mica/scripts/migrate-0.22.mjs src        rewrite in place
 //   node node_modules/mica/scripts/migrate-0.22.mjs src --dry  list what changes
 // One thing it can't do: --mica-surface was a card's white fill and is now
