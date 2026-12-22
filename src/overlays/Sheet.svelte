@@ -140,14 +140,17 @@
     /* Wide screens: Material 3's modal side sheet, full height on the right,
        surface-container-low with large corners on its open edge. */
     .mica-sheet {
+      /* The screen's height, less an on-screen keyboard (utils/keyboard.ts). */
+      --room: calc(100dvh - var(--screen-top, 0px) - var(--screen-bottom, 0px));
       position: fixed;
-      inset: 0 0 0 auto;
+      top: var(--screen-top, 0px);
+      right: 0;
       z-index: var(--mica-z-dialog);
       width: min(var(--width, var(--mica-sheet-width)), 100vw);
       max-width: 100vw;
       display: flex;
-      height: 100dvh;
-      max-height: 100dvh;
+      height: var(--room);
+      max-height: var(--room);
       margin: 0;
       padding: 0;
       overflow: hidden;
@@ -210,7 +213,6 @@
     /* Phones (below fullscreenBelow): a bottom sheet at its full height,
        the whole screen, sliding up. */
     .mica-sheet.full {
-      inset: 0;
       width: 100vw;
     }
     .mica-sheet.full[data-state="open"] {

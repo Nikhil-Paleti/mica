@@ -169,14 +169,17 @@
     /* Material 3's dialog: surface-container-high, extra-large corners, 24
        padding, a headline-small title and body-medium supporting text. */
     .mica-dialog {
+      /* The screen's height, less an on-screen keyboard (utils/keyboard.ts). */
+      --room: calc(100dvh - var(--screen-top, 0px) - var(--screen-bottom, 0px));
+      --drop: min(14vh, 120px);
       position: fixed;
-      inset: 0;
+      inset: var(--screen-top, 0px) 0 var(--screen-bottom, 0px);
       z-index: var(--mica-z-dialog);
       display: flex;
       width: calc(100vw - 2 * var(--mica-space-4));
       height: fit-content;
       max-width: var(--mica-dialog-md);
-      max-height: calc(100dvh - 2 * var(--mica-space-8));
+      max-height: calc(var(--room) - 2 * var(--mica-space-8));
       margin: auto;
       padding: 0;
       overflow: hidden;
@@ -207,7 +210,8 @@
     }
 
     .mica-dialog.top {
-      margin-top: min(14vh, 120px);
+      max-height: calc(var(--room) - var(--drop) - var(--mica-space-4));
+      margin-top: var(--drop);
     }
     .mica-dialog.glass {
       border: var(--mica-line-width) solid var(--mica-glass-line);

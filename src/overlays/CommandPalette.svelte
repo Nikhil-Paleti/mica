@@ -382,7 +382,11 @@
     .mica-command-palette-palette {
       display: flex;
       flex-direction: column;
-      max-height: min(480px, 70dvh);
+      max-height: min(
+        480px,
+        70dvh,
+        calc(var(--room) - var(--drop) - var(--mica-space-4))
+      );
     }
     .mica-command-palette-search {
       display: flex;
