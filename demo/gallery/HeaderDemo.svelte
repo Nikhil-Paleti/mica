@@ -1,5 +1,11 @@
 <script lang="ts">
-  import { Button, PageHeader, SegmentedControl, Subhead } from "../../src";
+  import {
+    Button,
+    Icon,
+    PageHeader,
+    SegmentedControl,
+    Subhead,
+  } from "../../src";
   import Section from "./Section.svelte";
 
   let view = $state("list");
@@ -43,3 +49,31 @@
     </Subhead>
   </div>
 </Section>
+
+<Section
+  title="Back"
+  note="A page opened from another gets a back button: an address or a function. Keep to two icon buttons on the right, as Material asks."
+>
+  <div class="v3-stack">
+    <PageHeader title="What the site visit changed" back="#top">
+      {#snippet actions()}{@render icons()}{/snippet}
+    </PageHeader>
+    <PageHeader
+      title="What the site visit changed"
+      description="Backyard studio"
+      size="lg"
+      back="#top"
+    >
+      {#snippet actions()}{@render icons()}{/snippet}
+    </PageHeader>
+  </div>
+</Section>
+
+{#snippet icons()}
+  <Button variant="ghost" label="Previous">
+    {#snippet icon()}<Icon name="chevron-left" />{/snippet}
+  </Button>
+  <Button variant="ghost" label="Next">
+    {#snippet icon()}<Icon name="chevron-right" />{/snippet}
+  </Button>
+{/snippet}

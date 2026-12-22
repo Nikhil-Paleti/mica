@@ -38,6 +38,31 @@ describe("PageHeader", () => {
   });
 });
 
+describe("PageHeader back", () => {
+  it("is a button that calls back, or a link that goes there", async () => {
+    const back = vi.fn();
+    const { rerender } = render(PageHeader, {
+      props: { title: "Site visit", back },
+    });
+    await userEvent.setup().click(screen.getByRole("button", { name: "Back" }));
+    expect(back).toHaveBeenCalledOnce();
+    await rerender({ back: "/notes", labels: { back: "Back to notes" } });
+    expect(screen.getByRole("link", { name: "Back to notes" })).toHaveAttribute(
+      "href",
+      "/notes",
+    );
+  });
+
+  it("puts a large title under the bar, still the one h1", () => {
+    const { container } = render(PageHeader, {
+      props: { title: "Site visit", back: "/notes", size: "lg" },
+    });
+    expect(container.querySelector(".mica-page-header")).toHaveClass("tall");
+    const title = screen.getByRole("heading", { level: 1 });
+    expect(title.closest(".mica-page-header-bar")).toBeNull();
+  });
+});
+
 describe("Subhead", () => {
   it("is a heading with a count", () => {
     render(Subhead, { props: { title: "Due this week", count: 4, level: 3 } });

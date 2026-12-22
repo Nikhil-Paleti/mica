@@ -10,6 +10,8 @@
   export interface PageHeaderLabels {
     /** Name of the breadcrumb's navigation landmark. */
     breadcrumb: string;
+    /** Name of the back button. */
+    back: string;
   }
 </script>
 
@@ -17,18 +19,25 @@
   import type { Snippet } from "svelte";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Icon from "../icons/Icon.svelte";
+  import Button from "../inputs/Button.svelte";
   import { withLabels } from "../utils/locale";
 
   interface Props extends Omit<HTMLAttributes<HTMLElement>, "class" | "title"> {
     /** The page's name. Truncates before anything overlaps. */
     title: string;
+    /**
+     * A back button before the title, for a page opened from another: where
+     * it goes, as an address or a function. With `size="lg"` it gets a row
+     * of its own with the actions, over the title.
+     */
+    back?: string | (() => void);
     /** Where the page sits: ["Projects", "Beta launch"]. The title is added as the current page. */
     breadcrumb?: Crumb[];
     /** One line under the title. */
     description?: string;
     /** Leading icon or color dot for the title. */
     icon?: Snippet;
-    /** Right side: view switches, filters, then the page's "New X" button last. */
+    /** Right side: view switches, filters, then the page's "New X" button last. Beside `back`, two icon buttons at most. */
     actions?: Snippet;
     /** A row under the header for tabs or filters. */
     below?: Snippet;
@@ -43,7 +52,7 @@
     size?: "md" | "lg";
     /**
      * Its own words, for another language; each one left out stays English.
-     * `breadcrumb`: "Breadcrumb".
+     * `breadcrumb`: "Breadcrumb"; `back`: "Back".
      */
     labels?: Partial<PageHeaderLabels>;
     /** The root element, for focusing or measuring it: `bind:ref`. */
@@ -53,6 +62,7 @@
 
   let {
     title,
+    back,
     breadcrumb = [],
     description,
     icon,
@@ -66,62 +76,82 @@
     ...rest
   }: Props = $props();
 
-  const words = $derived(withLabels({ breadcrumb: "Breadcrumb" }, labels));
+  const words = $derived(
+    withLabels({ breadcrumb: "Breadcrumb", back: "Back" }, labels),
+  );
+  /** The large title sits under a bar with the back button and actions. */
+  const tall = $derived(size === "lg" && !!back);
 </script>
+
+{#snippet heading()}
+  <div class="mica-page-header-heading">
+    {#if breadcrumb.length}
+      <nav aria-label={words.breadcrumb}>
+        <ol>
+          {#each breadcrumb as crumb, index (index)}
+            <li>
+              {#if crumb.href}
+                <a href={crumb.href} onclick={crumb.onclick}>{crumb.label}</a>
+              {:else if crumb.onclick}
+                <button type="button" onclick={crumb.onclick}>
+                  {crumb.label}
+                </button>
+              {:else}
+                <span>{crumb.label}</span>
+              {/if}
+              <Icon
+                name="chevron-right"
+                size="sm"
+                class="mica-page-header-sep"
+              />
+            </li>
+          {/each}
+          <li aria-current="page" class="mica-page-header-current">
+            {#if icon}<span class="mica-page-header-icon" aria-hidden="true">
+                {@render icon()}
+              </span>{/if}
+            <h1 class="mica-page-header-title">{title}</h1>
+          </li>
+        </ol>
+      </nav>
+    {:else}
+      <div class="mica-page-header-current">
+        {#if icon}<span class="mica-page-header-icon" aria-hidden="true">
+            {@render icon()}
+          </span>{/if}
+        <h1 class="mica-page-header-title">{title}</h1>
+      </div>
+    {/if}
+    {#if description}<p class="mica-page-header-description">
+        {description}
+      </p>{/if}
+  </div>
+{/snippet}
 
 <header
   {...rest}
   bind:this={ref}
   class={["mica-page-header", size, className]}
   class:sticky
+  class:tall
 >
   <div class="mica-page-header-bar">
-    <div class="mica-page-header-heading">
-      {#if breadcrumb.length}
-        <nav aria-label={words.breadcrumb}>
-          <ol>
-            {#each breadcrumb as crumb, index (index)}
-              <li>
-                {#if crumb.href}
-                  <a href={crumb.href} onclick={crumb.onclick}>{crumb.label}</a>
-                {:else if crumb.onclick}
-                  <button type="button" onclick={crumb.onclick}>
-                    {crumb.label}
-                  </button>
-                {:else}
-                  <span>{crumb.label}</span>
-                {/if}
-                <Icon
-                  name="chevron-right"
-                  size="sm"
-                  class="mica-page-header-sep"
-                />
-              </li>
-            {/each}
-            <li aria-current="page" class="mica-page-header-current">
-              {#if icon}<span class="mica-page-header-icon" aria-hidden="true">
-                  {@render icon()}
-                </span>{/if}
-              <h1 class="mica-page-header-title">{title}</h1>
-            </li>
-          </ol>
-        </nav>
-      {:else}
-        <div class="mica-page-header-current">
-          {#if icon}<span class="mica-page-header-icon" aria-hidden="true">
-              {@render icon()}
-            </span>{/if}
-          <h1 class="mica-page-header-title">{title}</h1>
-        </div>
-      {/if}
-      {#if description}<p class="mica-page-header-description">
-          {description}
-        </p>{/if}
-    </div>
+    {#if back}
+      <Button
+        variant="ghost"
+        class="mica-page-header-back"
+        label={words.back}
+        {...typeof back === "string" ? { href: back } : { onclick: back }}
+      >
+        {#snippet icon()}<Icon name="arrow-left" />{/snippet}
+      </Button>
+    {/if}
+    {#if !tall}{@render heading()}{/if}
     {#if actions}<div class="mica-page-header-actions">
         {@render actions()}
       </div>{/if}
   </div>
+  {#if tall}{@render heading()}{/if}
   {#if below}<div class="mica-page-header-below">{@render below()}</div>{/if}
 </header>
 
@@ -145,12 +175,22 @@
       min-height: var(--mica-header-height);
       padding: var(--mica-space-2) var(--mica-space-4);
     }
+    /* Material's leading button: its icon 16px in, the title 56px in. */
+    .mica-page-header :global(.mica-page-header-back) {
+      flex: none;
+      margin: 0 calc(-1 * var(--mica-space-2));
+    }
     /* Its width never comes from the title, so a long title truncates
        instead of widening whatever holds the header. */
     .mica-page-header-heading {
       flex: 1 1 200px;
       min-width: 0;
       contain: inline-size;
+    }
+    /* Two icon buttons fit beside it on the narrowest phone. */
+    .mica-page-header-bar
+      > :global(.mica-page-header-back + .mica-page-header-heading) {
+      flex-basis: var(--mica-space-16);
     }
     ol {
       display: flex;
@@ -288,6 +328,23 @@
     }
     .lg .mica-page-header-below {
       padding: 0 var(--mica-space-4) var(--mica-space-2);
+    }
+
+    /* With a back button, Material's medium app bar: the bar as at md, and
+       the title under it on up to two lines. */
+    .tall .mica-page-header-bar {
+      align-items: center;
+      padding: var(--mica-space-2) var(--mica-space-4);
+    }
+    .tall .mica-page-header-heading {
+      padding: 0 var(--mica-space-4) var(--mica-space-3);
+    }
+    .tall .mica-page-header-title {
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      white-space: normal;
     }
   }
 </style>
