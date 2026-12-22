@@ -147,6 +147,13 @@
       min-width: 0;
     }
     .mica-accordion-item {
+      /* What sits in it (a key cap, a gray badge) stays a step above the
+         row's own fill, as in a list row. */
+      --mica-surface-container-highest: color-mix(
+        in srgb,
+        var(--mica-on-surface) 12%,
+        transparent
+      );
       overflow: clip;
       border-radius: var(--item-corner, var(--mica-shape-extra-small));
       background: var(--mica-list-item-container);
