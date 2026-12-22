@@ -24,6 +24,21 @@ describe("DateField", () => {
     await waitFor(() => expect(chosen).toHaveFocus());
   });
 
+  it("opens without scrolling the page to the calendar", async () => {
+    render(DateHarness);
+    const focus = vi.spyOn(HTMLElement.prototype, "focus");
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Due date" }));
+    const today = screen.getByRole("button", {
+      name: "Monday, December 7, 2026",
+    });
+    await waitFor(() => expect(today).toHaveFocus());
+    const call = focus.mock.contexts.indexOf(today);
+    expect(focus.mock.calls[call]).toEqual([{ preventScroll: true }]);
+    focus.mockRestore();
+  });
+
   it("moves by day and week with arrows and picks with Enter", async () => {
     render(DateHarness);
     const user = userEvent.setup();
