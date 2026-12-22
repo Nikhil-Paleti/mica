@@ -28,6 +28,8 @@
     /** Open state. Bindable. */
     open?: boolean;
     disabled?: boolean;
+    /** The trigger's own `id`, when it has one. */
+    triggerId?: string;
     class?: ClassValue;
     /** The floating panel while it is open (null while closed): `bind:ref`. */
     ref?: HTMLDivElement | null;
@@ -44,6 +46,7 @@
     delay = 400,
     open = $bindable(false),
     disabled = false,
+    triggerId,
     class: className = "",
     ref = $bindable(null),
     ...rest
@@ -56,15 +59,16 @@
 
   /** Names the trigger, so a tooltip opened from code knows its anchor. */
   const uid = $props.id();
+  const anchor = $derived(triggerId ?? uid);
   let theme: string | undefined = $state();
   $effect.pre(() => {
-    if (open) theme = themeHere(document.getElementById(uid));
+    if (open) theme = themeHere(document.getElementById(anchor));
   });
 </script>
 
-<Tooltip.Provider delayDuration={delay} {disabled}>
-  <Tooltip.Root bind:open triggerId={uid}>
-    <Tooltip.Trigger id={uid}>
+<Tooltip.Provider delayDuration={delay} {disabled} ignoreNonKeyboardFocus>
+  <Tooltip.Root bind:open triggerId={anchor}>
+    <Tooltip.Trigger id={anchor}>
       {#snippet child({ props })}{@render trigger(props)}{/snippet}
     </Tooltip.Trigger>
     <Tooltip.Portal>

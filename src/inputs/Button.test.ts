@@ -1,10 +1,8 @@
-import { render, screen } from "@testing-library/svelte";
+import { render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import ButtonHarness from "./fixtures/ButtonHarness.svelte";
+import ShortcutHarness from "./fixtures/ShortcutHarness.svelte";
 
 describe("Button", () => {
   it("is a type=button that calls onclick, named by its text only", async () => {
@@ -17,23 +15,47 @@ describe("Button", () => {
     expect(onclick).toHaveBeenCalledOnce();
   });
 
-  it("draws its shortcut as key caps, kept out of its name", () => {
+  it("shows its shortcut in a tooltip on focus, never on the button", async () => {
     render(ButtonHarness);
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
     const save = screen.getByRole("button", { name: "Save" });
-    const keys = save.querySelector(".mica-button-shortcut");
-    expect(keys).toHaveClass("mica-kbd");
-    expect(keys).toHaveAttribute("aria-hidden", "true");
+    expect(save.querySelector(".mica-kbd")).toBeNull();
+    await user.tab();
+    expect(save).toHaveFocus();
+    const tip = await screen.findByRole("tooltip");
     expect(
-      [...keys!.querySelectorAll(".mica-kbd-cap")].map((c) => c.textContent),
+      [...tip.querySelectorAll(".mica-kbd-cap")].map((c) => c.textContent),
     ).toEqual(["⌘", "↵"]);
+    expect(save).toHaveAttribute("aria-describedby", tip.id);
+    expect(save).toHaveAccessibleName("Save");
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("tooltip")).toBeNull());
   });
 
-  it("hides its shortcut on touch screens", () => {
-    const here = dirname(fileURLToPath(import.meta.url));
-    const source = readFileSync(join(here, "Button.svelte"), "utf8");
-    expect(source).toMatch(
-      /@media \(hover: none\) \{\s*\.mica-button :global\(\.mica-button-shortcut\) \{\s*display: none;/,
+  it("shows its shortcut on hover, after its name when it has only an icon", async () => {
+    render(ShortcutHarness);
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    await user.hover(screen.getByRole("button", { name: "Search" }));
+    expect(await screen.findByRole("tooltip")).toHaveTextContent("Search /");
+  });
+
+  it("shows one tooltip, the app's, when it sits in a Tooltip", async () => {
+    render(ShortcutHarness);
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    await user.hover(screen.getByRole("button", { name: "Archive" }));
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "Archive this issue",
     );
+    expect(screen.getAllByRole("tooltip")).toHaveLength(1);
+  });
+
+  it("still opens a menu when its trigger has a shortcut", async () => {
+    render(ShortcutHarness);
+    const more = screen.getByRole("button", { name: "More" });
+    await userEvent.setup({ pointerEventsCheck: 0 }).click(more);
+    expect(await screen.findByRole("menu")).toBeVisible();
+    expect(more).toHaveAttribute("aria-expanded", "true");
+    expect(more).toHaveAttribute("data-state", "open");
   });
 
   it("takes a variant and size", () => {

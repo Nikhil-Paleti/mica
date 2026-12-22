@@ -19,7 +19,7 @@
      * "then" between: [["G"], ["I"]] is G then I.
      */
     keys: string | string[] | string[][];
-    /** solid (default) for hints in menus and buttons, outline on plain pages. */
+    /** solid (default) for hints in menus and tooltips, outline on plain pages. */
     variant?: "solid" | "outline";
     size?: "sm" | "md";
     /**

@@ -6,7 +6,7 @@
 <script lang="ts">
   import "../utils/touch-target.css";
   import type { Snippet } from "svelte";
-  import Kbd from "../display/Kbd.svelte";
+  import ShortcutTip from "../overlays/ShortcutTip.svelte";
   import type {
     ClassValue,
     HTMLAnchorAttributes,
@@ -20,9 +20,10 @@
     /** Icon before the text. With no children the button is icon-only and needs `label`. */
     icon?: Snippet;
     /**
-     * Its shortcut, drawn as key caps on the right: "C" or ["⌘", "↵"]. One
-     * string is one cap. Hidden on touch screens. Display only: the app owns
-     * the shortcut.
+     * Its shortcut, shown as key caps in a tooltip on hover and keyboard
+     * focus: "C" or ["⌘", "↵"]. One string is one cap. Not on touch screens,
+     * nor when the button is in a Tooltip of its own. Display only: the app
+     * owns the shortcut.
      */
     shortcut?: string | string[];
     /** Shows a spinner and blocks presses; the text stays so the width holds. */
@@ -70,37 +71,41 @@
     <span class="mica-button-icon" aria-hidden="true">{@render icon()}</span>
   {/if}
   {#if children}<span class="mica-button-text">{@render children()}</span>{/if}
-  {#if shortcut}<Kbd
-      keys={shortcut}
-      class="mica-button-shortcut"
-      aria-hidden="true"
-    />{/if}
 {/snippet}
 
-{#if rest.href !== undefined}
-  <a
-    {...rest as HTMLAnchorAttributes}
-    bind:this={ref}
-    class={classes}
-    aria-label={label}
-    aria-busy={loading || undefined}
-  >
-    {@render body()}
-  </a>
-{:else}
-  {@const own = rest as HTMLButtonAttributes}
-  <button
-    type="button"
-    {...own}
-    bind:this={ref}
-    class={classes}
-    aria-label={label}
-    aria-busy={loading || undefined}
-    disabled={own.disabled || loading}
-  >
-    {@render body()}
-  </button>
-{/if}
+<ShortcutTip
+  keys={shortcut}
+  name={children ? undefined : label}
+  disabled={loading || (rest as HTMLButtonAttributes).disabled}
+  props={rest}
+>
+  {#snippet control(props)}
+    {#if props.href !== undefined}
+      <a
+        {...props as HTMLAnchorAttributes}
+        bind:this={ref}
+        class={classes}
+        aria-label={label}
+        aria-busy={loading || undefined}
+      >
+        {@render body()}
+      </a>
+    {:else}
+      {@const own = props as HTMLButtonAttributes}
+      <button
+        type="button"
+        {...own}
+        bind:this={ref}
+        class={classes}
+        aria-label={label}
+        aria-busy={loading || undefined}
+        disabled={own.disabled || loading}
+      >
+        {@render body()}
+      </button>
+    {/if}
+  {/snippet}
+</ShortcutTip>
 
 <style>
   @layer mica {
@@ -262,21 +267,6 @@
     .mica-button-text {
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-    /* Caps tinted from the button's own text color, so they read on every variant. */
-    .mica-button :global(.mica-button-shortcut) {
-      margin-right: calc(-1 * var(--mica-space-2));
-      color: inherit;
-    }
-    .mica-button :global(.mica-button-shortcut .mica-kbd-cap) {
-      background: color-mix(in srgb, currentColor 14%, transparent);
-      color: inherit;
-    }
-    /* No keyboard to press it on. */
-    @media (hover: none) {
-      .mica-button :global(.mica-button-shortcut) {
-        display: none;
-      }
     }
 
     .mica-button-spinner {

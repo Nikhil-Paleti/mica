@@ -1,8 +1,5 @@
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import SegmentedControl from "./SegmentedControl.svelte";
 
@@ -52,22 +49,18 @@ describe("SegmentedControl", () => {
     expect(screen.getByRole("radio", { name: "All" })).toBeTruthy();
   });
 
-  it("draws a hint as a key cap, kept out of the segment's name", () => {
+  it("shows a hint in a tooltip on focus, never on the segment", async () => {
     render(SegmentedControl, {
       props: { options, value: "work", label: "Space" },
     });
     const work = screen.getByRole("radio", { name: "Work" });
-    const hint = work.querySelector(".mica-segmented-control-hint");
-    expect(hint).toHaveClass("mica-kbd");
-    expect(hint).toHaveAttribute("aria-hidden", "true");
-    expect(hint!.querySelector(".mica-kbd-cap")).toHaveTextContent("1");
-  });
-
-  it("hides hints on touch screens", () => {
-    const here = dirname(fileURLToPath(import.meta.url));
-    const source = readFileSync(join(here, "SegmentedControl.svelte"), "utf8");
-    expect(source).toMatch(
-      /@media \(hover: none\) \{\s*\.mica-segmented-control :global\(\.mica-segmented-control-hint\) \{\s*display: none;/,
-    );
+    expect(work.querySelector(".mica-kbd")).toBeNull();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    await user.tab();
+    expect(work).toHaveFocus();
+    const tip = await screen.findByRole("tooltip");
+    expect(tip.querySelector(".mica-kbd-cap")).toHaveTextContent("1");
+    expect(work).toHaveAttribute("tabindex", "0");
+    expect(work).toHaveAttribute("data-state", "checked");
   });
 });
