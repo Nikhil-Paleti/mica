@@ -180,7 +180,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 - An open layer owns the keyboard: the keys it handles, typeahead and search typing included, never reach the app's single-key shortcuts. Chords with Cmd, Ctrl or Alt still reach the app. Custom layers get this from `containKeys`. An open Dialog keeps all its keys from the app's shortcuts on `document` and `window`, while key handlers on elements inside it still work.
 - Icon-only buttons get an `aria-label`.
 - Never use color alone to carry meaning; pair it with a label or shape.
-- Touch targets are at least 40 px on touch screens.
+- Touch targets are 48 px on touch screens, as Material asks. Smaller controls keep their looks and grow their press area instead: mica's do it already, and an app's own small button takes the class `mica-touch-target`. Leave 8 px between controls side by side.
 
 ## Writing
 

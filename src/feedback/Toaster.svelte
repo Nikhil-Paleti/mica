@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/touch-target.css";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { fly } from "svelte/transition";
   import { motionSafe } from "../utils/motion.svelte";
@@ -135,7 +136,7 @@
         {@const action = item.action}
         <button
           type="button"
-          class="mica-toaster-action"
+          class="mica-toaster-action mica-touch-target"
           onclick={() => {
             action.run();
             dismiss(item.id);
@@ -146,7 +147,7 @@
       {/if}
       <button
         type="button"
-        class="mica-toaster-close"
+        class="mica-toaster-close mica-touch-target"
         aria-label={words.dismiss}
         onclick={() => dismiss(item.id)}
       >

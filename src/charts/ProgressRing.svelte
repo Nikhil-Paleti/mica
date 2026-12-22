@@ -10,6 +10,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/touch-target.css";
   import "../utils/visually-hidden.css";
   import type { Snippet } from "svelte";
   import type {
@@ -278,7 +279,7 @@
     type="button"
     {...rest}
     bind:this={ref}
-    class={["mica-progress-ring press", className]}
+    class={["mica-progress-ring press mica-touch-target", className]}
     class:holding
     class:ticked
     class:popped={pops > 0}

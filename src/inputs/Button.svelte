@@ -4,6 +4,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/touch-target.css";
   import type { Snippet } from "svelte";
   import Kbd from "../display/Kbd.svelte";
   import type {
@@ -54,6 +55,7 @@
 
   const classes = $derived([
     "mica-button",
+    size !== "lg" && "mica-touch-target",
     variant,
     size,
     className,

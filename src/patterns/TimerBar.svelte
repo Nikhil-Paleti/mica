@@ -16,6 +16,7 @@
   bar on phones), never more than one; start timers with TimerToggle.
 -->
 <script lang="ts">
+  import "../utils/touch-target.css";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { withLabels } from "../utils/locale";
 
@@ -104,7 +105,7 @@
   <time class="mica-timer-bar-clock" aria-label="Elapsed {clock}">{clock}</time>
   <button
     type="button"
-    class="mica-timer-bar-stop"
+    class="mica-timer-bar-stop mica-touch-target"
     aria-label={words.stop}
     title={words.stop}
     onclick={onstop}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../utils/touch-target.css";
   import type { Snippet } from "svelte";
   import type { ClassValue, HTMLLiAttributes } from "svelte/elements";
   import Kbd from "../display/Kbd.svelte";
@@ -104,7 +105,7 @@
       {@render item()}
       <button
         type="button"
-        class="mica-nav-item-fold"
+        class="mica-nav-item-fold mica-touch-target"
         class:open
         aria-expanded={open}
         aria-controls="{uid}-children"

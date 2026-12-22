@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/touch-target.css";
   import { Slider } from "bits-ui";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { formatNumber, withLabels } from "../utils/locale";
@@ -120,7 +121,7 @@
   {disabled}
 >
   {#snippet child({ props, thumbItems })}
-    <span {...props} class={["mica-slider", size, className]}>
+    <span {...props} class={["mica-slider mica-touch-target", size, className]}>
       <span class="mica-slider-track">
         <Slider.Range>
           {#snippet child({ props })}<span {...props} class="mica-slider-range"

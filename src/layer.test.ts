@@ -41,6 +41,7 @@ describe("@layer mica", () => {
     "./prose.css",
     "./fonts.css",
     "./utils/visually-hidden.css",
+    "./utils/touch-target.css",
   ])("%s puts every rule in the layer", (file) => {
     for (const statement of topLevel(read(file))) {
       if (outside(statement)) continue;

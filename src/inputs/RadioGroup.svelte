@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../utils/touch-target.css";
   import type { Option } from "../utils/option";
   import { RadioGroup } from "bits-ui";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
@@ -82,7 +83,7 @@
           {#each options as option, index (option.value)}
             <!-- Ids go by place, not value: a value may hold spaces or symbols. -->
             <label
-              class="mica-radio-group-option"
+              class="mica-radio-group-option mica-touch-row"
               class:off={disabled || option.disabled}
             >
               <RadioGroup.Item value={option.value} disabled={option.disabled}>

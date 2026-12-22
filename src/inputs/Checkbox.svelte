@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../utils/touch-target.css";
   import { Checkbox } from "bits-ui";
   import Icon from "../icons/Icon.svelte";
   import type { Snippet } from "svelte";
@@ -45,7 +46,12 @@
   }: Props = $props();
 </script>
 
-<label class={["mica-checkbox", shape, size, className]} class:bare={!children}>
+<label
+  class={["mica-checkbox", shape, size, className]}
+  class:bare={!children}
+  class:mica-touch-target={!children}
+  class:mica-touch-row={!!children}
+>
   <Checkbox.Root
     {...rest as Checkbox.RootProps}
     bind:ref

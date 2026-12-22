@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../utils/touch-target.css";
   import type { Snippet } from "svelte";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { colorShades } from "../foundations/color";
@@ -99,7 +100,7 @@
           {#if onclose}
             <button
               type="button"
-              class="mica-panel-close"
+              class="mica-panel-close mica-touch-target"
               aria-label={closeLabel}
               onclick={onclose}
             >

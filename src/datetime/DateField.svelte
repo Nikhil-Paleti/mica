@@ -12,6 +12,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/touch-target.css";
   import { reportOpen } from "../utils/open.svelte";
   import { withLabels } from "../utils/locale";
   import {
@@ -322,7 +323,7 @@
                         {#snippet child({ props })}
                           <button
                             {...props}
-                            class="mica-date-field-nav"
+                            class="mica-date-field-nav mica-touch-target"
                             aria-label={words.previousMonth}
                           >
                             <Icon name="chevron-left" size="xl" />
@@ -333,7 +334,7 @@
                         {#snippet child({ props })}
                           <button
                             {...props}
-                            class="mica-date-field-nav"
+                            class="mica-date-field-nav mica-touch-target"
                             aria-label={words.nextMonth}
                           >
                             <Icon name="chevron-right" size="xl" />

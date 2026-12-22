@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../utils/touch-target.css";
   import { Toggle } from "bits-ui";
   import type { Snippet } from "svelte";
   import type { ClassValue, HTMLButtonAttributes } from "svelte/elements";
@@ -43,7 +44,7 @@
     <button
       type="button"
       {...props}
-      class={["mica-toggle-button", size, className]}
+      class={["mica-toggle-button mica-touch-target", size, className]}
       class:icon-only={!children}
       aria-label={label}
       onclick={(event) => {
