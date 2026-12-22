@@ -2,7 +2,9 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
-## Unreleased
+## 0.23.7
+
+Every app's look changes: backgrounds are closer to white or black, and text stands out more.
 
 - **Every app's background is closer to white or black, and its text stands out more.** The page is `#fdfcff` in light (was `#faf8ff`) and `#0f1116` in dark (was `#121318`), with a faint tint of the app's color, as on Google's own websites. Text is darker in light and brighter in dark, at about 17:1 on the page, and secondary text, lines, field borders and grays lose most of their tint. Buttons, links, selected items and everything else colored stay Google's own. Apps that pasted a scheme from `./dev.sh theme` print it again to get the same.
 - **The accents are made the same way.** With `mica/accents.css` and an accent set, the page takes a faint tint of it in place of 0.23.6's pure white and pure black, equally strong in all eight. Blue is mica's own colors again. The file is 3.3 KB zipped (was 1.8).
