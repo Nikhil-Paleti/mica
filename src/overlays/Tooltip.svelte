@@ -119,11 +119,13 @@
     }
     .mica-tooltip[data-state="delayed-open"],
     .mica-tooltip[data-state="instant-open"] {
-      animation: enter var(--mica-duration-short3)
+      animation: enter
+        max(var(--mica-duration-short3), var(--mica-reduced-fade))
         var(--mica-easing-standard-decelerate);
     }
     .mica-tooltip[data-state="closed"] {
-      animation: leave var(--mica-duration-short2)
+      animation: leave
+        max(var(--mica-duration-short2), var(--mica-reduced-fade))
         var(--mica-easing-standard-accelerate);
     }
     @keyframes enter {

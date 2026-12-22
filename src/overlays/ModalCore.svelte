@@ -142,15 +142,22 @@
       background: var(--mica-scrim);
     }
     .mica-modal-core-scrim[data-state="open"] {
-      animation: fade var(--mica-duration-short4)
+      animation: fade max(var(--mica-duration-short4), var(--mica-reduced-fade))
         var(--mica-easing-standard-decelerate);
     }
     .mica-modal-core-scrim[data-state="closed"] {
-      animation: fade var(--mica-duration-short3)
-        var(--mica-easing-standard-accelerate) reverse;
+      animation: fade-out
+        max(var(--mica-duration-short3), var(--mica-reduced-fade))
+        var(--mica-easing-standard-accelerate);
     }
     @keyframes fade {
       from {
+        opacity: 0;
+      }
+    }
+    /* Its own name: the same one again would not play a second time. */
+    @keyframes fade-out {
+      to {
         opacity: 0;
       }
     }

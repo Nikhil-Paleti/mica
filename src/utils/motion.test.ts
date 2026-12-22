@@ -38,17 +38,20 @@ describe("reduced motion", () => {
     expect(motionDuration(160)).toBe(160);
   });
 
-  it("makes a transition take no time while it's asked for", () => {
+  it("makes a transition a short fade while it's asked for", () => {
     const node = document.createElement("div");
     const flyIn = motionSafe(fly);
     const run = () =>
       flyIn(node, { y: 8, duration: 160 }, { direction: "in" }) as {
         duration?: number;
+        css: (t: number, u: number) => string;
       };
     prefer(true);
-    expect(run().duration).toBe(0);
+    expect(run().duration).toBe(100);
+    expect(run().css(0.5, 0.5)).toBe("opacity: 0.5");
     prefer(false);
     expect(run().duration).toBe(160);
+    expect(run().css(0.5, 0.5)).toContain("translate");
   });
 
   it("is used by the components with script transitions", async () => {
@@ -74,7 +77,7 @@ describe("reduced motion", () => {
       vi.restoreAllMocks();
       return most;
     }
-    expect(await longest(false)).toBeGreaterThan(0);
-    expect(await longest(true)).toBe(0);
+    expect(await longest(false)).toBeGreaterThan(100);
+    expect(await longest(true)).toBe(100);
   });
 });

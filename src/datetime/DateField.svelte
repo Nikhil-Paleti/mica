@@ -494,10 +494,13 @@
       outline: none;
     }
     .mica-date-field-layer[data-state="open"] {
-      animation: enter var(--mica-duration-short3) var(--mica-easing-standard);
+      animation: enter
+        max(var(--mica-duration-short3), var(--mica-reduced-fade))
+        var(--mica-easing-standard);
     }
     .mica-date-field-layer[data-state="closed"] {
-      animation: leave var(--mica-duration-short2)
+      animation: leave
+        max(var(--mica-duration-short2), var(--mica-reduced-fade))
         var(--mica-easing-standard-accelerate);
     }
     /* Shortcuts: Material's assist chips; Clear a text button. */

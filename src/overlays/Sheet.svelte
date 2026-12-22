@@ -164,11 +164,13 @@
       outline: none;
     }
     .mica-sheet[data-state="open"] {
-      animation: slide-in var(--mica-duration-medium2)
+      animation: slide-in
+        max(var(--mica-duration-medium2), var(--mica-reduced-fade))
         var(--mica-easing-emphasized-decelerate);
     }
     .mica-sheet[data-state="closed"] {
-      animation: slide-out var(--mica-duration-short4)
+      animation: slide-out
+        max(var(--mica-duration-short4), var(--mica-reduced-fade))
         var(--mica-easing-emphasized-accelerate);
     }
     .mica-sheet :global(.mica-sheet-panel) {
@@ -240,25 +242,25 @@
 
     @keyframes slide-in {
       from {
-        transform: translateX(var(--mica-space-6));
+        transform: translateX(calc(var(--mica-space-6) * var(--mica-motion)));
         opacity: 0;
       }
     }
     @keyframes slide-up {
       from {
-        transform: translateY(var(--mica-space-8));
+        transform: translateY(calc(var(--mica-space-8) * var(--mica-motion)));
         opacity: 0;
       }
     }
     @keyframes slide-out {
       to {
-        transform: translateX(var(--mica-space-6));
+        transform: translateX(calc(var(--mica-space-6) * var(--mica-motion)));
         opacity: 0;
       }
     }
     @keyframes slide-down {
       to {
-        transform: translateY(var(--mica-space-8));
+        transform: translateY(calc(var(--mica-space-8) * var(--mica-motion)));
         opacity: 0;
       }
     }
