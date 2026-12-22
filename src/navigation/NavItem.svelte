@@ -272,5 +272,11 @@
       font-weight: var(--mica-weight-medium);
       font-variant-numeric: tabular-nums;
     }
+    /* No keyboard to press the hint on. */
+    @media (hover: none) {
+      .mica-nav-item-item > :global(.mica-kbd) {
+        display: none;
+      }
+    }
   }
 </style>
