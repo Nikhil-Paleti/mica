@@ -23,6 +23,22 @@ describe("Slider", () => {
     expect(onkey).not.toHaveBeenCalled();
   });
 
+  it("draws its track in pieces around the thumbs", () => {
+    const { container } = render(SliderHarness);
+    const pieces = [...container.querySelectorAll(".mica-slider")].map((s) =>
+      [...s.querySelectorAll<HTMLElement>(".mica-slider-track")].map((t) => [
+        t.classList.contains("active"),
+        t.style.getPropertyValue("--from"),
+        t.style.getPropertyValue("--to"),
+      ]),
+    );
+    expect(pieces[0]).toEqual([
+      [true, "0", "0.5"],
+      [false, "0.5", "1"],
+    ]);
+    expect(pieces[1]!.map(([active]) => active)).toEqual([false, true, false]);
+  });
+
   it("has two named thumbs for a range, each moved by its step", async () => {
     render(SliderHarness);
     const low = screen.getByRole("slider", { name: "Price minimum" });
