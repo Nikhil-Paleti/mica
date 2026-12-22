@@ -4,6 +4,7 @@
   import type { ClassValue, HTMLLiAttributes } from "svelte/elements";
   import Kbd from "../display/Kbd.svelte";
   import Icon from "../icons/Icon.svelte";
+  import { listDrag } from "../lists/drag-context";
 
   interface Props extends Omit<
     HTMLLiAttributes,
@@ -33,6 +34,16 @@
     children?: Snippet;
     /** Whether the nested items show. Bindable, or keep it in the app with `ontoggle`. */
     open?: boolean;
+    /**
+     * Its key as a place to drop rows in a ListDrag: a row dropped on it,
+     * open or folded, goes to `onmove` with this as `to`. Nested items with a
+     * `dragId` are the rows of this group.
+     */
+    key?: string;
+    /** For a nested item in a ListDrag: its id there, unlike any other in the list. Give it a `handle` too. */
+    dragId?: string;
+    /** A DragHandle with `reveal`, before the icon: how a `dragId` item moves from the keyboard. */
+    handle?: Snippet;
     /** Called when the fold arrow opens or closes the nested items. */
     ontoggle?: (open: boolean) => void;
     /** The fold arrow's name. Defaults to "Items in" and the label. */
@@ -56,11 +67,16 @@
     open = $bindable(false),
     ontoggle,
     toggleLabel,
+    key,
+    dragId,
+    handle,
     ref = $bindable(null),
     class: className,
     ...rest
   }: Props = $props();
   const uid = $props.id();
+  const drag = listDrag();
+  const dropping = $derived(key !== undefined && drag?.over === key);
 
   function toggle() {
     open = !open;
@@ -84,6 +100,7 @@
       class="mica-nav-item-item"
       class:active
       class:muted
+      class:drop={dropping}
       {href}
       {onclick}
       aria-current={active ? "page" : undefined}
@@ -96,6 +113,7 @@
       class="mica-nav-item-item"
       class:active
       class:muted
+      class:drop={dropping}
       {onclick}
       aria-current={active ? "page" : undefined}
     >
@@ -104,9 +122,16 @@
   {/if}
 {/snippet}
 
-<li {...rest} bind:this={ref} class={["mica-nav-item", className]}>
+<li
+  {...rest}
+  bind:this={ref}
+  class={["mica-nav-item", handle && "mica-reveal-scope", className]}
+  data-drag-id={dragId}
+  data-drop-group={children ? undefined : key}
+>
+  {#if handle}<span class="mica-nav-item-handle">{@render handle()}</span>{/if}
   {#if children}
-    <div class="mica-nav-item-row">
+    <div class="mica-nav-item-row" data-drop-group={key}>
       {@render item()}
       <button
         type="button"
@@ -120,7 +145,12 @@
         <Icon name="chevron-right" size="xl" />
       </button>
     </div>
-    <ul id="{uid}-children" class="mica-nav-item-children" hidden={!open}>
+    <ul
+      id="{uid}-children"
+      class="mica-nav-item-children"
+      hidden={!open}
+      {@attach key === undefined ? undefined : drag?.rows(key)}
+    >
       {@render children()}
     </ul>
   {:else}
@@ -133,7 +163,9 @@
     /* Material 3's navigation drawer item: 56 high, a full-round
        indicator in secondary-container on the current page, label-large. */
     .mica-nav-item {
+      position: relative;
       display: block;
+      border-radius: calc(var(--mica-nav-item-height) / 2);
     }
     .mica-nav-item-item {
       display: flex;
@@ -187,6 +219,12 @@
         var(--mica-secondary-container)
       );
     }
+    /* A row dragged in a ListDrag over this item goes into it. */
+    .mica-nav-item-item.drop {
+      background: var(--mica-secondary-container);
+      box-shadow: inset 0 0 0 var(--mica-line-width-strong) var(--mica-primary);
+      color: var(--mica-on-secondary-container);
+    }
     .mica-nav-item-item:focus-visible {
       outline: var(--mica-focus-outline);
       outline-offset: calc(-1 * var(--mica-focus-offset));
@@ -209,6 +247,32 @@
     .mica-nav-item-icon :global(svg:not([width])) {
       width: 100%;
       height: 100%;
+    }
+    /* In the round end before the icon. The whole item drags, so on touch,
+       where a handle always shows, it stays away until it has focus. */
+    .mica-nav-item-handle {
+      position: absolute;
+      top: calc(var(--mica-nav-item-height) / 2);
+      left: calc(-1.5 * var(--mica-space-1));
+      z-index: 1;
+      display: flex;
+      transform: translateY(-50%);
+    }
+    /* Picked up from the keyboard, the ListDrag's own look shows through. */
+    .mica-nav-item-handle:has(:global([aria-pressed="true"]))
+      + .mica-nav-item-item {
+      background: none;
+    }
+    /* The dragged copy hangs under the pointer, clear of the item it is over. */
+    :global(.mica-nav-item.mica-list-drag-flying) {
+      border-radius: var(--mica-shape-full);
+      translate: var(--mica-space-3) 75%;
+    }
+    @media (hover: none) {
+      .mica-nav-item-handle:not(:focus-within) {
+        opacity: 0;
+        pointer-events: none;
+      }
     }
     .mica-nav-item-label {
       flex: 1;

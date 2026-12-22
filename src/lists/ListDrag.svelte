@@ -27,6 +27,8 @@
     reverted: (position: number, group?: string) => string;
     /** Said after a row is dropped on a group's header, given the group's title. */
     into: (group: string) => string;
+    /** Said when the arrow keys bring a row over a group, with `reorder={false}`. */
+    over: (group: string) => string;
   }
 </script>
 
@@ -47,7 +49,8 @@
     /**
      * ListGroups whose ListRows (or ColumnRows) have a `dragId`. Give each
      * group a `key`: a row dropped on a group's header, open or folded, moves
-     * into that group.
+     * into that group. A NavItem with a `key` is a group too, of the NavItems
+     * nested in it, and is dropped on the same way.
      */
     children: Snippet;
     /**
@@ -59,11 +62,19 @@
     /** Only a DragHandle in the row drags it, not a press anywhere on the row. */
     handle?: boolean;
     /**
+     * False for rows that move from group to group but have no order of their
+     * own in one: a row is only dropped on another group's header, and from
+     * the keyboard the up and down arrows go from header to header until
+     * Space drops it. `onmove` then never gets an `index`.
+     */
+    reorder?: boolean;
+    /**
      * Its own words, for another language; each one left out stays English.
      * `moved`, `grabbed`, `dropped`, `reverted`: (position, group) =>
      * "Moved to Todo, position 2", "Picked up in …", "Dropped in …", "Put
      * back in …"; with no group title, "Moved to position 2", "Picked up,
-     * position 2" and so on. `into`: (group) => "Moved to Todo".
+     * position 2" and so on. `into`, `over`: (group) => "Moved to Todo", "Over
+     * Todo".
      */
     labels?: Partial<ListDragLabels>;
     class?: ClassValue;
@@ -75,6 +86,7 @@
     children,
     onmove,
     handle = false,
+    reorder = true,
     labels,
     class: className,
     ref = $bindable(null),
@@ -102,6 +114,7 @@
         dropped: say("Dropped in", "Dropped"),
         reverted: say("Put back in", "Put back"),
         into: (group) => `Moved to ${group}`,
+        over: (group) => `Over ${group}`,
       },
       labels,
     ),
@@ -110,7 +123,7 @@
   const uid = $props.id();
   /** The row being dragged by pointer, by id. */
   let dragging: string | null = $state(null);
-  /** The key of the group header a dragged row is over. */
+  /** The key of the group header a dragged row is over, by pointer or keyboard. */
   let over: string | null = $state(null);
   /** True between the end of a drag and the click that follows it. */
   let dragged = false;
@@ -126,11 +139,18 @@
     ...list.querySelectorAll<HTMLElement>(":scope > [data-drag-id]"),
   ];
   const groupOf = (list: HTMLElement) => list.dataset.dragGroup || undefined;
-  const titleOf = (list: HTMLElement) =>
-    list
-      .closest(".mica-list-group")
-      ?.querySelector(".mica-list-group-title")
+  /** The title of the group an element is in: its list, its header or a row. */
+  const titleOf = (el: HTMLElement) =>
+    el
+      .closest(".mica-list-group, .mica-nav-item")
+      ?.querySelector(".mica-list-group-title, .mica-nav-item-label")
       ?.textContent?.trim() || undefined;
+  /** The group headers a row can be dropped on. */
+  const heads = () =>
+    [...(ref?.querySelectorAll<HTMLElement>("[data-drop-group]") ?? [])].filter(
+      (head) =>
+        head.closest(".mica-list-drag") === ref && !head.closest("[hidden]"),
+    );
 
   function find(id: string) {
     for (const list of lists()) {
@@ -140,10 +160,21 @@
     return null;
   }
 
+  /** The group the row dragged by pointer comes from. */
+  let source: string | undefined;
+
   function commit(move: ListMove, list?: HTMLElement) {
     onmove?.(move);
     if (move.index !== undefined)
       said = words.moved(move.index + 1, list && titleOf(list));
+  }
+
+  /** Moves a row into the group whose header it was dropped on. */
+  function drop(id: string, from: string | undefined, to: string) {
+    if (to === from) return;
+    const head = headOf(to);
+    said = words.into((head && titleOf(head)) || to);
+    onmove?.({ id, from, to });
   }
 
   /** The group header under the pointer while a row is dragged. */
@@ -157,6 +188,8 @@
       head && head.closest(".mica-list-drag") === ref
         ? (head.dataset.dropGroup ?? null)
         : null;
+    // With no order to go back to, its own group is no place to drop it.
+    if (!reorder && over === source) over = null;
   }
 
   const controls =
@@ -191,7 +224,8 @@
       }
 
       const instance = Sortable.create(list, {
-        group: uid,
+        group: reorder ? uid : { name: uid, pull: false, put: false },
+        sort: reorder,
         draggable: "[data-drag-id]",
         ...(handle ? { handle: "[data-drag-handle]" } : {}),
         // Controls in a row keep their presses; the row's own link or
@@ -199,8 +233,9 @@
         filter: (event) => {
           const target = event.target as Element;
           return (
-            !target.closest("[data-drag-handle], .mica-row-open-text") &&
-            !!target.closest(controls)
+            !target.closest(
+              "[data-drag-handle], .mica-row-open-text, .mica-nav-item-item",
+            ) && !!target.closest(controls)
           );
         },
         preventOnFilter: false,
@@ -223,6 +258,7 @@
             next: event.item.nextSibling,
           };
           cancelled = false;
+          source = group;
           dragging = event.item.dataset.dragId ?? null;
           listen(true);
         },
@@ -244,15 +280,7 @@
           setTimeout(() => (dragged = false));
           if (cancelled || !id) return;
           if (head !== null) {
-            // Dropped on a group's header: into that group.
-            if (head === groupOf(from)) return;
-            onmove?.({ id, from: groupOf(from), to: head });
-            const title = ref
-              ?.querySelector(
-                `[data-drop-group="${CSS.escape(head)}"] .mica-list-group-title`,
-              )
-              ?.textContent?.trim();
-            said = words.into(title || head);
+            drop(id, groupOf(from), head);
             return;
           }
           if (moved)
@@ -275,7 +303,8 @@
 
   // Keyboard dragging with a DragHandle in a row: Space picks it up, up and
   // down move it a place (on into the next or last group at an end), Space or
-  // Enter puts it down and Escape moves it back where it started.
+  // Enter puts it down and Escape moves it back where it started. With
+  // `reorder={false}` the arrows only choose a header; Space moves the row.
   let grabbed: string | null = $state(null);
   let origin: { group?: string; index: number } | null = null;
 
@@ -284,14 +313,44 @@
     if (here) said = text(here.index + 1, titleOf(here.list));
   }
 
-  function focusHandle(id: string) {
-    requestAnimationFrame(() =>
-      ref
-        ?.querySelector<HTMLElement>(
-          `[data-drag-id="${CSS.escape(id)}"] [data-drag-handle]`,
-        )
-        ?.focus(),
+  /** The header of a group, by key. */
+  const headOf = (group: string | null) =>
+    heads().find((head) => head.dataset.dropGroup === group);
+
+  /** Back to the moved row's handle or, in a folded group, to its header. */
+  function focusHandle(id: string, group: string | null = null) {
+    requestAnimationFrame(() => {
+      const moved = ref?.querySelector<HTMLElement>(
+        `[data-drag-id="${CSS.escape(id)}"] [data-drag-handle]`,
+      );
+      if (moved && !moved.closest("[hidden]")) moved.focus();
+      else
+        headOf(group)?.querySelector<HTMLElement>("a[href], button")?.focus();
+    });
+  }
+
+  /** Brings a picked up row over the next group header that way. */
+  function aim(id: string, direction: DragDirection) {
+    const here = find(id);
+    if (!here || direction === "left" || direction === "right") return;
+    const row = rowsOf(here.list)[here.index]!;
+    const all = heads().filter(
+      (head) => head.dataset.dropGroup !== groupOf(here.list),
     );
+    let at = all.findIndex((head) => head.dataset.dropGroup === over);
+    if (at >= 0) at += direction === "up" ? -1 : 1;
+    else {
+      const below = all.filter(
+        (head) =>
+          row.compareDocumentPosition(head) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).length;
+      at = all.length - below - (direction === "up" ? 1 : 0);
+    }
+    const head = all[at];
+    if (!head) return;
+    over = head.dataset.dropGroup!;
+    said = words.over(titleOf(head) || over);
+    head.scrollIntoView?.({ block: "nearest" });
   }
 
   function step(id: string, direction: DragDirection) {
@@ -332,19 +391,23 @@
       announce(id, words.grabbed);
     },
     step(id, direction) {
-      if (grabbed === id) step(id, direction);
+      if (grabbed !== id) return;
+      if (reorder) step(id, direction);
+      else aim(id, direction);
     },
     release(id) {
       if (grabbed !== id) return;
-      grabbed = null;
-      origin = null;
-      announce(id, words.dropped);
+      const to = over;
+      const from = origin?.group;
+      grabbed = over = origin = null;
+      if (to === null) return announce(id, words.dropped);
+      drop(id, from, to);
+      focusHandle(id, to);
     },
     revert(id) {
       if (grabbed !== id) return;
       const from = origin;
-      grabbed = null;
-      origin = null;
+      grabbed = over = origin = null;
       const here = find(id);
       if (!from || !here) return;
       const group = groupOf(here.list);
@@ -370,8 +433,7 @@
     requestAnimationFrame(() => {
       if (grabbed !== id) return;
       if (ref?.contains(document.activeElement)) return;
-      grabbed = null;
-      origin = null;
+      grabbed = over = origin = null;
     });
   }
 </script>
@@ -382,6 +444,7 @@
   class={["mica-list-drag", className]}
   class:dragging={dragging !== null}
   class:into={over !== null}
+  class:reorder
   onclickcapture={(event) => {
     // The click a drop leaves behind doesn't open the row.
     if (dragged) {
@@ -425,6 +488,10 @@
       );
       box-shadow: inset 0 0 0 var(--mica-line-width-strong) var(--mica-primary);
     }
+    /* Over a header, the outline marks where it goes and not the row. */
+    .into :global([data-drag-id]:has([data-drag-handle][aria-pressed="true"])) {
+      box-shadow: none;
+    }
     /* The row's place while it is dragged: an empty slot. */
     .mica-list-drag :global(.mica-list-drag-ghost) {
       background: var(--mica-secondary-container);
@@ -435,7 +502,7 @@
       visibility: hidden;
     }
     /* Over a group's header, the row goes into that group, not the slot. */
-    .into :global(.mica-list-drag-ghost) {
+    .into.reorder :global(.mica-list-drag-ghost) {
       display: none;
     }
     /* The copy that follows the pointer, drawn on the page's body: a

@@ -1,12 +1,15 @@
 <script lang="ts">
   import {
     Button,
+    DragHandle,
     Icon,
+    ListDrag,
     Menu,
     NavItem,
     NavSection,
     Sidebar,
     type IconName,
+    type ListMove,
     type MenuItem,
   } from "../../src";
   import Section from "./Section.svelte";
@@ -32,17 +35,27 @@
     { label: "Today", count: 2, icon: "today" },
   ];
   // A nested group folds with its arrow; the app keeps whether it is open.
-  const areas = [
+  const areas = $state<
+    { label: string; projects: string[]; paused?: boolean }[]
+  >([
     { label: "Product", projects: ["Website redesign", "Beta launch"] },
     { label: "Mobile app", projects: [] },
     { label: "Conference talk", projects: [], paused: true },
-  ];
+  ]);
   let open = $state<Record<string, boolean>>({ Product: true });
+
+  /** A project dropped on another area goes there. */
+  function move({ id, from, to }: ListMove) {
+    const area = (label?: string) => areas.find((a) => a.label === label)!;
+    area(from).projects = area(from).projects.filter((p) => p !== id);
+    area(to).projects.push(id);
+    open[to!] = true;
+  }
 </script>
 
 <Section
   title="Sidebar, NavSection and NavItem"
-  note="Material 3's expanded navigation rail, 240px wide (set --mica-sidebar-width to 360px for the full navigation drawer). One global New menu at the top, as the interaction patterns say. The current page's icon is filled. The Projects caption opens a page of its own. Captions are as high as the items, as in Material; set --mica-nav-caption-height for a tighter sidebar. Product holds nested items: its arrow folds them, and its name still opens its page. Conference talk is paused, so it is muted."
+  note="Material 3's expanded navigation rail, 240px wide (set --mica-sidebar-width to 360px for the full navigation drawer). One global New menu at the top, as the interaction patterns say. The current page's icon is filled. The Projects caption opens a page of its own. Captions are as high as the items, as in Material; set --mica-nav-caption-height for a tighter sidebar. Product holds nested items: its arrow folds them, and its name still opens its page. Drag a nested project onto another item to move it there (hold it first on touch), or use its handle from the keyboard: Space picks it up, the arrows choose where, Space drops it. Conference talk is paused, so it is muted."
 >
   <div class="frame">
     <Sidebar>
@@ -67,39 +80,48 @@
           </NavItem>
         {/each}
       </NavSection>
-      <NavSection
-        title="Projects"
-        active={page === "Projects"}
-        onclick={() => (page = "Projects")}
-      >
-        {#each areas as area, index (area.label)}
-          {#if area.projects.length}
-            <NavItem
-              label={area.label}
-              hint={index === 0 ? ["G", "1"] : undefined}
-              active={page === area.label}
-              onclick={() => (page = area.label)}
-              open={open[area.label]}
-              ontoggle={(next) => (open[area.label] = next)}
-            >
-              {#each area.projects as project (project)}
-                <NavItem
-                  label={project}
-                  active={page === project}
-                  onclick={() => (page = project)}
-                />
-              {/each}
-            </NavItem>
-          {:else}
-            <NavItem
-              label={area.label}
-              muted={area.paused}
-              active={page === area.label}
-              onclick={() => (page = area.label)}
-            />
-          {/if}
-        {/each}
-      </NavSection>
+      <ListDrag reorder={false} onmove={move}>
+        <NavSection
+          title="Projects"
+          active={page === "Projects"}
+          onclick={() => (page = "Projects")}
+        >
+          {#each areas as area, index (area.label)}
+            {#if area.projects.length}
+              <NavItem
+                label={area.label}
+                key={area.label}
+                hint={index === 0 ? ["G", "1"] : undefined}
+                active={page === area.label}
+                onclick={() => (page = area.label)}
+                open={open[area.label]}
+                ontoggle={(next) => (open[area.label] = next)}
+              >
+                {#each area.projects as project (project)}
+                  <NavItem
+                    label={project}
+                    dragId={project}
+                    active={page === project}
+                    onclick={() => (page = project)}
+                  >
+                    {#snippet handle()}
+                      <DragHandle reveal label="Move {project}" />
+                    {/snippet}
+                  </NavItem>
+                {/each}
+              </NavItem>
+            {:else}
+              <NavItem
+                label={area.label}
+                key={area.label}
+                muted={area.paused}
+                active={page === area.label}
+                onclick={() => (page = area.label)}
+              />
+            {/if}
+          {/each}
+        </NavSection>
+      </ListDrag>
       {#snippet footer()}
         <NavSection label="Account">
           <NavItem
