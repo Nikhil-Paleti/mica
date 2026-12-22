@@ -22,7 +22,9 @@ describe("SkeletonRows", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Loading");
     const rows = container.querySelectorAll(".mica-skeleton-rows-row");
     expect(rows).toHaveLength(4);
-    rows.forEach((row) => expect(row).toHaveAttribute("aria-hidden", "true"));
+    rows.forEach((row) =>
+      expect(row.closest('[aria-hidden="true"]')).not.toBeNull(),
+    );
   });
 
   it("draws the parts a row will have", () => {
@@ -39,5 +41,22 @@ describe("SkeletonRows", () => {
     expect(container.querySelectorAll(".mica-skeleton")).toHaveLength(4);
     expect(container.querySelector(".mica-skeleton-rows-media")).not.toBeNull();
     expect(container.querySelector(".circle")).toBeNull();
+  });
+
+  // Its rows are ListRows, so nothing moves when the real ones arrive.
+  it.each([
+    { size: "md", description: false },
+    { size: "md", description: true },
+    { size: "sm", description: false },
+    { size: "sm", description: true },
+  ] as const)("is as tall as the ListRow it stands for: %o", (props) => {
+    const { container } = render(SkeletonRows, {
+      props: { count: 1, ...props },
+    });
+    const row = container.querySelector(".mica-list-row")!;
+    expect(row).toHaveClass("mica-list-row", props.size);
+    expect(!!row.querySelector(".mica-list-row-description")).toBe(
+      props.description,
+    );
   });
 });
