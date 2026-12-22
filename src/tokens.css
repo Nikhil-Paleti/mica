@@ -298,7 +298,7 @@
     --mica-selection: #fdffa4;
     --mica-on-selection: #000000;
 
-    /* Scrollbars: Material's bar for a mouse, its outline at 70% on a clear
+    /* Scrollbars: Material's thin bar, its outline at 70% on a clear
      track, 80% under the pointer. Width takes thin, auto (the browser's
      full width) or none (hidden, still scrolls). Set them on :root, or on
      any element for the bars inside it. */

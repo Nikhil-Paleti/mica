@@ -142,7 +142,7 @@ A token set on an element applies to everything inside it. Set app-wide tokens o
 
 ## Scrollbars
 
-`base.css` gives the page and every scrolling area Material 3's scroll bar for a mouse: a round 8px thumb in `--mica-outline` at 70%, 2px off the edge, on a clear track with no arrows. The thumb gets stronger under the pointer and while you drag it. `--mica-outline` is gray in every scheme `./dev.sh theme` prints, so tinted bars need an accent from `accents.css`, a tinted `--mica-outline`, or the two thumb tokens below alone. Four tokens set it, on `:root, [data-theme]` for the whole app or on any element for the bars inside it:
+`base.css` gives the page and every scrolling area Material 3's thin scroll bar: a round 4px thumb in `--mica-outline` at 70%, on a clear track with no arrows. The thumb gets stronger under the pointer and while you drag it. `--mica-outline` is gray in every scheme `./dev.sh theme` prints, so tinted bars need an accent from `accents.css`, a tinted `--mica-outline`, or the two thumb tokens below alone. Four tokens set it, on `:root, [data-theme]` for the whole app or on any element for the bars inside it:
 
 ```css
 :root,
@@ -160,7 +160,7 @@ A token set on an element applies to everything inside it. Set app-wide tokens o
 }
 ```
 
-`--mica-scrollbar-track` sets the track. Chrome, Edge and Safari draw this bar, always visible and 12px wide. Firefox can't: it draws its own thin bar in the same colors. Phones and tablets keep their own bars, and so does high contrast.
+`--mica-scrollbar-track` sets the track. Chrome, Edge and Safari draw this bar, always visible, in a strip 8px wide so a mouse can grab it. Firefox can't: it draws its own thin bar in the same colors. Phones and tablets keep their own bars, and so does high contrast.
 
 ## Use tokens in your CSS
 

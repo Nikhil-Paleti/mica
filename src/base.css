@@ -156,12 +156,12 @@
   @property --scrollbar-size {
     syntax: "<length> | auto";
     inherits: false;
-    initial-value: 12px;
+    initial-value: 8px;
   }
   /* With a mouse, Chrome, Edge and Safari draw Material's own bar instead:
-   a round 8px thumb, 2px off the edge, with no arrows. They take it only
-   where the two properties above are auto. Touch screens and high contrast
-   keep the bars above. */
+   a round 4px thumb with no arrows, in an 8px strip that is easier to
+   grab. They take it only where the two properties above are auto. Touch
+   screens and high contrast keep the bars above. */
   @media (pointer: fine) and (forced-colors: none) {
     @supports selector(::-webkit-scrollbar) {
       :where(*) {
@@ -169,15 +169,15 @@
         scrollbar-color: auto;
       }
       ::-webkit-scrollbar {
-        /* none hides the bar. thin isn't a size, so it falls back to 12px,
+        /* none hides the bar. thin isn't a size, so it falls back to 8px,
          the thumb and its gaps. auto is the browser's width, which can be
-         0 on a Mac, so 12px is also the least. */
+         0 on a Mac, so 8px is also the least. */
         --scrollbar-size: var(--mica-scrollbar-width);
         display: var(--mica-scrollbar-width);
         width: var(--scrollbar-size);
         height: var(--scrollbar-size);
-        min-width: 12px;
-        min-height: 12px;
+        min-width: 8px;
+        min-height: 8px;
       }
       ::-webkit-scrollbar-track,
       ::-webkit-scrollbar-corner {
