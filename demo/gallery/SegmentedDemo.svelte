@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { SegmentedControl, type Option } from "../../src";
+  import { Icon, SegmentedControl, type Option } from "../../src";
   import Section from "./Section.svelte";
 
   type View = "list" | "board";
@@ -25,7 +25,7 @@
 
 <Section
   title="SegmentedControl"
-  note="Arrow keys move between segments. A hint is the segment's key, shown in a tooltip on hover and keyboard focus."
+  note="Material's connected buttons. The picked one has a filled icon, or a check when it has none. Arrow keys move between them. A hint is the segment's key, shown in a tooltip on hover and keyboard focus."
 >
   <div class="v3-stack" style="max-width: 360px">
     <div class="v3-row">
@@ -37,37 +37,7 @@
       />
       <SegmentedControl label="View" options={views} bind:value={view} iconOnly>
         {#snippet icon(segment)}
-          {#if segment.value === "list"}
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              aria-hidden="true"
-            >
-              <path d="M3 4h10M3 8h10M3 12h10" />
-            </svg>
-          {:else}
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 16 16"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              aria-hidden="true"
-            >
-              <rect x="2.5" y="3" width="4" height="10" rx="1" /><rect
-                x="9.5"
-                y="3"
-                width="4"
-                height="7"
-                rx="1"
-              />
-            </svg>
-          {/if}
+          <Icon name={segment.value} filled={segment.value === view} />
         {/snippet}
       </SegmentedControl>
       <span class="v3-muted">{view}</span>

@@ -1,0 +1,127 @@
+/*
+ * What SegmentedControl and ToggleGroup share: Material 3's connected button
+ * group in tonal colors. Each imports this file. .mica-segments is the group
+ * and .mica-segment a button in it.
+ */
+
+@layer mica {
+  /* 2px apart; the group's own ends are round. */
+  .mica-segments {
+    --segment-height: var(--mica-control-md);
+    --segment-inner: var(--mica-shape-small);
+    --segment-gap: var(--mica-space-2);
+    --segment-space: var(--mica-space-4);
+    display: inline-flex;
+    gap: 2px;
+    max-width: 100%;
+  }
+  .mica-segments.sm {
+    --segment-height: var(--mica-control-sm);
+    --segment-inner: var(--mica-shape-extra-small);
+    --segment-gap: var(--mica-space-1);
+    --segment-space: var(--mica-space-3);
+  }
+  /* Half the height, not shape-full, so a change of corner can animate. */
+  .mica-segment {
+    --segment-round: calc(var(--segment-height) / 2);
+    --segment-container: var(--mica-secondary-container);
+    --segment-label: var(--mica-on-secondary-container);
+    --mica-icon-md: var(--mica-icon-lg);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--segment-gap);
+    min-width: var(--mica-control-lg);
+    height: var(--segment-height);
+    padding: 0 var(--segment-space);
+    border: 0;
+    border-radius: var(--segment-inner);
+    background: var(--segment-container);
+    color: var(--segment-label);
+    font: var(--mica-type-label-large);
+    letter-spacing: var(--mica-tracking-label-large);
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--mica-duration-short2) var(--mica-easing-standard),
+      color var(--mica-duration-short2) var(--mica-easing-standard),
+      border-radius var(--mica-duration-short4) var(--mica-easing-standard);
+  }
+  /* An icon has clear space of its own, so it sits 4px closer to the edge. */
+  .mica-segment:not(.icon-only):has(svg) {
+    padding-inline-start: calc(var(--segment-space) - var(--mica-space-1));
+  }
+  /* Pressed, the inner corners tighten; picked, the button is fully round. */
+  .mica-segment:is([data-state="checked"], [data-state="on"]) {
+    --segment-container: var(--mica-secondary);
+    --segment-label: var(--mica-on-secondary);
+    border-radius: var(--segment-round);
+  }
+  .mica-segment:active:not(:disabled) {
+    border-radius: var(--mica-shape-extra-small);
+  }
+  .mica-segment:first-child {
+    border-start-start-radius: var(--segment-round);
+    border-end-start-radius: var(--segment-round);
+  }
+  .mica-segment:last-child {
+    border-start-end-radius: var(--segment-round);
+    border-end-end-radius: var(--segment-round);
+  }
+  .mica-segment:hover:not(:disabled) {
+    background: color-mix(
+      in srgb,
+      var(--segment-label) var(--mica-state-hover),
+      var(--segment-container)
+    );
+  }
+  .mica-segment:focus-visible {
+    position: relative;
+    z-index: 1;
+    outline: var(--mica-focus-outline);
+    outline-offset: var(--mica-focus-offset);
+  }
+  .mica-segment:focus-visible:not(:disabled) {
+    background: color-mix(
+      in srgb,
+      var(--segment-label) var(--mica-state-focus),
+      var(--segment-container)
+    );
+  }
+  .mica-segment:active:not(:disabled) {
+    background: color-mix(
+      in srgb,
+      var(--segment-label) var(--mica-state-pressed),
+      var(--segment-container)
+    );
+  }
+  .mica-segment:disabled {
+    opacity: 1;
+    background: color-mix(
+      in srgb,
+      var(--mica-on-surface) calc(var(--mica-disabled-container-opacity) * 100%),
+      transparent
+    );
+    color: color-mix(
+      in srgb,
+      var(--mica-on-surface-variant) calc(var(--mica-disabled-opacity) * 100%),
+      transparent
+    );
+    cursor: not-allowed;
+  }
+  /* Labels are cut before the buttons would wrap. */
+  .mica-segment > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mica-segment > svg {
+    flex: none;
+  }
+  /* The narrowest phones: tighter buttons, so labels stay whole. */
+  @media (max-width: 359.98px) {
+    .mica-segment {
+      --segment-gap: var(--mica-space-1);
+      --segment-space: var(--mica-space-2);
+    }
+  }
+}
