@@ -2,7 +2,9 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
-## Unreleased
+## 0.23.6
+
+Accents sit on pure white and pure black pages, and one fix for search fields.
 
 - **Accents sit on pure white and pure black.** With `mica/accents.css` and an accent set, the page is `#ffffff` in light (was tinted, `#faf8ff` in blue) and `#000000` in dark (was `#121318`), and surfaces, lines and text are plain gray, which reads better and suits OLED screens. Buttons, links, selected items and everything else colored stay Google's own. The file is 1.8 KB zipped (was 3.4). An app that sets no accent keeps the colors it has.
 - **Fix: the x in a search field is mica's.** On a TextField with `type="search"`, Chrome, Edge and Safari drew their own x, blue in Chrome whatever the accent. It is now the close icon in the color of the field's other icons, in every theme and accent, and it no longer shows in a field that can't be edited. Firefox draws no x.
