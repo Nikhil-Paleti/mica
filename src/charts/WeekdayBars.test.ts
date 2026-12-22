@@ -26,8 +26,10 @@ describe("WeekdayBars", () => {
       "Saturday: 12%",
       "Sunday: nothing due",
     ]);
-    expect(table).toHaveClass("mica-visually-hidden");
-    const group = table.parentElement!;
+    // A box around the table hides it: Firefox draws a hidden table's caption.
+    const hidden = table.parentElement!;
+    expect(hidden).toHaveClass("mica-visually-hidden");
+    const group = hidden.parentElement!;
     const days = [...group.querySelectorAll(".mica-weekday-bars-day")];
     expect(
       days.every((day) => day.getAttribute("aria-hidden") === "true"),
