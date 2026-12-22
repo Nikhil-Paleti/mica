@@ -1,4 +1,5 @@
 import type { Component } from "svelte";
+import AccentsDemo from "./AccentsDemo.svelte";
 import AccordionDemo from "./AccordionDemo.svelte";
 import AppAccentDemo from "./AppAccentDemo.svelte";
 import AppFrameDemo from "./AppFrameDemo.svelte";
@@ -113,6 +114,7 @@ export const groups: Group[] = [
     about: "Color, type and the accent each app sets.",
     entries: [
       e("colors", "Colors", ColorsDemo),
+      e("accents", "Accents", AccentsDemo),
       e("app-accent", "App accent", AppAccentDemo),
       e("type", "Type", TypeDemo),
       e("prose", "Prose", ProseDemo),

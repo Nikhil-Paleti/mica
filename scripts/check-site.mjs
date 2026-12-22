@@ -7,7 +7,7 @@
 // frame that squeezes its page away is easy to miss. On a phone it opens every
 // page, and none may scroll sideways or open covered by a dialog or sheet. It
 // also drags a row in the Sidebar demo and clicks after it, and a Board card
-// onto the middle of another.
+// onto the middle of another, and picks an accent.
 // Unit tests run on source CSS, so they can't see what a build step does to
 // it (Vite's Lightning CSS turns light-dark() into variables). Run by
 // `npm run verify`.
@@ -210,6 +210,28 @@ if (
 )
   failures.push("board: a card dropped on the middle of another stays put");
 await drag.close();
+
+// An accent colors the whole page, and an area in the other theme too.
+const tint = await browser.newPage({ reducedMotion: "reduce" });
+const tinted = {};
+for (const [theme, other] of [
+  ["light", "dark"],
+  ["dark", "light"],
+]) {
+  await tint.goto(`${base}/foundations/accents/?theme=${theme}`, {
+    waitUntil: "networkidle",
+  });
+  const plain = await tint.$eval("article", colors);
+  await tint.getByRole("radio", { name: "Violet" }).click();
+  tinted[theme] = await tint.$eval("article", colors);
+  if (plain[0] === tinted[theme][0])
+    failures.push(`accents: Violet changes nothing in ${theme}`);
+  tinted[`${other} inside`] = await tint.$eval("article", colors, other);
+}
+for (const theme of ["light", "dark"])
+  if (tinted[theme].join() !== tinted[`${theme} inside`].join())
+    failures.push(`accents: a ${theme} area does not take the page's accent`);
+await tint.close();
 
 const page = await browser.newPage({ colorScheme: "dark" });
 const expectTheme = async (when, theme) => {
