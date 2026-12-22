@@ -1,0 +1,59 @@
+/*
+ * What every text-like field shares: Material 3's outlined text field. Each of
+ * TextField, TagField, Select, Combobox, DateField and TimeField imports this
+ * file, puts .mica-field-box on its box and sets the box's height.
+ */
+
+@layer mica {
+  /* Large corners, 16px sides and gaps, a 1px outline, body-large text, a
+     state layer under the pointer and 3px in primary with focus. */
+  .mica-field-box {
+    --field-accent: var(--mica-primary);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--mica-space-4);
+    min-width: 0;
+    padding: 0 calc(var(--mica-space-4) - var(--mica-line-width));
+    border: var(--mica-line-width) solid var(--mica-outline);
+    border-radius: var(--mica-shape-large);
+    background: transparent;
+    color: var(--mica-on-surface);
+    caret-color: var(--field-accent);
+    font: var(--mica-type-body-large);
+    letter-spacing: var(--mica-tracking-body-large);
+    transition:
+      background-color var(--mica-duration-short2) var(--mica-easing-standard),
+      border-color var(--mica-duration-short2) var(--mica-easing-standard);
+  }
+  .mica-field-box:where(.sm) {
+    gap: var(--mica-space-2);
+    padding: 0 calc(var(--mica-space-3) - var(--mica-line-width));
+    border-radius: var(--mica-shape-medium);
+    font: var(--mica-type-body-medium);
+    letter-spacing: var(--mica-tracking-body-medium);
+  }
+  .mica-field-box:hover:not(
+      :disabled,
+      .disabled,
+      [data-disabled],
+      :has(:disabled)
+    ) {
+    background: color-mix(
+      in srgb,
+      var(--mica-on-surface) var(--mica-state-hover),
+      transparent
+    );
+  }
+  .mica-field-box:is(.invalid, [data-invalid]) {
+    --field-accent: var(--mica-error);
+    border-color: var(--mica-error);
+  }
+  .mica-field-box:is(
+    :focus-within:not(button),
+    :focus-visible,
+    [aria-expanded="true"]
+  ) {
+    outline: 3px solid var(--field-accent);
+    outline-offset: -3px;
+  }
+}

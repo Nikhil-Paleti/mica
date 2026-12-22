@@ -11,6 +11,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/field-box.css";
   import "../utils/visually-hidden.css";
   import { withLabels } from "../utils/locale";
   import { tick } from "svelte";
@@ -179,7 +180,7 @@
     <!-- A click on the box's empty space goes to the field; keys are the input's own. -->
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div
-      class="mica-tag-field-box {size}"
+      class="mica-tag-field-box mica-field-box {size}"
       class:invalid={!!error}
       class:disabled
       onclick={(event) => {
@@ -246,54 +247,25 @@
 <style>
   @layer mica {
     /* Material 3's outlined text field holding input chips: at least 56 high
-       (40 at sm), extra-small corners, a 1px outline that turns on-surface
-       under the pointer and 2px primary with focus (error when invalid),
-       body-large text. The input row is 30px, so one row of tags fills the
+       (40 at sm), its look from utils/field-box.css. The input row is 30px, so one row of tags fills the
        field exactly. */
     .mica-tag-field-box {
       --input-row: calc(
         var(--mica-control-md) - 2 * var(--mica-space-1) - 2 *
           var(--mica-line-width)
       );
-      display: flex;
       flex: 1 1 100%;
-      min-width: 0;
       flex-wrap: wrap;
-      align-items: center;
       gap: var(--mica-space-1);
       min-height: var(--mica-field-height);
       padding: var(--mica-space-3) var(--mica-space-4) var(--mica-space-3)
         var(--mica-space-3);
-      border: var(--mica-line-width) solid var(--mica-outline);
-      border-radius: var(--mica-shape-extra-small);
-      background: transparent;
-      color: var(--mica-on-surface);
-      font: var(--mica-type-body-large);
-      letter-spacing: var(--mica-tracking-body-large);
       cursor: text;
-      transition:
-        border-color var(--mica-duration-short2) var(--mica-easing-standard),
-        box-shadow var(--mica-duration-short2) var(--mica-easing-standard);
     }
     .mica-tag-field-box.sm {
       min-height: var(--mica-control-md);
       padding: var(--mica-space-1) var(--mica-space-3) var(--mica-space-1)
         var(--mica-space-2);
-      font: var(--mica-type-body-medium);
-      letter-spacing: var(--mica-tracking-body-medium);
-    }
-    .mica-tag-field-box:hover {
-      border-color: var(--mica-on-surface);
-    }
-    .mica-tag-field-box:focus-within {
-      border-color: var(--mica-primary);
-      box-shadow: var(--mica-focus-field);
-    }
-    .mica-tag-field-box.invalid {
-      border-color: var(--mica-error);
-    }
-    .mica-tag-field-box.invalid:focus-within {
-      box-shadow: 0 0 0 var(--mica-line-width) var(--mica-error);
     }
     .mica-tag-field-box.disabled {
       opacity: var(--mica-disabled-opacity);

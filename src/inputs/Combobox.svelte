@@ -20,6 +20,7 @@
 </script>
 
 <script lang="ts" generics="T">
+  import "../utils/field-box.css";
   import "../utils/menu.css";
   import { reportOpen } from "../utils/open.svelte";
   import { Combobox } from "bits-ui";
@@ -233,7 +234,7 @@
   >
     <div
       bind:this={field}
-      class={["mica-combobox", size, className]}
+      class={["mica-combobox mica-field-box", size, className]}
       class:disabled
     >
       {#if selected && icon && !typing}
@@ -352,41 +353,15 @@
 
 <style>
   @layer mica {
-    /* The field is Material 3's outlined field with a dropdown arrow: 56
-       high (40 at sm), extra-small corners, a 1px outline, on-surface under
-       the pointer, 2px primary while focused, body-large text. */
+    /* The field is Material 3's outlined field (utils/field-box.css) with
+       a dropdown arrow, 56 high (40 at sm). */
     .mica-combobox {
       position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: var(--mica-space-3);
-      min-width: 0;
       max-width: 100%;
       height: var(--mica-field-height);
-      padding: 0 var(--mica-space-3) 0 var(--mica-space-4);
-      border: var(--mica-line-width) solid var(--mica-outline);
-      border-radius: var(--mica-shape-extra-small);
-      background: transparent;
-      color: var(--mica-on-surface);
-      font: var(--mica-type-body-large);
-      letter-spacing: var(--mica-tracking-body-large);
-      transition:
-        border-color var(--mica-duration-short2) var(--mica-easing-standard),
-        box-shadow var(--mica-duration-short2) var(--mica-easing-standard);
     }
     .sm {
       height: var(--mica-control-md);
-      padding: 0 var(--mica-space-2) 0 var(--mica-space-3);
-      gap: var(--mica-space-2);
-      font: var(--mica-type-body-medium);
-      letter-spacing: var(--mica-tracking-body-medium);
-    }
-    .mica-combobox:hover:not(.disabled) {
-      border-color: var(--mica-on-surface);
-    }
-    .mica-combobox:focus-within {
-      border-color: var(--mica-primary);
-      box-shadow: var(--mica-focus-field);
     }
     .disabled {
       opacity: var(--mica-disabled-opacity);

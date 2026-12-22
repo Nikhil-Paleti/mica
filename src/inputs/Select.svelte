@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts" generics="T">
+  import "../utils/field-box.css";
   import "../utils/menu.css";
   import { reportOpen } from "../utils/open.svelte";
   import { Command, Popover, Select } from "bits-ui";
@@ -311,7 +312,7 @@
       {#snippet child({ props })}
         <button
           {...triggerProps(props)}
-          class={["mica-select", size, className]}
+          class={["mica-select mica-field-box", size, className]}
         >
           {@render face()}
         </button>
@@ -367,7 +368,7 @@
       {#snippet child({ props })}
         <button
           {...triggerProps(props)}
-          class={["mica-select", size, className]}
+          class={["mica-select mica-field-box", size, className]}
         >
           {@render face()}
         </button>
@@ -470,44 +471,16 @@
 
 <style>
   @layer mica {
-    /* The trigger is Material 3's outlined field with a dropdown arrow: 56
-       high (40 at sm), extra-small corners, a 1px outline, on-surface under
-       the pointer, 2px primary while focused or open, body-large text. */
+    /* The trigger is Material 3's outlined field (utils/field-box.css) with
+       a dropdown arrow, 56 high (40 at sm). */
     .mica-select {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--mica-space-3);
-      min-width: 0;
       max-width: 100%;
       height: var(--mica-field-height);
-      padding: 0 var(--mica-space-3) 0 var(--mica-space-4);
-      border: var(--mica-line-width) solid var(--mica-outline);
-      border-radius: var(--mica-shape-extra-small);
-      background: transparent;
-      color: var(--mica-on-surface);
-      font: var(--mica-type-body-large);
-      letter-spacing: var(--mica-tracking-body-large);
       cursor: pointer;
       user-select: none;
-      transition:
-        border-color var(--mica-duration-short2) var(--mica-easing-standard),
-        box-shadow var(--mica-duration-short2) var(--mica-easing-standard);
     }
     .mica-select.sm {
       height: var(--mica-control-md);
-      padding: 0 var(--mica-space-2) 0 var(--mica-space-3);
-      gap: var(--mica-space-2);
-      font: var(--mica-type-body-medium);
-      letter-spacing: var(--mica-tracking-body-medium);
-    }
-    .mica-select:hover:not(:disabled) {
-      border-color: var(--mica-on-surface);
-    }
-    .mica-select[data-state="open"],
-    .mica-select:focus-visible {
-      border-color: var(--mica-primary);
-      box-shadow: var(--mica-focus-field);
-      outline: none;
     }
     .mica-select:disabled {
       opacity: 1;

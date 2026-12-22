@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../utils/field-box.css";
   import type { Snippet } from "svelte";
   import type {
     ClassValue,
@@ -121,7 +122,7 @@
 >
   {#snippet children({ id, describedBy })}
     <div
-      class="mica-text-field-box {size}"
+      class="mica-text-field-box mica-field-box {size}"
       class:multiline
       class:mono
       class:quiet
@@ -169,41 +170,15 @@
 
 <style>
   @layer mica {
-    /* Material 3's outlined text field: 56 high (40 at sm), extra-small
-       corners, a 1px outline that turns on-surface under the pointer and
-       2px primary with focus (error when invalid), body-large text, 24px
-       icons in on-surface-variant. */
+    /* Material 3's outlined text field (utils/field-box.css), 56 high (40 at
+       sm), 24px icons in on-surface-variant. */
     .mica-text-field-box {
-      display: flex;
       flex: 1 1 100%;
-      min-width: 0;
-      align-items: center;
-      gap: var(--mica-space-3);
       height: var(--mica-field-height);
-      padding: 0 var(--mica-space-4);
-      border: var(--mica-line-width) solid var(--mica-outline);
-      border-radius: var(--mica-shape-extra-small);
-      background: transparent;
-      color: var(--mica-on-surface);
-      font: var(--mica-type-body-large);
-      letter-spacing: var(--mica-tracking-body-large);
       cursor: text;
-      transition:
-        border-color var(--mica-duration-short2) var(--mica-easing-standard),
-        box-shadow var(--mica-duration-short2) var(--mica-easing-standard);
-    }
-    .mica-text-field-box:has(> .mica-text-field-icon) {
-      padding-left: var(--mica-space-3);
     }
     .mica-text-field-box.sm {
       height: var(--mica-control-md);
-      padding: 0 var(--mica-space-3);
-      gap: var(--mica-space-2);
-      font: var(--mica-type-body-medium);
-      letter-spacing: var(--mica-tracking-body-medium);
-    }
-    .mica-text-field-box.sm:has(> .mica-text-field-icon) {
-      padding-left: var(--mica-space-2);
     }
     .mica-text-field-box.multiline {
       align-items: flex-start;
@@ -214,19 +189,6 @@
     .mica-text-field-box.sm.multiline {
       padding-top: var(--mica-space-2);
       padding-bottom: var(--mica-space-2);
-    }
-    .mica-text-field-box:hover {
-      border-color: var(--mica-on-surface);
-    }
-    .mica-text-field-box:focus-within {
-      border-color: var(--mica-primary);
-      box-shadow: var(--mica-focus-field);
-    }
-    .mica-text-field-box.invalid {
-      border-color: var(--mica-error);
-    }
-    .mica-text-field-box.invalid:focus-within {
-      box-shadow: 0 0 0 var(--mica-line-width) var(--mica-error);
     }
     .mica-text-field-box:has(:disabled) {
       border-color: color-mix(
@@ -285,7 +247,6 @@
     .marked textarea {
       position: relative;
       color: transparent;
-      caret-color: var(--mica-on-surface);
     }
     .marked input::selection,
     .marked textarea::selection {
@@ -317,26 +278,18 @@
     /* Quiet: the text of whatever holds it, lined up with it, and a state
        layer under the pointer in place of the outline. */
     .mica-text-field-box.quiet.quiet {
+      gap: var(--mica-space-2);
       height: auto;
       margin: 0 calc(-1 * var(--mica-space-2));
       padding: var(--mica-space-1) calc(var(--mica-space-2) - 1px);
       border-color: transparent;
+      border-radius: var(--mica-shape-small);
       color: inherit;
       font: inherit;
       letter-spacing: inherit;
     }
-    .mica-text-field-box.quiet:hover:not(:focus-within, :has(:disabled)) {
-      background: color-mix(
-        in srgb,
-        var(--mica-on-surface) var(--mica-state-hover),
-        transparent
-      );
-    }
-    .mica-text-field-box.quiet:focus-within {
-      border-color: var(--mica-primary);
-    }
     .mica-text-field-box.quiet.invalid {
-      border-color: var(--mica-error);
+      border-color: var(--field-accent);
     }
 
     .mono {

@@ -331,13 +331,14 @@
     --mica-disabled-container-opacity: 0.12;
 
     /* Focus: Material's focus indicator, a 3px ring in secondary, 2px off
-     the control. Fields show focus as Material's outlined fields do, a
-     2px border in primary (the 1px border and a 1px ring). */
+     the control. Fields show focus as Material's text fields do, 3px
+     in primary inside the edge (utils/field-box.css); focus-field draws it as
+     a shadow, beside a 1px border in primary. */
     --mica-focus-outline: 3px solid var(--mica-secondary);
     --mica-focus-offset: 2px;
     --mica-focus-ring:
       0 0 0 2px var(--mica-bg), 0 0 0 5px var(--mica-secondary);
-    --mica-focus-field: 0 0 0 1px var(--mica-primary);
+    --mica-focus-field: inset 0 0 0 2px var(--mica-primary);
 
     /* Shape: Material 3's corner scale (md.sys.shape): none, extra-small 4,
      small 8, medium 12, large 16, extra-large 28 and full. Menus, tooltips
