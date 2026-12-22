@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../utils/touch-target.css";
   import { Switch } from "bits-ui";
   import type { Snippet } from "svelte";
   import type { ClassValue, HTMLButtonAttributes } from "svelte/elements";
@@ -44,7 +45,7 @@
   const uid = $props.id();
 </script>
 
-<label class={["mica-switch", size, className]}>
+<label class={["mica-switch mica-touch-target", size, className]}>
   {#if children}
     <span class="mica-switch-text">
       <span id="{uid}-label" class="mica-switch-label">

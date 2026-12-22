@@ -9,6 +9,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/touch-target.css";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import Icon from "../icons/Icon.svelte";
   import { formatNumber, plural, withLabels } from "../utils/locale";
@@ -81,7 +82,11 @@
   role="status"
 >
   {#if count > 0}
-    <button type="button" class="mica-new-items-pill-pill" {onclick}>
+    <button
+      type="button"
+      class="mica-new-items-pill-pill mica-touch-target"
+      {onclick}
+    >
       <Icon name="arrow-up" size={18} />
       {text}
     </button>

@@ -23,6 +23,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/touch-target.css";
   import { Toolbar } from "bits-ui";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { keepToastsClear } from "../feedback/toast.svelte";
@@ -153,7 +154,7 @@
                 {#snippet child({ props })}
                   <button
                     {...props}
-                    class="mica-canvas-toolbar-tool"
+                    class="mica-canvas-toolbar-tool mica-touch-target"
                     aria-label={item.label}
                     aria-keyshortcuts={item.hint}
                     title={item.hint
@@ -176,7 +177,7 @@
         <span class="mica-canvas-toolbar-divider" aria-hidden="true"></span>
         {#each shownZooms as zoom (zoom.label)}
           <Toolbar.Button
-            class="mica-canvas-toolbar-zoom"
+            class="mica-canvas-toolbar-zoom mica-touch-target"
             aria-label={zoom.label}
             aria-pressed={at(zoom)}
             onclick={() => go(zoom)}

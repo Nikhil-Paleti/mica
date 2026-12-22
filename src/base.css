@@ -8,6 +8,8 @@
 @import "./fonts.css";
 /* .mica-visually-hidden: hides text on screen, keeps it for screen readers. */
 @import "./utils/visually-hidden.css";
+/* .mica-touch-target: a 48px press area on touch screens around a smaller control. */
+@import "./utils/touch-target.css";
 
 @layer mica {
   *,

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../utils/touch-target.css";
   import type { Option } from "../utils/option";
   import { ToggleGroup } from "bits-ui";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
@@ -51,7 +52,7 @@
       {#snippet child({ props })}
         <button
           {...props}
-          class="mica-toggle-group-item"
+          class="mica-toggle-group-item mica-touch-target"
           class:icon-only={iconOnly && item.icon}
           aria-label={iconOnly && item.icon ? item.label : undefined}
           onkeydown={(event) => {

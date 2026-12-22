@@ -5,6 +5,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/touch-target.css";
   import type { Snippet } from "svelte";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { colorShades } from "../foundations/color";
@@ -67,7 +68,7 @@
   {#if onremove}
     <button
       type="button"
-      class="mica-badge-remove"
+      class="mica-badge-remove mica-touch-target"
       aria-label={removeLabel}
       onclick={onremove}
     >

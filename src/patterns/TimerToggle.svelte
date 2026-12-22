@@ -4,6 +4,7 @@
   while running. Pair it with one TimerBar for the timer that runs.
 -->
 <script lang="ts">
+  import "../utils/touch-target.css";
   import type { ClassValue, HTMLButtonAttributes } from "svelte/elements";
 
   type Props = Omit<
@@ -53,7 +54,7 @@
   type="button"
   {...rest}
   bind:this={ref}
-  class={["mica-timer-toggle", size, className]}
+  class={["mica-timer-toggle mica-touch-target", size, className]}
   class:running
   class:reveal
   aria-label={label}
@@ -162,18 +163,6 @@
     @media (hover: none) {
       .reveal:not(.running) {
         opacity: 1;
-      }
-    }
-    /* Touch screens: the press area grows to 48px around the button, which
-     looks the same, so a thumb can hit it in a list row. */
-    @media (pointer: coarse) {
-      .mica-timer-toggle {
-        position: relative;
-      }
-      .mica-timer-toggle::before {
-        content: "";
-        position: absolute;
-        inset: min(0px, calc((100% - var(--mica-control-lg)) / 2));
       }
     }
   }

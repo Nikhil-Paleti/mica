@@ -34,6 +34,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/touch-target.css";
   import "../utils/visually-hidden.css";
   import type { ClassValue, HTMLAnchorAttributes } from "svelte/elements";
   import Icon from "../icons/Icon.svelte";
@@ -108,7 +109,7 @@
     rel={newTab ? "noopener noreferrer" : undefined}
     {...rest}
     bind:this={ref}
-    class="mica-link-chip-link"
+    class="mica-link-chip-link mica-touch-target"
     href={link}
   >
     {#if iconSrc && !failed}
@@ -136,7 +137,7 @@
   {#if onremove}
     <button
       type="button"
-      class="mica-link-chip-remove"
+      class="mica-link-chip-remove mica-touch-target"
       aria-label={words.remove(name)}
       onclick={onremove}
     >

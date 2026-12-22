@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../utils/touch-target.css";
   import { Collapsible } from "bits-ui";
   import type { Snippet } from "svelte";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
@@ -95,7 +96,10 @@
           {#if collapsible}
             <Collapsible.Trigger>
               {#snippet child({ props })}
-                <button {...props} class="mica-list-group-toggle">
+                <button
+                  {...props}
+                  class="mica-list-group-toggle mica-touch-target"
+                >
                   <Icon
                     name="chevron-down"
                     size="xl"

@@ -3,6 +3,7 @@
   the same size for a row with no children. Not exported from mica.
 -->
 <script lang="ts">
+  import "../utils/touch-target.css";
   import Icon from "../icons/Icon.svelte";
 
   interface Props {
@@ -22,7 +23,7 @@
 {#if expanded !== undefined}
   <button
     type="button"
-    class="mica-tree-fold"
+    class="mica-tree-fold mica-touch-target"
     class:tight
     class:unfolded={expanded}
     aria-expanded={expanded}

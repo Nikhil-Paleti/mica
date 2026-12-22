@@ -39,3 +39,22 @@ describe("text on touch screens", () => {
     }
   });
 });
+
+describe("press areas on touch screens", () => {
+  it("are 48px, defined once and imported by base.css", () => {
+    const css = read("utils/touch-target.css");
+    expect(css).toMatch(/@media \(pointer: coarse\)/);
+    expect(css).toContain("var(--mica-control-lg)");
+    expect(read("tokens.css")).toMatch(/--mica-control-lg:\s*48px;/);
+    expect(read("base.css")).toContain('@import "./utils/touch-target.css";');
+  });
+
+  it("come with every component that uses them", () => {
+    const users = readdirSync(here, { recursive: true, encoding: "utf8" })
+      .filter((f) => f.endsWith(".svelte"))
+      .filter((f) => /mica-touch-(target|row)/.test(read(f)));
+    expect(users.length).toBeGreaterThan(15);
+    for (const file of users)
+      expect(read(file), file).toContain('import "../utils/touch-target.css";');
+  });
+});

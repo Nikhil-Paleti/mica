@@ -1,0 +1,33 @@
+/*
+ * Grows a small control's press area to Material's 48px on touch screens,
+ * while it looks the same. Components import this file and put the class on
+ * the control; base.css imports it too, for the app's own small buttons.
+ */
+
+@layer mica {
+  @media (pointer: coarse) {
+    .mica-touch-target {
+      position: relative;
+    }
+    .mica-touch-target::before {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc((100% - var(--mica-control-lg)) / 2));
+    }
+    /* Side by side they grow up and down only, so none takes its neighbor's taps. */
+    .mica-touch-target:has(+ .mica-touch-target)::before,
+    .mica-touch-target + .mica-touch-target::before {
+      right: 0;
+      left: 0;
+    }
+    /* A line of text with a control, stacked in a list: it takes the 8px above and below, no more. */
+    .mica-touch-row {
+      position: relative;
+    }
+    .mica-touch-row::before {
+      content: "";
+      position: absolute;
+      inset: calc(-1 * var(--mica-space-2)) 0;
+    }
+  }
+}

@@ -11,6 +11,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/touch-target.css";
   import "../utils/visually-hidden.css";
   import type { HTMLButtonAttributes } from "svelte/elements";
   import { keyboardDrag } from "./drag-context";
@@ -153,7 +154,7 @@
   type="button"
   {...rest}
   bind:this={ref}
-  class={["mica-drag-handle", className]}
+  class={["mica-drag-handle mica-touch-target", className]}
   class:reveal
   class:grabbed
   data-drag-handle=""

@@ -1,4 +1,5 @@
 <script lang="ts" generics="T">
+  import "../utils/touch-target.css";
   import type { Option } from "../utils/option";
   import { RadioGroup } from "bits-ui";
   import type { Snippet } from "svelte";
@@ -118,7 +119,7 @@
             {#snippet child({ props, checked })}
               <button
                 {...itemProps(props)}
-                class="mica-segmented-control-segment"
+                class="mica-segmented-control-segment mica-touch-target"
                 aria-label={iconOnly ? option.label : undefined}
                 title={iconOnly ? option.label : undefined}
               >
