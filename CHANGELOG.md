@@ -2,6 +2,26 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.23.9
+
+Every component that Google has too now follows its newest Material 3 specs. Most of what changes is lists, buttons, fields and the phone bar. No props or exports change.
+
+**In an app with lists:** remove any border or background it draws around a `ListRow`, `ColumnRow`, `TreeRow` or `ListGroup` list, and give the list `padding: 0 var(--mica-space-4)`, so its edge lines up with the page title. In a box with an edge of its own, set `--mica-list-item-container: transparent` for plain rows.
+
+- **Lists are Google's rounded lists.** `ListRow`, `ColumnRow`, `TreeRow` and `ListGroup` lose their dividers and gray headers: each row sits on a tint of its own, 2px apart, with 16px corners at both ends of the list and 4px between. The open row is a rounded fill with no bar on its left, so `selected` and `current` look the same. Icons in a row are 20px and 12px from the text (was 16). New token `--mica-list-item-container`, the row's tint.
+- **Loading rows are as tall as the rows they stand for.** `SkeletonRows` was 37px a row (56px with a second line) where a `ListRow` is 56px (72px), so a list jumped when it loaded.
+- **Segmented buttons are Google's connected buttons.** `SegmentedControl`, `ToggleGroup` and `DurationPicker` lose their outline: the buttons sit 2px apart in the soft tonal color, and the picked one is darker and fully round. Icons are 20px (were 18), and the check shows only where there is no icon. In a `SegmentedControl` with icons, fill the picked one's: `<Icon filled={option.value === view} />`.
+- **Buttons are Google's newer ones.** `Button` has 16px sides (was 24; 12 on an icon's side) and 20px icons (were 18), squares its corners while pressed, and lifts a little on hover when it has a fill. `ToggleButton` is round in the soft color while off, squarer and darker while on. `--mica-icon-button` is 20px, and `--mica-state-focus` and `--mica-state-pressed` are 10% (were 12).
+- **Text fields are rounder, with the label inside.** `TextField`, `TagField`, `Select`, `Combobox`, `DateField` and `TimeField` have 16px corners (12 at `sm`), a soft fill on hover and a 3px ring inside the edge with focus. The label sits small above the text, or in its place while the field is empty, so a form gets 28px shorter per field. `sm`, `quiet` and `inline` fields keep it outside. `--mica-focus-field` is now drawn inside the edge.
+- **The tab bar is 64px high** (was 80), with a smaller pill and the current label in the secondary color. An app that leaves its own 80px for it should use `--mica-tab-bar-height`.
+- **Sliders are Google's newer slider:** a 16px track in two colors, a slim handle with a gap around it and a dot at the open end. They are 44px high (were 24), 32 at `sm` (were 20).
+- **Progress bars and rings leave a small gap** between the done part and the rest, on a track in the soft color, and a bar ends in a dot.
+- **`Accordion` is Google's expanding list:** rounded rows on a light tint, with the arrow in a circle. Disabled titles are readable again.
+- **`CommandPalette` is Google's contained search:** a round search bar, each group's results in a rounded shape of its own, and the highlighted one in the soft accent color.
+- **The sidebar follows Google's expanded rail:** 8px between icon and label (was 12), and the current item isn't bold any more. On a phone it is one shade and one shadow step up.
+- **`SplitView` shows a drag handle** on the edge you drag, and that edge is easier to catch on touch.
+- **Small details:** `LinkChip` and `DateField`'s shortcuts have 12px corners and a softer outline, `PageHeader` has no line under it, the line under `Tabs` is the divider color, a `Tooltip` can be 320px wide (was 280), `CanvasToolbar` is 64px high on wide screens (was 56), `NewItemsPill` has a button's sides, and a disabled segment is a shade lighter.
+
 ## 0.23.8
 
 A color picker, so people can choose an app's color in its settings, rounder menus, and three fixes.
