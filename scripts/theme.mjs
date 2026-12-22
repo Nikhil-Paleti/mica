@@ -7,6 +7,7 @@
 // color code. The neutral ones are mica's: a page closer to white or black, as on
 // Google's own websites, and text further from it, so it is easy to read.
 import { readFile, writeFile } from "node:fs/promises";
+import { transform } from "lightningcss"; // comes with Vite
 import { createServer } from "vite";
 
 // The accents' seeds, from Material's palettes. Their names are also in
@@ -40,9 +41,9 @@ const {
   hexFromArgb,
   Hct,
   SchemeTonalSpot,
-  TonalPalette,
   MaterialDynamicColors: M,
   customColor,
+  yFromLstar,
 } = await server.ssrLoadModule("@material/material-color-utilities");
 await server.close();
 
@@ -133,50 +134,35 @@ const hues = {
 
 const kebab = (name) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 const hex = (argb) => hexFromArgb(argb);
-/** How strong a color's tint looks: its chroma in OKLab. */
-const strength = (argb) => {
-  const [r, g, b] = [16, 8, 0].map((shift) => {
-    const v = ((argb >> shift) & 255) / 255;
-    return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+/**
+ * A gray at one of Material's tones with a faint tint of a color. In OKLab,
+ * since true gray has a tint of its own in Material's color space, which turns
+ * light grays this faint pink.
+ */
+const tinted = (color, tone, strength) => {
+  const lightness = Math.cbrt(yFromLstar(tone) / 100);
+  const { code } = transform({
+    filename: "gray.css",
+    code: Buffer.from(
+      `a { color: oklch(from ${color} ${lightness} ${strength} h) }`,
+    ),
+    targets: { chrome: 80 << 16 }, // too old for oklch(), so it comes out as hex
   });
-  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
-  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
-  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
-  return Math.hypot(
-    1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
-    0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
-  );
-};
-/** The chroma that tints a dark page as strongly in every hue, as Google's blue. */
-const darkChroma = (hue) => {
-  const off = (c) => Math.abs(strength(Hct.from(hue, c, 5).toInt()) - 0.0115);
-  const chromas = Array.from({ length: 135 }, (_, i) => 0.5 + i / 10);
-  return chromas.reduce((best, c) => (off(c) < off(best) ? c : best));
+  return argbFromHex(`${code}`.match(/#\w+/)[0]);
 };
 /** The CSS for some of a seed's colors: roles, grays or priority grays. */
 const colors = (seed, names) => {
   const source = Hct.fromInt(argbFromHex(seed));
   const light = new SchemeTonalSpot(source, false, 0);
   const dark = new SchemeTonalSpot(source, true, 0);
-  // A third of Google's tint, but more on dark surfaces, where it would not show.
-  const faint = TonalPalette.fromHueAndChroma(source.hue, 2);
-  const surfaces = TonalPalette.fromHueAndChroma(
-    source.hue,
-    darkChroma(source.hue),
-  );
-  // Mixed, since tone 99 itself comes out pink for warm hues.
-  const page = M.surface.getArgb(light);
-  const nearWhite = argbFromHex(
-    hex(page).replace(/\w\w/g, (c) =>
-      Math.round((parseInt(c, 16) + 255) / 2).toString(16),
-    ),
-  );
+  const primary = hex(M.primary.getArgb(light));
   return names.map((name) => {
     const [l, d] = tones[name] ?? [];
+    // Twice the tint on dark surfaces, where less would not show.
     const pair = tones[name]
       ? [
-          l === 99 ? nearWhite : faint.tone(l),
-          (name.startsWith("surface") ? surfaces : faint).tone(d),
+          tinted(primary, l, 0.0055),
+          tinted(primary, d, name.startsWith("surface") ? 0.0115 : 0.0055),
         ]
       : [M[name].getArgb(light), M[name].getArgb(dark)];
     return `--mica-${kebab(name)}: light-dark(${pair.map(hex).join(", ")});`;

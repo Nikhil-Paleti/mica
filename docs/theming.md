@@ -15,7 +15,7 @@ Each color token holds both values with `light-dark()`, so one variable works in
 
 ## Your app's color
 
-mica's colors are Material 3's color roles, made from one seed color by Google's [material-color-utilities](https://github.com/material-foundation/material-color-utilities), light and dark. mica's own seed is `#0b57d0`. Everything colored is Material's default scheme, Tonal Spot, unchanged: buttons and links are a softer tone of the seed. The page is mica's own, closer to Google's websites than to its apps: close to white in light mode and close to black in dark, with a faint tint of the seed that is equally strong for every color, and text on it at about 17:1. Give your app its own by printing its scheme and pasting it into your app's CSS:
+mica's colors are Material 3's color roles, made from one seed color by Google's [material-color-utilities](https://github.com/material-foundation/material-color-utilities), light and dark. mica's own seed is `#0b57d0`. Everything colored is Material's default scheme, Tonal Spot, unchanged: buttons and links are a softer tone of the seed. The page is mica's own, closer to Google's websites than to its apps: close to white in light mode and close to black in dark, with a faint tint of the button color's own hue that is equally strong for every color, and text on it at about 17:1. Give your app its own by printing its scheme and pasting it into your app's CSS:
 
 ```sh
 ./dev.sh theme '#12a594'
@@ -72,7 +72,7 @@ The page is so close to white or black in every accent that one pair of colors m
 ```html
 <meta
   name="theme-color"
-  content="#fdfcff"
+  content="#fbfcff"
   media="(prefers-color-scheme: light)"
 />
 <meta

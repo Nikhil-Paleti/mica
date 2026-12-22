@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **Light backgrounds no longer lean pink.** Every gray (page, containers, frame, lines, text) now has its accent's own hue, so blue buttons sit on a faint blue instead of a pinkish gray. They are as light as before and equally faint in every accent, which makes red, orange, yellow and magenta fainter than they were. Dark surfaces move by a step or two of 255. A `theme-color` of `#fdfcff` becomes `#fbfcff`, and an app with a seed of its own prints its block again with `./dev.sh theme`.
+
 ## 0.23.11
 
 Filter chips, for filtering a list. Nothing else changes, so apps on 0.23.10 can move to `#v0.23.11` with no edits.
