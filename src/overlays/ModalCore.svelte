@@ -10,8 +10,10 @@
 <script lang="ts">
   import { Dialog } from "bits-ui";
   import type { Snippet } from "svelte";
+  import { createAttachmentKey } from "svelte/attachments";
   import type { HTMLAttributes } from "svelte/elements";
   import { themeHere } from "../utils/floating";
+  import { aboveKeyboard } from "../utils/keyboard";
   import { MODAL_ATTR } from "../utils/modal";
 
   interface Props extends Omit<
@@ -71,6 +73,8 @@
     (first ?? ref)?.focus();
   }
 
+  const keyboard = createAttachmentKey();
+
   /** The surface's own title and description ids, then the app's. */
   const ids = (own: unknown, app: unknown) =>
     own && app && own !== app ? `${own} ${app}` : own;
@@ -85,6 +89,7 @@
       ),
       ...(modal ? { [MODAL_ATTR]: "" } : {}),
       "data-theme": theme,
+      [keyboard]: aboveKeyboard,
       tabindex: -1,
       onkeydown: (event: KeyboardEvent) => {
         (props.onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(event);
