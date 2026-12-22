@@ -3,6 +3,8 @@
   export interface SheetLabels {
     /** Name of the close button. */
     close: string;
+    /** Name of a bottom sheet's drag handle. */
+    handle: string;
   }
 </script>
 
@@ -15,6 +17,7 @@
   import { breakpoints } from "../foundations/breakpoints";
   import ModalCore from "./ModalCore.svelte";
   import Panel from "../layout/Panel.svelte";
+  import SheetHandle from "./SheetHandle.svelte";
 
   interface Props extends Omit<
     HTMLAttributes<HTMLDivElement>,
@@ -49,13 +52,20 @@
      * app's own phone layout starts, so the sheet changes with the rest.
      */
     fullscreenBelow?: number;
+    /**
+     * Below `fullscreenBelow`, a bottom sheet instead of the whole screen: as
+     * tall as its content, half the screen at first, with a drag handle for
+     * the rest and to close it. For the details beside a page, which a phone
+     * has no room for. The handle takes the close button's place.
+     */
+    bottom?: boolean;
     /** The sheet's element while it is open, e.g. to scroll it or find a field in it: `bind:ref`. */
     ref?: HTMLElement | null;
     /** Called after the sheet closes, however it closed. */
     onclose?: () => void;
     /**
      * Its own words, for another language; each one left out stays English.
-     * `close`: "Close".
+     * `close`: "Close"; `handle`: "Drag handle".
      */
     labels?: Partial<SheetLabels>;
     class?: ClassValue;
@@ -76,6 +86,7 @@
     padded = true,
     width,
     fullscreenBelow = breakpoints.sm,
+    bottom = false,
     ref = $bindable(null),
     onclose,
     labels,
@@ -83,7 +94,9 @@
     ...rest
   }: Props = $props();
 
-  const words = $derived(withLabels({ close: "Close" }, labels));
+  const words = $derived(
+    withLabels({ close: "Close", handle: "Drag handle" }, labels),
+  );
 
   reportOpen(
     () => open,
@@ -112,11 +125,15 @@
       {...props}
       class={["mica-sheet", className]}
       class:modal
-      class:full={phone.current}
+      class:full={phone.current && !bottom}
+      class:bottom={phone.current && bottom}
       aria-modal={modal ? "true" : undefined}
       aria-label={title ?? label ?? rest["aria-label"]}
       style:--width={width}
     >
+      {#if phone.current && bottom}
+        <SheetHandle label={words.handle} onclose={hide} />
+      {/if}
       <Panel
         {title}
         {header}
@@ -125,7 +142,7 @@
         {padded}
         closeLabel={words.close}
         label={title ? undefined : label}
-        onclose={hide}
+        onclose={phone.current && bottom ? undefined : hide}
         element="div"
         class="mica-sheet-panel"
       >
@@ -240,6 +257,63 @@
       padding: var(--mica-space-4);
     }
 
+    /* With bottom, phones get Material's bottom sheet: up to 640 wide, 28px
+       top corners, 72px clear above, sliding the whole way without a fade.
+       SheetHandle sets --pull (px dragged down) and data-tall. */
+    .mica-sheet.bottom {
+      --height: calc(var(--room) / 2);
+      top: auto;
+      bottom: var(--screen-bottom, 0px);
+      left: 0;
+      flex-direction: column;
+      width: 100%;
+      max-width: 640px;
+      height: auto;
+      max-height: calc(var(--height) - min(0px, var(--pull, 0px)));
+      margin: 0 auto;
+      border-radius: var(--mica-shape-extra-large) var(--mica-shape-extra-large)
+        0 0;
+      background: var(--mica-surface-container-low);
+      box-shadow: var(--mica-elevation-1);
+      translate: 0 max(0px, var(--pull, 0px));
+      transition:
+        max-height var(--mica-duration-medium2) var(--mica-easing-standard),
+        translate var(--mica-duration-medium2) var(--mica-easing-standard);
+    }
+    .mica-sheet.bottom:global([data-tall]) {
+      --height: calc(var(--room) - var(--mica-space-16) - var(--mica-space-2));
+    }
+    .mica-sheet.bottom:global([data-pulled]) {
+      transition: none;
+    }
+    .mica-sheet.bottom[data-state="open"] {
+      animation: rise
+        max(var(--mica-duration-medium4), var(--mica-reduced-fade))
+        var(--mica-easing-emphasized-decelerate);
+    }
+    .mica-sheet.bottom[data-state="closed"] {
+      animation: sink max(var(--mica-duration-short4), var(--mica-reduced-fade))
+        var(--mica-easing-emphasized-accelerate) forwards;
+    }
+    .mica-sheet.bottom :global(.mica-sheet-panel) {
+      padding-top: 0;
+      border-radius: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    @keyframes rise {
+      from {
+        transform: translateY(calc(100% * var(--mica-motion)));
+        opacity: var(--mica-motion);
+      }
+    }
+    @keyframes sink {
+      to {
+        transform: translateY(calc(100% * var(--mica-motion)));
+        opacity: var(--mica-motion);
+      }
+    }
     @keyframes slide-in {
       from {
         transform: translateX(calc(var(--mica-space-6) * var(--mica-motion)));

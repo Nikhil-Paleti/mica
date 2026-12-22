@@ -10,6 +10,7 @@ const pkg = JSON.parse(readFileSync(join(here, "../package.json"), "utf8"));
 const internal = new Set([
   "MeterTrack.svelte", // the track inside the meters
   "ModalCore.svelte", // the layer under Dialog and Sheet
+  "SheetHandle.svelte", // the drag handle on a bottom Sheet
   "RowCore.svelte", // the row element under ListRow and ColumnRow
   "RowOpen.svelte", // a row's covering link or button
   "RowFold.svelte", // a tree row's fold button

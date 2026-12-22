@@ -8,6 +8,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - **Reduced motion fades instead of jumping.** With the system's reduced motion on, dialogs, sheets, menus, lists, tooltips, toasts, folds and the overlay Sidebar now fade for 100ms where they appeared and vanished at once. Nothing slides or scales, and every `--mica-duration-*` is still 0ms, so an app's own loops stay still. `motionSafe` gives that fade in place of a transition of no length. For your own CSS: `--mica-reduced-fade` (100ms with reduced motion, otherwise 0ms) and `--mica-motion` (0, otherwise 1).
 - **Fix: the scrim fades out.** Behind a dialog or sheet it vanished at once on closing.
 - **A reading size for Prose.** `class="mica-prose large"` sets long text in Material's body-large (16px on 24px), with headings a step up.
+- **Bottom sheets on phones.** `bottom` on `Sheet` and `SidePanel` makes them Material's bottom sheet below `fullscreenBelow`, instead of the whole screen: as tall as the content, half the screen at first, with a drag handle that opens the rest and closes it, by drag, press or key. Wider screens don't change. New label `handle` ("Drag handle").
 
 ## 0.22.3
 

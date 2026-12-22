@@ -5,10 +5,12 @@
     modal = true,
     onclose,
     fullscreenBelow,
+    bottom,
   }: {
     modal?: boolean;
     onclose?: () => void;
     fullscreenBelow?: number;
+    bottom?: boolean;
   } = $props();
   let open = $state(false);
 </script>
@@ -21,6 +23,7 @@
   {modal}
   {onclose}
   {fullscreenBelow}
+  {bottom}
 >
   {#snippet actions()}<button type="button">Star</button>{/snippet}
   <!-- svelte-ignore a11y_autofocus -->
