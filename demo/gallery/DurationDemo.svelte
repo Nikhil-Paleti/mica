@@ -26,6 +26,8 @@
       presets={[60, 120, 300, 600]}
       dayMinutes={0}
       placeholder="e.g. 3h"
+      inline
+      labelWidth="8rem"
     />
     <span class="v3-muted">
       Value: {budget === undefined ? "not set" : formatDuration(budget)}
