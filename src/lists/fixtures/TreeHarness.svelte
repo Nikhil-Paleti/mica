@@ -4,7 +4,12 @@
   let {
     expanded = $bindable(true),
     onopen,
-  }: { expanded?: boolean; onopen?: (id: string) => void } = $props();
+    onfold,
+  }: {
+    expanded?: boolean;
+    onopen?: (id: string) => void;
+    onfold?: (expanded: boolean) => void;
+  } = $props();
 </script>
 
 <ul>
@@ -12,6 +17,8 @@
     bind:expanded
     toggleLabel="Sub-tasks of ENG-4"
     onclick={() => onopen?.("ENG-4")}
+    ontoggle={(next) => onfold?.(next)}
+    dragId="ENG-4"
     id="row-4"
   >
     Draft the onboarding guide

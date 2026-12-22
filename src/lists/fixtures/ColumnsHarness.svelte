@@ -8,10 +8,12 @@
     onopen,
     ondone,
     onparent,
+    onfold,
   }: {
     onopen?: (id: string) => void;
     ondone?: (id: string) => void;
     onparent?: () => void;
+    onfold?: (expanded: boolean) => void;
   } = $props();
   let expanded = $state(true);
 
@@ -55,6 +57,7 @@
     <ColumnRow
       bind:expanded
       toggleLabel="Subtasks of ENG-50"
+      ontoggle={(next) => onfold?.(next)}
       onclick={() => {}}
     >
       {#snippet cell(column)}{column.id === "title" ? "Parent" : ""}{/snippet}
