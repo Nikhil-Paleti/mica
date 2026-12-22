@@ -6,9 +6,9 @@ import ProgressCount from "./ProgressCount.svelte";
 
 // Every bar on a scale speaks value, max, planned and limit.
 
-const widths = (container: HTMLElement) =>
-  [...container.querySelectorAll<HTMLElement>(".mica-meter-track i")].map((i) =>
-    parseFloat(i.style.width),
+const shares = (container: HTMLElement) =>
+  [...container.querySelectorAll<HTMLElement>(".mica-progress-bar")].map(
+    (bar) => parseFloat(bar.style.getPropertyValue("--share")),
   );
 
 describe("ProgressCount", () => {
@@ -20,7 +20,7 @@ describe("ProgressCount", () => {
     expect(bar).toHaveAttribute("aria-valuenow", "1");
     expect(bar).toHaveAttribute("aria-valuemax", "4");
     expect(screen.getByText("1/4")).toBeTruthy();
-    expect(widths(container)).toEqual([25]);
+    expect(shares(container)).toEqual([0.25]);
   });
 });
 
@@ -36,11 +36,10 @@ describe("EstimateBar", () => {
 });
 
 describe("ProgressBar", () => {
-  it("draws its share on the shared meter, cut off at max", () => {
+  it("draws its share, cut off at max", () => {
     const { container } = render(ProgressBar, {
       props: { value: 14, max: 10, label: "Project" },
     });
-    expect(widths(container)).toEqual([100]);
-    expect(container.querySelector(".mica-meter-track-limit")).toBeNull();
+    expect(shares(container)).toEqual([1]);
   });
 });

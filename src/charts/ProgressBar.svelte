@@ -2,7 +2,6 @@
   import { Progress } from "bits-ui";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { colorValue } from "../foundations/color";
-  import MeterTrack from "./MeterTrack.svelte";
 
   type Props = Omit<
     HTMLAttributes<HTMLDivElement>,
@@ -46,18 +45,57 @@
       {id}
       class={["mica-progress-bar", size, className]}
       style:--fill={fill}
-      style:--meter={fill}
+      style:--fill-track={fill &&
+        `color-mix(in srgb, ${fill} 24%, transparent)`}
+      style:--share={max > 0 ? clamped / max : 0}
     >
-      <MeterTrack value={clamped} {max} height={size === "sm" ? 3 : 4} />
+      <span class="mica-progress-bar-done"></span>
+      <span class="mica-progress-bar-track"></span>
     </div>
   {/snippet}
 </Progress.Root>
 
 <style>
   @layer mica {
+    /* Material 3's linear progress: the done part in primary, a 4px gap and
+       the rest in secondary-container (or a tint of the bar's color), with a
+       dot that marks the end. */
     .mica-progress-bar {
-      display: block;
+      --bar: var(--fill, var(--mica-primary));
+      display: flex;
       width: 100%;
+      height: 4px;
+    }
+    .sm {
+      height: 3px;
+    }
+    span {
+      border-radius: var(--mica-shape-full);
+      transition: width var(--mica-duration-medium1) var(--mica-easing-standard);
+    }
+    .mica-progress-bar-done {
+      flex: none;
+      width: calc(var(--share) * 100%);
+      background: var(--bar);
+    }
+    .mica-progress-bar-track {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+      /* No gap at 0, and none left at the end. */
+      margin-left: min(4px, var(--share) * 100%, (1 - var(--share)) * 100%);
+      background: var(
+        --progress-track,
+        var(--fill-track, var(--mica-secondary-container))
+      );
+    }
+    .mica-progress-bar-track::after {
+      content: "";
+      position: absolute;
+      inset: 0 0 0 auto;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--bar);
     }
   }
 </style>

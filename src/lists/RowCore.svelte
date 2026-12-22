@@ -110,6 +110,7 @@
     }
     .selected,
     .current {
+      --progress-track: var(--mica-surface-container-highest);
       --row-corner: var(--mica-shape-large);
       --row-container: var(--mica-app-accent-soft);
       --row-label: var(--mica-app-accent-text);

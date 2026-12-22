@@ -36,7 +36,7 @@
     HTMLAttributes<HTMLElement>,
     "class" | "children" | "color" | Pressing
   > & {
-    /** How much is done. At 0 the ring is only its gray track. */
+    /** How much is done. At 0 the ring is only its track. */
     value: number;
     max?: number;
     /** For screen readers. Without it the ring is decoration (aria-hidden). When the ring is pressable this names the button, followed by the value ("Read, 2 of 4"). */
@@ -111,8 +111,14 @@
   const stroke = $derived(thickness ?? Math.max(2, size / 7));
   const radius = $derived((size - stroke) / 2);
   const length = $derived(2 * Math.PI * radius);
+  /** Clear space between the arc and its track, plus their round ends. */
+  const gap = $derived(Math.min(2 * stroke, ratio * length));
+  const left = $derived((1 - ratio) * length - 2 * gap);
   const shades = $derived(color ? colorShades(color) : undefined);
   const fill = $derived(shades?.fill);
+  const track = $derived(
+    fill && `color-mix(in srgb, ${fill} 24%, transparent)`,
+  );
   const on = $derived(shades?.on ?? "var(--mica-on-primary)");
   const pressable = $derived(!!(onpress || onlongpress));
   const full = $derived(max > 0 && clamped >= max);
@@ -226,6 +232,7 @@
     aria-valuemax={label && !pressable ? max : undefined}
     aria-valuenow={label && !pressable ? clamped : undefined}
     style:--fill={outer ? fill : undefined}
+    style:--fill-track={track}
   >
     <circle
       class="mica-progress-ring-track"
@@ -233,6 +240,12 @@
       cy={size / 2}
       r={radius}
       stroke-width={stroke}
+      stroke-dasharray={ratio > 0
+        ? `${Math.max(0, left)} ${length}`
+        : undefined}
+      stroke-dashoffset={-(ratio * length + gap)}
+      transform="rotate(-90 {size / 2} {size / 2})"
+      visibility={left > 0 ? undefined : "hidden"}
     />
     <circle
       class="mica-progress-ring-done"
@@ -336,8 +349,18 @@
     circle {
       fill: none;
     }
+    /* Material 3's circular progress: a track in secondary-container (or a
+       tint of the ring's color) that keeps clear of the arc. */
     .mica-progress-ring-track {
-      stroke: var(--mica-surface-container-highest);
+      stroke: var(
+        --progress-track,
+        var(--fill-track, var(--mica-secondary-container))
+      );
+      stroke-linecap: round;
+      transition:
+        stroke-dasharray var(--mica-duration-short3) var(--mica-easing-standard),
+        stroke-dashoffset var(--mica-duration-short3)
+          var(--mica-easing-standard);
     }
     /* Hidden at 0: a round cap on an empty arc draws a dot, which reads as
        a loading spinner. */
