@@ -498,8 +498,13 @@
     .mica-board-column {
       display: flex;
       /* Columns shrink to share a narrow board, down to the least width;
-         past that the board scrolls. */
-      flex: 0 1 var(--mica-board-column-width);
+         past that the board scrolls. They grow to fill a wide one only as
+         far as the most width, when an app sets it. */
+      flex: 1 1 var(--mica-board-column-width);
+      max-width: max(
+        var(--mica-board-column-width),
+        var(--mica-board-column-max-width)
+      );
       min-width: var(--mica-board-column-min-width);
       flex-direction: column;
       gap: var(--mica-space-2);

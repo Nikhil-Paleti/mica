@@ -168,8 +168,12 @@ describe("Board keyboard dragging with a DragHandle", () => {
     const here = dirname(fileURLToPath(import.meta.url));
     const source = readFileSync(join(here, "Board.svelte"), "utf8");
     const column = source.match(/\.mica-board-column \{([^}]*)\}/)![1]!;
-    expect(column).toContain("flex: 0 1 var(--mica-board-column-width);");
+    expect(column).toContain("flex: 1 1 var(--mica-board-column-width);");
     expect(column).toContain("min-width: var(--mica-board-column-min-width);");
+    // They grow only past the width an app sets as the most: 0px by default.
+    expect(column.replace(/\s+/g, " ")).toContain(
+      "max-width: max( var(--mica-board-column-width), var(--mica-board-column-max-width) );",
+    );
   });
 
   it("puts the app's attributes on its cards, beside its own", () => {
