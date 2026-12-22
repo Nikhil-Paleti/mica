@@ -84,8 +84,10 @@
   .rows {
     display: grid;
     align-content: start;
-    gap: 2px;
     min-width: 0;
+  }
+  .nav {
+    gap: 2px;
   }
   .brand {
     display: flex;

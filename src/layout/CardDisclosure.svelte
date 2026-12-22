@@ -154,13 +154,13 @@
       border-top: var(--mica-line-width) solid var(--mica-outline-variant);
       list-style: none;
     }
-    /* Rows inside a card: no dividers, tight padding, rounded hover. */
+    /* Rows inside a card: no fill of their own, tight padding. */
     .mica-card-disclosure-items :global(li.mica-list-row) {
+      --mica-list-item-container: transparent;
       min-height: var(--mica-row);
       margin: 0 -6px;
       padding: 0 6px;
       gap: var(--mica-space-2);
-      border-bottom: 0;
       border-radius: var(--mica-shape-extra-small);
     }
     .mica-card-disclosure-items :global(li.mica-list-row .mica-list-row-main) {

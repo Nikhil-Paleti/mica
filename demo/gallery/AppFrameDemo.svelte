@@ -132,28 +132,30 @@
             <Button size="sm">New task</Button>
           {/snippet}
         </PageHeader>
-        {#each groups as group (group.title)}
-          <ListGroup title={group.title} count={group.tasks.length}>
-            {#each group.tasks as task (task.title)}
-              <ListRow
-                current={open === task.title}
-                onclick={() => {
-                  open = task.title;
-                  detail = true;
-                }}
-              >
-                {#snippet leading()}
-                  <StatusIcon status={task.status} priority={task.priority} />
-                {/snippet}
-                {task.title}
-                {#snippet description()}
-                  {task.when}
-                  <Badge size="sm" color={task.color}>{task.label}</Badge>
-                {/snippet}
-              </ListRow>
-            {/each}
-          </ListGroup>
-        {/each}
+        <div class="lists">
+          {#each groups as group (group.title)}
+            <ListGroup title={group.title} count={group.tasks.length}>
+              {#each group.tasks as task (task.title)}
+                <ListRow
+                  current={open === task.title}
+                  onclick={() => {
+                    open = task.title;
+                    detail = true;
+                  }}
+                >
+                  {#snippet leading()}
+                    <StatusIcon status={task.status} priority={task.priority} />
+                  {/snippet}
+                  {task.title}
+                  {#snippet description()}
+                    {task.when}
+                    <Badge size="sm" color={task.color}>{task.label}</Badge>
+                  {/snippet}
+                </ListRow>
+              {/each}
+            </ListGroup>
+          {/each}
+        </div>
       </Panel>
       {#snippet panel()}
         {#if detail}
@@ -191,6 +193,9 @@
   }
   .frame :global(.page) {
     flex: 1;
+  }
+  .lists {
+    padding: 0 var(--mica-space-4);
   }
   /* The page scrolls in its body: padded so the last row clears the fade
      above the TabBar on a phone. */

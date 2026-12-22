@@ -145,18 +145,20 @@
       gap: var(--mica-space-2);
       height: var(--mica-control-lg);
       padding: 0 var(--mica-space-2);
-      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
-      background: var(--mica-surface-container-low);
       color: var(--mica-on-surface-variant);
       font: var(--mica-type-title-small);
       letter-spacing: var(--mica-tracking-title-small);
     }
     /* A row dragged in a ListDrag over this header goes into the group. */
     .drop {
+      border-radius: var(--mica-shape-large);
       background: var(--mica-secondary-container);
       box-shadow: inset 0 0 0 var(--mica-line-width-strong) var(--mica-primary);
     }
-    /* Below a ListColumns header when there is one. */
+    /* Below a ListColumns header when there is one; solid, so rows pass under it. */
+    .sticky:not(.drop) {
+      background: var(--mica-surface);
+    }
     .sticky {
       position: sticky;
       top: var(--mica-list-sticky-top, 0);

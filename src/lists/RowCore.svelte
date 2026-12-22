@@ -1,7 +1,7 @@
 <!--
   Internal: the row element ListRow (and so TreeRow) and ColumnRow share. It
-  draws the <li> with its height, divider, hover, selected and current fill,
-  the current bar and, for tree rows, the indent and the guide line. The
+  draws the <li> with its height, corners, hover, selected and current fill
+  and, for tree rows, the indent and the guide line. The
   caller passes its own root classes (mica-list-row or
   mica-column-row, the size, the app's class) and draws what is
   inside. Not exported from mica.
@@ -53,18 +53,44 @@
 
 <style>
   @layer mica {
-    /* A Material 3 list item: 56 high, 72 with a second line, body-large
-       on-surface, with hover and press state layers and a
-       secondary-container fill when selected. */
+    /* A Material 3 list item, in the segmented style: 56 high, 72 with a
+       second line, on a tint of its own with 2px between items. Corners are
+       4, 16 at both ends of the list, and open up to 12 under the pointer
+       and 16 when pressed, focused or selected. */
     li {
+      --row-container: var(--mica-list-item-container);
+      --row-label: var(--mica-on-surface);
+      --row-space: 10px;
+      /* What sits in a row (a track, a key cap, a gray badge) stays a step
+         above the row's own fill, whichever that is. */
+      --mica-surface-container-highest: color-mix(
+        in srgb,
+        var(--mica-on-surface) 12%,
+        transparent
+      );
       position: relative;
       align-items: center;
       min-height: var(--mica-list-item);
       padding: 0 var(--mica-space-4);
-      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
-      color: var(--mica-on-surface);
+      border-radius: var(--row-corner, var(--mica-shape-extra-small));
+      background: var(--row-container);
+      color: var(--row-label);
       font: var(--mica-type-body-large);
       letter-spacing: var(--mica-tracking-body-large);
+      transition:
+        background-color var(--mica-duration-short2) var(--mica-easing-standard),
+        border-radius var(--mica-duration-short4) var(--mica-easing-standard);
+    }
+    li:first-child {
+      border-start-start-radius: var(--mica-shape-large);
+      border-start-end-radius: var(--mica-shape-large);
+    }
+    li:last-child {
+      border-end-start-radius: var(--mica-shape-large);
+      border-end-end-radius: var(--mica-shape-large);
+    }
+    li:not(:last-child) {
+      margin-bottom: 2px;
     }
     li:has(
       :global(.mica-list-row-description),
@@ -73,6 +99,7 @@
       min-height: var(--mica-list-item-two-line);
     }
     .sm {
+      --row-space: var(--mica-space-1);
       min-height: var(--mica-control-md);
     }
     .sm:has(
@@ -81,58 +108,46 @@
     ) {
       min-height: var(--mica-list-item);
     }
+    .selected,
+    .current {
+      --row-corner: var(--mica-shape-large);
+      --row-container: var(--mica-app-accent-soft);
+      --row-label: var(--mica-app-accent-text);
+      --row-quiet: var(--mica-app-accent-text);
+    }
     .interactive:hover {
       background: color-mix(
         in srgb,
-        var(--mica-on-surface) var(--mica-state-hover),
-        transparent
+        var(--row-label) var(--mica-state-hover),
+        var(--row-container)
+      );
+    }
+    .interactive:hover:not(.selected, .current) {
+      --row-corner: var(--mica-shape-medium);
+    }
+    .interactive:has(:global(.mica-row-open-text:focus-visible)) {
+      --row-corner: var(--mica-shape-large);
+      background: color-mix(
+        in srgb,
+        var(--row-label) var(--mica-state-focus),
+        var(--row-container)
       );
     }
     .interactive:has(:global(.mica-row-open-text:active)) {
+      --row-corner: var(--mica-shape-large);
       background: color-mix(
         in srgb,
-        var(--mica-on-surface) var(--mica-state-pressed),
-        transparent
+        var(--row-label) var(--mica-state-pressed),
+        var(--row-container)
       );
-    }
-    .selected,
-    .current {
-      background: var(--mica-app-accent-soft);
-      color: var(--mica-app-accent-text);
-    }
-    .selected.interactive:hover,
-    .current.interactive:hover {
-      background: color-mix(
-        in srgb,
-        var(--mica-app-accent-text) var(--mica-state-hover),
-        var(--mica-app-accent-soft)
-      );
-    }
-    .selected.interactive:active,
-    .current.interactive:has(:global(.mica-row-open-text:active)) {
-      background: color-mix(
-        in srgb,
-        var(--mica-app-accent-text) var(--mica-state-pressed),
-        var(--mica-app-accent-soft)
-      );
-    }
-    .current::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      left: 0;
-      width: var(--mica-line-width-strong);
-      background: var(--mica-app-accent);
     }
 
-    /* ListRow: leading, text and end in a line, 16 apart. */
+    /* ListRow: leading, text and end in a line, 12 apart. */
     .mica-list-row {
       display: flex;
-      gap: var(--mica-space-4);
+      gap: var(--mica-space-3);
     }
     .mica-list-row.sm {
-      gap: var(--mica-space-3);
       padding: 0 var(--mica-space-3);
     }
 
@@ -154,7 +169,7 @@
     .mica-list-row.mica-tree-child::after {
       content: "";
       position: absolute;
-      top: 0;
+      top: -2px;
       bottom: 0;
       left: calc(var(--start) + (var(--depth) - 1) * var(--step) + 11.5px);
       width: var(--mica-space-3);

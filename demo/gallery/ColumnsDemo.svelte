@@ -136,9 +136,9 @@
 
 <style>
   .list {
-    overflow: hidden;
-    border: var(--mica-line-width) solid var(--mica-outline-variant);
-    border-radius: var(--mica-shape-medium);
+    padding: var(--mica-space-2) var(--mica-space-4) var(--mica-space-4);
+    border-radius: var(--mica-shape-large);
+    background: var(--mica-surface);
   }
   .mono {
     font-family: var(--mica-font-mono);

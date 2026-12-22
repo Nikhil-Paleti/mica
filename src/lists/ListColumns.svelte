@@ -149,8 +149,7 @@
     .mica-list-columns {
       min-width: 0;
     }
-    /* The column names: title-small on-surface-variant, 48 high, over a
-       divider. */
+    /* The column names: title-small on-surface-variant, 48 high. */
     .mica-list-columns-head {
       display: grid;
       grid-template-columns: var(--columns);
@@ -158,7 +157,6 @@
       align-items: center;
       height: var(--mica-control-lg);
       padding: 0 var(--mica-space-4);
-      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
       background: var(--mica-surface);
       color: var(--mica-on-surface-variant);
       font: var(--mica-type-title-small);

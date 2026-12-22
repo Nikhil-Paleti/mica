@@ -52,7 +52,7 @@
 
 <Section
   title="ListRow and ListGroup"
-  note="Click a row to make it current (bar on the left). Click a group's title to collapse it. The last row renames in place without clipping its focus ring. In Shopping, a button with class mica-reveal shows only while the pointer or the focus is in its row, and always on touch screens."
+  note="Click a row to make it current. Click a group's title to collapse it. The last row renames in place without clipping its focus ring. In Shopping, a button with class mica-reveal shows only while the pointer or the focus is in its row, and always on touch screens."
 >
   <div class="list">
     {#each ["in_progress", "todo"] as const as status (status)}
@@ -120,8 +120,5 @@
 <style>
   .list {
     max-width: 640px;
-    overflow: hidden;
-    border-radius: var(--mica-shape-medium);
-    background: var(--mica-surface);
   }
 </style>

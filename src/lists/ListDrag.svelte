@@ -479,16 +479,14 @@
     .mica-list-drag :global([data-drag-id]) {
       -webkit-touch-callout: none;
     }
-    /* Picked up from the keyboard with its DragHandle: the dragged state
-       layer over the row, outlined in primary. */
+    /* Picked up from the keyboard with its DragHandle: as while it flies,
+       outlined in primary. */
     .mica-list-drag
       :global([data-drag-id]:has([data-drag-handle][aria-pressed="true"])) {
+      --row-corner: var(--mica-shape-large);
       z-index: 1;
-      background: color-mix(
-        in srgb,
-        var(--mica-on-secondary-container) var(--mica-state-dragged),
-        var(--mica-secondary-container)
-      );
+      background: var(--mica-secondary-container);
+      color: var(--mica-on-secondary-container);
       box-shadow: inset 0 0 0 var(--mica-line-width-strong) var(--mica-primary);
     }
     /* Over a header, the outline marks where it goes and not the row. */
@@ -497,9 +495,7 @@
     }
     /* The row's place while it is dragged: an empty slot. */
     .mica-list-drag :global(.mica-list-drag-ghost) {
-      background: var(--mica-secondary-container);
-      outline: var(--mica-line-width) dashed var(--mica-primary);
-      outline-offset: calc(-1 * var(--mica-space-1));
+      background: var(--mica-surface-container-low);
     }
     .mica-list-drag :global(.mica-list-drag-ghost > *) {
       visibility: hidden;
@@ -509,17 +505,13 @@
       display: none;
     }
     /* The copy that follows the pointer, drawn on the page's body: a
-       dragged list item, lifted to elevation 4 with the dragged state
-       layer. */
+       dragged list item, lifted to elevation 4. Material colors it
+       tertiary-container; mica keeps to its main color. */
     :global(.mica-list-drag-flying) {
       z-index: var(--mica-z-popover) !important;
-      border: 0 !important;
-      border-radius: var(--mica-shape-extra-small);
-      background: color-mix(
-        in srgb,
-        var(--mica-on-surface) var(--mica-state-dragged),
-        var(--mica-surface-container-high)
-      ) !important;
+      border-radius: var(--mica-shape-large) !important;
+      background: var(--mica-secondary-container) !important;
+      color: var(--mica-on-secondary-container) !important;
       box-shadow: var(--mica-elevation-4);
       list-style: none;
       opacity: 1 !important;
