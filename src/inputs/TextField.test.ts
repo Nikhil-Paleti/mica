@@ -81,6 +81,14 @@ describe("TextField", () => {
     expect(rule).toContain(`d='${iconPath("close")}'`);
   });
 
+  it("gives an empty search field's placeholder the x's room", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const source = readFileSync(join(here, "./TextField.svelte"), "utf8");
+    expect(source).toMatch(
+      /:placeholder-shown\)::-webkit-search-cancel-button \{\s*display: none;/,
+    );
+  });
+
   it("describes the field with its help text", () => {
     render(TextFieldHarness, { props: { description: "Short and plain" } });
     expect(screen.getByRole("textbox")).toHaveAccessibleDescription(

@@ -321,6 +321,9 @@
     textarea::placeholder {
       color: var(--mica-on-surface-variant);
     }
+    input:placeholder-shown {
+      text-overflow: ellipsis;
+    }
     input:disabled,
     textarea:disabled {
       opacity: 1;
@@ -340,7 +343,8 @@
         center / contain no-repeat;
       cursor: pointer;
     }
-    input:read-only::-webkit-search-cancel-button {
+    /* While empty it is only invisible, and would cut off the placeholder. */
+    input:is(:read-only, :placeholder-shown)::-webkit-search-cancel-button {
       display: none;
     }
     @media (forced-colors: active) {
