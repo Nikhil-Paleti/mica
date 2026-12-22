@@ -54,3 +54,11 @@ export const afterDrop = (done: () => void): void => {
     document.body.dispatchEvent(new MouseEvent("click"));
   });
 };
+
+/**
+ * Sortable's `invertedSwapThreshold`, for a row brought over one in another
+ * list: past its middle it goes below, before it above. At its default, 1, the
+ * exact middle counts as neither and the row stays where it was. A little more
+ * lets the two halves meet.
+ */
+export const halves = 1.01;
