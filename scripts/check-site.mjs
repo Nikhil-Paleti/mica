@@ -5,7 +5,8 @@
 // It also checks that the site follows the device's theme until one is picked,
 // and that the App frame demo keeps its page in view at every width, since a
 // frame that squeezes its page away is easy to miss. On a phone it opens every
-// page, and none may scroll sideways or open covered by a dialog or sheet.
+// page, and none may scroll sideways or open covered by a dialog or sheet. It
+// also drags a row in the Sidebar demo and clicks after it.
 // Unit tests run on source CSS, so they can't see what a build step does to
 // it (Vite's Lightning CSS turns light-dark() into variables). Run by
 // `npm run verify`.
@@ -170,6 +171,28 @@ if (!calendar || calendar.y < 0 || calendar.y + calendar.height > 568)
     `phone calendar: opens off the screen, ${JSON.stringify(calendar)}`,
   );
 await phone.close();
+
+// A row dropped on a Sidebar item goes there, and the next click still works.
+const drag = await browser.newPage({ viewport: widths[0] });
+await drag.goto(`${base}/navigation/sidebar/`);
+const demo = drag.locator("article .mica-sidebar");
+const middle = async (name) => {
+  const item = demo.getByRole("button", { name, exact: true });
+  await item.scrollIntoViewIfNeeded();
+  const box = await item.boundingBox();
+  return [box.x + box.width / 2, box.y + box.height / 2];
+};
+await middle("Mobile app");
+await drag.mouse.move(...(await middle("Beta launch")));
+await drag.mouse.down();
+await drag.mouse.move(...(await middle("Mobile app")), { steps: 8 });
+await drag.mouse.up();
+if (!(await demo.getByRole("button", { name: "Items in Mobile app" }).count()))
+  failures.push("sidebar: a row dropped on an item did not go there");
+await demo.getByRole("button", { name: "Projects", exact: true }).click();
+if (!(await demo.locator(".mica-nav-section-link[aria-current]").count()))
+  failures.push("sidebar: the first click after a drop does nothing");
+await drag.close();
 
 const page = await browser.newPage({ colorScheme: "dark" });
 const expectTheme = async (when, theme) => {

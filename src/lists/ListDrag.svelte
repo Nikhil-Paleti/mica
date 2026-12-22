@@ -40,6 +40,7 @@
   import { withLabels } from "../utils/locale";
   import { motionDuration } from "../utils/motion.svelte";
   import {
+    afterDrop,
     provideKeyboardDrag,
     provideListDrag,
     type DragDirection,
@@ -277,7 +278,7 @@
           dragging = null;
           // Swallow the click the browser sends after the drop.
           dragged = true;
-          setTimeout(() => (dragged = false));
+          afterDrop(() => (dragged = false));
           if (cancelled || !id) return;
           if (head !== null) {
             drop(id, groupOf(from), head);

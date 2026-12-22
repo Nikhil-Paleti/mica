@@ -41,3 +41,16 @@ export const provideListDrag = (drag: ListDragGroups): void => {
 
 export const listDrag = (): ListDragGroups | undefined =>
   getContext<ListDragGroups | undefined>(listKey);
+
+/**
+ * Runs `done` once the click the browser sends after a drop has passed. When
+ * a row is let go with no slot changed, Sortable waits for that click to hold
+ * it back, and with none sent it would take the person's next one, anywhere on
+ * the page. So it gets one here, on the body, where it opens nothing.
+ */
+export const afterDrop = (done: () => void): void => {
+  setTimeout(() => {
+    done();
+    document.body.dispatchEvent(new MouseEvent("click"));
+  });
+};
