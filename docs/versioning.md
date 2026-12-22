@@ -5,18 +5,18 @@ mica follows [semantic versioning](https://semver.org) from 0.14.0 on. Releases 
 ## Install and pin a version
 
 ```sh
-npm install github:Nikhil-Paleti/mica#v0.23.3
+npm install github:Nikhil-Paleti/mica#v0.23.4
 ```
 
 That writes the tag into your `package.json`:
 
 ```json
 "dependencies": {
-  "mica": "github:Nikhil-Paleti/mica#v0.23.3"
+  "mica": "github:Nikhil-Paleti/mica#v0.23.4"
 }
 ```
 
-Always pin a tag (`#v0.23.3`), never a branch: `main` moves, a tag doesn't. Your lockfile records the exact commit.
+Always pin a tag (`#v0.23.4`), never a branch: `main` moves, a tag doesn't. Your lockfile records the exact commit.
 
 To upgrade, change the tag, read the [CHANGELOG](../CHANGELOG.md) entries in between (and the migration guide for each minor, such as [migrating to 0.13](migrating-to-0.13.md)), then run `npm install`.
 
