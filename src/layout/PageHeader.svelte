@@ -192,7 +192,6 @@
 <style>
   @layer mica {
     .mica-page-header {
-      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
       background: var(--mica-surface);
     }
     .sticky {
@@ -337,9 +336,8 @@
       padding: 0 var(--mica-space-4) var(--mica-space-2);
     }
 
-    /* lg: a large title, the description under it, no line or fill. */
+    /* lg: a large title, the description under it, no fill. */
     .lg {
-      border-bottom: 0;
       background: transparent;
     }
     /* The page's own side padding, so the title lines up with the lists

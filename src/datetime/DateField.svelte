@@ -488,8 +488,8 @@
     .mica-date-field-shortcuts button {
       height: var(--mica-control-sm);
       padding: 0 var(--mica-space-4);
-      border: var(--mica-line-width) solid var(--mica-outline);
-      border-radius: var(--mica-shape-small);
+      border: var(--mica-line-width) solid var(--mica-outline-variant);
+      border-radius: var(--mica-shape-medium);
       background: transparent;
       color: var(--mica-on-surface);
       font: var(--mica-type-label-large);

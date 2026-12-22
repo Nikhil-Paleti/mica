@@ -128,8 +128,7 @@
       display: flex;
       max-width: 100%;
       overflow-x: auto;
-      border-bottom: var(--mica-line-width) solid
-        var(--mica-surface-container-highest);
+      border-bottom: var(--mica-line-width) solid var(--mica-outline-variant);
       scrollbar-width: none;
     }
     .fill .mica-tabs-tab {
