@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **A `Menu` item can have an `icon`** before its label, by name: `{ label: "Rename", icon: "edit", onselect }`. In a menu where some items have one, the others keep its space, so labels line up. Menus without icons look the same as before.
+
 ## 0.23.11
 
 Filter chips, for filtering a list. Nothing else changes, so apps on 0.23.10 can move to `#v0.23.11` with no edits.
