@@ -10,6 +10,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - **48px press areas on touch screens.** Small controls (buttons, icon buttons, toggles and segments, switches, sliders, drag handles, chip and panel close buttons, folds, toast actions) now take presses in Material's 48px, up from as little as 16px, and look the same; side by side they grow up and down only. New class `mica-touch-target`, in `base.css`, does it for an app's own small button. A checkbox or radio with text takes the 8px above and below it.
 - **No key hints on touch screens.** Menu shortcuts, the command palette's keys and its Run and Close hints, and a NavItem's hint no longer show where there is no keyboard to press them on, as Button and SegmentedControl already did.
 - **Fix: dialogs, sheets and the command palette stay above the on-screen keyboard.** On a phone the keyboard covered their lower part, footer buttons included. They now fit the part of the screen that still shows, with the field being typed in scrolled into view. A dialog near the top (`placement="top"`) also no longer runs past the bottom of the screen when it is tall.
+- **Fix: a phone on its side keeps controls clear of the notch.** In an app that draws under it (`viewport-fit=cover`), the notch covered a Sheet's close and Save buttons, an overlay Sidebar's icons and the sides of `.mica-frame`.
 
 ## 0.22.2
 

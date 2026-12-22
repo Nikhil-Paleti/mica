@@ -163,7 +163,11 @@
     display: flex;
     gap: var(--mica-frame-gap);
     height: 100dvh;
-    padding: var(--mica-frame-gap);
+    /* On a phone on its side, the notch is on the left or right. */
+    padding: var(--mica-frame-gap)
+      max(var(--mica-frame-gap), env(safe-area-inset-right))
+      var(--mica-frame-gap)
+      max(var(--mica-frame-gap), env(safe-area-inset-left));
     background: var(--mica-frame);
   }
   .mica-frame .mica-sidebar:not(.overlay) {
