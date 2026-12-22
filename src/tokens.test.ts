@@ -258,6 +258,38 @@ describe("elevation", () => {
 });
 
 describe("motion", () => {
+  it("traces Material's emphasized curve", () => {
+    const points = [
+      ...tokens
+        .match(/--mica-easing-emphasized: linear\(([^)]+)\)/)![1]!
+        .matchAll(/([\d.]+)(?: ([\d.]+)%)?/g),
+    ].map(([, y, x], i) => [x ? +x / 100 : i && 1, +y!] as const);
+    const traced = (x: number) => {
+      const i = Math.max(
+        1,
+        points.findIndex(([at]) => at >= x),
+      );
+      const [[x0, y0], [x1, y1]] = [points[i - 1]!, points[i]!];
+      return y0 + ((y1 - y0) * (x - x0)) / (x1 - x0);
+    };
+    // Google's path: M 0,0 C .05,0 .133333,.06 .166666,.4 C .208333,.82 .25,1 1,1
+    const bezier = (t: number, a: number, b: number, c: number, d: number) =>
+      (1 - t) ** 3 * a +
+      3 * (1 - t) ** 2 * t * b +
+      3 * (1 - t) * t * t * c +
+      t ** 3 * d;
+    for (let t = 0; t <= 1; t += 0.02) {
+      const first = bezier(t, 0, 0.05, 0.133333, 0.166666);
+      const second = bezier(t, 0.166666, 0.208333, 0.25, 1);
+      expect(Math.abs(traced(first) - bezier(t, 0, 0, 0.06, 0.4))).toBeLessThan(
+        0.012,
+      );
+      expect(
+        Math.abs(traced(second) - bezier(t, 0.4, 0.82, 1, 1)),
+      ).toBeLessThan(0.012);
+    }
+  });
+
   it("turns every duration off under reduced motion", () => {
     const reduced = tokens.slice(tokens.indexOf("prefers-reduced-motion"));
     const durations = [...defined].filter((n) =>

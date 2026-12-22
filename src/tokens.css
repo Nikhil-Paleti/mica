@@ -591,10 +591,29 @@
 
     /* Motion: Material 3's easing and durations (md.sys.motion). standard
      for things that move within the screen, decelerate for things
-     arriving, accelerate for things leaving; emphasized for larger moves. */
+     arriving, accelerate for things leaving; emphasized for larger moves.
+     Material's emphasized curve is two joined curves, which
+     cubic-bezier() can't say, so linear() traces it within 1%. */
     --mica-easing-standard: cubic-bezier(0.2, 0, 0, 1);
     --mica-easing-standard-decelerate: cubic-bezier(0, 0, 0, 1);
     --mica-easing-standard-accelerate: cubic-bezier(0.3, 0, 1, 1);
+    --mica-easing-emphasized: linear(
+      0,
+      0.033 6.2%,
+      0.073 9%,
+      0.127 11.4%,
+      0.193 13.3%,
+      0.271 15%,
+      0.348 16.1%,
+      0.545 18.3%,
+      0.66 20.6%,
+      0.765 24.6%,
+      0.845 30.4%,
+      0.915 40.6%,
+      0.963 55%,
+      0.991 74.4%,
+      1
+    );
     --mica-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
     --mica-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
     --mica-duration-short1: 50ms;
@@ -605,6 +624,7 @@
     --mica-duration-medium2: 300ms;
     --mica-duration-medium3: 350ms;
     --mica-duration-medium4: 400ms;
+    --mica-duration-long2: 500ms;
     /* mica's older motion names, on Material's. ease: standard. ease-out:
      standard-decelerate. ease-in: standard-accelerate. fast, base and
      slow: short2, short3 and short4. */
@@ -648,6 +668,7 @@
       --mica-duration-medium2: 0ms;
       --mica-duration-medium3: 0ms;
       --mica-duration-medium4: 0ms;
+      --mica-duration-long2: 0ms;
       --mica-duration-fast: 0ms;
       --mica-duration-base: 0ms;
       --mica-duration-slow: 0ms;

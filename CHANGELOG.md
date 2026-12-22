@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **Motion tokens for large moves.** `--mica-easing-emphasized`, Material's curve for something that stays on screen while it moves or grows, and `--mica-duration-long2` (500ms), the time Material pairs with it.
+
 ## 0.22.3
 
 mica on phones: pickers, dialogs and sheets stay on the screen, presses land in Material's 48px, and weekday toggles keep their shape. Nothing to change in an app; one that hid key hints or grew small buttons on touch screens itself can drop that.
