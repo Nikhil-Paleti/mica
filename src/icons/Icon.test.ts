@@ -19,6 +19,20 @@ describe("Icon", () => {
     expect(img.style.width).toBe("24px");
   });
 
+  it("takes a label hue, a state or any CSS color", () => {
+    const { container, rerender } = render(Icon, {
+      props: { name: "flag", color: "pink" },
+    });
+    const svg = container.querySelector("svg")!;
+    expect(svg).toHaveAttribute("color", "var(--mica-label-pink)");
+    rerender({ name: "flag", color: "danger" });
+    expect(svg).toHaveAttribute("color", "var(--mica-danger-solid)");
+    // An attribute, so an app's own style or class still wins.
+    rerender({ name: "flag", color: undefined, style: "color: red" });
+    expect(svg).not.toHaveAttribute("color");
+    expect(svg.style.color).toBe("red");
+  });
+
   it("covers what an app's sidebar and tabs need", () => {
     for (const name of [
       "plus",

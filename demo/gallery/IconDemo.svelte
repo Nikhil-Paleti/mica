@@ -11,7 +11,7 @@
 
 <Section
   title="Icons and app marks"
-  note="One stroke set on a 24px grid, drawn in currentColor. Apps add their own glyphs with addIcons() (leaf below is added by this page). AppMark is the slot for an app's own mark, with an icon, an image or the first letter as fallbacks. The last image doesn't load, so its letter shows."
+  note="One stroke set on a 24px grid, drawn in the color of the text around it or its own (color). Apps add their own glyphs with addIcons() (leaf below is added by this page). AppMark is the slot for an app's own mark, with an icon, an image or the first letter as fallbacks. The last image doesn't load, so its letter shows."
 >
   <div class="grid">
     {#each [...iconNames, "leaf"] as name (name)}
@@ -20,6 +20,13 @@
         <small>{name}</small>
       </div>
     {/each}
+  </div>
+  <p class="v3-muted">With a color, a label hue, a state or any CSS color:</p>
+  <div class="v3-row">
+    <Icon name="target" size="xl" color="pink" />
+    <Icon name="projects" size="xl" color="teal" filled />
+    <Icon name="flag" size="xl" color="danger" filled />
+    <Icon name="check" size="xl" color="ok" filled />
   </div>
   <p class="v3-muted">
     Extra icons for activities and hobbies, from mica/icons/extra (add them with
