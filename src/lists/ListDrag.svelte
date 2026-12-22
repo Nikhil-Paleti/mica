@@ -41,6 +41,7 @@
   import { motionDuration } from "../utils/motion.svelte";
   import {
     afterDrop,
+    halves,
     provideKeyboardDrag,
     provideListDrag,
     type DragDirection,
@@ -248,6 +249,7 @@
         forceFallback: true,
         fallbackOnBody: true,
         fallbackTolerance: 4,
+        invertedSwapThreshold: halves,
         animation: motionDuration(150),
         easing: "cubic-bezier(0.2, 0, 0, 1)",
         ghostClass: "mica-list-drag-ghost",

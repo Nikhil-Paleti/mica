@@ -6,7 +6,8 @@
 // and that the App frame demo keeps its page in view at every width, since a
 // frame that squeezes its page away is easy to miss. On a phone it opens every
 // page, and none may scroll sideways or open covered by a dialog or sheet. It
-// also drags a row in the Sidebar demo and clicks after it.
+// also drags a row in the Sidebar demo and clicks after it, and a Board card
+// onto the middle of another.
 // Unit tests run on source CSS, so they can't see what a build step does to
 // it (Vite's Lightning CSS turns light-dark() into variables). Run by
 // `npm run verify`.
@@ -176,22 +177,38 @@ await phone.close();
 const drag = await browser.newPage({ viewport: widths[0] });
 await drag.goto(`${base}/navigation/sidebar/`);
 const demo = drag.locator("article .mica-sidebar");
-const middle = async (name) => {
-  const item = demo.getByRole("button", { name, exact: true });
+const nav = (name) => demo.getByRole("button", { name, exact: true });
+const middle = async (item) => {
   await item.scrollIntoViewIfNeeded();
   const box = await item.boundingBox();
   return [box.x + box.width / 2, box.y + box.height / 2];
 };
-await middle("Mobile app");
-await drag.mouse.move(...(await middle("Beta launch")));
-await drag.mouse.down();
-await drag.mouse.move(...(await middle("Mobile app")), { steps: 8 });
-await drag.mouse.up();
+const dragOnto = async (item, target) => {
+  await middle(target);
+  await drag.mouse.move(...(await middle(item)));
+  await drag.mouse.down();
+  await drag.mouse.move(...(await middle(target)), { steps: 8 });
+  await drag.mouse.up();
+};
+await dragOnto(nav("Beta launch"), nav("Mobile app"));
 if (!(await demo.getByRole("button", { name: "Items in Mobile app" }).count()))
   failures.push("sidebar: a row dropped on an item did not go there");
-await demo.getByRole("button", { name: "Projects", exact: true }).click();
+await nav("Projects").click();
 if (!(await demo.locator(".mica-nav-section-link[aria-current]").count()))
   failures.push("sidebar: the first click after a drop does nothing");
+
+// A card dropped on the exact middle of one in the next column goes there.
+await drag.goto(`${base}/lists/board/`);
+const cards = (column) =>
+  drag.locator("article .mica-board-cards").nth(column).locator("[data-card]");
+const id = await cards(0).first().getAttribute("data-card");
+await dragOnto(cards(0).first(), cards(1).first());
+if (
+  !(await cards(1)
+    .and(drag.locator(`[data-card="${id}"]`))
+    .count())
+)
+  failures.push("board: a card dropped on the middle of another stays put");
 await drag.close();
 
 const page = await browser.newPage({ colorScheme: "dark" });
