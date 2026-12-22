@@ -21,6 +21,7 @@
   import Icon from "../icons/Icon.svelte";
   import Button from "../inputs/Button.svelte";
   import { withLabels } from "../utils/locale";
+  import { scrollerOf } from "../utils/scroller";
 
   interface Props extends Omit<HTMLAttributes<HTMLElement>, "class" | "title"> {
     /** The page's name. Truncates before anything overlaps. */
@@ -41,7 +42,11 @@
     actions?: Snippet;
     /** A row under the header for tabs or filters. */
     below?: Snippet;
-    /** Sticks to the top of its scroll container. */
+    /**
+     * Sticks to the top of what scrolls, and fills with
+     * `--mica-surface-container` while the page is under it. With
+     * `size="lg"` the title scrolls away and shows in the bar instead.
+     */
     sticky?: boolean;
     /**
      * `md`: a slim bar with a line under it, for most pages. `lg`: a large
@@ -80,11 +85,34 @@
     withLabels({ breadcrumb: "Breadcrumb", back: "Back" }, labels),
   );
   /** The large title sits under a bar with the back button and actions. */
-  const tall = $derived(size === "lg" && !!back);
+  const tall = $derived(size === "lg" && (sticky || !!back));
+
+  let headingHeight = $state(0);
+  /** Stuck, with the page scrolled under it. */
+  let under = $state(false);
+
+  function watchScroll(header: HTMLElement) {
+    if (!sticky) return;
+    const scroller = scrollerOf(header);
+    const page = scroller === scrollerOf(document.body);
+    const see = () => {
+      const edge = page ? 0 : scroller.getBoundingClientRect().top;
+      const top = header.getBoundingClientRect().top - edge;
+      const stuckAt = parseFloat(getComputedStyle(header).top) || 0;
+      under = scroller.scrollTop > 0 && top <= stuckAt + 1;
+    };
+    see();
+    const target = page ? document : scroller;
+    target.addEventListener("scroll", see, { passive: true });
+    return () => {
+      target.removeEventListener("scroll", see);
+      under = false;
+    };
+  }
 </script>
 
 {#snippet heading()}
-  <div class="mica-page-header-heading">
+  <div class="mica-page-header-heading" bind:offsetHeight={headingHeight}>
     {#if breadcrumb.length}
       <nav aria-label={words.breadcrumb}>
         <ol>
@@ -134,6 +162,9 @@
   class={["mica-page-header", size, className]}
   class:sticky
   class:tall
+  class:under
+  style:--heading={tall && sticky ? `${headingHeight}px` : undefined}
+  {@attach watchScroll}
 >
   <div class="mica-page-header-bar">
     {#if back}
@@ -146,7 +177,10 @@
         {#snippet icon()}<Icon name="arrow-left" />{/snippet}
       </Button>
     {/if}
-    {#if !tall}{@render heading()}{/if}
+    {#if !tall}{@render heading()}
+    {:else if sticky}
+      <span class="mica-page-header-name" aria-hidden="true">{title}</span>
+    {/if}
     {#if actions}<div class="mica-page-header-actions">
         {@render actions()}
       </div>{/if}
@@ -165,6 +199,12 @@
       position: sticky;
       top: 0;
       z-index: var(--mica-z-sticky);
+      transition: background-color var(--mica-duration-short4)
+        var(--mica-easing-standard);
+    }
+    /* Material's app bar on scroll: a fill, no shadow. */
+    .sticky.under {
+      background: var(--mica-surface-container);
     }
     .mica-page-header-bar {
       display: flex;
@@ -335,6 +375,40 @@
     .tall .mica-page-header-bar {
       align-items: center;
       padding: var(--mica-space-2) var(--mica-space-4);
+    }
+    /* It sticks once its title has scrolled away under the bar, which stays
+       at the top all along. */
+    .tall.sticky {
+      top: calc(-1 * var(--heading));
+      background: var(--mica-surface);
+    }
+    .tall.sticky.under {
+      background: var(--mica-surface-container);
+    }
+    .tall.sticky .mica-page-header-bar {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: inherit;
+    }
+    .mica-page-header-name {
+      flex: 1 1 var(--mica-space-16);
+      min-width: 0;
+      overflow: hidden;
+      font: var(--mica-type-title-large);
+      letter-spacing: var(--mica-tracking-title-large);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      opacity: 0;
+      translate: 0 calc(var(--mica-space-3) * var(--mica-motion));
+      transition:
+        opacity max(var(--mica-duration-short3), var(--mica-reduced-fade))
+          linear,
+        translate var(--mica-duration-short4) var(--mica-easing-standard);
+    }
+    .under .mica-page-header-name {
+      opacity: 1;
+      translate: 0 0;
     }
     .tall .mica-page-header-heading {
       padding: 0 var(--mica-space-4) var(--mica-space-3);

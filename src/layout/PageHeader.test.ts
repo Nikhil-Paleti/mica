@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { render, screen } from "@testing-library/svelte";
+import { fireEvent, render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { createRawSnippet } from "svelte";
 import { describe, expect, it, vi } from "vitest";
@@ -60,6 +60,45 @@ describe("PageHeader back", () => {
     expect(container.querySelector(".mica-page-header")).toHaveClass("tall");
     const title = screen.getByRole("heading", { level: 1 });
     expect(title.closest(".mica-page-header-bar")).toBeNull();
+  });
+});
+
+describe("PageHeader sticky", () => {
+  /** Scrolls the page, putting the header's top where it would be. */
+  async function scroll(header: Element, y: number, stuckAt = 0) {
+    const top = Math.max(stuckAt, -y);
+    header.getBoundingClientRect = () => DOMRect.fromRect({ y: top });
+    document.documentElement.scrollTop = y;
+    await fireEvent.scroll(document);
+  }
+
+  it("fills while the page is under it", async () => {
+    const { container } = render(PageHeader, {
+      props: { title: "All tasks", sticky: true },
+    });
+    const header = container.querySelector(".mica-page-header")!;
+    expect(header).not.toHaveClass("under");
+    await scroll(header, 40);
+    expect(header).toHaveClass("under");
+    await scroll(header, 0);
+    expect(header).not.toHaveClass("under");
+  });
+
+  it("moves a large title into the bar once it has scrolled away", async () => {
+    const { container } = render(PageHeader, {
+      props: { title: "Today", sticky: true, size: "lg" },
+    });
+    const header = container.querySelector<HTMLElement>(".mica-page-header")!;
+    header.style.top = "-60px";
+    const name = container.querySelector(".mica-page-header-name")!;
+    expect(name).toHaveTextContent("Today");
+    expect(name).toHaveAttribute("aria-hidden", "true");
+    expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);
+    await scroll(header, 30, -60);
+    expect(header).not.toHaveClass("under");
+    await scroll(header, 90, -60);
+    expect(header).toHaveClass("under");
+    await scroll(header, 0);
   });
 });
 

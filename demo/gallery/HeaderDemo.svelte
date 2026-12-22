@@ -69,6 +69,37 @@
   </div>
 </Section>
 
+<Section
+  title="Sticky"
+  note="Scroll each: the bar fills once the page is under it, and a large title moves into the bar."
+>
+  <div class="scrollers">
+    {#each ["md", "lg"] as const as size (size)}
+      <!-- A scrolling area is focusable, so its keys work. -->
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+      <div class="scroller" role="region" aria-label={size} tabindex="0">
+        <PageHeader
+          title="What the site visit changed"
+          {size}
+          back="#top"
+          sticky
+        >
+          {#snippet actions()}{@render icons()}{/snippet}
+        </PageHeader>
+        <div class="text">
+          {#each { length: 6 }, i (i)}
+            <p>
+              The slope is steeper than the drawings show, so the shed sits a
+              meter further back. That gives the path a gentle turn and keeps
+              the old pear tree where it is.
+            </p>
+          {/each}
+        </div>
+      </div>
+    {/each}
+  </div>
+</Section>
+
 {#snippet icons()}
   <Button variant="ghost" label="Previous">
     {#snippet icon()}<Icon name="chevron-left" />{/snippet}
@@ -77,3 +108,22 @@
     {#snippet icon()}<Icon name="chevron-right" />{/snippet}
   </Button>
 {/snippet}
+
+<style>
+  .scrollers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+    gap: var(--mica-space-4);
+  }
+  .scroller {
+    height: 280px;
+    overflow: auto;
+    border-radius: var(--mica-shape-large);
+    background: var(--mica-surface);
+  }
+  .text {
+    display: grid;
+    gap: var(--mica-space-4);
+    padding: var(--mica-space-4);
+  }
+</style>
