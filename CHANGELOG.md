@@ -4,7 +4,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 
 ## 0.23.0
 
-Moving between pages the Material way, and the pieces a full page needs: page transitions, a PageHeader that goes back and reacts to scrolling, a reading size, bottom sheets on phones, text edited where it stands and row actions on hover. Reduced motion now fades. One look changes on its own: a `sticky` PageHeader fills on scroll, and at `size="lg"` it collapses. The token names deprecated in 0.22.0 keep working through 0.23.x and are removed in 0.24.0, one minor later than planned, so nothing is removed here.
+Moving between pages the Material way, and the pieces a full page needs: page transitions, a PageHeader that goes back and reacts to scrolling, a reading size, bottom sheets on phones, text edited where it stands and row actions on hover. Boards, canvas cards, durations and the Sidebar gain small options, and several drawing faults are fixed. Reduced motion now fades. One look changes on its own: a `sticky` PageHeader fills on scroll, and at `size="lg"` it collapses. The token names deprecated in 0.22.0 keep working through 0.23.x and are removed in 0.24.0, one minor later than planned, so nothing is removed here.
 
 - **Motion tokens for large moves.** `--mica-easing-emphasized`, Material's curve for something that stays on screen while it moves or grows, and `--mica-duration-long2` (500ms), the time Material pairs with it.
 - **Reduced motion fades instead of jumping.** With the system's reduced motion on, dialogs, sheets, menus, lists, tooltips, toasts, folds and the overlay Sidebar now fade for 100ms where they appeared and vanished at once. Nothing slides or scales, and every `--mica-duration-*` is still 0ms, so an app's own loops stay still. `motionSafe` gives that fade in place of a transition of no length. For your own CSS: `--mica-reduced-fade` (100ms with reduced motion, otherwise 0ms) and `--mica-motion` (0, otherwise 1).
@@ -16,6 +16,20 @@ Moving between pages the Material way, and the pieces a full page needs: page tr
 - **Page transitions.** `pageTransition(kind, change, { item })` in `mica/navigation` changes the page with Material's transitions: `forward` and `backward` (a short slide and a fade, for a list and its item), `next` and `previous` (a full slide between neighbors), `expand` and `collapse` (a card grows into the page and shrinks back). It works with any router or none, puts the focus on the new page's title, and going back restores the scroll and the focus. Mark what changes with `data-mica-page` and the rest stays still. With reduced motion it is a fade; browsers without view transitions change at once. See [moving between pages](docs/patterns.md#moving-between-pages).
 - **TextField `quiet` and `grow`.** `quiet` drops the outline until the pointer or the focus is on the field, and takes the size, weight and color of the text around it, for a page's title or an item edited in place. `grow`, with `multiline`, starts at one row and grows with its text, which wraps instead of being cut off. **Fix:** with `highlight` at `size="sm"`, the colored text now matches the typed text's size on touch screens.
 - **Row actions that show on hover or focus.** `class="mica-reveal"` on any button, such as a mica `Button`, hides it until the pointer or the focus is in its row, as `reveal` on `DragHandle` and `TimerToggle` already did, and those two now use it. It stays reachable by Tab, stays while a menu it opened is open, and always shows on touch screens. A `ListRow` and a `ColumnRow` no longer need `mica-reveal-scope`; other rows do.
+- **Icon `color`** takes a label hue, a state or any CSS color, as other components do. A plain CSS color name that is also a hue (`pink`, `teal`) now gives mica's.
+- **Board `cardAttributes`.** Puts a class, `data-*` or handlers of the app's on each card. New type `BoardCardAttributes`.
+- **Board columns can grow.** Set the new `--mica-board-column-max-width` and they fill a wide board up to it (`100%` for always). Default `0px`: no change.
+- **NavItem `muted`.** Lighter words and a faded icon, for a place kept but not in use now.
+- **A Card in a CanvasItem fills the height the item is given.**
+- **DurationPicker** takes `inline`, `labelWidth` and `hideLabel`, as Field does. On phones the label goes above.
+- **Toasts stack above the TabBar** on their own. A Toaster `offset` for it can go.
+- **`parseDuration` reads "1h30"** as an hour and a half, and so does a DurationPicker.
+- **CapacityMeter** puts a dot between its amounts ("20 of 30 · 34 planned · 4 over").
+- **Fix: WeekdayBars' hidden caption no longer shows in Firefox.** It was drawn over the values.
+- **Fix: hidden text in a Panel or docked Sidebar no longer scrolls the page.** Their scrolling bodies are positioned, so text for screen readers low in a long one stays inside. An app that wrapped its content in `position: relative` for this can drop it.
+- **Fix: a connector's label shows between close items.** It is drawn over the items it was hidden under; the line stays under them.
+- **Fix: CalendarBlock no longer cuts times in narrow columns.** A range with AM or PM that doesn't fit gives way to its start, and a start that doesn't fit to the title.
+- **Fix: row types.** TreeRow's props include `dragId`, and `ontoggle` on TreeRow and ColumnRow no longer clashes with the browser's toggle event.
 
 ## 0.22.3
 
