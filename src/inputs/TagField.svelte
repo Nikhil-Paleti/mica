@@ -265,8 +265,8 @@
     }
     .mica-tag-field-box.sm {
       min-height: var(--mica-control-md);
-      padding: var(--mica-space-1) var(--mica-space-3) var(--mica-space-1)
-        var(--mica-space-2);
+      padding: var(--mica-space-1)
+        calc(var(--mica-space-3) - var(--mica-line-width));
     }
     .mica-tag-field-box.disabled {
       opacity: var(--mica-disabled-opacity);
@@ -281,11 +281,15 @@
     li {
       display: flex;
     }
+    /* On the tag, not the input, so the input lines up when it wraps. */
+    li:last-child {
+      margin-right: var(--mica-space-1);
+    }
     input {
       flex: 1 0 6rem;
       min-width: 0;
       height: calc(var(--input-row) - 0.375 * var(--field-lift, 0px));
-      padding: 0 0 0 var(--mica-space-1);
+      padding: 0;
       border: 0;
       outline: none;
       background: none;
