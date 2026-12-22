@@ -40,6 +40,7 @@ describe("@layer mica", () => {
     "./base.css",
     "./prose.css",
     "./fonts.css",
+    "./utils/field-box.css",
     "./utils/menu.css",
     "./utils/visually-hidden.css",
     "./utils/touch-target.css",

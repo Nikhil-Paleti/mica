@@ -1,4 +1,5 @@
 <script lang="ts">
+  import "../utils/field-box.css";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
   import { Time } from "@internationalized/date";
   import { TimeField } from "bits-ui";
@@ -157,7 +158,7 @@
           {id}
           aria-label={label}
           data-empty={isEmpty(segments) ? "" : undefined}
-          class={["mica-time-field", size, className]}
+          class={["mica-time-field mica-field-box", size, className]}
         >
           <Icon name="clock" size={size === "sm" ? "lg" : "xl"} />
           <span class="mica-time-field-segments">
@@ -197,57 +198,22 @@
 
 <style>
   @layer mica {
-    /* Material 3's outlined text field: 56 high (40 at sm), a 1px outline
-       that turns on-surface on hover and 2px primary on focus, a 24px
-       leading icon 12 in from the edge and 16 from the text, and the text
-       in body-large. */
+    /* Material 3's outlined text field (utils/field-box.css), 56 high (40 at
+       sm), with a 24px leading icon. */
     .mica-time-field {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--mica-space-4);
-      width: 152px;
+      width: 160px;
       height: var(--mica-field-height);
-      padding: 0 var(--mica-space-4) 0 var(--mica-space-3);
-      border: var(--mica-line-width) solid var(--mica-outline);
-      border-radius: var(--mica-shape-extra-small);
-      background: transparent;
-      color: var(--mica-on-surface);
-      font: var(--mica-type-body-large);
-      letter-spacing: var(--mica-tracking-body-large);
-      transition:
-        border-color var(--mica-duration-short2) var(--mica-easing-standard),
-        box-shadow var(--mica-duration-short2) var(--mica-easing-standard);
     }
     .mica-time-field :global(.mica-icon) {
       color: var(--mica-on-surface-variant);
     }
     .sm {
-      gap: var(--mica-space-2);
       width: 128px;
       height: var(--mica-control-md);
-      padding: 0 var(--mica-space-3) 0 var(--mica-space-2);
-      font: var(--mica-type-body-medium);
-      letter-spacing: var(--mica-tracking-body-medium);
-    }
-    .mica-time-field:hover {
-      border-color: var(--mica-on-surface);
-    }
-    .mica-time-field:focus-within {
-      border-color: var(--mica-primary);
-      box-shadow: var(--mica-focus-field);
-    }
-    .mica-time-field[data-invalid] {
-      border-color: var(--mica-error);
-    }
-    .mica-time-field[data-invalid]:focus-within {
-      box-shadow: 0 0 0 var(--mica-line-width) var(--mica-error);
     }
     .mica-time-field[data-disabled] {
       opacity: var(--mica-disabled-opacity);
       cursor: not-allowed;
-    }
-    .mica-time-field[data-disabled]:hover {
-      border-color: var(--mica-outline);
     }
     .mica-time-field-segments {
       display: flex;

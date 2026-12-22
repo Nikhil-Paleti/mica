@@ -180,7 +180,7 @@ From bottom to top: page, panels, sticky bars, sidebar when it overlays the page
 
 ## Accessibility
 
-- Every interactive element is reachable by keyboard and shows `:focus-visible`: a 2px ring in the text color, 2px off the control (`--mica-focus-outline`, or `--mica-focus-ring` as a box-shadow). Fields show focus with a `--mica-line-hover` border and the soft `--mica-focus-field` halo instead.
+- Every interactive element is reachable by keyboard and shows `:focus-visible`: a 3px ring in `--mica-secondary`, 2px off the control (`--mica-focus-outline`, or `--mica-focus-ring` as a box-shadow). Fields show it as 3px in `--mica-primary` inside their edge; a field of your own can use a primary border and `--mica-focus-field`.
 - Menus and selects follow the WAI-ARIA patterns: arrows move, Enter picks, Escape closes and returns focus.
 - An open layer owns the keyboard: the keys it handles, typeahead and search typing included, never reach the app's single-key shortcuts. Chords with Cmd, Ctrl or Alt still reach the app. Custom layers get this from `containKeys`. An open Dialog keeps all its keys from the app's shortcuts on `document` and `window`, while key handlers on elements inside it still work.
 - Icon-only buttons get an `aria-label`.

@@ -12,6 +12,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/field-box.css";
   import "../utils/touch-target.css";
   import { reportOpen } from "../utils/open.svelte";
   import { withLabels } from "../utils/locale";
@@ -224,7 +225,7 @@
     {...props}
     id={triggerId}
     type="button"
-    class={["mica-date-field-trigger", size, className]}
+    class={["mica-date-field-trigger mica-field-box", size, className]}
     class:mica-date-field={!labelShown}
     class:empty={!value}
     class:past
@@ -419,42 +420,16 @@
 
 <style>
   @layer mica {
-    /* The trigger: Material 3's outlined text field, as TimeField. */
+    /* The trigger: Material 3's outlined text field (utils/field-box.css). */
     .mica-date-field-trigger {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--mica-space-4);
       height: var(--mica-field-height);
-      padding: 0 var(--mica-space-4) 0 var(--mica-space-3);
-      border: var(--mica-line-width) solid var(--mica-outline);
-      border-radius: var(--mica-shape-extra-small);
-      background: transparent;
-      color: var(--mica-on-surface);
-      font: var(--mica-type-body-large);
-      letter-spacing: var(--mica-tracking-body-large);
       cursor: pointer;
-      transition:
-        border-color var(--mica-duration-short2) var(--mica-easing-standard),
-        box-shadow var(--mica-duration-short2) var(--mica-easing-standard);
     }
     .mica-date-field-trigger :global(.mica-icon) {
       color: var(--mica-on-surface-variant);
     }
     .sm {
-      gap: var(--mica-space-2);
       height: var(--mica-control-md);
-      padding: 0 var(--mica-space-3) 0 var(--mica-space-2);
-      font: var(--mica-type-body-medium);
-      letter-spacing: var(--mica-tracking-body-medium);
-    }
-    .mica-date-field-trigger:hover:not(:disabled) {
-      border-color: var(--mica-on-surface);
-    }
-    .mica-date-field-trigger[aria-expanded="true"],
-    .mica-date-field-trigger:focus-visible {
-      border-color: var(--mica-primary);
-      box-shadow: var(--mica-focus-field);
-      outline: none;
     }
     .mica-date-field-trigger:disabled {
       opacity: var(--mica-disabled-opacity);

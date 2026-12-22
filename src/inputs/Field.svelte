@@ -200,6 +200,9 @@
       font: var(--mica-type-label-large);
       letter-spacing: var(--mica-tracking-label-large);
     }
+    .mica-field.invalid > .mica-field-label {
+      color: var(--mica-error);
+    }
     .mica-field:not(.inline) > .mica-field-label {
       margin-bottom: var(--mica-space-1);
     }
@@ -222,12 +225,18 @@
       min-width: 0;
     }
     /* Material's supporting text: body-small in on-surface-variant, error
-       in error. */
+       in error, and in line with a text field's text. */
     .mica-field-note {
       margin: 0;
       color: var(--mica-on-surface-variant);
       font: var(--mica-type-body-small);
       letter-spacing: var(--mica-tracking-body-small);
+    }
+    .mica-field-control:has(> :global(.mica-field-box)) + .mica-field-note {
+      margin: -2px var(--mica-space-4) 0;
+    }
+    .mica-field-control:has(> :global(.mica-field-box.sm)) + .mica-field-note {
+      margin-inline: var(--mica-space-3);
     }
     .mica-field-note.error {
       color: var(--mica-error);
