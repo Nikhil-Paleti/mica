@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import ContextMenuHarness from "./fixtures/ContextMenuHarness.svelte";
 import MenuButtonHarness from "./fixtures/MenuButtonHarness.svelte";
 import MenuHarness from "./fixtures/MenuHarness.svelte";
+import MenuIconHarness from "./fixtures/MenuIconHarness.svelte";
 
 function setup() {
   const calls = {
@@ -230,6 +231,23 @@ describe("Menu", () => {
       "mica-icon-chip",
       "mica-menu-label",
     ]);
+  });
+
+  it("draws an icon from a snippet, given the item with the app's own fields", async () => {
+    render(MenuIconHarness);
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Move to" }));
+    const done = await screen.findByRole("menuitem", { name: "Done" });
+    expect(
+      done.querySelector(".mica-menu-icon > .mica-status-icon"),
+    ).toHaveClass("done");
+    // One it draws nothing for keeps the space.
+    expect(
+      screen
+        .getByRole("menuitem", { name: "None" })
+        .querySelector(".mica-menu-icon"),
+    ).toHaveProperty("childElementCount", 0);
   });
 
   it("keeps no space for icons when no item has one", async () => {

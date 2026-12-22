@@ -4,7 +4,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 
 ## Unreleased
 
-- **A `Menu` item can have an `icon`** before its label, by name: `{ label: "Rename", icon: "edit", onselect }`. In a menu where some items have one, the others keep its space, so labels line up. Menus without icons look the same as before.
+- **A `Menu` item can have an `icon`** before its label, by name: `{ label: "Rename", icon: "edit", onselect }`. In a menu where some items have one, the others keep its space, so labels line up. For an icon of your own, such as a `StatusIcon`, pass an `icon` snippet to the `Menu`, as in a `Select`; it is given the item. Menus without icons look the same as before.
 
 ## 0.23.11
 
