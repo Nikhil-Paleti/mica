@@ -6,14 +6,22 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
+  import "../utils/touch-target.css";
+  import Icon from "../icons/Icon.svelte";
   import { insideNav } from "./nav-context";
 
   interface Props extends Omit<
     HTMLAttributes<HTMLElement>,
-    "class" | "children" | "title"
+    "class" | "children" | "title" | "onclick"
   > {
     /** Small caption above the items, e.g. "Projects". Names the group. */
     title?: string;
+    /** Makes the caption a link to a page of its own, such as all projects. */
+    href?: string;
+    /** The same with a button, or beside `href`. With no `title` it listens on the whole section. */
+    onclick?: (event: MouseEvent) => void;
+    /** The caption's page is the current one: highlighted and marked aria-current, as in NavItem. */
+    active?: boolean;
     /** Name for a group with no caption. */
     label?: string;
     /** A small action on the caption's right, e.g. a ghost "+" button. */
@@ -26,6 +34,9 @@
 
   let {
     title,
+    href,
+    onclick,
+    active = false,
     label,
     action,
     children,
@@ -50,10 +61,27 @@
   role={grouped ? "group" : undefined}
   aria-labelledby={labelledby}
   aria-label={title ? undefined : label}
+  onclick={title ? undefined : onclick}
 >
   {#if title}
     <div class="mica-nav-section-caption">
-      <span id="{uid}-title">{title}</span>
+      {#if href !== undefined || onclick}
+        <!-- svelte-ignore a11y_no_static_element_interactions -- a link or a button -->
+        <svelte:element
+          this={href === undefined ? "button" : "a"}
+          type={href === undefined ? "button" : undefined}
+          class="mica-nav-section-link mica-touch-target"
+          class:active
+          {href}
+          {onclick}
+          aria-current={active ? "page" : undefined}
+        >
+          <span id="{uid}-title">{title}</span>
+          <Icon name="chevron-right" size="lg" />
+        </svelte:element>
+      {:else}
+        <span id="{uid}-title">{title}</span>
+      {/if}
       {#if action}{@render action()}{/if}
     </div>
   {/if}
@@ -74,11 +102,59 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      min-height: var(--mica-nav-item-height);
+      min-height: var(--mica-nav-caption-height);
       padding: 0 var(--mica-space-2) 0 var(--mica-space-4);
       color: var(--mica-on-surface-variant);
       font: var(--mica-type-title-small);
       letter-spacing: var(--mica-tracking-title-small);
+    }
+    /* As a link it takes a NavItem's round shape and states, its words
+       still in line with the plain captions. */
+    .mica-nav-section-link {
+      display: flex;
+      align-items: center;
+      align-self: stretch;
+      gap: var(--mica-space-1);
+      min-width: 0;
+      margin-left: calc(-1 * var(--mica-space-4));
+      padding: 0 var(--mica-space-2) 0 var(--mica-space-4);
+      border: 0;
+      border-radius: var(--mica-shape-full);
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .mica-nav-section-link > span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mica-nav-section-link.active {
+      --ground: var(--mica-secondary-container);
+      background: var(--ground);
+      color: var(--mica-on-secondary-container);
+      font-weight: var(--mica-weight-bold);
+    }
+    .mica-nav-section-link:hover {
+      background: color-mix(
+        in srgb,
+        currentColor var(--mica-state-hover),
+        var(--ground, transparent)
+      );
+    }
+    .mica-nav-section-link:active {
+      background: color-mix(
+        in srgb,
+        currentColor var(--mica-state-pressed),
+        var(--ground, transparent)
+      );
+    }
+    .mica-nav-section-link:focus-visible {
+      outline: var(--mica-focus-outline);
+      outline-offset: calc(-1 * var(--mica-focus-offset));
     }
     ul {
       display: flex;

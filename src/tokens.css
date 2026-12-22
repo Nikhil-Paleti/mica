@@ -530,9 +530,11 @@
        its expanded navigation rail, the drawer's newer form, so the page
        keeps the room. Set it to 360 for the full navigation drawer. */
     --mica-sidebar-width: 240px;
-    /* Nav items: a NavItem, a NavSection's caption and a Sidebar's
-     Switcher, 56 high as Material's navigation drawer items. */
+    /* Nav items: a NavItem and a Sidebar's Switcher, 56 high as Material's
+     navigation drawer items, and a NavSection's caption, as high as they
+     are there. Set the caption's own height for a tighter sidebar. */
     --mica-nav-item-height: 56px;
+    --mica-nav-caption-height: var(--mica-nav-item-height);
     /* Frame gap: the space around and between the panels of .mica-frame. */
     --mica-frame-gap: var(--mica-space-2);
     /* Frame fade: how far a page fades out above a TabBar in .mica-frame on

@@ -42,7 +42,7 @@
 
 <Section
   title="Sidebar, NavSection and NavItem"
-  note="Material 3's expanded navigation rail, 240px wide (set --mica-sidebar-width to 360px for the full navigation drawer). One global New menu at the top, as the interaction patterns say. The current page's icon is filled. Product holds nested items: its arrow folds them, and its name still opens its page. Conference talk is paused, so it is muted."
+  note="Material 3's expanded navigation rail, 240px wide (set --mica-sidebar-width to 360px for the full navigation drawer). One global New menu at the top, as the interaction patterns say. The current page's icon is filled. The Projects caption opens a page of its own. Captions are as high as the items, as in Material; set --mica-nav-caption-height for a tighter sidebar. Product holds nested items: its arrow folds them, and its name still opens its page. Conference talk is paused, so it is muted."
 >
   <div class="frame">
     <Sidebar>
@@ -67,7 +67,11 @@
           </NavItem>
         {/each}
       </NavSection>
-      <NavSection title="Projects">
+      <NavSection
+        title="Projects"
+        active={page === "Projects"}
+        onclick={() => (page = "Projects")}
+      >
         {#each areas as area, index (area.label)}
           {#if area.projects.length}
             <NavItem
