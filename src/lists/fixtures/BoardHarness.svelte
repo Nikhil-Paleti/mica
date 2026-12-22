@@ -52,6 +52,10 @@
   {labels}
   {locale}
   selected="b"
+  cardAttributes={(item) => ({
+    class: `card-${item.id}`,
+    "data-item": item.id,
+  })}
 >
   {#snippet card(item, state)}
     <span data-selected={state.selected}>{item.title}</span>

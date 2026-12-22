@@ -6,6 +6,7 @@ export { default as ColumnRow } from "./ColumnRow.svelte";
 export type { ListColumn } from "./columns.svelte";
 export {
   default as Board,
+  type BoardCardAttributes,
   type BoardColumn,
   type BoardLabels,
   type CardState,
