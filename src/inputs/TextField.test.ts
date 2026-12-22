@@ -1,6 +1,10 @@
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { iconPath } from "../icons";
 import TextField from "./TextField.svelte";
 import HighlightFieldHarness from "./fixtures/HighlightFieldHarness.svelte";
 import TextFieldHarness from "./fixtures/TextFieldHarness.svelte";
@@ -64,6 +68,17 @@ describe("TextField", () => {
     });
     const field = screen.getByRole("textbox", { name: "Title" });
     expect(field.closest(".mica-text-field-box")).toHaveClass("quiet");
+  });
+
+  it("draws a search field's x as mica's close icon, in the icon color", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const source = readFileSync(join(here, "./TextField.svelte"), "utf8");
+    const rule = source.match(
+      /\n    input::-webkit-search-cancel-button \{([^}]*)\}/,
+    )![1]!;
+    expect(rule).toContain("appearance: none;");
+    expect(rule).toContain("background: var(--mica-on-surface-variant);");
+    expect(rule).toContain(`d='${iconPath("close")}'`);
   });
 
   it("describes the field with its help text", () => {

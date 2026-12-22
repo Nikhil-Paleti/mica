@@ -371,6 +371,28 @@
       cursor: not-allowed;
     }
 
+    /* The browser's own x on a type="search" field, drawn as the close icon:
+       24px (20 at sm), and no taller than the text of a quiet field. The
+       browser still shows it and clears the field. */
+    input::-webkit-search-cancel-button {
+      appearance: none;
+      width: min(var(--mica-icon-xl), 1lh);
+      height: min(var(--mica-icon-xl), 1lh);
+      margin: auto 0 auto var(--mica-space-1);
+      background: var(--mica-on-surface-variant);
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='m256-200-56-56 224-224-224-224 56-56 224 224 224-224 56 56-224 224 224 224-56 56-224-224-224 224Z'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+      cursor: pointer;
+    }
+    input:read-only::-webkit-search-cancel-button {
+      display: none;
+    }
+    @media (forced-colors: active) {
+      input::-webkit-search-cancel-button {
+        background: ButtonText;
+      }
+    }
+
     /* An Icon left at its default size takes Material's 24 (20 at sm). */
     .mica-text-field-icon {
       --mica-icon-md: var(--mica-icon-xl);
