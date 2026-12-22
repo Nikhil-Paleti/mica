@@ -277,7 +277,9 @@
 </script>
 
 {#snippet face()}
-  {#if selected && icon}{@render icon(selected)}{/if}
+  {#if selected && icon}<span class="mica-field-lead">
+      {@render icon(selected)}
+    </span>{/if}
   <span class="mica-select-value" class:placeholder={!selected}>
     {selected?.label ?? placeholder}
   </span>
@@ -498,6 +500,7 @@
       cursor: not-allowed;
     }
     .mica-select-value {
+      margin-top: var(--field-lift, 0px);
       flex: 1;
       min-width: 0;
       overflow: hidden;

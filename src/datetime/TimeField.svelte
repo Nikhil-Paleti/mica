@@ -160,7 +160,7 @@
           data-empty={isEmpty(segments) ? "" : undefined}
           class={["mica-time-field mica-field-box", size, className]}
         >
-          <Icon name="clock" size={size === "sm" ? "lg" : "xl"} />
+          <span class="mica-field-lead"><Icon name="clock" /></span>
           <span class="mica-time-field-segments">
             {#each segments as { part, value: text }, index (index)}
               <TimeField.Segment {part}>
@@ -204,9 +204,6 @@
       width: 160px;
       height: var(--mica-field-height);
     }
-    .mica-time-field :global(.mica-icon) {
-      color: var(--mica-on-surface-variant);
-    }
     .sm {
       width: 128px;
       height: var(--mica-control-md);
@@ -216,6 +213,8 @@
       cursor: not-allowed;
     }
     .mica-time-field-segments {
+      margin-left: -2px;
+      margin-top: var(--field-lift, 0px);
       display: flex;
       flex: 1;
       align-items: center;

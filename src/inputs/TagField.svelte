@@ -220,7 +220,7 @@
         type="text"
         bind:this={ref}
         bind:value={draft}
-        {placeholder}
+        placeholder={placeholder ?? (values.length ? undefined : " ")}
         {disabled}
         enterkeyhint="done"
         autocomplete="off"
@@ -258,8 +258,9 @@
       flex-wrap: wrap;
       gap: var(--mica-space-1);
       min-height: var(--mica-field-height);
-      padding: var(--mica-space-3) var(--mica-space-4) var(--mica-space-3)
-        var(--mica-space-3);
+      /* A label inside (Field) takes the top line, the tags the one below. */
+      padding: calc(11px + 0.75 * var(--field-lift, 0px))
+        calc(var(--mica-space-4) - 1px) calc(11px - var(--field-lift, 0px) / 4);
       cursor: text;
     }
     .mica-tag-field-box.sm {
@@ -283,7 +284,7 @@
     input {
       flex: 1 0 6rem;
       min-width: 0;
-      height: var(--input-row);
+      height: calc(var(--input-row) - 0.375 * var(--field-lift, 0px));
       padding: 0 0 0 var(--mica-space-1);
       border: 0;
       outline: none;
