@@ -98,13 +98,12 @@
 
 <style>
   @layer mica {
-    /* Material 3's navigation bar: 80 high on surface-container. Each tab
-       is a 64x32 full-round indicator (secondary-container on the current
+    /* Material 3's navigation bar: 64 high on surface-container. Each tab
+       is a 56x32 full-round indicator (secondary-container on the current
        one) holding a 24 icon, over a label-medium label. */
     .mica-tab-bar {
       display: flex;
       align-items: center;
-      gap: var(--mica-space-2);
       background: var(--mica-surface-container);
       color: var(--mica-on-surface-variant);
     }
@@ -117,7 +116,7 @@
       padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
         env(safe-area-inset-left);
     }
-    /* In .mica-frame the bar stays 80 high: only the safe areas pad it. */
+    /* In .mica-frame the bar stays 64 high: only the safe areas pad it. */
     :global(.mica-frame) > .mica-tab-bar {
       padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom)
         env(safe-area-inset-left);
@@ -125,7 +124,6 @@
     .mica-tab-bar-tabs {
       display: flex;
       flex: 1;
-      gap: var(--mica-space-2);
       min-width: 0;
     }
     .mica-tab-bar-tab {
@@ -136,7 +134,7 @@
       gap: var(--mica-space-1);
       min-width: 0;
       height: var(--mica-tab-bar-height);
-      padding: var(--mica-space-3) 0 var(--mica-space-4);
+      padding: 6px 0;
       border: 0;
       background: transparent;
       color: inherit;
@@ -152,7 +150,7 @@
       flex: none;
       align-items: center;
       justify-content: center;
-      width: var(--mica-space-16);
+      width: 56px;
       height: var(--mica-space-8);
       border-radius: var(--mica-shape-full);
       transition: background-color var(--mica-duration-short2)
@@ -207,8 +205,7 @@
       white-space: nowrap;
     }
     .mica-tab-bar-tab[aria-current="page"] .mica-tab-bar-label {
-      color: var(--mica-on-surface);
-      font-weight: var(--mica-weight-bold);
+      color: var(--mica-secondary);
     }
     /* Material's badges: a 6 dot, or a 16-high count in label-small, in
        error, at the icon's top end. */

@@ -425,7 +425,7 @@ describe("component sizes", () => {
     "--mica-tree-indent": "24px",
     "--mica-list-item": "56px",
     "--mica-list-item-two-line": "72px",
-    "--mica-tab-bar-height": "80px",
+    "--mica-tab-bar-height": "64px",
     "--mica-tab-bar-action": "56px",
   };
 
