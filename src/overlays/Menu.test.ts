@@ -197,6 +197,48 @@ describe("Menu", () => {
     ).toBeNull();
   });
 
+  it("draws an icon before the label, and keeps its space on the other rows", async () => {
+    render(MenuHarness, {
+      props: {
+        items: [
+          { label: "Rename", icon: "edit", onselect: () => {} },
+          { label: "Show done", checked: true, onselect: () => {} },
+          { label: "Home", chip: { text: "H" }, onselect: () => {} },
+        ],
+      },
+    });
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Actions" }));
+    const parts = (row: HTMLElement) =>
+      [...row.children].map((part) => part.classList[0]);
+    // The icon adds nothing to the name.
+    const rename = await screen.findByRole("menuitem", { name: "Rename" });
+    expect(parts(rename)).toEqual([
+      "mica-menu-check",
+      "mica-menu-icon",
+      "mica-menu-label",
+    ]);
+    const icon = rename.querySelector(".mica-menu-icon")!;
+    expect(icon).toHaveAttribute("aria-hidden", "true");
+    expect(icon.querySelector("[data-icon='edit']")).not.toBeNull();
+    const done = screen.getByRole("menuitemcheckbox", { name: "Show done" });
+    expect(parts(done)).toEqual(parts(rename));
+    expect(done.querySelector(".mica-menu-icon")).toBeEmptyDOMElement();
+    expect(parts(screen.getByRole("menuitem", { name: /Home/ }))).toEqual([
+      "mica-menu-check",
+      "mica-icon-chip",
+      "mica-menu-label",
+    ]);
+  });
+
+  it("keeps no space for icons when no item has one", async () => {
+    const { user, trigger } = setup();
+    await user.click(trigger);
+    await screen.findByRole("menu");
+    expect(document.querySelector(".mica-menu-icon")).toBeNull();
+  });
+
   it("has checkable and radio items that report their state", async () => {
     const toggle = vi.fn();
     render(MenuHarness, {

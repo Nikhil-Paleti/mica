@@ -16,10 +16,15 @@
      */
     hint?: string;
     /**
+     * An icon in front of the label, after the check. When any item has one,
+     * the others keep its space, so labels line up.
+     */
+    icon?: IconName;
+    /**
      * A small tile in front of the label, as an `IconChip` at `xs`: for a
      * workspace, a person or a category. `icon` draws an icon; without one
      * the tile shows `text`, or the label's first letter. `color` is a label
-     * hue or any CSS color (default gray).
+     * hue or any CSS color (default gray). It takes the place of an `icon`.
      */
     chip?: MenuChip;
     /**
@@ -222,6 +227,9 @@
     items.some((item) => isAction(item) && item.checked !== undefined),
   );
 
+  /** Any icon makes room for one on every row too. */
+  const hasIcons = $derived(items.some((item) => isAction(item) && item.icon));
+
   /** Items in render order; neighbouring radio items share one radio group. */
   type Block =
     { kind: "item"; item: MenuAction } | { kind: "radio"; items: MenuAction[] };
@@ -309,6 +317,10 @@
     <IconChip size="xs" icon={item.chip.icon} color={item.chip.color}>
       {item.chip.text ?? item.label.trim().charAt(0).toUpperCase()}
     </IconChip>
+  {:else if hasIcons}
+    <span class="mica-menu-icon" aria-hidden="true">
+      {#if item.icon}<Icon name={item.icon} size="lg" />{/if}
+    </span>
   {/if}
   <span class="mica-menu-label">{item.label}</span>
   {#if item.hint}<span class="mica-menu-hint">{item.hint}</span>{/if}
@@ -473,6 +485,7 @@
     }
     .mica-menu-item.danger {
       --item-label: var(--mica-error);
+      --item-icon: var(--mica-error);
     }
     .mica-menu-label {
       flex: 1;
@@ -496,14 +509,6 @@
     .mica-menu-shortcut {
       display: inline-flex;
       flex: none;
-    }
-    /* The leading check: the menu's 20px icon. */
-    .mica-menu-check {
-      display: inline-grid;
-      flex: none;
-      place-items: center;
-      width: var(--mica-icon-lg);
-      height: var(--mica-icon-lg);
     }
     .mica-menu-check svg {
       width: 100%;
