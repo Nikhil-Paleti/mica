@@ -6,6 +6,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 
 - **Fix: opening a DateField or a searchable Select no longer moves the page.** On a page that had scrolled, opening either jumped the page to its top, so the field and its list were off the screen.
 - **Fix: calendars and lists fit small screens.** A DateField's calendar, and a Select's or Combobox's list, opened off the top of a phone (or of any short window) when neither side of the field had room. Each now stops at the room there is and scrolls.
+- **Fix: a ToggleGroup stays in one row.** Weekday toggles wrapped inside their outline on a phone, which broke its shape. A group no longer wraps: labels are cut first, and on phones a group of more than five shares the width and leaves out the check.
 
 ## 0.22.2
 
