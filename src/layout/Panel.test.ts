@@ -1,7 +1,12 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { render, screen } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import PanelHarness from "./fixtures/PanelHarness.svelte";
+
+const here = dirname(fileURLToPath(import.meta.url));
 
 describe("Panel", () => {
   it("renders a named region with title, actions, body and footer", () => {
@@ -47,6 +52,19 @@ describe("Panel", () => {
   it("marks flush panels", () => {
     render(PanelHarness, { props: { flush: true } });
     expect(screen.getByRole("region")).toHaveClass("flush");
+  });
+});
+
+describe("Panel body", () => {
+  it("holds text hidden for screen readers, so it can't scroll the page", () => {
+    // Hidden text is positioned; without this it sits outside the scroller.
+    for (const [file, rule] of [
+      ["./Panel.svelte", /\.mica-panel-body \{([^}]*)\}/],
+      ["../navigation/Sidebar.svelte", /\.mica-sidebar-body \{([^}]*)\}/],
+    ] as const) {
+      const source = readFileSync(join(here, file), "utf8");
+      expect(source.match(rule)![1], file).toContain("position: relative;");
+    }
   });
 });
 

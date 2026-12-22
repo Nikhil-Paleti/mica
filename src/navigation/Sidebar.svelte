@@ -203,9 +203,11 @@
     /* When the sections scroll, the last ones fade out above the footer
        instead of being cut at its line. The fade sits over the body's own
        bottom padding, so with nothing to scroll it covers nothing, and the
-       last item scrolls fully clear of it. */
+       last item scrolls fully clear of it. Positioned, so text hidden for
+       screen readers scrolls with it instead of scrolling the page. */
     .mica-sidebar-body {
       --fade: var(--mica-space-6);
+      position: relative;
       display: flex;
       flex: 1;
       flex-direction: column;
