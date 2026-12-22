@@ -9,6 +9,7 @@ const pkg = JSON.parse(readFileSync(join(here, "../package.json"), "utf8"));
 /** Shared pieces drawn inside other components, not public. */
 const internal = new Set([
   "MeterTrack.svelte", // the track inside the meters
+  "ShortcutTip.svelte", // the tooltip a Button or a segment shows its shortcut in
   "ModalCore.svelte", // the layer under Dialog and Sheet
   "SheetHandle.svelte", // the drag handle on a bottom Sheet
   "RowCore.svelte", // the row element under ListRow and ColumnRow

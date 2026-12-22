@@ -12,7 +12,7 @@ export interface Option<T = string> {
   label: string;
   /**
    * Muted text on the right: a key hint ("1") or a short value. A
-   * SegmentedControl draws it as a key cap, hidden on touch screens.
+   * SegmentedControl shows it as a key cap in a tooltip on hover.
    */
   hint?: string;
   /** One line under the label, where the control has room (RadioGroup). */

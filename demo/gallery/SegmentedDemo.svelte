@@ -25,7 +25,7 @@
 
 <Section
   title="SegmentedControl"
-  note="Arrow keys move between segments. A hint draws as the segment's key cap, hidden on touch screens."
+  note="Arrow keys move between segments. A hint is the segment's key, shown in a tooltip on hover and keyboard focus."
 >
   <div class="v3-stack" style="max-width: 360px">
     <div class="v3-row">

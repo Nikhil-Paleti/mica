@@ -4,14 +4,15 @@
   import { RadioGroup } from "bits-ui";
   import type { Snippet } from "svelte";
   import type { ClassValue, HTMLAttributes } from "svelte/elements";
-  import Kbd from "../display/Kbd.svelte";
   import Icon from "../icons/Icon.svelte";
+  import ShortcutTip from "../overlays/ShortcutTip.svelte";
   import Field, { joinIds } from "./Field.svelte";
 
   type Props = Omit<
     HTMLAttributes<HTMLDivElement>,
     "class" | "children" | "onchange"
   > & {
+    /** The segments. A `hint` is a segment's key ("B"), shown in a tooltip on hover and keyboard focus. */
     options: Option<T>[];
     /** The chosen value. Bindable. */
     value?: T;
@@ -117,33 +118,36 @@
         {#each options as option, index (index)}
           <RadioGroup.Item value={String(index)} disabled={option.disabled}>
             {#snippet child({ props, checked })}
-              <button
-                {...itemProps(props)}
-                class="mica-segmented-control-segment mica-touch-target"
-                aria-label={iconOnly ? option.label : undefined}
-                title={iconOnly ? option.label : undefined}
+              <ShortcutTip
+                keys={iconOnly ? undefined : option.hint}
+                disabled={option.disabled}
+                props={itemProps(props)}
               >
-                <!-- The chosen segment shows Material's check, in place of its icon when it has a label; shared widths leave it out, as Material does where space is short. -->
-                {#if checked && !iconOnly && !fill}<span
-                    class="mica-segmented-control-icon"
-                    aria-hidden="true"
+                {#snippet control(props)}
+                  <button
+                    {...props}
+                    class="mica-segmented-control-segment mica-touch-target"
+                    aria-label={iconOnly ? option.label : undefined}
+                    title={iconOnly ? option.label : undefined}
                   >
-                    <Icon name="check" />
-                  </span>{:else if icon}<span
-                    class="mica-segmented-control-icon"
-                    aria-hidden="true"
-                  >
-                    {@render icon(option)}
-                  </span>{/if}
-                {#if !iconOnly}<span class="mica-segmented-control-text">
-                    {option.label}
-                  </span>{/if}
-                {#if option.hint && !iconOnly}<Kbd
-                    keys={option.hint}
-                    class="mica-segmented-control-hint"
-                    aria-hidden="true"
-                  />{/if}
-              </button>
+                    <!-- The chosen segment shows Material's check, in place of its icon when it has a label; shared widths leave it out, as Material does where space is short. -->
+                    {#if checked && !iconOnly && !fill}<span
+                        class="mica-segmented-control-icon"
+                        aria-hidden="true"
+                      >
+                        <Icon name="check" />
+                      </span>{:else if icon}<span
+                        class="mica-segmented-control-icon"
+                        aria-hidden="true"
+                      >
+                        {@render icon(option)}
+                      </span>{/if}
+                    {#if !iconOnly}<span class="mica-segmented-control-text">
+                        {option.label}
+                      </span>{/if}
+                  </button>
+                {/snippet}
+              </ShortcutTip>
             {/snippet}
           </RadioGroup.Item>
         {/each}
@@ -274,16 +278,6 @@
     .mica-segmented-control-icon :global(svg) {
       width: 100%;
       height: 100%;
-    }
-    /* The hint is the segment's key, a cap like NavItem's; no keyboard on touch screens. */
-    .mica-segmented-control :global(.mica-segmented-control-hint) {
-      margin-right: calc(-1 * var(--mica-space-1));
-      box-shadow: none;
-    }
-    @media (hover: none) {
-      .mica-segmented-control :global(.mica-segmented-control-hint) {
-        display: none;
-      }
     }
   }
 </style>
