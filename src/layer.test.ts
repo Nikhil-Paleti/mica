@@ -40,6 +40,7 @@ describe("@layer mica", () => {
     "./base.css",
     "./prose.css",
     "./fonts.css",
+    "./utils/menu.css",
     "./utils/visually-hidden.css",
     "./utils/touch-target.css",
   ])("%s puts every rule in the layer", (file) => {

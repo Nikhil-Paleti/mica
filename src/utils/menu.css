@@ -1,0 +1,87 @@
+/*
+ * What Menu, Select's list and Combobox's list share: Material 3's vertical
+ * menu, in its expressive shape and standard colors. Each imports this file.
+ * .mica-menu-surface is the panel, .mica-menu-viewport the part that scrolls
+ * and .mica-menu-row an item.
+ */
+
+@layer mica {
+  /* Large corners, 4px around the items, elevation 2, label-large. */
+  .mica-menu-surface {
+    display: flex;
+    flex-direction: column;
+    padding: var(--mica-space-1);
+    border-radius: var(--mica-shape-large);
+    background: var(--mica-surface-container-low);
+    box-shadow: var(--mica-elevation-2);
+    color: var(--mica-on-surface);
+    font: var(--mica-type-label-large);
+    letter-spacing: var(--mica-tracking-label-large);
+    outline: none;
+  }
+  .mica-menu-surface[data-state="open"] {
+    animation: mica-menu-enter
+      max(var(--mica-duration-short3), var(--mica-reduced-fade))
+      var(--mica-easing-standard-decelerate);
+  }
+  .mica-menu-surface[data-state="closed"] {
+    animation: mica-menu-leave
+      max(var(--mica-duration-short2), var(--mica-reduced-fade))
+      var(--mica-easing-standard-accelerate);
+  }
+  /* Its medium corners round the outer corners of the first and last item. */
+  .mica-menu-viewport {
+    min-height: 0;
+    overflow-y: auto;
+    border-radius: var(--mica-shape-medium);
+  }
+  /* Extra-small corners, medium once chosen. The label color lies over the
+     container as the state layer, under the pointer or the keys. */
+  .mica-menu-row {
+    --item-container: transparent;
+    --item-label: var(--mica-on-surface);
+    display: flex;
+    align-items: center;
+    gap: var(--mica-space-3);
+    height: var(--mica-menu-item);
+    padding: 0 var(--mica-space-3);
+    border-radius: var(--mica-shape-extra-small);
+    background: var(--item-container);
+    color: var(--item-label);
+    white-space: nowrap;
+    cursor: default;
+    outline: none;
+    user-select: none;
+  }
+  .mica-menu-row:is(.selected, [data-state="checked"]) {
+    --item-container: var(--mica-secondary-container);
+    --item-label: var(--mica-on-secondary-container);
+    border-radius: var(--mica-shape-medium);
+  }
+  .mica-menu-row:is([data-highlighted], [data-command-item][data-selected]) {
+    background: color-mix(
+      in srgb,
+      var(--item-label) var(--mica-state-hover),
+      var(--item-container)
+    );
+  }
+  .mica-menu-row[data-disabled] {
+    color: color-mix(
+      in srgb,
+      var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
+      transparent
+    );
+  }
+  @keyframes mica-menu-enter {
+    from {
+      opacity: 0;
+      transform: scale(var(--mica-enter-scale));
+    }
+  }
+  @keyframes mica-menu-leave {
+    to {
+      opacity: 0;
+      transform: scale(var(--mica-enter-scale));
+    }
+  }
+}
