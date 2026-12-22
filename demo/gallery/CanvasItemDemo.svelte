@@ -168,8 +168,6 @@
     cursor: grab;
   }
   .v3-stack :global(.card) {
-    box-sizing: border-box;
-    height: 100%;
     justify-content: center;
     border-radius: var(--mica-shape-medium);
   }

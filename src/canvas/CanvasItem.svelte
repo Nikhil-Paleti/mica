@@ -445,6 +445,12 @@
       user-select: none;
       -webkit-user-select: none;
     }
+    /* A mica Card in the item fills the height the item is given or resized
+     to; with none, it fits its content. */
+    .mica-canvas-item > :global(.mica-card) {
+      box-sizing: border-box;
+      height: 100%;
+    }
     /* A mica Card in the item is a Material elevated card: surface
      container low, elevation 1, corner medium, no edge. The item's ring
      marks the selection; done (muted) work keeps the Card's flat look. */
