@@ -1,9 +1,18 @@
+import { readFileSync } from "node:fs";
 import { render, screen, within } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import ToggleGroupHarness from "./fixtures/ToggleGroupHarness.svelte";
 
 describe("ToggleGroup", () => {
+  it("never wraps, and drops its check where more than five share a phone", () => {
+    const source = readFileSync("src/inputs/ToggleGroup.svelte", "utf8");
+    expect(source).not.toContain("flex-wrap");
+    expect(source).toMatch(
+      /@media \(max-width: 639\.98px\) \{\s*\.mica-toggle-group:has\(> :global\(:nth-child\(6\)\)\)/,
+    );
+  });
+
   it("one at a time: a named group of icon buttons named by their labels", async () => {
     render(ToggleGroupHarness);
     const group = screen.getByRole("group", { name: "View" });

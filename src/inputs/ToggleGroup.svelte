@@ -69,6 +69,7 @@
             <!-- A pressed segment shows Material's check, in place of its icon. -->
             {#if props["data-state"] === "on"}<Icon
                 name="check"
+                class="mica-toggle-group-check"
               />{:else if item.icon}<Icon name={item.icon} />{/if}
             <span>{item.label}</span>
           {/if}
@@ -123,7 +124,6 @@
       display: inline-flex;
       justify-self: start;
       width: fit-content;
-      flex-wrap: wrap;
       max-width: 100%;
       border: var(--mica-line-width) solid var(--mica-outline);
       border-radius: var(--mica-shape-full);
@@ -133,7 +133,6 @@
       --segment-label: var(--mica-on-surface);
       --mica-icon-md: var(--mica-icon-button);
       display: inline-flex;
-      flex: none;
       align-items: center;
       justify-content: center;
       gap: var(--mica-space-2);
@@ -176,6 +175,35 @@
     }
     .sm .mica-toggle-group-item:last-child {
       padding-right: var(--mica-space-3);
+    }
+    /* Always one row: labels are cut before the segments would wrap. */
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    /* On a phone, more than Material's five segments (weekdays, say) share
+       the width and leave out the check, as SegmentedControl's fill does. */
+    @media (max-width: 639.98px) {
+      .mica-toggle-group:has(> :global(:nth-child(6))) {
+        display: flex;
+        width: 100%;
+      }
+      .mica-toggle-group:has(> :global(:nth-child(6))) .mica-toggle-group-item {
+        flex: 1;
+        min-width: 0;
+        padding: 0;
+      }
+      .mica-toggle-group:has(> :global(:nth-child(6)))
+        :global(.mica-toggle-group-check) {
+        display: none;
+      }
+    }
+    /* The narrowest phones: tighter segments, so labels stay whole. */
+    @media (max-width: 359.98px) {
+      .mica-toggle-group .mica-toggle-group-item {
+        gap: var(--mica-space-1);
+        padding: 0 var(--mica-space-2);
+      }
     }
     .mica-toggle-group-item[data-state="on"] {
       --segment-container: var(--mica-secondary-container);
