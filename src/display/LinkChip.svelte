@@ -148,7 +148,7 @@
 
 <style>
   @layer mica {
-    /* Material's assist chip: 32px, corner small, a hairline in outline,
+    /* Material's assist chip: 32px, corner medium, a hairline in outline-variant,
        label-large text and an 18px leading icon. */
     .mica-link-chip {
       --icon: calc(var(--mica-icon-lg) - 2px);
@@ -157,8 +157,8 @@
       align-items: center;
       max-width: 100%;
       height: var(--mica-control-sm);
-      border: var(--mica-line-width) solid var(--mica-outline);
-      border-radius: var(--mica-shape-small);
+      border: var(--mica-line-width) solid var(--mica-outline-variant);
+      border-radius: var(--mica-shape-medium);
       background: transparent;
       font: var(--mica-type-label-large);
       letter-spacing: var(--mica-tracking-label-large);
