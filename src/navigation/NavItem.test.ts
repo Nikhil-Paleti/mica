@@ -126,4 +126,13 @@ describe("NavItem with nested items", () => {
     ).toHaveAttribute("aria-expanded", "true");
     expect(screen.getByRole("link", { name: "Launch" })).toBeVisible();
   });
+
+  it("draws itself quieter when muted, and works the same", async () => {
+    const onclick = vi.fn();
+    render(NavItem, { props: { label: "Garden", muted: true, onclick } });
+    const button = screen.getByRole("button", { name: "Garden" });
+    expect(button).toHaveClass("muted");
+    await userEvent.setup().click(button);
+    expect(onclick).toHaveBeenCalledOnce();
+  });
 });
