@@ -16,6 +16,7 @@ export { default as RadioGroup } from "./RadioGroup.svelte";
 export { default as Slider, type SliderLabels } from "./Slider.svelte";
 export { default as Checkbox } from "./Checkbox.svelte";
 export { default as Switch } from "./Switch.svelte";
+export { default as ChipSet } from "./ChipSet.svelte";
 export {
   default as FilterChip,
   type FilterChipLabels,

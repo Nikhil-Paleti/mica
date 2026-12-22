@@ -133,7 +133,10 @@ export const groups: Group[] = [
       e("segmented-control", "SegmentedControl", SegmentedDemo, [
         "SegmentedControl",
       ]),
-      e("filter-chip", "FilterChip", FilterChipDemo, ["FilterChip"]),
+      e("filter-chip", "FilterChip and ChipSet", FilterChipDemo, [
+        "FilterChip",
+        "ChipSet",
+      ]),
       e("text-field", "TextField", TextFieldDemo, ["TextField"]),
       e("tag-field", "TagField", TagFieldDemo, ["TagField"]),
       e("field", "Field", FieldDemo, ["Field"]),

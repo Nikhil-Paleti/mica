@@ -70,6 +70,7 @@ export const props: Record<string, Record<string, unknown>> = {
   AppMark: { name: "Tasks" },
   IconChip: {},
   Select: { label: "Status", options, value: "a", open: true },
+  ChipSet: { label: "Filters", children: snippet },
   FilterChip: { label: "Status", options, value: ["a"] },
   Button: { children: snippet },
   TextField: { label: "Name" },
