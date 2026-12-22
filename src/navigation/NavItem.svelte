@@ -169,7 +169,7 @@
 
 <style>
   @layer mica {
-    /* Material 3's navigation drawer item: 56 high, a full-round
+    /* Material 3's expanded navigation rail item: 56 high, a full-round
        indicator in secondary-container on the current page, label-large. */
     .mica-nav-item {
       position: relative;
@@ -179,10 +179,10 @@
     .mica-nav-item-item {
       display: flex;
       align-items: center;
-      gap: var(--mica-space-3);
+      gap: var(--mica-space-2);
       width: 100%;
       height: var(--mica-nav-item-height);
-      padding: 0 var(--mica-space-6) 0 var(--mica-space-4);
+      padding: 0 var(--mica-space-4);
       border: 0;
       border-radius: var(--mica-shape-full);
       background: transparent;
@@ -212,7 +212,6 @@
     .mica-nav-item-item.active {
       background: var(--mica-secondary-container);
       color: var(--mica-on-secondary-container);
-      font-weight: var(--mica-weight-bold);
     }
     .mica-nav-item-item.active:hover {
       background: color-mix(

@@ -168,12 +168,12 @@
 <style>
   @layer mica {
     /* The menu's anchor. block: a 56-high, full-round row like the
-       drawer's items, label-large. title: a top app bar title, title-large.
+       sidebar's items, label-large. title: a top app bar title, title-large.
        The menu itself is a Menu: Material's menu. */
     .mica-switcher {
       display: flex;
       align-items: center;
-      gap: var(--mica-space-3);
+      gap: var(--mica-space-2);
       width: 100%;
       min-width: 0;
       height: var(--mica-nav-item-height);

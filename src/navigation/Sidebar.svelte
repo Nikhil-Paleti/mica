@@ -125,8 +125,8 @@
 
 <style>
   @layer mica {
-    /* Material 3's navigation drawer: standard beside the page on surface,
-       modal (overlay) on surface-container-low with its open edge rounded
+    /* Material 3's expanded navigation rail: beside the page on surface,
+       modal (overlay) on surface-container with its open edge rounded
        large, over a scrim. Items sit 12 in from its edges. */
     .mica-sidebar {
       display: flex;
@@ -143,7 +143,7 @@
       outline: none;
     }
     .overlay {
-      --mica-sidebar-bg: var(--mica-surface-container-low);
+      --mica-sidebar-bg: var(--mica-surface-container);
       position: fixed;
       top: 0;
       bottom: 0;
@@ -154,7 +154,7 @@
       max-width: calc(100vw - var(--mica-space-12));
       border-right: 0;
       border-radius: 0 var(--mica-shape-large) var(--mica-shape-large) 0;
-      box-shadow: var(--mica-elevation-1);
+      box-shadow: var(--mica-elevation-2);
       /* It slides, or with reduced motion fades. */
       transform: translateX(calc(-100% * var(--mica-motion)));
       opacity: var(--mica-motion);
