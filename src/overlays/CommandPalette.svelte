@@ -531,5 +531,12 @@
         font-size: max(var(--mica-font-size-touch), 1em);
       }
     }
+    /* No keyboard to press them on. */
+    @media (hover: none) {
+      .hints,
+      .mica-command-palette-option :global(.mica-kbd) {
+        display: none;
+      }
+    }
   }
 </style>

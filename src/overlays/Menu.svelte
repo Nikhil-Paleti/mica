@@ -595,5 +595,11 @@
         transform: scale(var(--mica-enter-scale));
       }
     }
+    /* No keyboard to press it on. */
+    @media (hover: none) {
+      .mica-menu-shortcut {
+        display: none;
+      }
+    }
   }
 </style>

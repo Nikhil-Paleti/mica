@@ -40,6 +40,18 @@ describe("text on touch screens", () => {
   });
 });
 
+describe("key hints", () => {
+  it.each([
+    "inputs/Button.svelte",
+    "inputs/SegmentedControl.svelte",
+    "navigation/NavItem.svelte",
+    "overlays/CommandPalette.svelte",
+    "overlays/Menu.svelte",
+  ])("hide on touch screens in %s", (file) => {
+    expect(read(file)).toMatch(/@media \(hover: none\) \{[^@]*display: none;/);
+  });
+});
+
 describe("press areas on touch screens", () => {
   it("are 48px, defined once and imported by base.css", () => {
     const css = read("utils/touch-target.css");
