@@ -111,4 +111,19 @@ describe("CalendarBlock", () => {
     });
     expect(text(".mica-calendar-block-time")).toBe("20:07 – jetzt");
   });
+
+  it("marks a range with AM or PM, which needs a wider block to fit", () => {
+    const { container, rerender } = render(CalendarBlock, {
+      props: { title: "Design review", start: "10:00", end: "11:30" },
+    });
+    const root = container.querySelector(".mica-calendar-block")!;
+    expect(root).toHaveClass("long");
+    rerender({
+      title: "Design review",
+      start: "10:00",
+      end: "11:30",
+      hourCycle: 24,
+    });
+    expect(root).not.toHaveClass("long");
+  });
 });
