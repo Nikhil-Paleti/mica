@@ -68,6 +68,7 @@
 </script>
 
 <script lang="ts">
+  import "../utils/menu.css";
   import { reportOpen } from "../utils/open.svelte";
   import { ContextMenu, DropdownMenu } from "bits-ui";
   import type { Snippet } from "svelte";
@@ -300,7 +301,7 @@
       {#if checked && radio}
         <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" /></svg>
       {:else if checked}
-        <Icon name="check" size="xl" />
+        <Icon name="check" size="lg" />
       {/if}
     </span>
   {/if}
@@ -331,7 +332,7 @@
           {#snippet child({ props })}
             <div
               {...props}
-              class="mica-menu-item"
+              class="mica-menu-item mica-menu-row"
               class:danger={item.danger}
               aria-keyshortcuts={keyshortcuts(caps(item))}
               {...sequence(caps(item))}
@@ -353,7 +354,7 @@
       {#snippet child({ props })}
         <div
           {...props}
-          class="mica-menu-item"
+          class="mica-menu-item mica-menu-row"
           class:danger={item.danger}
           aria-keyshortcuts={keyshortcuts(caps(item))}
           {...sequence(caps(item))}
@@ -372,7 +373,7 @@
       {#snippet child({ props })}
         <div
           {...props}
-          class="mica-menu-item"
+          class="mica-menu-item mica-menu-row"
           class:danger={item.danger}
           aria-keyshortcuts={keyshortcuts(caps(item))}
           {...sequence(caps(item))}
@@ -402,7 +403,7 @@
         <div {...wrapperProps} class="mica-menu-layer">
           <div
             {...props}
-            class={["mica-menu", className]}
+            class={["mica-menu mica-menu-surface", className]}
             data-theme={theme}
             onkeydown={(event) => {
               (props.onkeydown as ((e: KeyboardEvent) => void) | undefined)?.(
@@ -411,32 +412,34 @@
               onMenuKey(event);
             }}
           >
-            {#each sections as section, index (index)}
-              {#if section.kind === "separator"}
-                <DropdownMenu.Separator>
-                  {#snippet child({ props })}
-                    <div {...props} class="mica-menu-separator"></div>
-                  {/snippet}
-                </DropdownMenu.Separator>
-              {:else if section.heading}
-                <DropdownMenu.Group>
-                  <DropdownMenu.GroupHeading>
+            <div class="mica-menu-viewport">
+              {#each sections as section, index (index)}
+                {#if section.kind === "separator"}
+                  <DropdownMenu.Separator>
                     {#snippet child({ props })}
-                      <div {...props} class="mica-menu-heading">
-                        {section.heading}
-                      </div>
+                      <div {...props} class="mica-menu-separator"></div>
                     {/snippet}
-                  </DropdownMenu.GroupHeading>
+                  </DropdownMenu.Separator>
+                {:else if section.heading}
+                  <DropdownMenu.Group>
+                    <DropdownMenu.GroupHeading>
+                      {#snippet child({ props })}
+                        <div {...props} class="mica-menu-heading">
+                          {section.heading}
+                        </div>
+                      {/snippet}
+                    </DropdownMenu.GroupHeading>
+                    {#each section.blocks as block, i (i)}
+                      {@render blockOf(block)}
+                    {/each}
+                  </DropdownMenu.Group>
+                {:else}
                   {#each section.blocks as block, i (i)}
                     {@render blockOf(block)}
                   {/each}
-                </DropdownMenu.Group>
-              {:else}
-                {#each section.blocks as block, i (i)}
-                  {@render blockOf(block)}
-                {/each}
-              {/if}
-            {/each}
+                {/if}
+              {/each}
+            </div>
           </div>
         </div>
       {/snippet}
@@ -449,11 +452,8 @@
     .mica-menu-layer {
       z-index: var(--mica-z-popover) !important;
     }
-    /* Material 3's menu: surface-container, extra-small corners, elevation
-       2, 8 above and below the items. */
+    /* Material 3's menu: utils/menu.css. */
     .mica-menu {
-      display: flex;
-      flex-direction: column;
       min-width: var(--mica-menu-min-width);
       max-width: min(var(--mica-popover-md), calc(100vw - var(--mica-space-4)));
       max-height: min(
@@ -466,71 +466,13 @@
           )
         )
       );
-      overflow-y: auto;
-      padding: var(--mica-space-2) 0;
-      border: 0;
-      border-radius: var(--mica-shape-extra-small);
-      background: var(--mica-surface-container);
-      box-shadow: var(--mica-elevation-2);
-      color: var(--mica-on-surface);
-      font: var(--mica-type-label-large);
-      letter-spacing: var(--mica-tracking-label-large);
       transform-origin: var(
         --bits-dropdown-menu-content-transform-origin,
         var(--bits-context-menu-content-transform-origin)
       );
-      outline: none;
-    }
-    .mica-menu[data-state="open"] {
-      animation: enter
-        max(var(--mica-duration-short3), var(--mica-reduced-fade))
-        var(--mica-easing-standard-decelerate);
-    }
-    .mica-menu[data-state="closed"] {
-      animation: leave
-        max(var(--mica-duration-short2), var(--mica-reduced-fade))
-        var(--mica-easing-standard-accelerate);
-    }
-    /* Items: 48 high, 12 from the edges and between their parts, label-large
-       on-surface, with on-surface's state layer under the pointer or the
-       keys. A checked item sits on secondary-container, as Material's
-       selected menu item. */
-    .mica-menu-item {
-      display: flex;
-      flex: none;
-      align-items: center;
-      gap: var(--mica-space-3);
-      height: var(--mica-space-12);
-      padding: 0 var(--mica-space-3);
-      border-radius: var(--mica-shape-none);
-      white-space: nowrap;
-      cursor: default;
-      outline: none;
-      user-select: none;
-    }
-    .mica-menu-item[data-highlighted] {
-      background: var(--mica-hover);
-    }
-    .mica-menu-item[data-state="checked"] {
-      background: var(--mica-secondary-container);
-      color: var(--mica-on-secondary-container);
-    }
-    .mica-menu-item[data-state="checked"][data-highlighted] {
-      background: color-mix(
-        in srgb,
-        var(--mica-on-secondary-container) var(--mica-state-hover),
-        var(--mica-secondary-container)
-      );
     }
     .mica-menu-item.danger {
-      color: var(--mica-error);
-    }
-    .mica-menu-item[data-disabled] {
-      color: color-mix(
-        in srgb,
-        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
-        transparent
-      );
+      --item-label: var(--mica-error);
     }
     .mica-menu-label {
       flex: 1;
@@ -555,13 +497,13 @@
       display: inline-flex;
       flex: none;
     }
-    /* The leading check: Material's 24 icon. */
+    /* The leading check: the menu's 20px icon. */
     .mica-menu-check {
       display: inline-grid;
       flex: none;
       place-items: center;
-      width: var(--mica-icon-xl);
-      height: var(--mica-icon-xl);
+      width: var(--mica-icon-lg);
+      height: var(--mica-icon-lg);
     }
     .mica-menu-check svg {
       width: 100%;
@@ -581,22 +523,10 @@
     .mica-menu-separator {
       flex: none;
       height: var(--mica-line-width);
-      margin: var(--mica-space-2) 0;
+      margin: 2px var(--mica-space-2);
       background: var(--mica-outline-variant);
     }
 
-    @keyframes enter {
-      from {
-        opacity: 0;
-        transform: scale(var(--mica-enter-scale));
-      }
-    }
-    @keyframes leave {
-      to {
-        opacity: 0;
-        transform: scale(var(--mica-enter-scale));
-      }
-    }
     /* No keyboard to press it on. */
     @media (hover: none) {
       .mica-menu-shortcut {

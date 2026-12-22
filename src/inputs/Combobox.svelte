@@ -20,6 +20,7 @@
 </script>
 
 <script lang="ts" generics="T">
+  import "../utils/menu.css";
   import { reportOpen } from "../utils/open.svelte";
   import { Combobox } from "bits-ui";
   import type { Snippet } from "svelte";
@@ -266,13 +267,16 @@
           <div {...wrapperProps} class="mica-combobox-layer">
             <div
               {...props}
-              class="mica-combobox-list"
+              class="mica-combobox-list mica-menu-surface"
               data-theme={theme}
               aria-label={label}
             >
               <Combobox.Viewport>
                 {#snippet child({ props })}
-                  <div {...props} class="mica-combobox-viewport">
+                  <div
+                    {...props}
+                    class="mica-combobox-viewport mica-menu-viewport"
+                  >
                     {#each shown as { item: option, match } (option.index)}
                       <Combobox.Item
                         value={String(option.index)}
@@ -282,7 +286,7 @@
                         {#snippet child({ props, selected: isSelected })}
                           <div
                             {...props}
-                            class="mica-combobox-option"
+                            class="mica-combobox-option mica-menu-row"
                             class:selected={isSelected}
                           >
                             {#if icon}{@render icon(option)}{/if}
@@ -312,8 +316,11 @@
                         label={words.create(query.trim())}
                       >
                         {#snippet child({ props })}
-                          <div {...props} class="mica-combobox-option create">
-                            <Icon name="plus" size="xl" />
+                          <div
+                            {...props}
+                            class="mica-combobox-option mica-menu-row create"
+                          >
+                            <Icon name="plus" size="lg" />
                             <span class="mica-combobox-label">
                               {words.create(query.trim())}
                             </span>
@@ -417,15 +424,11 @@
       transform: rotate(0.5turn);
     }
 
-    /* The list is Material 3's menu: surface-container, extra-small corners,
-       elevation 2, 8px above and below, 48px items in label-large with 12px
-       sides; the chosen item is secondary-container. */
+    /* The list is Material 3's menu: utils/menu.css. */
     .mica-combobox-layer {
       z-index: var(--mica-z-popover) !important;
     }
     .mica-combobox-list {
-      display: flex;
-      flex-direction: column;
       min-width: max(
         var(--mica-combobox-min-width),
         var(--bits-combobox-anchor-width)
@@ -436,65 +439,13 @@
       );
       /* Never taller than the room beside the field: the options scroll. */
       max-height: var(--bits-combobox-content-available-height);
-      padding: var(--mica-space-2) 0;
-      border-radius: var(--mica-shape-extra-small);
-      background: var(--mica-surface-container);
-      box-shadow: var(--mica-elevation-2);
-      color: var(--mica-on-surface);
-      font: var(--mica-type-label-large);
-      letter-spacing: var(--mica-tracking-label-large);
       transform-origin: var(--bits-combobox-content-transform-origin);
-      outline: none;
-    }
-    .mica-combobox-list[data-state="open"] {
-      animation: enter
-        max(var(--mica-duration-short3), var(--mica-reduced-fade))
-        var(--mica-easing-standard-decelerate);
-    }
-    .mica-combobox-list[data-state="closed"] {
-      animation: leave
-        max(var(--mica-duration-short2), var(--mica-reduced-fade))
-        var(--mica-easing-standard-accelerate);
     }
     .mica-combobox-viewport {
-      min-height: 0;
       max-height: var(--mica-combobox-max-height);
-      overflow-y: auto;
-    }
-    .mica-combobox-option {
-      --item-container: transparent;
-      --item-label: var(--mica-on-surface);
-      display: flex;
-      align-items: center;
-      gap: var(--mica-space-3);
-      height: var(--mica-control-lg);
-      padding: 0 var(--mica-space-3);
-      background: var(--item-container);
-      color: var(--item-label);
-      white-space: nowrap;
-      cursor: default;
-      outline: none;
-    }
-    .mica-combobox-option.selected {
-      --item-container: var(--mica-secondary-container);
-      --item-label: var(--mica-on-secondary-container);
-    }
-    .mica-combobox-option[data-highlighted] {
-      background: color-mix(
-        in srgb,
-        var(--item-label) var(--mica-state-hover),
-        var(--item-container)
-      );
-    }
-    .mica-combobox-option[data-disabled] {
-      color: color-mix(
-        in srgb,
-        var(--mica-on-surface) calc(var(--mica-disabled-opacity) * 100%),
-        transparent
-      );
     }
     .mica-combobox-option :global(.mica-combobox-check) {
-      --mica-icon-md: var(--mica-icon-xl);
+      --mica-icon-md: var(--mica-icon-lg);
     }
     .create {
       --item-label: var(--mica-on-surface-variant);
@@ -514,18 +465,6 @@
       color: var(--mica-on-surface-variant);
       font: var(--mica-type-body-medium);
       letter-spacing: var(--mica-tracking-body-medium);
-    }
-    @keyframes enter {
-      from {
-        opacity: 0;
-        transform: scale(var(--mica-enter-scale));
-      }
-    }
-    @keyframes leave {
-      to {
-        opacity: 0;
-        transform: scale(var(--mica-enter-scale));
-      }
     }
     /* iOS zooms the page into fields with text under 16px. */
     @media (pointer: coarse) {

@@ -557,15 +557,17 @@
     /* Floating layer sizes. Popover sm and md widths; a Menu is at least
      menu-min-width wide, at most popover-md, and as high as its items, up to
      the room in the window (menu-max-height caps it lower); a Combobox list
-     scrolls past its own max-height. Each also stays --mica-space-4 narrower
-     than the screen. */
+     scrolls past its own max-height, six and a half items, so the cut one
+     says there is more. Each also stays --mica-space-4 narrower
+     than the screen. menu-item: the height of an item in all of them. */
     --mica-popover-sm: 240px;
     --mica-popover-md: 320px;
     --mica-menu-min-width: 220px;
+    --mica-menu-item: 44px;
     --mica-menu-max-height: 100vh;
     --mica-combobox-min-width: 180px;
     --mica-combobox-max-width: 360px;
-    --mica-combobox-max-height: 280px;
+    --mica-combobox-max-height: 286px;
     /* Lists: a Board column's width, the least it shrinks to when the board
      is narrow and the most it grows to when the board is wide (0px: it
      doesn't grow; 100%: the columns always fill the board), and the step a
