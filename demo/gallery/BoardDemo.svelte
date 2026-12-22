@@ -59,7 +59,7 @@
 
 <Section
   title="Board"
-  note="Drag cards with the mouse, or hold one on touch; tap or click to open; or focus one and press Shift with the arrow keys. Escape cancels a drag. Columns shrink to share a narrow board, down to --mica-board-column-min-width, then it scrolls."
+  note="Drag cards with the mouse, or hold one on touch; tap or click to open; or focus one and press Shift with the arrow keys. Escape cancels a drag. Columns shrink to share a narrow board, down to --mica-board-column-min-width, then it scrolls. Set --mica-board-column-max-width, as here, and they grow to fill a wide one."
 >
   <div class="frame">
     <Board
@@ -89,7 +89,7 @@
 
 <style>
   .frame {
-    max-width: 960px;
+    --mica-board-column-max-width: 420px;
     height: 400px;
     overflow: auto;
   }
