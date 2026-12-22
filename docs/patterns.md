@@ -102,7 +102,7 @@ The same keys do the same things in every app. Single-letter shortcuts only fire
 | Cmd/Ctrl+Enter     | Save a dialog or a comment                                                   |
 | ?                  | Show all shortcuts                                                           |
 
-- Show shortcuts where people look for actions: in `Menu` items, in the "New" menu, in the palette and on `Button` `shortcut` hints, drawn with `Kbd`. Use the platform's symbols (⌘ on Apple devices, Ctrl elsewhere).
+- Show shortcuts where people look for actions: in `Menu` items, in the "New" menu, in the palette, and in the tooltip that a `Button`'s `shortcut` or a `SegmentedControl` option's `hint` shows on hover and keyboard focus, drawn with `Kbd`. Use the platform's symbols (⌘ on Apple devices, Ctrl elsewhere).
 - Every shortcut has a visible way to do the same thing with a pointer. A shortcut is a faster path, never the only one.
 
 ## Reordering lists
