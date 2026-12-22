@@ -29,7 +29,7 @@ The roles, as Material uses them: **primary** for filled buttons, checked contro
 
 ## Ready-made accents
 
-`mica/accents.css` has eight schemes to choose from: blue, violet, magenta, red, orange, yellow, green and cyan. Each is Material's default scheme for its color, as your own seed's is above. It is optional (2.5 KB zipped), and without it nothing changes. Load it beside `tokens.css` and name one on `<html>`:
+`mica/accents.css` has eight schemes to choose from: blue, violet, magenta, red, orange, yellow, green and cyan. Each is Material's default scheme for its color, as your own seed's is above. It is optional (3.4 KB zipped), and without it nothing changes. Load it beside `tokens.css` and name one on `<html>`:
 
 ```ts
 import "mica/accents.css";
@@ -70,7 +70,7 @@ document.querySelector("meta[name=theme-color]").content = getComputedStyle(
 ).backgroundColor;
 ```
 
-Label colors and the gray scale stay as they are. Red's buttons look much like Delete's, so leave it out of an app that deletes things. Try them all on the [Accents page](https://nikhil-paleti.github.io/mica/foundations/accents/).
+Blue is mica's own scheme. Label colors stay as they are. In dark mode red's buttons look much like Delete's, so leave red out of an app that deletes things. Try them all on the [Accents page](https://nikhil-paleti.github.io/mica/foundations/accents/).
 
 ## App frame
 

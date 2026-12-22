@@ -3,16 +3,15 @@
   import { Button, RadioGroup, Switch, accents } from "../../src";
   import Section from "./Section.svelte";
 
-  const options = ["none", ...accents].map((value) => ({
+  const options = accents.map((value) => ({
     value,
     label: value[0]!.toUpperCase() + value.slice(1),
   }));
-  let accent = $state("none");
+  let accent = $state("blue");
   let on = $state(true);
 
   // On <html>, so the whole page takes it, until you leave this page.
   $effect(() => {
-    if (accent === "none") return;
     document.documentElement.dataset.micaAccent = accent;
     return () => delete document.documentElement.dataset.micaAccent;
   });
@@ -20,7 +19,7 @@
 
 <Section
   title="Accents"
-  note="Eight ready-made colors in mica/accents.css, each with a faintly tinted page. Pick one and this whole page takes it, in light and dark. None is mica's own blue on white."
+  note="Eight ready-made colors in mica/accents.css, each made by Material's default scheme. Pick one and this whole page takes it, in light and dark. Blue is mica's own."
 >
   <div class="v3-stack">
     <RadioGroup

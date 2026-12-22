@@ -113,6 +113,15 @@ const kebab = (name) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`);
 const scheme = (seed, isDark) =>
   new SchemeTonalSpot(Hct.fromInt(argbFromHex(seed)), isDark, 0);
 const hex = (argb) => hexFromArgb(argb);
+const grays = (light, dark) =>
+  grayTones.map(
+    ([l, d], i) =>
+      `--mica-gray-${i + 1}: light-dark(${hex(light.neutralPalette.tone(l))}, ${hex(dark.neutralPalette.tone(d))});`,
+  );
+const priorityGrays = (light, dark) => [
+  `--mica-priority-low: light-dark(${hex(light.neutralPalette.tone(32))}, ${hex(dark.neutralPalette.tone(66))});`,
+  `--mica-priority-none: light-dark(${hex(light.neutralPalette.tone(55))}, ${hex(dark.neutralPalette.tone(42))});`,
+];
 
 if (seed === "--accents") {
   // The error roles are the same in every scheme, so tokens.css has them.
@@ -124,10 +133,14 @@ if (seed === "--accents") {
       `  /* ${name}: ${seed} */`,
       `  :root${accent},`,
       `  ${accent} [data-theme] {`,
-      ...tinted.map(
-        (role) =>
-          `    --mica-${kebab(role)}: light-dark(${hex(M[role].getArgb(light))}, ${hex(M[role].getArgb(dark))});`,
-      ),
+      ...[
+        ...tinted.map(
+          (role) =>
+            `--mica-${kebab(role)}: light-dark(${hex(M[role].getArgb(light))}, ${hex(M[role].getArgb(dark))});`,
+        ),
+        ...grays(light, dark),
+        ...priorityGrays(light, dark),
+      ].map((line) => `    ${line}`),
       "  }",
     ].join("\n");
   });
@@ -162,16 +175,12 @@ const lines = [
   note(
     "Gray scale: the scheme's neutral palette in 12 steps. 1-2 grounds, 3-5 fills, 6-8 lines, 9-12 text.",
   ),
-  ...grayTones.map(
-    ([l, d], i) =>
-      `--mica-gray-${i + 1}: light-dark(${hex(light.neutralPalette.tone(l))}, ${hex(dark.neutralPalette.tone(d))});`,
-  ),
+  ...grays(light, dark),
   note(
     "Priority grays: a StatusIcon's ring for medium, low and no priority, three neutral tones that step apart clearly (1.8:1 or more) and stay at 3:1 or more on the page.",
   ),
   `--mica-priority-medium: var(--mica-on-surface);`,
-  `--mica-priority-low: light-dark(${hex(light.neutralPalette.tone(32))}, ${hex(dark.neutralPalette.tone(66))});`,
-  `--mica-priority-none: light-dark(${hex(light.neutralPalette.tone(55))}, ${hex(dark.neutralPalette.tone(42))});`,
+  ...priorityGrays(light, dark),
   note(
     "Label colors: tags, projects, avatars, and the ok, warn and info states. Each hue is a Material 3 custom color harmonized to the seed: the hue itself for dots and colored text (4.5:1 on the page and on its soft fill), -soft its container for washes, on-label the glyph color on the hue. Gray is the neutral roles, set below.",
   ),

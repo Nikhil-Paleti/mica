@@ -71,11 +71,11 @@ describe("accents.css", () => {
     ).toHaveLength(accents.length);
   });
 
-  it("sets every color role but error, and only names tokens.css has", () => {
-    const seed = tokens.slice(0, tokens.indexOf("--mica-gray-1:"));
-    const roles = Object.keys(pairs(seed)).filter((n) => !n.includes("error"));
+  it("sets every color the seed gives but error and the labels", () => {
+    const seed = tokens.slice(0, tokens.indexOf("--mica-label-"));
+    const names = Object.keys(pairs(seed)).filter((n) => !n.includes("error"));
     for (const name of accents)
-      expect(Object.keys(pairs(blocks[name]!)), name).toEqual(roles);
+      expect(Object.keys(pairs(blocks[name]!)), name).toEqual(names);
   });
 
   it("keeps text at 4.5:1, and outlines at 3:1 on the page, in every accent", () => {
