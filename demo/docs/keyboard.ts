@@ -40,6 +40,12 @@ export const keyboard: Record<string, Keys> = {
     ["Space", "Chooses the focused option"],
     ["Tab", "Enters the group on the chosen option, then leaves it"],
   ],
+  AccentPicker: [
+    ["← → ↑ ↓", "Chooses the next or previous color, wrapping at the ends"],
+    ["Home, End", "Chooses the first or last color"],
+    ["Space", "Chooses the focused color"],
+    ["Tab", "Enters the group on the chosen color, then leaves it"],
+  ],
   SegmentedControl: [
     ["← → ↑ ↓", "Chooses the next or previous segment, wrapping at the ends"],
     ["Home, End", "Chooses the first or last segment"],

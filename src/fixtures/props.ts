@@ -74,6 +74,7 @@ export const props: Record<string, Record<string, unknown>> = {
   TextField: { label: "Name" },
   TagField: { label: "Tags", values: ["a"] },
   Field: { label: "Name", id: "mica-field-control", children: snippet },
+  AccentPicker: { label: "Color" },
   RadioGroup: { label: "Pick", options },
   Slider: { label: "Volume", value: 3 },
   Checkbox: {},

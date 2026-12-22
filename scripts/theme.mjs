@@ -195,6 +195,7 @@ if (seed === "--accents") {
     return [
       `  /* ${name}: ${seed} */`,
       `  :root${accent},`,
+      `  :root ${accent}[data-theme],`,
       `  ${accent} [data-theme] {`,
       ...colors(seed, names).map((line) => `    ${line}`),
       "  }",
@@ -205,6 +206,8 @@ if (seed === "--accents") {
     `/*
  * Ready-made accents, for an app that offers a choice of colors: set
  * data-mica-accent="violet" on <html>. Load it beside tokens.css, in any order.
+ * An element with its own data-mica-accent and data-theme shows that accent on a
+ * page in another, as AccentPicker's swatches do.
  * Written by ./dev.sh theme --accents; don't edit it by hand.
  */
 

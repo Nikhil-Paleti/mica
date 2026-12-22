@@ -1,13 +1,9 @@
 <script lang="ts">
   import "../../src/accents.css";
-  import { Button, RadioGroup, Switch, accents } from "../../src";
+  import { AccentPicker, Button, Switch, type Accent } from "../../src";
   import Section from "./Section.svelte";
 
-  const options = accents.map((value) => ({
-    value,
-    label: value[0]!.toUpperCase() + value.slice(1),
-  }));
-  let accent = $state("blue");
+  let accent = $state<Accent>("blue");
   let on = $state(true);
 
   // On <html>, so the whole page takes it, until you leave this page.
@@ -22,12 +18,7 @@
   note="Eight ready-made colors in mica/accents.css, each made by Material's default scheme. Pick one and this whole page takes it, in light and dark. Blue is mica's own."
 >
   <div class="v3-stack">
-    <RadioGroup
-      label="Accent"
-      orientation="horizontal"
-      {options}
-      bind:value={accent}
-    />
+    <AccentPicker label="Accent" bind:value={accent} />
     <div class="v3-row">
       <Button variant="primary">Save</Button>
       <Button>Cancel</Button>

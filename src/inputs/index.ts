@@ -1,4 +1,8 @@
 // mica/inputs: Buttons, toggles, choice controls and text entry.
+export {
+  default as AccentPicker,
+  type AccentPickerLabels,
+} from "./AccentPicker.svelte";
 export { default as Select, type SelectLabels } from "./Select.svelte";
 export {
   default as Button,
