@@ -42,7 +42,11 @@
   import Sortable from "sortablejs";
   import { formatNumber, withLabels } from "../utils/locale";
   import { motionDuration } from "../utils/motion.svelte";
-  import { provideKeyboardDrag, type DragDirection } from "./drag-context";
+  import {
+    afterDrop,
+    provideKeyboardDrag,
+    type DragDirection,
+  } from "./drag-context";
 
   /** Other attributes go on the board element; `id` is taken, by the item ids. */
   type Props = Omit<
@@ -242,7 +246,7 @@
           over = null;
           // Swallow the click the browser sends after the drop.
           dragged = true;
-          setTimeout(() => (dragged = false));
+          afterDrop(() => (dragged = false));
           if (cancelled || !moved || !itemId || !to) return;
           const at = find(itemId);
           if (at) commit(columns[at.col]!.items[at.row]!, to, index);
