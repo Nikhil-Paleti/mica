@@ -597,9 +597,9 @@
     /* Canvas text: the least share of its size that text marked
      .mica-canvas-readable draws at on screen, however far out the zoom. */
     --mica-canvas-readable: 0.7;
-    /* TabBar: Material's navigation bar, 80 high (a tab is the bar's full
+    /* TabBar: Material's navigation bar, 64 high (a tab is the bar's full
      height), and its action, a 56 FAB. */
-    --mica-tab-bar-height: 80px;
+    --mica-tab-bar-height: 64px;
     --mica-tab-bar-action: 56px;
 
     /* Motion: Material 3's easing and durations (md.sys.motion). standard
