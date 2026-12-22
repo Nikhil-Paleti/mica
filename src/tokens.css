@@ -555,13 +555,14 @@
     /* Side sheet (Sheet) width on wide screens; phones get the full screen. */
     --mica-sheet-width: 480px;
     /* Floating layer sizes. Popover sm and md widths; a Menu is at least
-     menu-min-width wide, at most popover-md, and scrolls past
-     menu-max-height; a Combobox list likewise. Each also stays
-     --mica-space-4 narrower than the screen. */
+     menu-min-width wide, at most popover-md, and as high as its items, up to
+     the room in the window (menu-max-height caps it lower); a Combobox list
+     scrolls past its own max-height. Each also stays --mica-space-4 narrower
+     than the screen. */
     --mica-popover-sm: 240px;
     --mica-popover-md: 320px;
     --mica-menu-min-width: 220px;
-    --mica-menu-max-height: 420px;
+    --mica-menu-max-height: 100vh;
     --mica-combobox-min-width: 180px;
     --mica-combobox-max-width: 360px;
     --mica-combobox-max-height: 280px;
