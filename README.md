@@ -87,7 +87,7 @@ Import from `mica`, or from one group, such as `import { Button, Select } from "
 
 | Group                            | Components                                                                                                                                                                               |
 | -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `mica/inputs`                    | Button, Checkbox, Combobox, Field, RadioGroup, SegmentedControl, Select, Slider, Switch, TagField, TextField, ToggleButton, ToggleGroup                                                  |
+| `mica/inputs`                    | AccentPicker, Button, Checkbox, Combobox, Field, RadioGroup, SegmentedControl, Select, Slider, Switch, TagField, TextField, ToggleButton, ToggleGroup                                    |
 | `mica/datetime`                  | DateField, DayStrip, DurationPicker, HistoryStrip, MonthGrid, RelativeTime, TimeField, YearGrid                                                                                          |
 | `mica/overlays`                  | CommandPalette, ConfirmDialog, Dialog, Menu, Popover, Sheet, Tooltip                                                                                                                     |
 | `mica/layout`                    | Accordion, Card, CardDisclosure, PageHeader, Panel, SidePanel, SplitView, Subhead                                                                                                        |

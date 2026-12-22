@@ -69,6 +69,10 @@ describe("accents.css", () => {
     expect(
       css.match(/\[data-mica-accent="\w+"\] \[data-theme\] \{/g),
     ).toHaveLength(accents.length);
+    // An AccentPicker's swatch, which has to win over the page's own accent.
+    expect(
+      css.match(/:root \[data-mica-accent="\w+"\]\[data-theme\],/g),
+    ).toHaveLength(accents.length);
   });
 
   it("sets every color the seed gives but error and the labels", () => {

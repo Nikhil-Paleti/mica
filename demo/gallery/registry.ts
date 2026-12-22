@@ -1,4 +1,5 @@
 import type { Component } from "svelte";
+import AccentPickerDemo from "./AccentPickerDemo.svelte";
 import AccentsDemo from "./AccentsDemo.svelte";
 import AccordionDemo from "./AccordionDemo.svelte";
 import AppAccentDemo from "./AppAccentDemo.svelte";
@@ -139,6 +140,7 @@ export const groups: Group[] = [
       e("checkbox", "Checkbox", CheckboxDemo, ["Checkbox"]),
       e("switch", "Switch", SwitchDemo, ["Switch"]),
       e("radio-group", "RadioGroup", RadioDemo, ["RadioGroup"]),
+      e("accent-picker", "AccentPicker", AccentPickerDemo, ["AccentPicker"]),
       e("slider", "Slider", SliderDemo, ["Slider"]),
     ],
   },

@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **AccentPicker**, for an app's settings: a row of the eight colors in `mica/accents.css` to pick the app's own from. It reports the choice, and [theming](docs/theming.md#let-people-pick) shows how to apply it, remember it with no flash, and give each workspace its own.
+
 ## 0.23.7
 
 Every app's look changes: backgrounds are closer to white or black, and text stands out more.

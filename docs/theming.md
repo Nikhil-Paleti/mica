@@ -29,7 +29,7 @@ The roles, as Material uses them: **primary** for filled buttons, checked contro
 
 ## Ready-made accents
 
-`mica/accents.css` has eight schemes to choose from: blue, violet, magenta, red, orange, yellow, green and cyan. Each is made the same way as your own seed's, above. It is optional (3.1 KB zipped), and without it nothing changes. Load it beside `tokens.css` and name one on `<html>`:
+`mica/accents.css` has eight schemes to choose from: blue, violet, magenta, red, orange, yellow, green and cyan. Each is made the same way as your own seed's, above. It is optional (3.4 KB zipped), and without it nothing changes. Load it beside `tokens.css` and name one on `<html>`:
 
 ```ts
 import "mica/accents.css";
@@ -39,7 +39,7 @@ import "mica/accents.css";
 <html data-mica-accent="violet"></html>
 ```
 
-`accents` from `mica/foundations` lists the names, for a picker or for a random one on every load. Set a random one from an inline script in `<head>`, so it is there before anything is drawn. In Astro:
+To let people pick, see [below](#let-people-pick). `accents` from `mica/foundations` lists the names, for a random one on every load. Set it from an inline script in `<head>`, so it is there before anything is drawn. In Astro:
 
 ```astro
 ---
@@ -78,6 +78,36 @@ The page is so close to white or black in every accent that one pair of colors m
 ```
 
 Blue is mica's own scheme. Label colors stay as they are. In dark mode red's buttons look much like Delete's, so leave red out of an app that deletes things. Try them all on the [Accents page](https://nikhil-paleti.github.io/mica/foundations/accents/).
+
+### Let people pick
+
+`AccentPicker` is a row of the eight colors for your app's settings. It only reports the choice; your app applies it and remembers it:
+
+```svelte
+<script lang="ts">
+  import { AccentPicker, type Accent } from "mica";
+
+  let { accent }: { accent: Accent } = $props();
+
+  function save(accent: Accent) {
+    document.documentElement.dataset.micaAccent = accent;
+    localStorage.setItem("accent", accent);
+  }
+</script>
+
+<AccentPicker label="Color" value={accent} onchange={save} />
+```
+
+Load `mica/accents.css` where your app starts, not with the settings page, and set the saved color in `<head>`, before anything is drawn, so the page never flashes blue. If your server knows the color, write the attribute into its HTML instead.
+
+```html
+<script>
+  document.documentElement.dataset.micaAccent =
+    localStorage.getItem("accent") ?? "blue";
+</script>
+```
+
+For a color per workspace, save each under its workspace, read the open one's in `<head>`, and set `data-mica-accent` again when the person switches.
 
 ## App frame
 

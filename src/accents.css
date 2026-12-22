@@ -1,12 +1,15 @@
 /*
  * Ready-made accents, for an app that offers a choice of colors: set
  * data-mica-accent="violet" on <html>. Load it beside tokens.css, in any order.
+ * An element with its own data-mica-accent and data-theme shows that accent on a
+ * page in another, as AccentPicker's swatches do.
  * Written by ./dev.sh theme --accents; don't edit it by hand.
  */
 
 @layer mica {
   /* blue: #0b57d0 */
   :root[data-mica-accent="blue"],
+  :root [data-mica-accent="blue"][data-theme],
   [data-mica-accent="blue"] [data-theme] {
     --mica-primary: light-dark(#495d92, #b2c5ff);
     --mica-on-primary: light-dark(#ffffff, #172e60);
@@ -53,6 +56,7 @@
 
   /* violet: #673ab7 */
   :root[data-mica-accent="violet"],
+  :root [data-mica-accent="violet"][data-theme],
   [data-mica-accent="violet"] [data-theme] {
     --mica-primary: light-dark(#68548e, #d3bcfd);
     --mica-on-primary: light-dark(#ffffff, #38265c);
@@ -99,6 +103,7 @@
 
   /* magenta: #9c27b0 */
   :root[data-mica-accent="magenta"],
+  :root [data-mica-accent="magenta"][data-theme],
   [data-mica-accent="magenta"] [data-theme] {
     --mica-primary: light-dark(#7b4e7f, #ebb5ed);
     --mica-on-primary: light-dark(#ffffff, #49204e);
@@ -145,6 +150,7 @@
 
   /* red: #f44336 */
   :root[data-mica-accent="red"],
+  :root [data-mica-accent="red"][data-theme],
   [data-mica-accent="red"] [data-theme] {
     --mica-primary: light-dark(#904a42, #ffb4a9);
     --mica-on-primary: light-dark(#ffffff, #561e18);
@@ -191,6 +197,7 @@
 
   /* orange: #ff9800 */
   :root[data-mica-accent="orange"],
+  :root [data-mica-accent="orange"][data-theme],
   [data-mica-accent="orange"] [data-theme] {
     --mica-primary: light-dark(#855318, #fdb975);
     --mica-on-primary: light-dark(#ffffff, #4a2800);
@@ -237,6 +244,7 @@
 
   /* yellow: #ffeb3b */
   :root[data-mica-accent="yellow"],
+  :root [data-mica-accent="yellow"][data-theme],
   [data-mica-accent="yellow"] [data-theme] {
     --mica-primary: light-dark(#685f12, #d4c871);
     --mica-on-primary: light-dark(#ffffff, #363100);
@@ -283,6 +291,7 @@
 
   /* green: #4caf50 */
   :root[data-mica-accent="green"],
+  :root [data-mica-accent="green"][data-theme],
   [data-mica-accent="green"] [data-theme] {
     --mica-primary: light-dark(#3b6939, #a1d39a);
     --mica-on-primary: light-dark(#ffffff, #0a390f);
@@ -329,6 +338,7 @@
 
   /* cyan: #00bcd4 */
   :root[data-mica-accent="cyan"],
+  :root [data-mica-accent="cyan"][data-theme],
   [data-mica-accent="cyan"] [data-theme] {
     --mica-primary: light-dark(#006876, #83d3e3);
     --mica-on-primary: light-dark(#ffffff, #00363e);

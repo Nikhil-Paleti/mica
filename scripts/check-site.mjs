@@ -7,7 +7,8 @@
 // frame that squeezes its page away is easy to miss. On a phone it opens every
 // page, and none may scroll sideways or open covered by a dialog or sheet. It
 // also drags a row in the Sidebar demo and clicks after it, and a Board card
-// onto the middle of another, and picks an accent.
+// onto the middle of another, and picks an accent: the picker's eight swatches
+// keep their own colors, and the chosen one is the page's.
 // Unit tests run on source CSS, so they can't see what a build step does to
 // it (Vite's Lightning CSS turns light-dark() into variables). Run by
 // `npm run verify`.
@@ -223,9 +224,18 @@ for (const [theme, other] of [
   });
   const plain = await tint.$eval("article", colors);
   await tint.getByRole("radio", { name: "Violet" }).click();
+  await tint.mouse.move(0, 0);
   tinted[theme] = await tint.$eval("article", colors);
   if (plain.join() === tinted[theme].join())
     failures.push(`accents: Violet changes nothing in ${theme}`);
+  const swatches = await tint.$$eval(".mica-accent-picker-swatch", (all) =>
+    all.map((swatch) => getComputedStyle(swatch).backgroundColor),
+  );
+  const primary = await tint
+    .locator("article .mica-button.primary")
+    .evaluate((button) => getComputedStyle(button).backgroundColor);
+  if (new Set(swatches).size !== 8 || swatches[1] !== primary)
+    failures.push(`accents: the ${theme} swatches are ${swatches.join(", ")}`);
   tinted[`${other} inside`] = await tint.$eval("article", colors, other);
 }
 for (const theme of ["light", "dark"])
