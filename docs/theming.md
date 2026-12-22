@@ -39,7 +39,7 @@ import "mica/accents.css";
 <html data-mica-accent="violet"></html>
 ```
 
-To let people pick, see [below](#let-people-pick). `accents` from `mica/foundations` lists the names, for a random one on every load. Set it from an inline script in `<head>`, so it is there before anything is drawn. In Astro:
+`accents` from `mica/foundations` lists the names, for a new one every day. The daily color is for websites only. Apps keep one color, or [let people pick](#let-people-pick). Set the day's color from an inline script in `<head>`, so it is there before anything is drawn. In Astro:
 
 ```astro
 ---
@@ -48,8 +48,13 @@ import { accents } from "mica/foundations";
 ---
 
 <script is:inline define:vars={{ accents }}>
+  // Changes at the visitor's midnight. Steps of 5 mix the order, and all
+  // eight accents come up before one repeats.
+  const now = new Date();
+  const day =
+    Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5;
   document.documentElement.dataset.micaAccent =
-    accents[Math.floor(Math.random() * accents.length)];
+    accents[(day * 5) % accents.length];
 </script>
 ```
 
