@@ -6,7 +6,9 @@ describe("duration", () => {
     expect(parseDuration("90")).toBe(90);
     expect(parseDuration("1:30")).toBe(90);
     expect(parseDuration("45m")).toBe(45);
-    expect(parseDuration("1h30")).toBeNull();
+    expect(parseDuration("1h30")).toBe(90);
+    expect(parseDuration("1h 5")).toBe(65);
+    expect(parseDuration("1d 2h30", { dayMinutes: 480 })).toBe(630);
     expect(parseDuration("1h 30m")).toBe(90);
     expect(parseDuration("1 hour 30 min")).toBe(90);
     expect(parseDuration("1.5h")).toBe(90);
@@ -20,7 +22,17 @@ describe("duration", () => {
   });
 
   it("refuses what it can't read", () => {
-    for (const text of ["", "soon", "-30m", "1:75", "h", "3 weeks"]) {
+    for (const text of [
+      "",
+      "soon",
+      "-30m",
+      "1:75",
+      "1h75",
+      "1h30 2",
+      "30m 5",
+      "h",
+      "3 weeks",
+    ]) {
       expect(parseDuration(text)).toBeNull();
     }
   });

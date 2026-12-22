@@ -41,9 +41,9 @@ const units: Record<string, "d" | "h" | "m"> = {
 
 /**
  * Minutes from what someone typed, or null if it can't be read. A bare
- * number is minutes ("90"), "1:30" is hours and minutes, and units can be
- * mixed and spaced ("1h30", "1 h 30 min", "1.5h", "2d 4h"). Negative and
- * empty text read as null.
+ * number is minutes ("90"), and so is one that ends the text after hours
+ * ("1h30"). "1:30" is hours and minutes, and units can be mixed and spaced
+ * ("1 h 30 min", "1.5h", "2d 4h"). Negative and empty text read as null.
  */
 export function parseDuration(
   text: string,
@@ -57,10 +57,16 @@ export function parseDuration(
   const part = /(\d+(?:\.\d+)?)\s*([^\d\s.,:]+)\s*/uy;
   let total = 0;
   let at = 0;
+  let last: "d" | "h" | "m" | undefined;
   while (at < s.length) {
     part.lastIndex = at;
     const match = part.exec(s);
-    if (!match) return null;
+    if (!match) {
+      const minutes = s.slice(at);
+      if (last !== "h" || !/^[0-5]?\d$/.test(minutes)) return null;
+      total += Number(minutes);
+      break;
+    }
     const word = match[2]!;
     const unit =
       units[word] ??
@@ -72,6 +78,7 @@ export function parseDuration(
             ? "m"
             : undefined);
     if (!unit) return null;
+    last = unit;
     const n = Number(match[1]);
     if (unit === "d") {
       if (!dayMinutes) return null;
