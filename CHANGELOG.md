@@ -2,6 +2,12 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## 0.23.2
+
+One fix for dragging. Take it with 0.23.1's Sidebar.
+
+- **Fix: the first click after a drop works.** With `reorder={false}` on a ListDrag, new in 0.23.1, the click after each drop did nothing, wherever it was. The same happened in Chrome after a ListDrag row or a Board card was let go where it started.
+
 ## 0.23.1
 
 Two small additions to the Sidebar: a section's caption can open a page of its own, and a row can be dropped on another item. Nothing looks different until you use them.
