@@ -15,6 +15,19 @@ describe("TreeRow", () => {
     expect(screen.getByText("expanded false")).toBeTruthy();
   });
 
+  it("tells ontoggle its new state, and takes a dragId for a ListDrag", async () => {
+    const onfold = vi.fn();
+    const { container } = render(TreeHarness, { props: { onfold } });
+    expect(container.querySelector("li")).toHaveAttribute(
+      "data-drag-id",
+      "ENG-4",
+    );
+    await userEvent
+      .setup()
+      .click(screen.getByRole("button", { name: "Sub-tasks of ENG-4" }));
+    expect(onfold).toHaveBeenCalledExactlyOnceWith(false);
+  });
+
   it("indents children and gives leaves no fold button", () => {
     const { container } = render(TreeHarness);
     const rows = container.querySelectorAll<HTMLElement>("li");

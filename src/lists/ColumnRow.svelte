@@ -9,7 +9,7 @@
 
   type Props = Omit<
     HTMLLiAttributes,
-    "class" | "children" | "onclick" | "onkeydown"
+    "class" | "children" | "onclick" | "onkeydown" | "ontoggle"
   > & {
     /**
      * Draws one cell: called for each column shown, with that column. The main

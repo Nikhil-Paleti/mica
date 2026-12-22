@@ -7,7 +7,7 @@
 
   type Props = Omit<
     HTMLLiAttributes,
-    "class" | "children" | "onclick" | "onkeydown"
+    "class" | "children" | "onclick" | "onkeydown" | "ontoggle"
   > & {
     /** The row's main text, as in ListRow. */
     children: Snippet;
@@ -30,6 +30,8 @@
     description?: Snippet;
     muted?: boolean;
     size?: "sm" | "md";
+    /** Its id in a ListDrag, which makes it draggable there and comes back in `onmove`. */
+    dragId?: string;
     class?: ClassValue;
     /** The row element, for focusing or measuring it: `bind:ref`. */
     ref?: HTMLLIElement | null;
