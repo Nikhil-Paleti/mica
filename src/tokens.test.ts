@@ -482,5 +482,11 @@ describe("component sizes", () => {
       expect(used(base), name).toContain(name);
     expect(base).toMatch(/:where\(\*\) \{[^}]*scrollbar-width:/);
     expect(base).toMatch(/:where\(:hover\) \{[^}]*scrollbar-color:/);
+    // Material's bar needs both back at auto: Chrome ignores it otherwise.
+    const drawn = base.slice(base.indexOf("(::-webkit-scrollbar)"));
+    expect(drawn).toMatch(
+      /:where\(\*\) \{\s*scrollbar-width: auto;\s*scrollbar-color: auto;/,
+    );
+    expect(drawn).toMatch(/-thumb \{[^}]*var\(--mica-scrollbar-thumb\)/);
   });
 });

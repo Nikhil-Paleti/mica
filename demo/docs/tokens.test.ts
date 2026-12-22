@@ -34,9 +34,12 @@ describe("the token list in the Theming guide", () => {
       light: "#ffffff",
       dark: "#0e0e0e",
     });
-    const thumb = tokens.find((t) => t.name === "--mica-scrollbar-thumb");
-    expect(thumb?.light).toBe("rgb(24 24 27 / 22%)");
-    expect(thumb?.dark).toBe("rgb(245 245 245 / 22%)");
+    const nested = readTokens(
+      "  [data-theme] {\n/* A */ --mica-a: light-dark(rgb(1, 2, 3), #fff);\n  }\n",
+    );
+    expect(nested[0]?.tokens).toEqual([
+      { name: "--mica-a", light: "rgb(1, 2, 3)", dark: "#fff" },
+    ]);
     expect(tokens.find((t) => t.name === "--mica-space-1")).toEqual({
       name: "--mica-space-1",
       light: "4px",
