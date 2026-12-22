@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **FilterChip**, for filters over a list: Google's filter chip with a menu. Outlined with an arrow while off; on, it is filled, shows what is picked and has an x that clears it. Pass an array as its `value` to let several be picked.
+
 ## 0.23.10
 
 Two small fixes to text fields. Apps on 0.23.9 can move to `#v0.23.10` with no edits.

@@ -34,6 +34,7 @@ import DisclosureDemo from "./DisclosureDemo.svelte";
 import DotDemo from "./DotDemo.svelte";
 import EmptyDemo from "./EmptyDemo.svelte";
 import FieldDemo from "./FieldDemo.svelte";
+import FilterChipDemo from "./FilterChipDemo.svelte";
 import HeaderDemo from "./HeaderDemo.svelte";
 import HighlightDemo from "./HighlightDemo.svelte";
 import HistoryDemo from "./HistoryDemo.svelte";
@@ -132,6 +133,7 @@ export const groups: Group[] = [
       e("segmented-control", "SegmentedControl", SegmentedDemo, [
         "SegmentedControl",
       ]),
+      e("filter-chip", "FilterChip", FilterChipDemo, ["FilterChip"]),
       e("text-field", "TextField", TextFieldDemo, ["TextField"]),
       e("tag-field", "TagField", TagFieldDemo, ["TagField"]),
       e("field", "Field", FieldDemo, ["Field"]),

@@ -16,6 +16,10 @@ export { default as RadioGroup } from "./RadioGroup.svelte";
 export { default as Slider, type SliderLabels } from "./Slider.svelte";
 export { default as Checkbox } from "./Checkbox.svelte";
 export { default as Switch } from "./Switch.svelte";
+export {
+  default as FilterChip,
+  type FilterChipLabels,
+} from "./FilterChip.svelte";
 export { default as ToggleButton } from "./ToggleButton.svelte";
 export { default as ToggleGroup } from "./ToggleGroup.svelte";
 export { default as SegmentedControl } from "./SegmentedControl.svelte";
