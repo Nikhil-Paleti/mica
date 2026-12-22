@@ -13,7 +13,8 @@ import {
 import { expect, it } from "vitest";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const tokens = readFileSync(join(here, "tokens.css"), "utf8");
+const read = (file: string) => readFileSync(join(here, file), "utf8");
+const tokens = read("tokens.css");
 
 /** The CSS's own light-dark() for each role it sets, beside Google's. */
 const roles = (css: string, seed: string) => {
@@ -39,4 +40,18 @@ it("gives mica's own colors as Google makes them", () => {
   const found = roles(tokens, seed);
   expect(found).toHaveLength(31);
   for (const [name, ours, google] of found) expect(ours, name).toBe(google);
+});
+
+it("gives the accents as Google makes them", () => {
+  const blocks = [
+    ...read("accents.css").matchAll(/\/\* (\w+): (#\w{6}) \*\/([^}]+)\}/g),
+  ];
+  expect(blocks).toHaveLength(8);
+  for (const [, accent, seed, css] of blocks) {
+    const found = roles(css!, seed!);
+    // All but the four error roles, which every scheme shares.
+    expect(found).toHaveLength(27);
+    for (const [name, ours, google] of found)
+      expect(ours, `${accent}: ${name}`).toBe(google);
+  }
 });
