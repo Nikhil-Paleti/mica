@@ -1,0 +1,150 @@
+/*
+ * The motion of pageTransition(), Material's page transitions drawn with the
+ * browser's view transitions. pageTransition names what changes mica-page,
+ * and sets data-mica-transition and the --mica-page-* values on <html>.
+ */
+
+@layer mica {
+  /* Clicks reach the new page while it is still arriving. */
+  [data-mica-transition]::view-transition {
+    pointer-events: none;
+  }
+  /* The rest of the app, such as a sidebar, stays as it is. */
+  [data-mica-transition]::view-transition-old(root) {
+    display: none;
+  }
+  [data-mica-transition]::view-transition-new(root) {
+    animation: none;
+  }
+  [data-mica-transition]::view-transition-group(mica-page) {
+    animation: none;
+  }
+  [data-mica-transition]::view-transition-image-pair(mica-page) {
+    overflow: clip;
+    border-radius: var(--mica-page-to-radius);
+    background: var(--mica-page-ground);
+  }
+  [data-mica-transition]::view-transition-old(mica-page),
+  [data-mica-transition]::view-transition-new(mica-page) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+  [data-mica-transition]::view-transition-old(mica-page) {
+    top: var(--mica-page-shift);
+  }
+
+  /* Forward and backward: both slide 32px the same way, and the old page
+     has faded out before the new one fades in. */
+  [data-mica-transition="forward"],
+  [data-mica-transition="next"] {
+    --mica-page-way: 1;
+  }
+  [data-mica-transition="backward"],
+  [data-mica-transition="previous"] {
+    --mica-page-way: -1;
+  }
+  :is([data-mica-transition="forward"], [data-mica-transition="backward"]) {
+    --mica-page-slide: calc(var(--mica-space-8) * var(--mica-page-way));
+    &::view-transition-old(mica-page) {
+      animation:
+        mica-page-leave var(--mica-duration-medium2) var(--mica-easing-standard)
+          both,
+        mica-page-fade-out var(--mica-duration-short2) linear both;
+    }
+    &::view-transition-new(mica-page) {
+      animation:
+        mica-page-arrive var(--mica-duration-medium2)
+          var(--mica-easing-standard) both,
+        mica-page-fade-in var(--mica-duration-short4) linear
+          var(--mica-duration-short2) both;
+    }
+  }
+
+  /* Next and previous: side by side, sliding as one, with no fade. */
+  :is([data-mica-transition="next"], [data-mica-transition="previous"]) {
+    --mica-page-slide: calc(100% * var(--mica-page-way));
+    &::view-transition-old(mica-page) {
+      animation: mica-page-leave var(--mica-duration-medium2)
+        var(--mica-easing-standard) both;
+    }
+    &::view-transition-new(mica-page) {
+      animation: mica-page-arrive var(--mica-duration-medium2)
+        var(--mica-easing-standard) both;
+    }
+  }
+
+  /* Expand and collapse: the browser moves the card's box to the page's and
+     back, over the page the card is on, and the content changes on the way. */
+  :is([data-mica-transition="expand"], [data-mica-transition="collapse"]) {
+    --mica-page-time: var(--mica-duration-long2);
+    &::view-transition-group(mica-page) {
+      animation: revert-layer;
+      animation-duration: var(--mica-page-time);
+      animation-timing-function: var(--mica-easing-emphasized);
+    }
+    &::view-transition-image-pair(mica-page) {
+      animation: mica-page-corners var(--mica-page-time)
+        var(--mica-easing-emphasized) both;
+    }
+    &::view-transition-old(mica-page) {
+      top: 0;
+      animation: mica-page-fade-out var(--mica-duration-short2) linear both;
+    }
+    &::view-transition-new(mica-page) {
+      animation: mica-page-fade-in var(--mica-duration-short3) linear
+        var(--mica-duration-short2) both;
+    }
+  }
+  [data-mica-transition="collapse"] {
+    --mica-page-time: var(--mica-duration-medium4);
+  }
+  [data-mica-transition="expand"] {
+    &::view-transition-old(root) {
+      display: block;
+      animation: none;
+    }
+    &::view-transition-new(root) {
+      display: none;
+    }
+  }
+
+  /* Reduced motion: out, then in, and nothing moves. */
+  [data-mica-transition="fade"] {
+    &::view-transition-old(mica-page) {
+      animation: mica-page-fade-out var(--mica-reduced-fade) linear both;
+    }
+    &::view-transition-new(mica-page) {
+      animation: mica-page-fade-in var(--mica-reduced-fade) linear
+        var(--mica-reduced-fade) both;
+    }
+  }
+
+  @keyframes mica-page-leave {
+    to {
+      transform: translateX(calc(-1 * var(--mica-page-slide)));
+    }
+  }
+  @keyframes mica-page-arrive {
+    from {
+      transform: translateX(var(--mica-page-slide));
+    }
+  }
+  @keyframes mica-page-fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes mica-page-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes mica-page-corners {
+    from {
+      border-radius: var(--mica-page-from-radius);
+    }
+    40% {
+      box-shadow: var(--mica-elevation-3);
+    }
+  }
+}

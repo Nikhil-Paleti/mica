@@ -1,4 +1,4 @@
-// mica/navigation: Sidebars, nav items, tabs and switchers.
+// mica/navigation: Sidebars, nav items, tabs, switchers and page transitions.
 export { default as Tabs, type TabItem } from "./Tabs.svelte";
 export { default as Sidebar } from "./Sidebar.svelte";
 export { default as NavSection } from "./NavSection.svelte";
@@ -11,3 +11,8 @@ export {
   type SwitcherLabels,
   type SwitcherSeparator,
 } from "./Switcher.svelte";
+export {
+  pageTransition,
+  type PageTransition,
+  type PageTransitionOptions,
+} from "./page-transition";

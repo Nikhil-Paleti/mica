@@ -47,6 +47,7 @@ import MenuDemo from "./MenuDemo.svelte";
 import MonthGridDemo from "./MonthGridDemo.svelte";
 import PaletteDemo from "./PaletteDemo.svelte";
 import NewItemsDemo from "./NewItemsDemo.svelte";
+import PageTransitionDemo from "./PageTransitionDemo.svelte";
 import PanelDemo from "./PanelDemo.svelte";
 import PopoverDemo from "./PopoverDemo.svelte";
 import ParentLineDemo from "./ParentLineDemo.svelte";
@@ -204,7 +205,7 @@ export const groups: Group[] = [
   {
     id: "navigation",
     name: "Navigation",
-    about: "Sidebars, nav items, tabs and switchers.",
+    about: "Sidebars, nav items, tabs, switchers and page transitions.",
     entries: [
       e("sidebar", "Sidebar, NavSection and NavItem", SidebarDemo, [
         "Sidebar",
@@ -214,6 +215,7 @@ export const groups: Group[] = [
       e("tabs", "Tabs", TabsDemo, ["Tabs"]),
       e("tab-bar", "TabBar", TabBarDemo, ["TabBar"]),
       e("switcher", "Switcher", SwitcherDemo, ["Switcher"]),
+      e("page-transition", "Page transitions", PageTransitionDemo),
     ],
   },
   {

@@ -26,6 +26,33 @@ Every app creates things the same three ways, and each one opens the same dialog
 - Actions run left to right: view controls (a `SegmentedControl` for list or board, filters), then a "More" ghost button with a `Menu` for everything else, then the page's "New X" last, at the right edge. Keep it to those three groups. On narrow screens the header wraps rather than hiding actions.
 - Groups inside a page use a `Subhead`, with its count and its own small actions.
 
+## Moving between pages
+
+`pageTransition` from `mica/navigation` runs whatever shows the other page and animates the change, with any router or none:
+
+```svelte
+<main data-mica-page>…</main>
+```
+
+```ts
+import { pageTransition } from "mica/navigation";
+
+const item = (id) => ({ item: () => document.getElementById(id) });
+
+pageTransition("forward", () => goto(`/notes/${id}`), item(id));
+pageTransition("backward", () => goto("/notes"), item(id));
+pageTransition("next", () => goto(`/notes/${nextId}`));
+```
+
+- **A level in or out:** `forward` and `backward`, the everyday one: rows, links, a page's back button.
+- **Neighbors:** `next` and `previous`, between items of the same list.
+- **A card into its page:** `expand` and `collapse`, with `item`. Material keeps it for few levels and moments worth it; on something opened all day it is too much, so rows slide.
+- **Places in the sidebar or tab bar** aren't a level apart: change those at once.
+- **`data-mica-page`** goes on the element whose content changes, so the rest stays still; without one the whole window moves. A bar of yours that sticks over that element stays on top with a `view-transition-name` of its own.
+- **`item`** is the row or card the page opens from, looked up again on the way back: it gets the focus, and the list is scrolled to where it was.
+- **Load first.** The screen holds still while the change runs.
+- **The browser's own Back** goes through your router: call `pageTransition("backward", …)` from its hook, such as SvelteKit's `onNavigate`.
+
 ## Empty states
 
 - An empty list says what goes there and how to add the first one: `EmptyState` with a short title ("No projects yet"), one line on what a project is for, and the same "New project" action as the header, as its `primary` button.
