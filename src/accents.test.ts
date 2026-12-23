@@ -25,16 +25,28 @@ const blocks = Object.fromEntries(
 );
 const defaults = pairs(tokens);
 
-const luminance = (hex: string) => {
-  const [r, g, b] = [1, 3, 5].map((i) => {
+const linear = (hex: string) =>
+  [1, 3, 5].map((i) => {
     const s = parseInt(hex.slice(i, i + 2), 16) / 255;
     return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+  }) as [number, number, number];
+const luminance = (hex: string) => {
+  const [r, g, b] = linear(hex);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
 const contrast = (a: string, b: string) => {
   const [x, y] = [luminance(a), luminance(b)];
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+};
+/** A color's hue in OKLab, in degrees. */
+const hue = (hex: string) => {
+  const [r, g, b] = linear(hex);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+  const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+  const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const x = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+  const y = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return (Math.atan2(y, x) * 180) / Math.PI;
 };
 
 const surfaces = [
@@ -100,6 +112,25 @@ describe("accents.css", () => {
           );
       }
     }
+  });
+
+  it("tints every gray with its accent's own hue", () => {
+    // A tint this faint is a few steps of one channel, so rounding to hex can
+    // turn it by up to 20 degrees. A gray that looks pink by blue is 60 off.
+    for (const [name, block] of [
+      ["default", tokens],
+      ...Object.entries(blocks),
+    ])
+      for (const [token, values] of Object.entries(pairs(block!)))
+        if (/surface|outline|gray-|priority-/.test(token))
+          for (const theme of [0, 1] as const) {
+            if (values[theme] === "#ffffff") continue;
+            const off = hue(values[theme]) - hue(pairs(block!).primary![0]);
+            expect(
+              Math.abs(((off + 540) % 360) - 180),
+              `${name}: ${token} ${values[theme]}, ${theme ? "dark" : "light"}`,
+            ).toBeLessThan(25);
+          }
   });
 
   it("stays out of tokens.css and base.css, so apps without it don't change", () => {
