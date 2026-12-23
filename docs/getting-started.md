@@ -7,7 +7,7 @@ mica is a design system for Svelte 5 apps: CSS design tokens, [guidelines](guide
 You need Svelte 5 and a bundler that compiles `.svelte` files, such as SvelteKit or Vite with `@sveltejs/vite-plugin-svelte`. mica installs from a GitHub tag; it is not on the npm registry.
 
 ```sh
-npm install github:Nikhil-Paleti/mica#v0.23.11
+npm install github:Nikhil-Paleti/mica#v0.23.12
 ```
 
 mica ships its source, so there is nothing else to set up. Pin a tag, never a branch; [versioning](versioning.md) says what each kind of release can change.
