@@ -138,6 +138,18 @@
     }
     handler?.(event);
   }
+
+  /** A press beside the time, such as on the clock, focuses the hour. */
+  function onBoxPress(event: MouseEvent) {
+    const beside = !(event.target as Element).closest(
+      ".mica-time-field-segments",
+    );
+    if (disabled || event.button !== 0 || !beside) return;
+    // A part that has the focus keeps it.
+    event.preventDefault();
+    if (!ref?.contains(document.activeElement))
+      ref?.querySelector<HTMLElement>('[role="spinbutton"]')?.focus();
+  }
 </script>
 
 {#snippet control()}
@@ -159,6 +171,10 @@
           aria-label={label}
           data-empty={isEmpty(segments) ? "" : undefined}
           class={["mica-time-field mica-field-box", size, className]}
+          onmousedown={(event) => {
+            rest.onmousedown?.(event);
+            onBoxPress(event);
+          }}
         >
           <span class="mica-field-lead"><Icon name="clock" /></span>
           <span class="mica-time-field-segments">

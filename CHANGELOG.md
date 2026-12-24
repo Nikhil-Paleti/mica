@@ -4,6 +4,8 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 
 ## Unreleased
 
+- **A `Combobox`'s arrow works.** A press on the arrow, or anywhere in the field beside the text, opens the list, and another one closes it. Before, only the text itself opened it.
+- **A click on a `TimeField`'s clock icon, or beside the time, puts you in the field**, on the hour. Before, it did nothing.
 - **A click on a `TextField`'s icon, or beside its text, puts the cursor in it.** Before, it did nothing. A button or link in the `icon` or `end` slot keeps its own click.
 
 ## 0.23.12
