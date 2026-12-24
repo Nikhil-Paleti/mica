@@ -1,6 +1,7 @@
 /* snow(): behind everything on the page, on top of the page's own color. */
 @layer mica {
   .mica-snow {
+    --pile: clamp(32px, 5vw, 56px);
     position: fixed;
     inset: 0;
     z-index: -1;
@@ -22,7 +23,24 @@
       mica-snow-fall calc(30s - 15s * var(--near)) var(--start) linear infinite,
       mica-snow-sway 4s var(--start) ease-in-out infinite alternate;
   }
-  @media print, (prefers-reduced-motion: reduce) {
+  /* The pile: behind the page's text, a cool white in every accent. */
+  .mica-snow div {
+    position: absolute;
+    inset: auto 0 0;
+    height: var(--pile);
+    background: linear-gradient(
+        light-dark(#cddde8, #434f53),
+        light-dark(#edf4f8, #232c2f)
+      )
+      bottom / 100% calc(var(--deepest) * 100%) no-repeat;
+    transition: clip-path 1s;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .mica-snow i {
+      display: none;
+    }
+  }
+  @media print {
     .mica-snow {
       display: none;
     }
