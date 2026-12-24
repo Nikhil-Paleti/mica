@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **A click on a `TextField`'s icon, or beside its text, puts the cursor in it.** Before, it did nothing. A button or link in the `icon` or `end` slot keeps its own click.
+
 ## 0.23.12
 
 Light backgrounds that match their buttons, and icons in menus. Most apps on 0.23.10 or 0.23.11 can move to `#v0.23.12` with no edits.

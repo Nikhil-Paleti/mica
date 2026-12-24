@@ -109,6 +109,20 @@
       for (const name of events) el.removeEventListener(name, sync);
     };
   });
+
+  const controls =
+    "button, a[href], input, select, textarea, label, summary, [contenteditable], [tabindex]";
+
+  /** A press beside the text, such as on the icon, puts the cursor in it. */
+  function onBoxPress(event: MouseEvent & { currentTarget: HTMLElement }) {
+    if (event.button !== 0 || !ref || ref.disabled) return;
+    // The text, and a control in a slot, keep their own presses.
+    const hit = (event.target as Element).closest(controls);
+    if (hit && event.currentTarget.contains(hit)) return;
+    // Text that has the focus keeps it, and what is selected.
+    event.preventDefault();
+    ref.focus();
+  }
 </script>
 
 <Field
@@ -121,6 +135,8 @@
   class={["mica-text-field", size, className, bad && "invalid"]}
 >
   {#snippet children({ id, describedBy })}
+    <!-- For the mouse and touch only: the input has the keys and the role. -->
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       class="mica-text-field-box mica-field-box {size}"
       class:multiline
@@ -128,6 +144,7 @@
       class:quiet
       class:grow
       class:invalid={bad}
+      onmousedown={onBoxPress}
     >
       {#if icon}<span class="mica-field-lead" aria-hidden="true">
           {@render icon()}
