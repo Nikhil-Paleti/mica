@@ -177,11 +177,23 @@
     open = false;
   }
 
-  function show(event: Event) {
+  function show() {
     if (disabled) return;
     // Typing replaces the chosen label rather than adding to it.
-    if (!open && !typing) (event.currentTarget as HTMLInputElement).select();
+    if (!open && !typing) ref?.select();
     open = true;
+  }
+
+  /** A press beside the text, such as on the arrow, opens or closes the list. */
+  function onBoxPress(event: MouseEvent) {
+    if (disabled || event.button !== 0 || event.target === ref) return;
+    // The input keeps its focus.
+    event.preventDefault();
+    if (open) open = false;
+    else {
+      ref?.focus();
+      show();
+    }
   }
 
   type Handler<E extends Event> = ((event: E) => void) | undefined;
@@ -212,11 +224,11 @@
       },
       onfocus(event: Event) {
         onfocus?.(event);
-        show(event);
+        show();
       },
       onclick(event: Event) {
         onclick?.(event);
-        show(event);
+        show();
       },
     };
   }
@@ -232,10 +244,13 @@
     value={current >= 0 ? String(current) : ""}
     onValueChange={choose}
   >
+    <!-- For the mouse and touch only: the input has the keys and the role. -->
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       bind:this={field}
       class={["mica-combobox mica-field-box", size, className]}
       class:disabled
+      onmousedown={onBoxPress}
     >
       {#if selected && icon && !typing}
         <span class="mica-field-lead">{@render icon(selected)}</span>

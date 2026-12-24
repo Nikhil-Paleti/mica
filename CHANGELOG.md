@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **A `Combobox`'s arrow works.** A press on the arrow, or anywhere in the field beside the text, opens the list, and another one closes it. Before, only the text itself opened it.
+
 ## 0.23.12
 
 Light backgrounds that match their buttons, and icons in menus. Most apps on 0.23.10 or 0.23.11 can move to `#v0.23.12` with no edits.

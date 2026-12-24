@@ -4,7 +4,12 @@
   let {
     value = $bindable<string | undefined>(),
     oncreate,
-  }: { value?: string; oncreate?: (text: string) => void } = $props();
+    disabled,
+  }: {
+    value?: string;
+    oncreate?: (text: string) => void;
+    disabled?: boolean;
+  } = $props();
   const options = [
     { value: "beta", label: "Beta launch" },
     { value: "mica", label: "mica", keywords: "design styles" },
@@ -13,5 +18,5 @@
   ];
 </script>
 
-<Combobox label="Project" {options} bind:value {oncreate} />
+<Combobox label="Project" {options} bind:value {oncreate} {disabled} />
 <p>value {value}</p>

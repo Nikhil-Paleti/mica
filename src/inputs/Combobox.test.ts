@@ -86,4 +86,38 @@ describe("Combobox", () => {
     await user.keyboard("tes");
     expect(box).toHaveValue("tes");
   });
+
+  it("opens from the arrow, closes from it, and keeps focus", async () => {
+    const { container } = render(ComboboxHarness, { props: { value: "mica" } });
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    const box = screen.getByRole("combobox");
+    const arrow = container.querySelector(".mica-combobox-chevron")!;
+    const onblur = vi.fn();
+    box.addEventListener("blur", onblur);
+    await user.click(arrow);
+    expect(box).toHaveFocus();
+    expect(box).toHaveAttribute("aria-expanded", "true");
+    expect(await screen.findAllByRole("option")).toHaveLength(4);
+    await user.click(arrow);
+    // Bits UI answers a press outside its list a moment later.
+    await new Promise((done) => setTimeout(done, 50));
+    expect(box).toHaveAttribute("aria-expanded", "false");
+    // It still has focus, so opening can't rely on a focus event.
+    await user.click(arrow);
+    expect(box).toHaveAttribute("aria-expanded", "true");
+    expect(onblur).not.toHaveBeenCalled();
+  });
+
+  it("opens from the box's padding, but not while disabled", async () => {
+    const { container, rerender } = render(ComboboxHarness);
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    const input = screen.getByRole("combobox");
+    const box = container.querySelector(".mica-combobox")!;
+    await user.click(box);
+    expect(input).toHaveAttribute("aria-expanded", "true");
+    await user.keyboard("{Escape}");
+    await rerender({ disabled: true });
+    await user.click(box);
+    expect(input).toHaveAttribute("aria-expanded", "false");
+  });
 });
