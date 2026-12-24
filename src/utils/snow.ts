@@ -1,4 +1,5 @@
-// mica/utils/snow: light snow behind a page, for websites. One small file turns it
+// mica/utils/snow: light snow behind a page, piling up along the bottom of the
+// window, for websites. One small file turns it
 // on or off on every site that calls snow(). Plain DOM, so it needs no Svelte.
 import "./snow.css";
 
@@ -17,6 +18,40 @@ function inSeason(now: Date): boolean {
   return (
     (month === 11 && monday >= 19) || month === 12 || (month === 1 && day <= 10)
   );
+}
+
+/** How deep the snow gets, 0 to 1, at 64 spots across the window: low mounds. */
+const FULL = Array.from(
+  { length: 64 },
+  (_, i) => 0.62 + 0.2 * Math.sin(i / 7 + 0.6) + 0.18 * Math.sin(i / 14 + 3.8),
+);
+
+/**
+ * Piles the snow up along the bottom of the window. Each flake that lands
+ * lifts it a little around a random spot, less the deeper it is there.
+ */
+function pile(layer: HTMLElement): void {
+  const flakes = layer.childElementCount;
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let depths = FULL.map((full) => (still ? full : full * 0.12));
+  const drift = document.createElement("div");
+  layer.append(drift);
+  const settle = () => {
+    const top = depths.map((d, i) => `${(i / 63) * 100}% ${(1 - d) * 100}%`);
+    drift.style.clipPath = `polygon(0 100%, ${top}, 100% 100%)`;
+    drift.style.setProperty("--deepest", `${Math.max(...depths)}`);
+  };
+  settle();
+  layer.addEventListener("animationiteration", (event) => {
+    if (event.animationName !== "mica-snow-fall") return;
+    const x = Math.random();
+    (event.target as HTMLElement).style.setProperty("--x", `${x * 100}%`);
+    depths = depths.map((depth, i) => {
+      const near = Math.exp(-((i - x * 63) ** 2) / 18);
+      return depth + (5 / flakes) * near * (FULL[i]! - depth);
+    });
+    settle();
+  });
 }
 
 /**
@@ -43,5 +78,6 @@ export async function snow(url = SWITCH): Promise<void> {
     flake.style.setProperty("--start", `${Math.random() * -30}s`);
     layer.append(flake);
   }
+  pile(layer);
   document.body.append(layer);
 }

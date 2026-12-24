@@ -39,6 +39,23 @@ describe("snow", () => {
     expect(flakes()).toBe(0);
   });
 
+  it("piles up where flakes land", async () => {
+    answer('{ "on": true }');
+    await snow();
+    const pile = document.querySelector<HTMLElement>(".mica-snow div")!;
+    const before = pile.style.clipPath;
+    const land = (animationName: string) =>
+      document.querySelector(".mica-snow i")!.dispatchEvent(
+        Object.assign(new Event("animationiteration", { bubbles: true }), {
+          animationName,
+        }),
+      );
+    land("mica-snow-sway");
+    expect(pile.style.clipPath).toBe(before);
+    land("mica-snow-fall");
+    expect(pile.style.clipPath).not.toBe(before);
+  });
+
   // Each year from the Monday of Thanksgiving's week through January 10.
   // November 1 is a Monday in 2027, a Wednesday in 2028, a Thursday in 2029
   // and a Friday in 2030, so Thanksgiving is on the 25th, 23rd, 22nd and 28th.
