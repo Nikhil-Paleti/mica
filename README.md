@@ -154,7 +154,7 @@ Written docs:
 
 ## Logo
 
-The cleaved hexagon lives in `src/logo/`. `mark` and `wordmark` take the text color; the `-accent` versions add the blue plate.
+The hexagon in three layers lives in `src/logo/`. `mark` and `wordmark` take the text color; the `-accent` versions give each layer its own color.
 
 ```ts
 import markUrl from "mica/logo/mark-accent.svg";
