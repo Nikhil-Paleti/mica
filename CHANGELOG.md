@@ -2,17 +2,22 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
-## Unreleased
+## 0.23.16
+
+A sidebar that collapses to icons, holiday themes in one line, and mica's new logo. Apps on 0.23.14 or 0.23.15 can move to `#v0.23.16` with no edits.
+
+**If your site calls `snow()`,** it now lies over the page, piles up and has characters. To get later themes without a new version, load the hosted file below and remove the `snow()` call: with both, it snows twice.
+
+**If your app shows mica's logo,** it changes with this version. The files in `mica/logo/` keep their names.
 
 - **A `Sidebar` can collapse to icons.** Give it `bind:collapsed` and a menu button at its top turns it into Material's narrow navigation rail, 80px wide: each item's icon over its name, its count as a badge. Mark a `NavSection` `secondary` to keep it for the wide sidebar. New with it: `brand` for the app's logo and name beside the button, `labels` for the button's names, and `collapsed` as an argument of the `header` and `footer` snippets. Without `collapsed` nothing changes.
 - **A `SidePanel` beside the page opens and closes smoothly.** In a `SplitView`, it slides in and the page gives it the room, or takes the room back, with Material's spring, where both used to jump. Dragging its edge still follows the pointer. The new `panel-open` icon is for a button that brings a closed panel back.
-- **mica has a new logo**: the same hexagon in three layers, now on a slant, in violet, pink and cyan. The files in `mica/logo/` keep their names. `mark` and `wordmark` still take the text color, and the `-accent` versions and the favicon have the three colors. If your app shows one of them, it changes with this version.
 - **Fix: a `quiet` `Select` or `Combobox` no longer cuts its text** inside something that is only as wide as the field, such as a label in a toolbar. "Python" could show as "Pyth". Fields without `quiet`, and quiet fields that are a `ListRow`'s text, keep their widths.
-- **It snows every year.** `snow()` now runs from the Monday of Black Friday's week through January 10, by the visitor's clock, with no date to edit. `on` in `snow.json` still turns it off everywhere. A switch file of your own no longer needs `lastDay`.
-- **Snow piles up.** With `snow()`, the snow now collects in a low drift along the bottom of the window, over about a minute and a half. Visitors who ask for less motion get a still drift, where they had no snow before.
-- **Characters in the snow.** A snowman, a penguin, a fox and a polar bear stand in the drift. Each ducks into the snow while text, a picture or a control is where it stands.
+- **mica has a new logo**: the same hexagon in three layers, now on a slant, in violet, pink and cyan. `mark` and `wordmark` still take the text color, and the `-accent` versions and the favicon have the three colors.
 - **Holiday themes in one line.** A website or an app can load `https://nikhil-paleti.github.io/mica/holiday/v1.js` and get the snow, and any theme added later, with no version to move to. [Theming](docs/theming.md#holiday-themes) has the line and what a security policy must allow.
-- **Snow lies over the page.** It is blended in front of the page instead of behind it, so app panels don't hide it and text still shows through. It takes no clicks.
+- **It snows every year**, from the Monday of Black Friday's week through January 10, by the visitor's clock, with no date to edit. `on` in `snow.json` still turns it off everywhere. A switch file of your own no longer needs `lastDay`.
+- **Snow lies over the page and piles up.** It is blended in front of the page, so app panels don't hide it, text shows through and it takes no clicks. It collects in a low drift along the bottom of the window. Visitors who ask for less motion get a still drift, where they had no snow before.
+- **Characters in the snow.** A snowman, a penguin, a fox and a polar bear stand in the drift. Each ducks into the snow while text, a picture or a control is where it stands.
 
 ## 0.23.15
 
