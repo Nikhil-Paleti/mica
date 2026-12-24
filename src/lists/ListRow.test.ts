@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
+import FieldRowHarness from "./fixtures/FieldRowHarness.svelte";
 import ListHarness from "./fixtures/ListHarness.svelte";
 
 describe("ListRow", () => {
@@ -52,6 +53,31 @@ describe("ListRow states and attributes", () => {
     render(ListHarness);
     const field = screen.getByRole("textbox", { name: "Rename" });
     expect(field.closest(".mica-row-open-text")?.tagName).toBe("SPAN");
+  });
+});
+
+describe("ListRow with quiet fields", () => {
+  it("puts no link or button around a field", () => {
+    render(FieldRowHarness);
+    const fields = [
+      screen.getByRole("combobox", { name: "Size: Small" }),
+      screen.getByRole("button", { name: "Due date" }),
+      screen.getByRole("button", { name: /^First day: / }),
+      screen.getByRole("button", { name: /^Last day: / }),
+    ];
+    for (const field of fields) {
+      expect(field.parentElement?.tagName).toBe("SPAN");
+      expect(field.parentElement!.closest("a, button")).toBeNull();
+    }
+    // The fields are the only stops for the keyboard.
+    expect(document.querySelectorAll("li :is(a, button)")).toHaveLength(4);
+  });
+
+  it("shows what an empty field is for", () => {
+    render(FieldRowHarness);
+    expect(screen.getByRole("button", { name: "Due date" })).toHaveTextContent(
+      "Add due date",
+    );
   });
 });
 
