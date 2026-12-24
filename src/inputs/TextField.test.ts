@@ -3,10 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { iconPath } from "../icons";
 import TextField from "./TextField.svelte";
 import HighlightFieldHarness from "./fixtures/HighlightFieldHarness.svelte";
+import TextFieldSlotsHarness from "./fixtures/TextFieldSlotsHarness.svelte";
 import TextFieldHarness from "./fixtures/TextFieldHarness.svelte";
 
 describe("TextField", () => {
@@ -189,5 +190,48 @@ describe("TextField highlight", () => {
   it("adds nothing to a plain field", () => {
     const { container } = render(TextFieldHarness);
     expect(container.querySelector(".mica-text-field-mirror")).toBeNull();
+  });
+});
+
+describe("A press beside a TextField's text", () => {
+  it.each([
+    { name: "a text field" },
+    { name: "a quiet field", quiet: true },
+    { name: "a multiline field", multiline: true },
+  ])("puts the cursor in $name", async ({ quiet, multiline }) => {
+    const { container } = render(TextFieldSlotsHarness, {
+      props: { quiet, multiline },
+    });
+    const user = userEvent.setup();
+    const input = screen.getByRole<HTMLInputElement>("textbox");
+    for (const part of [".mica-field-lead svg", ".unit", ".mica-field-box"]) {
+      input.blur();
+      await user.click(container.querySelector(part)!);
+      expect(input, part).toHaveFocus();
+    }
+    // Pressed again, it keeps the focus and what is selected.
+    const onblur = vi.fn();
+    input.addEventListener("blur", onblur);
+    input.setSelectionRange(1, 3);
+    await user.click(container.querySelector(".mica-field-box")!);
+    expect(onblur).not.toHaveBeenCalled();
+    expect([input.selectionStart, input.selectionEnd]).toEqual([1, 3]);
+  });
+
+  it("leaves a control in a slot its own press", async () => {
+    const onclear = vi.fn();
+    render(TextFieldSlotsHarness, { props: { onclear } });
+    const clear = screen.getByRole("button", { name: "Clear" });
+    await userEvent.setup().click(clear.querySelector("svg")!);
+    expect(onclear).toHaveBeenCalledOnce();
+    expect(clear).toHaveFocus();
+  });
+
+  it("does nothing while disabled", async () => {
+    const { container } = render(TextFieldSlotsHarness, {
+      props: { disabled: true },
+    });
+    await userEvent.setup().click(container.querySelector(".mica-field-box")!);
+    expect(container.querySelector("[tabindex]")).toHaveFocus();
   });
 });
