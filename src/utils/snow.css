@@ -35,9 +35,45 @@
       bottom / 100% calc(var(--deepest) * 100%) no-repeat;
     transition: clip-path 1s;
   }
+  /* The characters, behind the pile's front. "down" is into the snow. */
+  .mica-snow b {
+    --edge: clamp(12px, 3vw, 56px);
+    position: absolute;
+    right: var(--edge);
+    bottom: calc(var(--depth) * var(--pile) - 7px);
+    width: clamp(50px, 7vw, 72px);
+    transition: bottom 1s;
+  }
+  .mica-snow b:nth-of-type(even) {
+    --edge: calc(clamp(12px, 3vw, 56px) + clamp(54px, 7.6vw, 76px));
+  }
+  .mica-snow .left {
+    right: auto;
+    left: var(--edge);
+  }
+  .mica-snow svg {
+    display: block;
+    overflow: visible;
+    transition: translate var(--mica-duration-long2)
+      var(--mica-duration-medium4) var(--mica-easing-emphasized-decelerate);
+  }
+  .mica-snow .down svg {
+    translate: 0 calc(100% + var(--pile));
+    transition: translate var(--mica-duration-medium1)
+      var(--mica-easing-emphasized-accelerate);
+  }
+  .mica-snow .eyes {
+    transform-box: stroke-box;
+    transform-origin: center;
+    animation: mica-snow-blink 5s infinite;
+  }
   @media (prefers-reduced-motion: reduce) {
     .mica-snow i {
       display: none;
+    }
+    .mica-snow * {
+      transition: none !important;
+      animation: none !important;
     }
   }
   @media print {
@@ -54,6 +90,15 @@
   @keyframes mica-snow-fall {
     to {
       transform: translateY(calc(100vh + 16px));
+    }
+  }
+  @keyframes mica-snow-blink {
+    98% {
+      scale: 1 0.1;
+    }
+    96%,
+    100% {
+      scale: 1;
     }
   }
   @keyframes mica-snow-sway {

@@ -1,6 +1,7 @@
-// mica/utils/snow: light snow behind a page, piling up along the bottom of the
-// window, for websites. One small file turns it
+// mica/utils/snow: light snow behind a page, piling up around a few
+// characters along the bottom of the window, for websites. One small file turns it
 // on or off on every site that calls snow(). Plain DOM, so it needs no Svelte.
+import { characters } from "./snow-characters";
 import "./snow.css";
 
 /** snow.json at the top of mica's repo. GitHub lets any site read it. */
@@ -26,22 +27,65 @@ const FULL = Array.from(
   (_, i) => 0.62 + 0.2 * Math.sin(i / 7 + 0.6) + 0.18 * Math.sin(i / 14 + 3.8),
 );
 
+/** True where the page shows text, a picture or a control over `box`. */
+function covered(box: DOMRect): boolean {
+  const words = document.createRange();
+  return [0, 0.25, 0.5, 0.75, 1].some((down) =>
+    [0, 0.5, 1].some((across) => {
+      const over = document.elementFromPoint(
+        box.left + across * box.width,
+        box.top + down * box.height,
+      );
+      if (over?.closest("svg, img, button, input")) return true;
+      return [...(over?.childNodes ?? [])].some((node) => {
+        if (!(node instanceof Text) || !node.data.trim()) return false;
+        words.selectNode(node);
+        // Its lines, which can end before the box.
+        return [...words.getClientRects()].some(
+          (line) =>
+            line.right > box.left &&
+            line.left < box.right &&
+            line.bottom > box.top &&
+            line.top < box.bottom,
+        );
+      });
+    }),
+  );
+}
+
 /**
  * Piles the snow up along the bottom of the window. Each flake that lands
  * lifts it a little around a random spot, less the deeper it is there.
+ * The characters stand on it, and duck into it while the page covers them.
  */
 function pile(layer: HTMLElement): void {
   const flakes = layer.childElementCount;
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let depths = FULL.map((full) => (still ? full : full * 0.12));
+  layer.insertAdjacentHTML("beforeend", characters);
   const drift = document.createElement("div");
   layer.append(drift);
   const settle = () => {
     const top = depths.map((d, i) => `${(i / 63) * 100}% ${(1 - d) * 100}%`);
     drift.style.clipPath = `polygon(0 100%, ${top}, 100% 100%)`;
     drift.style.setProperty("--deepest", `${Math.max(...depths)}`);
+    for (const who of layer.querySelectorAll("b")) {
+      const middle = (who.offsetLeft + who.offsetWidth / 2) / innerWidth;
+      who.style.setProperty("--depth", `${depths[Math.round(middle * 63)]}`);
+      who.classList.toggle("down", covered(who.getBoundingClientRect()));
+    }
   };
   settle();
+  // Ten times a second at most, so scrolling stays light.
+  let wait: ReturnType<typeof setTimeout> | undefined;
+  const settleSoon = () => {
+    wait ??= setTimeout(() => {
+      wait = undefined;
+      settle();
+    }, 100);
+  };
+  addEventListener("scroll", settleSoon, { passive: true, capture: true });
+  addEventListener("resize", settleSoon);
   layer.addEventListener("animationiteration", (event) => {
     if (event.animationName !== "mica-snow-fall") return;
     const x = Math.random();
@@ -78,6 +122,6 @@ export async function snow(url = SWITCH): Promise<void> {
     flake.style.setProperty("--start", `${Math.random() * -30}s`);
     layer.append(flake);
   }
-  pile(layer);
   document.body.append(layer);
+  pile(layer);
 }

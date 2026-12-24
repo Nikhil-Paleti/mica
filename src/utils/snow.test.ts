@@ -11,6 +11,8 @@ const flakes = () => document.querySelectorAll(".mica-snow i").length;
 
 beforeEach(() => {
   vi.useFakeTimers({ now: new Date(2026, 11, 24) });
+  // jsdom lays nothing out: the page is empty wherever a character stands.
+  document.elementFromPoint = () => document.body;
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -54,6 +56,32 @@ describe("snow", () => {
     expect(pile.style.clipPath).toBe(before);
     land("mica-snow-fall");
     expect(pile.style.clipPath).not.toBe(before);
+  });
+
+  it("has four characters, who duck behind what scrolls to them", async () => {
+    answer('{ "on": true }');
+    await snow();
+    const down = () => {
+      document.dispatchEvent(new Event("scroll"));
+      vi.advanceTimersByTime(100);
+      return document.querySelectorAll(".mica-snow .down").length;
+    };
+    const text = document.createElement("p");
+    text.textContent = "Some words";
+    const wordsAt = (x: number) => {
+      const line = new DOMRect(x, 0, 80, 20);
+      Range.prototype.getClientRects = () => [line] as unknown as DOMRectList;
+    };
+    expect(document.querySelectorAll(".mica-snow b")).toHaveLength(4);
+    expect(down()).toBe(0);
+    // test-setup.ts gives every element a box 100px wide.
+    document.elementFromPoint = () => text;
+    wordsAt(60);
+    expect(down()).toBe(4);
+    wordsAt(160);
+    expect(down()).toBe(0);
+    document.elementFromPoint = () => document.createElement("img");
+    expect(down()).toBe(4);
   });
 
   // Each year from the Monday of Thanksgiving's week through January 10.

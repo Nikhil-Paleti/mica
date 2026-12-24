@@ -206,7 +206,7 @@ A token set on an element applies to everything inside it. Set app-wide tokens o
 
 ## Snow
 
-For websites, `snow()` lets light snow fall behind the page and pile up along the bottom of the window, every year from the Monday of Black Friday's week through January 10, by the visitor's clock. Call it once in the browser. In Astro:
+For websites, `snow()` lets light snow fall behind the page and pile up along the bottom of the window around a snowman, a penguin, a fox and a polar bear, every year from the Monday of Black Friday's week through January 10, by the visitor's clock. Call it once in the browser. In Astro:
 
 ```astro
 <script>
@@ -226,7 +226,7 @@ For websites, `snow()` lets light snow fall behind the page and pile up along th
 
 Edit it on GitHub, on `main`. Sites follow within about ten minutes, on the next page load, with no release or deploy. `lastDay` is only for sites still on 0.23.15, which stop after that day; newer versions don't read it. If the file can't be read, it doesn't snow. For a switch of your own, pass its address: `snow("/snow.json")`.
 
-The snow shows wherever the page's own background does, so an app frame or a panel covers it. It takes no clicks, and the page's text stays in front of it. Visitors who ask for less motion get a still pile and nothing falling.
+The snow shows wherever the page's own background does, so an app frame or a panel covers it. It takes no clicks, and the page's text stays in front of it. A character ducks into the snow while text, a picture or a control is where it stands, which is often on a phone. Visitors who ask for less motion get a still pile and nothing falling.
 
 ## Use tokens in your CSS
 
