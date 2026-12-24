@@ -148,7 +148,7 @@ Give the Sidebar `bind:collapsed` and it gets a menu button that shrinks it to a
 </Sidebar>
 ```
 
-For a side panel that opens and closes, like a task's detail, put a `SplitView` straight in the frame with the page's Panel inside it. While docked, its `SidePanel` is a Panel of its own on the frame, with the frame gap between it and the page and the drag handle in that gap; on narrower screens it opens as a Sheet, as anywhere else.
+For a side panel that opens and closes, like a task's detail, put a `SplitView` straight in the frame with the page's Panel inside it. While docked, its `SidePanel` is a Panel of its own on the frame, with the frame gap between it and the page and the drag handle in that gap; on narrower screens it opens as a Sheet, as anywhere else. To let people bring a closed one back, show a `ghost` Button with the `panel-open` icon in the `PageHeader` while it is closed.
 
 ```svelte
 <div class="mica-frame">
