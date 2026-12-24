@@ -40,7 +40,10 @@
     leading?: Snippet;
     /** Right side: labels, dates, avatars, a menu. Controls here stay pressable. */
     end?: Snippet;
-    /** A second, quieter line under the text. */
+    /**
+     * A second, quieter line under the text. It can hold small text actions,
+     * each a `ghost` Button at `sm`, which stay pressable.
+     */
     description?: Snippet;
     /** Faded, e.g. a finished task in a list of open ones, or a value that isn't set. */
     muted?: boolean;
@@ -153,6 +156,23 @@
       letter-spacing: var(--mica-tracking-body-medium);
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+    /* Text actions there: pressed on their own, in line with the text above. */
+    .mica-list-row-description:has(> :global(.mica-button.ghost)) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      column-gap: var(--mica-space-6);
+      overflow: visible;
+    }
+    .mica-list-row-description > :global(.mica-button.ghost) {
+      position: relative;
+      z-index: 1;
+      margin: 0 calc(-1 * var(--mica-space-3));
+      /* The ring stays inside, clear of the row's icon. */
+      outline-offset: calc(
+        -1 * var(--mica-focus-offset) - var(--mica-line-width)
+      );
     }
   }
 </style>

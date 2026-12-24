@@ -70,8 +70,8 @@ describe("ListRow with quiet fields", () => {
       expect(field.parentElement?.tagName).toBe("SPAN");
       expect(field.parentElement!.closest("a, button")).toBeNull();
     }
-    // The fields are the only stops for the keyboard.
-    expect(document.querySelectorAll("li :is(a, button)")).toHaveLength(4);
+    // The fields and the action are the only stops for the keyboard.
+    expect(document.querySelectorAll("li :is(a, button)")).toHaveLength(5);
   });
 
   it("shows what an empty field is for", () => {
@@ -79,6 +79,23 @@ describe("ListRow with quiet fields", () => {
     expect(screen.getByRole("button", { name: "Due date" })).toHaveTextContent(
       "Add due date",
     );
+  });
+});
+
+describe("ListRow with actions on its second line", () => {
+  it("runs the action alone, by pointer and by keyboard", async () => {
+    const onadd = vi.fn();
+    render(FieldRowHarness, { props: { onadd } });
+    const user = userEvent.setup();
+    const action = screen.getByRole("button", { name: "Add time" });
+    await user.click(action);
+    expect(onadd).toHaveBeenCalledOnce();
+    screen.getByRole("button", { name: /^Last day: / }).focus();
+    await user.tab();
+    expect(action).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(onadd).toHaveBeenCalledTimes(2);
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });
 
