@@ -8,6 +8,7 @@
     Icon,
     ListGroup,
     ListRow,
+    Menu,
     Select,
     StatusIcon,
     TimeField,
@@ -62,6 +63,18 @@
   let to = $state<string | undefined>("2027-03-04");
   let at = $state<string | undefined>("09:30");
   let due = $state<string | undefined>();
+  let labels = $state<string[]>([]);
+  const labelItems = $derived(
+    ["Garden", "Weekend", "Tools"].map((label) => ({
+      label,
+      checked: labels.includes(label),
+      keepOpen: true,
+      onselect: () =>
+        (labels = labels.includes(label)
+          ? labels.filter((other) => other !== label)
+          : [...labels, label]),
+    })),
+  );
 </script>
 
 <Section
@@ -133,7 +146,7 @@
 
 <Section
   title="A thing's details"
-  note="Small rows of an icon and a value, which is a quiet field. With one field, a press anywhere on the row goes to it. With several, each takes its own. An empty value shows its placeholder."
+  note="Small rows of an icon and a value, which is a quiet field. With one field, a press anywhere on the row goes to it. With several, each takes its own. An empty value shows its placeholder. The last row opens a menu: it takes the menu's trigger props, and is muted while it has no value."
 >
   <ul class="list details">
     <ListRow size="sm">
@@ -162,6 +175,21 @@
         bind:value={due}
       />
     </ListRow>
+    <Menu label="Labels" items={labelItems}>
+      {#snippet trigger(props)}
+        <ListRow
+          size="sm"
+          trigger={{
+            ...props,
+            "aria-label": `Labels: ${labels.join(", ") || "none"}`,
+          }}
+          muted={!labels.length}
+        >
+          {#snippet leading()}<Icon name="tag" />{/snippet}
+          {labels.join(", ") || "Add labels"}
+        </ListRow>
+      {/snippet}
+    </Menu>
   </ul>
 </Section>
 

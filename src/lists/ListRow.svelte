@@ -16,8 +16,13 @@
     children: Snippet;
     /** Opens the row as a link. */
     href?: string;
-    /** Opens the row. With neither href nor onclick the row is static. */
+    /** Opens the row. With no href, onclick or trigger the row is static. */
     onclick?: (event: MouseEvent) => void;
+    /**
+     * Makes the row open a Menu or a Popover: the props its `trigger` snippet
+     * gives, which go on the row's button.
+     */
+    trigger?: Record<string, unknown>;
     /** Keys pressed while the row's link or button has focus. */
     onkeydown?: (event: KeyboardEvent) => void;
     /**
@@ -52,6 +57,7 @@
     children,
     href,
     onclick,
+    trigger,
     onkeydown,
     selected = false,
     current = false,
@@ -75,13 +81,13 @@
   {selected}
   {current}
   {muted}
-  interactive={href !== undefined || !!onclick}
+  interactive={href !== undefined || !!onclick || !!trigger}
 >
   {#if leading}<span class="mica-list-row-leading">
       {@render leading()}
     </span>{/if}
   <span class="mica-list-row-main">
-    <RowOpen {href} {onclick} {onkeydown} {current} {muted}>
+    <RowOpen {href} {onclick} {trigger} {onkeydown} {current} {muted}>
       {@render children()}
     </RowOpen>
     {#if description}<span class="mica-list-row-description">

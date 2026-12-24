@@ -58,7 +58,8 @@
   }
   export type MenuItem<A = MenuAction> = A | MenuSeparator | MenuHeading;
   /**
-   * Props to spread onto the trigger: a native button or mica's `Button`.
+   * Props to spread onto the trigger: a native button or mica's `Button`. A
+   * `ListRow` takes them as its `trigger`.
    * They come from Bits UI's menu trigger (ids, ARIA, handlers).
    */
   export type MenuTriggerProps = Record<string, unknown>;

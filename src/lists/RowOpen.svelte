@@ -12,13 +12,16 @@
     href?: string;
     onclick?: (event: MouseEvent) => void;
     onkeydown?: (event: KeyboardEvent) => void;
+    /** A Menu's or Popover's trigger props, for the button. */
+    trigger?: Record<string, unknown>;
     /** Marks the link or button `aria-current`. */
     current?: boolean;
     /** Quieter text, for a muted row. */
     muted?: boolean;
   }
 
-  let { children, href, onclick, onkeydown, current, muted }: Props = $props();
+  let { children, href, onclick, onkeydown, trigger, current, muted }: Props =
+    $props();
 </script>
 
 {#if href !== undefined}
@@ -32,13 +35,14 @@
   >
     {@render children()}
   </a>
-{:else if onclick}
+{:else if onclick || trigger}
   <button
     type="button"
-    class="mica-row-open-text open"
-    class:muted
     {onclick}
     {onkeydown}
+    {...trigger}
+    class="mica-row-open-text open"
+    class:muted
     aria-current={current || undefined}
   >
     {@render children()}
