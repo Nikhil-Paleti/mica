@@ -99,6 +99,11 @@
       "svelte": "./src/patterns/index.ts",
       "default": "./src/patterns/index.ts"
     },
+    "./utils/snow": {
+      "types": "./src/utils/snow.ts",
+      "svelte": "./src/utils/snow.ts",
+      "default": "./src/utils/snow.ts"
+    },
     "./utils": {
       "types": "./src/utils/index.ts",
       "svelte": "./src/utils/index.ts",

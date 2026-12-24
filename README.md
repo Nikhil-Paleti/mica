@@ -100,6 +100,7 @@ Import from `mica`, or from one group, such as `import { Button, Select } from "
 | `mica/patterns`                  | ParentLine, PriorityIcon, StatusIcon, TimerBar, TimerToggle                                                                                                                              |
 | `mica/foundations`, `mica/utils` | Color helpers, breakpoints, `appAccent`, and the formatting and matching helpers the components share                                                                                    |
 | `mica/canvas`                    | CanvasSurface, CanvasItem, CanvasFrame, CanvasConnector, CanvasMinimap, CanvasToolbar, CanvasSelectionBar: opt-in, so import it from `mica/canvas`; the root `mica` import leaves it out |
+| `mica/utils/snow`                | `snow()`, light snow behind a website, turned on and off by one file                                                                                                                     |
 
 Every component has a page on the [docs site](https://nikhil-paleti.github.io/mica/) with a live demo in light and dark, example source to copy, a usage snippet and its props.
 
