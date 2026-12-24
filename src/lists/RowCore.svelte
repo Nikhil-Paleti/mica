@@ -126,7 +126,9 @@
     .interactive:hover:not(.selected, .current) {
       --row-corner: var(--mica-shape-medium);
     }
-    .interactive:has(:global(.mica-row-open-text:focus-visible)) {
+    .interactive:has(
+      :global(.mica-row-open-text:is(:focus-visible, [aria-expanded="true"]))
+    ) {
       --row-corner: var(--mica-shape-large);
       background: color-mix(
         in srgb,

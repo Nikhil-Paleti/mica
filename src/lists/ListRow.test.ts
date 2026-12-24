@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/svelte";
+import { render, screen, waitFor } from "@testing-library/svelte";
 import userEvent from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import FieldRowHarness from "./fixtures/FieldRowHarness.svelte";
 import ListHarness from "./fixtures/ListHarness.svelte";
+import MenuRowHarness from "./fixtures/MenuRowHarness.svelte";
 
 describe("ListRow", () => {
   it("opens from its main text, with leading controls pressed on their own", async () => {
@@ -78,6 +79,39 @@ describe("ListRow with quiet fields", () => {
     expect(screen.getByRole("button", { name: "Due date" })).toHaveTextContent(
       "Add due date",
     );
+  });
+});
+
+describe("ListRow as a menu's trigger", () => {
+  it("opens the menu from the row's button, which says so", async () => {
+    const onpick = vi.fn();
+    render(MenuRowHarness, { props: { onpick } });
+    const button = screen.getByRole("button", { name: "Add labels" });
+    expect(button).toHaveAttribute("aria-haspopup", "menu");
+    expect(button).toHaveAttribute("aria-expanded", "false");
+    const row = button.closest("li")!;
+    expect(row).toHaveClass("interactive");
+    expect(row).not.toHaveAttribute("aria-haspopup");
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    await user.click(button);
+    expect(button).toHaveAttribute("aria-expanded", "true");
+    await user.click(await screen.findByRole("menuitem", { name: "Blue" }));
+    expect(onpick).toHaveBeenCalledWith("Blue");
+  });
+
+  it("opens and picks from the keyboard, and takes the focus back", async () => {
+    const onpick = vi.fn();
+    render(MenuRowHarness, { props: { onpick } });
+    const user = userEvent.setup();
+    await user.tab();
+    const button = screen.getByRole("button", { name: "Add labels" });
+    expect(button).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    const first = await screen.findByRole("menuitem", { name: "Red" });
+    await waitFor(() => expect(first).toHaveFocus());
+    await user.keyboard("{Enter}");
+    expect(onpick).toHaveBeenCalledWith("Red");
+    await waitFor(() => expect(button).toHaveFocus());
   });
 });
 
