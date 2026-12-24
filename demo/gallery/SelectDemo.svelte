@@ -60,3 +60,13 @@
     />
   </div>
 </Section>
+
+<Section
+  title="Quiet"
+  note="Reads as the text around it, with no box, icon or arrow, until you point at it or focus it."
+>
+  <p>
+    Status:
+    <Select quiet label="Status" options={statuses} bind:value={status} />
+  </p>
+</Section>

@@ -53,6 +53,12 @@
     labels?: Partial<SelectLabels>;
     disabled?: boolean;
     size?: "sm" | "md" | "lg";
+    /**
+     * Reads as plain text, in the size and weight of the text around it, until
+     * the pointer or the focus is on it: a value in a row of details. Its arrow
+     * goes, and `icon` shows only in the list.
+     */
+    quiet?: boolean;
     /** The trigger button, for focusing or measuring it: `bind:ref`. */
     ref?: HTMLButtonElement | null;
     class?: ClassValue;
@@ -82,6 +88,7 @@
     labels,
     disabled = false,
     size = "md",
+    quiet = false,
     id,
     ref = $bindable(null),
     class: className,
@@ -277,17 +284,19 @@
 </script>
 
 {#snippet face()}
-  {#if selected && icon}<span class="mica-field-lead">
+  {#if selected && icon && !quiet}<span class="mica-field-lead">
       {@render icon(selected)}
     </span>{/if}
   <span class="mica-select-value" class:placeholder={!selected}>
     {selected?.label ?? placeholder}
   </span>
-  <Icon
-    name="chevron-down"
-    size={size === "sm" ? "lg" : "xl"}
-    class="mica-select-chevron"
-  />
+  {#if !quiet}
+    <Icon
+      name="chevron-down"
+      size={size === "sm" ? "lg" : "xl"}
+      class="mica-select-chevron"
+    />
+  {/if}
 {/snippet}
 
 {#snippet row(option: Option<T>, isSelected: boolean)}
@@ -314,7 +323,7 @@
       {#snippet child({ props })}
         <button
           {...triggerProps(props)}
-          class={["mica-select mica-field-box", size, className]}
+          class={["mica-select mica-field-box", size, { quiet }, className]}
         >
           {@render face()}
         </button>
@@ -370,7 +379,7 @@
       {#snippet child({ props })}
         <button
           {...triggerProps(props)}
-          class={["mica-select mica-field-box", size, className]}
+          class={["mica-select mica-field-box", size, { quiet }, className]}
         >
           {@render face()}
         </button>

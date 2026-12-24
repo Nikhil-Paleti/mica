@@ -295,23 +295,6 @@
       resize: none;
     }
 
-    /* Quiet: the text of whatever holds it, lined up with it, and a state
-       layer under the pointer in place of the outline. */
-    .mica-text-field-box.quiet.quiet {
-      gap: var(--mica-space-2);
-      height: auto;
-      margin: 0 calc(-1 * var(--mica-space-2));
-      padding: var(--mica-space-1) calc(var(--mica-space-2) - 1px);
-      border-color: transparent;
-      border-radius: var(--mica-shape-small);
-      color: inherit;
-      font: inherit;
-      letter-spacing: inherit;
-    }
-    .mica-text-field-box.quiet.invalid {
-      border-color: var(--field-accent);
-    }
-
     .mono {
       font-family: var(--mica-font-mono);
     }

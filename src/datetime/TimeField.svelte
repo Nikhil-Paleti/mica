@@ -43,6 +43,12 @@
     /** Submitted with a form under `name`, as "HH:MM:SS". */
     name?: string;
     size?: "sm" | "md" | "lg";
+    /**
+     * Reads as plain text, in the size and weight of the text around it, until
+     * the pointer or the focus is on it: a value in a row of details. Its icon
+     * goes.
+     */
+    quiet?: boolean;
     onchange?: (value: string | undefined) => void;
     /** Goes on the field's group, e.g. for a `Field` label. */
     id?: string;
@@ -63,6 +69,7 @@
     required,
     name,
     size = "md",
+    quiet = false,
     onchange,
     id,
     ref = $bindable(null),
@@ -170,13 +177,15 @@
           {id}
           aria-label={label}
           data-empty={isEmpty(segments) ? "" : undefined}
-          class={["mica-time-field mica-field-box", size, className]}
+          class={["mica-time-field mica-field-box", size, { quiet }, className]}
           onmousedown={(event) => {
             rest.onmousedown?.(event);
             onBoxPress(event);
           }}
         >
-          <span class="mica-field-lead"><Icon name="clock" /></span>
+          {#if !quiet}
+            <span class="mica-field-lead"><Icon name="clock" /></span>
+          {/if}
           <span class="mica-time-field-segments">
             {#each segments as { part, value: text }, index (index)}
               <TimeField.Segment {part}>

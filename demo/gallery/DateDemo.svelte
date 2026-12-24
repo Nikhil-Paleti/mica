@@ -26,3 +26,21 @@
     </span>
   </div>
 </Section>
+
+<Section
+  title="Quiet"
+  note="They read as the text around them, with no box or icon, until you point at one or focus it."
+>
+  <p>
+    Due
+    <DateField
+      quiet
+      label="Due date"
+      placeholder="any day"
+      bind:value={due}
+      warnPast
+    />
+    at
+    <TimeField quiet label="Start" bind:value={start} />
+  </p>
+</Section>

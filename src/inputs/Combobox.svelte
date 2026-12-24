@@ -65,6 +65,12 @@
     labels?: Partial<ComboboxLabels>;
     disabled?: boolean;
     size?: "sm" | "md" | "lg";
+    /**
+     * Reads as plain text, in the size and weight of the text around it, until
+     * the pointer or the focus is on it: a value in a row of details. Its arrow
+     * goes, and `icon` shows only in the list.
+     */
+    quiet?: boolean;
     /** Leading content for an option, e.g. a color dot. */
     icon?: Snippet<[ComboboxOption<T>]>;
     onchange?: (value: T) => void;
@@ -93,6 +99,7 @@
     labels,
     disabled = false,
     size = "md",
+    quiet = false,
     icon,
     onchange,
     id,
@@ -248,11 +255,11 @@
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div
       bind:this={field}
-      class={["mica-combobox mica-field-box", size, className]}
+      class={["mica-combobox mica-field-box", size, { quiet }, className]}
       class:disabled
       onmousedown={onBoxPress}
     >
-      {#if selected && icon && !typing}
+      {#if selected && icon && !typing && !quiet}
         <span class="mica-field-lead">{@render icon(selected)}</span>
       {/if}
       <Combobox.Input {...rest} bind:ref aria-label={label} id={inputId}>
@@ -266,11 +273,13 @@
           />
         {/snippet}
       </Combobox.Input>
-      <Icon
-        name="chevron-down"
-        size={size === "sm" ? "lg" : "xl"}
-        class="mica-combobox-chevron"
-      />
+      {#if !quiet}
+        <Icon
+          name="chevron-down"
+          size={size === "sm" ? "lg" : "xl"}
+          class="mica-combobox-chevron"
+        />
+      {/if}
     </div>
     <Combobox.Portal>
       <Combobox.Content
@@ -392,6 +401,10 @@
       font: inherit;
       letter-spacing: inherit;
       outline: none;
+    }
+    .quiet input {
+      field-sizing: content;
+      min-width: 1ch;
     }
     input::placeholder {
       color: var(--mica-on-surface-variant);
