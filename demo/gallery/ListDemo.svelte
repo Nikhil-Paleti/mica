@@ -4,10 +4,13 @@
     Button,
     TextField,
     Checkbox,
+    DateField,
     Icon,
     ListGroup,
     ListRow,
+    Select,
     StatusIcon,
+    TimeField,
     type ItemStatus,
   } from "../../src";
   import Section from "./Section.svelte";
@@ -48,6 +51,17 @@
     { name: "Eggs", done: false },
     { name: "Coffee", done: false },
   ]);
+
+  const statuses = [
+    { value: "todo", label: "Todo" },
+    { value: "in_progress", label: "In progress" },
+    { value: "done", label: "Done" },
+  ] as const;
+  let status = $state<ItemStatus>("in_progress");
+  let from = $state<string | undefined>("2027-03-02");
+  let to = $state<string | undefined>("2027-03-04");
+  let at = $state<string | undefined>("09:30");
+  let due = $state<string | undefined>();
 </script>
 
 <Section
@@ -117,8 +131,52 @@
   </div>
 </Section>
 
+<Section
+  title="A thing's details"
+  note="Small rows of an icon and a value, which is a quiet field. With one field, a press anywhere on the row goes to it. With several, each takes its own. An empty value shows its placeholder."
+>
+  <ul class="list details">
+    <ListRow size="sm">
+      {#snippet leading()}<StatusIcon {status} label="" />{/snippet}
+      <Select
+        quiet
+        label="Status"
+        options={[...statuses]}
+        bind:value={status}
+      />
+    </ListRow>
+    <ListRow size="sm">
+      {#snippet leading()}<Icon name="calendar" />{/snippet}
+      <DateField quiet label="First day" bind:value={from} />
+      <span class="word">to</span>
+      <DateField quiet label="Last day" bind:value={to} />
+      <TimeField quiet label="Start time" bind:value={at} />
+    </ListRow>
+    <ListRow size="sm">
+      {#snippet leading()}<Icon name="flag" />{/snippet}
+      <DateField
+        quiet
+        label="Due date"
+        placeholder="Add due date"
+        warnPast
+        bind:value={due}
+      />
+    </ListRow>
+  </ul>
+</Section>
+
 <style>
   .list {
     max-width: 640px;
+  }
+  .details {
+    max-width: 400px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    --mica-list-item-container: transparent;
+  }
+  .word {
+    color: var(--mica-on-surface-variant);
   }
 </style>

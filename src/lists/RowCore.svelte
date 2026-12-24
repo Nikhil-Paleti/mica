@@ -143,6 +143,57 @@
       );
     }
 
+    /* A row with one quiet field for its text is that field's: a press
+       anywhere goes to it, and its states are drawn on the row. */
+    li:has(:global(.mica-row-open-text > .quiet)):not(
+        :has(:global(.quiet ~ .quiet))
+      ) {
+      &:hover:not(:has(:global(:is(:disabled, [data-disabled])))) {
+        --row-corner: var(--mica-shape-medium);
+        background: color-mix(
+          in srgb,
+          var(--row-label) var(--mica-state-hover),
+          var(--row-container)
+        );
+      }
+      &:has(
+        :global(
+          .mica-row-open-text > .quiet:is(:focus-within, [aria-expanded="true"])
+        )
+      ) {
+        --row-corner: var(--mica-shape-large);
+        background: color-mix(
+          in srgb,
+          var(--row-label) var(--mica-state-focus),
+          var(--row-container)
+        );
+      }
+      &:has(
+        :global(
+          .mica-row-open-text > .quiet:focus-visible,
+          .mica-row-open-text > .quiet :focus-visible
+        )
+      ) {
+        outline: var(--mica-focus-outline);
+        outline-offset: calc(
+          -1 * var(--mica-focus-offset) - var(--mica-line-width)
+        );
+      }
+      :global(.mica-row-open-text > .quiet.quiet) {
+        position: static;
+        background: none;
+        outline: none;
+      }
+      :global(.mica-row-open-text > .quiet::before) {
+        content: "";
+        position: absolute;
+        inset: 0;
+      }
+      :global(.mica-row-open-text > .quiet > *) {
+        position: relative;
+      }
+    }
+
     /* ListRow: leading, text and end in a line, 12 apart. */
     .mica-list-row {
       display: flex;

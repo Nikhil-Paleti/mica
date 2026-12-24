@@ -86,5 +86,15 @@
     .mica-row-open-text:global(:has(input, textarea, select, [contenteditable])) {
       overflow: visible;
     }
+    /* Quiet fields for the text: in a line, with any words between them. */
+    .mica-row-open-text:has(> :global(.mica-field-box.quiet)) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      column-gap: var(--mica-space-2);
+      /* Their see-through borders take no height. */
+      margin: calc(-1 * var(--mica-line-width)) 0;
+      overflow: visible;
+    }
   }
 </style>

@@ -8,7 +8,11 @@
     HTMLLiAttributes,
     "class" | "children" | "onclick" | "onkeydown"
   > & {
-    /** The row's main text. It becomes the link or button that opens the row. */
+    /**
+     * The row's main text. It becomes the link or button that opens the row.
+     * In a row that doesn't open it can be `quiet` fields: with one, a press
+     * anywhere on the row goes to that field.
+     */
     children: Snippet;
     /** Opens the row as a link. */
     href?: string;
@@ -33,7 +37,7 @@
     end?: Snippet;
     /** A second, quieter line under the text. */
     description?: Snippet;
-    /** Faded, e.g. a finished task in a list of open ones. */
+    /** Faded, e.g. a finished task in a list of open ones, or a value that isn't set. */
     muted?: boolean;
     size?: "sm" | "md";
     /** Its id in a ListDrag, which makes it draggable there and comes back in `onmove`. */
@@ -104,6 +108,18 @@
     .mica-list-row-leading {
       color: var(--row-quiet, var(--mica-on-surface-variant));
     }
+    /* Icons are no controls: a press on them goes to the row. */
+    :is(.mica-list-row-leading, .mica-list-row-end):not(
+      :has(> :global(:not(svg)))
+    ) {
+      pointer-events: none;
+    }
+    /* It stands in for the icon of a quiet DateField, which turns with a past date. */
+    .mica-list-row-leading:has(
+      + .mica-list-row-main :global(.mica-field-box.quiet.past)
+    ) {
+      color: var(--mica-error);
+    }
     /* Trailing supporting text: label-small on-surface-variant. */
     .mica-list-row-end {
       margin-left: auto;
@@ -120,7 +136,7 @@
     }
     /* A field in the row (renaming in place) keeps room for its focus ring. */
     /* prettier-ignore */
-    .mica-list-row-main:global(:has(input, textarea, select, [contenteditable])) {
+    .mica-list-row-main:global(:has(input, textarea, select, [contenteditable], .mica-field-box)) {
       padding: var(--mica-space-1) 0;
     }
     /* Supporting text: body-medium on-surface-variant. */
