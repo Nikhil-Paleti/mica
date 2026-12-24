@@ -38,7 +38,7 @@
 mica installs from a GitHub tag. It is not on the npm registry.
 
 ```sh
-npm install github:Nikhil-Paleti/mica#v0.23.14
+npm install github:Nikhil-Paleti/mica#v0.23.15
 ```
 
 You need Svelte 5 and a bundler that compiles `.svelte` files, such as SvelteKit or Vite with `@sveltejs/vite-plugin-svelte`. mica ships its source, so there is nothing else to set up.
@@ -100,6 +100,7 @@ Import from `mica`, or from one group, such as `import { Button, Select } from "
 | `mica/patterns`                  | ParentLine, PriorityIcon, StatusIcon, TimerBar, TimerToggle                                                                                                                              |
 | `mica/foundations`, `mica/utils` | Color helpers, breakpoints, `appAccent`, and the formatting and matching helpers the components share                                                                                    |
 | `mica/canvas`                    | CanvasSurface, CanvasItem, CanvasFrame, CanvasConnector, CanvasMinimap, CanvasToolbar, CanvasSelectionBar: opt-in, so import it from `mica/canvas`; the root `mica` import leaves it out |
+| `mica/utils/snow`                | `snow()`, light snow behind a website, turned on and off by one file                                                                                                                     |
 
 Every component has a page on the [docs site](https://nikhil-paleti.github.io/mica/) with a live demo in light and dark, example source to copy, a usage snippet and its props.
 

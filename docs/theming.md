@@ -204,6 +204,30 @@ A token set on an element applies to everything inside it. Set app-wide tokens o
 
 `--mica-scrollbar-track` sets the track. Chrome, Edge and Safari draw this bar, always visible, in a strip 8px wide so a mouse can grab it. Firefox can't: it draws its own thin bar in the same colors. Phones and tablets keep their own bars, and so does high contrast.
 
+## Snow
+
+For websites, `snow()` lets light snow fall behind the page. Call it once in the browser. In Astro:
+
+```astro
+<script>
+  import { snow } from "mica/utils/snow";
+  snow();
+</script>
+```
+
+[`snow.json`](../snow.json) in mica's repo turns it on or off for every site that calls it:
+
+```json
+{
+  "on": true,
+  "lastDay": "2027-01-01"
+}
+```
+
+Edit it on GitHub, on `main`. Sites follow within about ten minutes, on the next page load, with no release or deploy. `lastDay` is the last day it snows, by the visitor's clock, written as year-month-day. If the file can't be read, it doesn't snow. For a switch of your own, pass its address: `snow("/snow.json")`.
+
+The snow shows wherever the page's own background does, so an app frame or a panel covers it. It takes no clicks, and visitors who ask for less motion don't get it.
+
 ## Use tokens in your CSS
 
 Use tokens, not raw colors or pixel sizes, so your screens follow the theme and match the components:

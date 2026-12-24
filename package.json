@@ -1,6 +1,6 @@
 {
   "name": "mica",
-  "version": "0.23.14",
+  "version": "0.23.15",
   "description": "A quiet, dense design system for Svelte 5: design tokens, guidelines and 70+ accessible components on Bits UI.",
   "private": true,
   "type": "module",
@@ -98,6 +98,11 @@
       "types": "./src/patterns/index.ts",
       "svelte": "./src/patterns/index.ts",
       "default": "./src/patterns/index.ts"
+    },
+    "./utils/snow": {
+      "types": "./src/utils/snow.ts",
+      "svelte": "./src/utils/snow.ts",
+      "default": "./src/utils/snow.ts"
     },
     "./utils": {
       "types": "./src/utils/index.ts",

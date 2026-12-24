@@ -6,6 +6,12 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 
 - **mica has a new logo**: the same hexagon in three layers, now on a slant, in violet, pink and cyan. The files in `mica/logo/` keep their names. `mark` and `wordmark` still take the text color, and the `-accent` versions and the favicon have the three colors. If your app shows one of them, it changes with this version.
 
+## 0.23.15
+
+Snow for websites. Apps on 0.23.14 can move to `#v0.23.15` with no edits.
+
+- **It can snow on your website.** Call `snow()` from `mica/utils/snow` in the browser, and light snow falls behind the page. `snow.json` in mica's repo turns it on or off for every site at once and says when it ends. Visitors who ask for less motion don't get it.
+
 ## 0.23.14
 
 Rows for a thing's details: an icon and a value you change in place. Apps on 0.23.13 can move to `#v0.23.14` with no edits.

@@ -1,0 +1,46 @@
+/* snow(): behind everything on the page, on top of the page's own color. */
+@layer mica {
+  .mica-snow {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    animation: mica-snow-show var(--mica-duration-long2);
+  }
+  .mica-snow i {
+    --size: calc(3px + 4px * var(--near));
+    position: absolute;
+    top: -8px;
+    left: var(--x);
+    width: var(--size);
+    height: var(--size);
+    border-radius: var(--mica-shape-full);
+    background: var(--mica-outline-variant);
+    opacity: calc(0.5 + 0.5 * var(--near));
+    animation:
+      mica-snow-fall calc(30s - 15s * var(--near)) var(--start) linear infinite,
+      mica-snow-sway 4s var(--start) ease-in-out infinite alternate;
+  }
+  @media print, (prefers-reduced-motion: reduce) {
+    .mica-snow {
+      display: none;
+    }
+  }
+
+  @keyframes mica-snow-show {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes mica-snow-fall {
+    to {
+      transform: translateY(calc(100vh + 16px));
+    }
+  }
+  @keyframes mica-snow-sway {
+    to {
+      translate: 24px;
+    }
+  }
+}
