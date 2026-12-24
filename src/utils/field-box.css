@@ -92,6 +92,13 @@
   .mica-field-box.quiet.quiet.quiet:not(.invalid, [data-invalid]) {
     border-color: transparent;
   }
+  /* As wide as what holds it plus its side margins, so a box that fits its
+     text doesn't cut it. In a row's text the field stops at the row's edge. */
+  .mica-field-box.quiet:is(.mica-select, .mica-combobox):not(
+      .mica-row-open-text > *
+    ) {
+    max-width: calc(100% + 2 * var(--mica-space-2));
+  }
   /* A line of text is a small target: 48px high on touch screens. */
   @media (pointer: coarse) {
     .mica-field-box.quiet,

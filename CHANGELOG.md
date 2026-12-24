@@ -5,6 +5,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 ## Unreleased
 
 - **mica has a new logo**: the same hexagon in three layers, now on a slant, in violet, pink and cyan. The files in `mica/logo/` keep their names. `mark` and `wordmark` still take the text color, and the `-accent` versions and the favicon have the three colors. If your app shows one of them, it changes with this version.
+- **Fix: a `quiet` `Select` or `Combobox` no longer cuts its text** inside something that is only as wide as the field, such as a label in a toolbar. "Python" could show as "Pyth". Fields without `quiet`, and quiet fields that are a `ListRow`'s text, keep their widths.
 
 ## 0.23.15
 
