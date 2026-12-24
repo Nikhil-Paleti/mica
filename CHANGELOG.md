@@ -2,7 +2,9 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
-## Unreleased
+## 0.23.13
+
+Clicks beside a field's text now work. Apps on 0.23.12 can move to `#v0.23.13` with no edits.
 
 - **A `Combobox`'s arrow works.** A press on the arrow, or anywhere in the field beside the text, opens the list, and another one closes it. Before, only the text itself opened it.
 - **A click on a `TimeField`'s clock icon, or beside the time, puts you in the field**, on the hour. Before, it did nothing.
