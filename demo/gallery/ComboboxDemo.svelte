@@ -32,3 +32,19 @@
     <span class="v3-muted">value: {project ?? "none"}</span>
   </div>
 </Section>
+
+<Section
+  title="Quiet"
+  note="Reads as the text around it, as wide as what it holds, with no box, icon or arrow, until you point at it or focus it."
+>
+  <p>
+    Project:
+    <Combobox
+      quiet
+      label="Project"
+      placeholder="Add a project"
+      {options}
+      bind:value={project}
+    />
+  </p>
+</Section>

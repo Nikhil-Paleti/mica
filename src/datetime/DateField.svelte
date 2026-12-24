@@ -71,6 +71,12 @@
     labels?: Partial<DateFieldLabels>;
     disabled?: boolean;
     size?: "sm" | "md" | "lg";
+    /**
+     * Reads as plain text, in the size and weight of the text around it, until
+     * the pointer or the focus is on it: a value in a row of details. Its icon
+     * goes.
+     */
+    quiet?: boolean;
     onchange?: (value: string | undefined) => void;
     id?: string;
     /** The trigger button, for focusing or measuring it: `bind:ref`. */
@@ -102,6 +108,7 @@
     labels,
     disabled = false,
     size = "md",
+    quiet = false,
     onchange,
     id,
     ref = $bindable(null),
@@ -225,14 +232,21 @@
     {...props}
     id={triggerId}
     type="button"
-    class={["mica-date-field-trigger mica-field-box", size, className]}
+    class={[
+      "mica-date-field-trigger mica-field-box",
+      size,
+      { quiet },
+      className,
+    ]}
     class:mica-date-field={!labelShown}
     class:empty={!value}
     class:past
     {disabled}
     aria-label={value ? `${label}: ${formatDate(value, locale)}` : label}
   >
-    <span class="mica-field-lead"><Icon name="calendar" /></span>
+    {#if !quiet}
+      <span class="mica-field-lead"><Icon name="calendar" /></span>
+    {/if}
     <span class="mica-date-field-value">
       {value ? formatDate(value, locale) : placeholder}
     </span>
