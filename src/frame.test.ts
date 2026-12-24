@@ -40,6 +40,10 @@ describe("the app frame", () => {
     expect(split).toMatch(
       /:global\(\.mica-frame\) > \.mica-split-view\.open \{\s*grid-template-columns: minmax\(0, 1fr\) var\(--mica-frame-gap\) var\(--panel\);/,
     );
+    // Beside the page its column slides open and closed, but follows a drag.
+    expect(split).toMatch(
+      /\.docked:not\(:has\(> \.mica-split-view-handle:active\)\) \{\s*transition: grid-template-columns/,
+    );
     const side = read("layout/SidePanel.svelte");
     const rule = side.match(
       /:global\(\.mica-frame > \.mica-split-view\)\s+\.mica-side-panel\s+:global\(\.mica-side-panel-panel\) \{([^}]*)\}/,

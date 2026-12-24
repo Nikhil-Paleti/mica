@@ -157,6 +157,16 @@
       min-height: 0;
       height: 100%;
     }
+    /* The panel's column opens and closes beside the page, which gives it the
+       room, with Material's spring. A drag sets the width at once. */
+    .mica-split-view.docked {
+      grid-template-columns: minmax(0, 1fr) 0 0;
+      overflow: clip;
+    }
+    .mica-split-view.docked:not(:has(> .mica-split-view-handle:active)) {
+      transition: grid-template-columns var(--mica-duration-long2)
+        var(--mica-easing-spatial);
+    }
     .mica-split-view.open {
       grid-template-columns: minmax(0, 1fr) 0 var(--panel);
     }
@@ -180,10 +190,9 @@
       display: contents;
     }
     .docked .mica-split-view-side {
-      display: none;
-    }
-    .docked.open .mica-split-view-side {
       display: flex;
+      grid-column: 3;
+      width: var(--panel);
       min-width: 0;
       min-height: 0;
     }
