@@ -2,7 +2,9 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
-## Unreleased
+## 0.23.15
+
+Snow for websites. Apps on 0.23.14 can move to `#v0.23.15` with no edits.
 
 - **It can snow on your website.** Call `snow()` from `mica/utils/snow` in the browser, and light snow falls behind the page. `snow.json` in mica's repo turns it on or off for every site at once and says when it ends. Visitors who ask for less motion don't get it.
 
