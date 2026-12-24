@@ -1,4 +1,4 @@
-// mica/utils/snow: light snow behind a page, piling up around a few
+// mica/utils/snow: light snow over a page, piling up around a few
 // characters along the bottom of the window, for websites. One small file turns it
 // on or off on every site that calls snow(). Plain DOM, so it needs no Svelte.
 import { characters } from "./snow-characters";
@@ -99,7 +99,7 @@ function pile(layer: HTMLElement): void {
 }
 
 /**
- * Lets it snow behind the page every year from the week of Black Friday
+ * Lets it snow over the page every year from the week of Black Friday
  * through January 10, by the visitor's clock, while the switch is on: a JSON
  * file with `on`. A switch that can't be read means no snow. Call it once, in
  * the browser.
@@ -108,8 +108,12 @@ export async function snow(url = SWITCH): Promise<void> {
   const read = await fetch(url)
     .then((response) => response.json())
     .catch(() => null);
-  if (read?.on !== true || !inSeason(new Date())) return;
+  if (read?.on === true) fall();
+}
 
+/** Lets it snow if today is a day for it, whatever the switch says. */
+export function fall(): void {
+  if (!inSeason(new Date())) return;
   const layer = document.createElement("div");
   layer.className = "mica-snow";
   layer.setAttribute("aria-hidden", "true");

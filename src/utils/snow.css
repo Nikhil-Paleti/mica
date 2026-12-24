@@ -1,13 +1,24 @@
-/* snow(): behind everything on the page, on top of the page's own color. */
+/* snow(): in front of the page, so an app's panels don't hide it, but blended
+   so that text and controls show through. It uses none of mica's tokens, since
+   holiday/v1.js runs on pages with any version of them. */
 @layer mica {
   .mica-snow {
     --pile: clamp(32px, 5vw, 56px);
     position: fixed;
     inset: 0;
-    z-index: -1;
+    z-index: 2147483647;
+    mix-blend-mode: multiply;
     overflow: hidden;
     pointer-events: none;
-    animation: mica-snow-show var(--mica-duration-long2);
+    animation: mica-snow-show 0.5s;
+  }
+  [data-theme="dark"] .mica-snow {
+    mix-blend-mode: screen;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .mica-snow {
+      mix-blend-mode: screen;
+    }
   }
   .mica-snow i {
     --size: calc(3px + 4px * var(--near));
@@ -16,14 +27,14 @@
     left: var(--x);
     width: var(--size);
     height: var(--size);
-    border-radius: var(--mica-shape-full);
-    background: var(--mica-outline-variant);
+    border-radius: 50%;
+    background: light-dark(#c5c6ca, #45474a);
     opacity: calc(0.5 + 0.5 * var(--near));
     animation:
       mica-snow-fall calc(30s - 15s * var(--near)) var(--start) linear infinite,
       mica-snow-sway 4s var(--start) ease-in-out infinite alternate;
   }
-  /* The pile: behind the page's text, a cool white in every accent. */
+  /* The pile: a cool white in every accent. */
   .mica-snow div {
     position: absolute;
     inset: auto 0 0;
@@ -54,13 +65,11 @@
   .mica-snow svg {
     display: block;
     overflow: visible;
-    transition: translate var(--mica-duration-long2)
-      var(--mica-duration-medium4) var(--mica-easing-emphasized-decelerate);
+    transition: translate 0.5s 0.4s cubic-bezier(0.05, 0.7, 0.1, 1);
   }
   .mica-snow .down svg {
     translate: 0 calc(100% + var(--pile));
-    transition: translate var(--mica-duration-medium1)
-      var(--mica-easing-emphasized-accelerate);
+    transition: translate 0.25s cubic-bezier(0.3, 0, 0.8, 0.15);
   }
   .mica-snow .eyes {
     transform-box: stroke-box;

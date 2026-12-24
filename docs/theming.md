@@ -204,29 +204,34 @@ A token set on an element applies to everything inside it. Set app-wide tokens o
 
 `--mica-scrollbar-track` sets the track. Chrome, Edge and Safari draw this bar, always visible, in a strip 8px wide so a mouse can grab it. Firefox can't: it draws its own thin bar in the same colors. Phones and tablets keep their own bars, and so does high contrast.
 
-## Snow
+## Holiday themes
 
-For websites, `snow()` lets light snow fall behind the page and pile up along the bottom of the window around a snowman, a penguin, a fox and a polar bear, every year from the Monday of Black Friday's week through January 10, by the visitor's clock. Call it once in the browser. In Astro:
+One line puts mica's holiday themes on a website or an app, before `</head>`:
 
-```astro
-<script>
-  import { snow } from "mica/utils/snow";
-  snow();
-</script>
+```html
+<script
+  type="module"
+  src="https://nikhil-paleti.github.io/mica/holiday/v1.js"
+></script>
 ```
 
-[`snow.json`](../snow.json) in mica's repo turns it on or off for every site that calls it:
+What runs, and on which days, is set in mica alone. A change merged here reaches every site within minutes of the docs site's build, with no version to move to and nothing to deploy. A change that would break a site goes in a `v2` file, and `v1` stays as it is. The `v1` is that file's version, not mica's.
 
-```json
-{
-  "on": true,
-  "lastDay": "2027-01-10"
-}
+If your page has a Content-Security-Policy, add the file to `script-src`. Nothing else is needed:
+
+```
+script-src 'self' https://nikhil-paleti.github.io/mica/holiday/v1.js
 ```
 
-Edit it on GitHub, on `main`. Sites follow within about ten minutes, on the next page load, with no release or deploy. `lastDay` is only for sites still on 0.23.15, which stop after that day; newer versions don't read it. If the file can't be read, it doesn't snow. For a switch of your own, pass its address: `snow("/snow.json")`.
+A site that loads this file runs whatever mica's `main` holds, so leave it off pages that must not run code from elsewhere, such as a sign-in page.
 
-The snow shows wherever the page's own background does, so an app frame or a panel covers it. It takes no clicks, and the page's text stays in front of it. A character ducks into the snow while text, a picture or a control is where it stands, which is often on a phone. Visitors who ask for less motion get a still pile and nothing falling.
+### Snow
+
+Every year from the Monday of Black Friday's week through January 10, by the visitor's clock, light snow falls and piles up along the bottom of the window around a snowman, a penguin, a fox and a polar bear. It lies over the page and its panels, but blended, so text shows through, and it takes no clicks. A character ducks into the snow while text, a picture or a control is where it stands, which is often on a phone. Visitors who ask for less motion get a still pile and nothing falling.
+
+`on` in [`snow.json`](../snow.json) turns it off everywhere: edit it on GitHub, on `main`. `lastDay` is only for sites still on 0.23.15, which stop after that day.
+
+`snow()` from `mica/utils/snow` does the same from the installed package, reading `on` as the page loads. Use the line above or `snow()`, not both. For a switch of your own, pass its address: `snow("/snow.json")`.
 
 ## Use tokens in your CSS
 

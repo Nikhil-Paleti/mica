@@ -263,6 +263,9 @@ await open("/inputs/button/");
 await expectTheme("the next page after Dark picked", "dark");
 await open("/inputs/button/?theme=light");
 await expectTheme("a ?theme=light link", "light");
+// Sites and apps load this file by its address, so it must stay there.
+if (!(await page.request.get(`${base}/holiday/v1.js`)).ok())
+  failures.push("holiday/v1.js is missing");
 await browser.close();
 server.close();
 
