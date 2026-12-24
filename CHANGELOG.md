@@ -8,6 +8,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - **Fix: a `quiet` `Select` or `Combobox` no longer cuts its text** inside something that is only as wide as the field, such as a label in a toolbar. "Python" could show as "Pyth". Fields without `quiet`, and quiet fields that are a `ListRow`'s text, keep their widths.
 - **It snows every year.** `snow()` now runs from the Monday of Black Friday's week through January 10, by the visitor's clock, with no date to edit. `on` in `snow.json` still turns it off everywhere. A switch file of your own no longer needs `lastDay`.
 - **Snow piles up.** With `snow()`, the snow now collects in a low drift along the bottom of the window, behind the page's text, over about a minute and a half. Visitors who ask for less motion get a still drift, where they had no snow before.
+- **Characters in the snow.** A snowman, a penguin, a fox and a polar bear stand in the drift. Each ducks into the snow while text, a picture or a control is where it stands.
 
 ## 0.23.15
 
