@@ -13,14 +13,18 @@ describe("logo", () => {
   });
 
   it.each(["mark-accent.svg", "wordmark-accent.svg", "favicon.svg"])(
-    "%s uses mica's accent blue",
+    "%s has a color for each layer",
     (file) => {
-      expect(read(file)).toContain("#1d6ee6");
+      expect(read(file).match(/#[0-9a-f]{6}/g)).toEqual([
+        "#8250f5",
+        "#ff4f8b",
+        "#00a7c4",
+      ]);
     },
   );
 
-  it("favicon follows the system theme", () => {
-    expect(read("favicon.svg")).toContain("prefers-color-scheme: dark");
+  it("the favicon is the mark in color", () => {
+    expect(read("favicon.svg")).toBe(read("mark-accent.svg"));
   });
 
   it("every file is a labeled image with no outside references", () => {

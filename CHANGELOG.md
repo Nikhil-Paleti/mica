@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **mica has a new logo**: the same hexagon in three layers, now on a slant, in violet, pink and cyan. The files in `mica/logo/` keep their names. `mark` and `wordmark` still take the text color, and the `-accent` versions and the favicon have the three colors. If your app shows one of them, it changes with this version.
+
 ## 0.23.15
 
 Snow for websites. Apps on 0.23.14 can move to `#v0.23.15` with no edits.
