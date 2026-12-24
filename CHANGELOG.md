@@ -2,7 +2,9 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
-## Unreleased
+## 0.23.14
+
+Rows for a thing's details: an icon and a value you change in place. Apps on 0.23.13 can move to `#v0.23.14` with no edits.
 
 - **`Select`, `Combobox`, `DateField` and `TimeField` can be `quiet`**, as a `TextField` can: they read as the text around them, with no box, icon or arrow, until the pointer or the focus is on them. For a value in a line of text or a row of details. Without `quiet` nothing changes.
 - **A `quiet` `TextField` looks disabled when it is,** and takes presses 48px high on touch screens, as the other quiet fields do.
