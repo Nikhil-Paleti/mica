@@ -185,7 +185,8 @@
       padding: 0 var(--mica-space-4);
       border: 0;
       border-radius: var(--mica-shape-full);
-      background: transparent;
+      --fill: transparent;
+      background: var(--fill);
       color: var(--mica-on-surface-variant);
       font: var(--mica-type-label-large);
       letter-spacing: var(--mica-tracking-label-large);
@@ -196,32 +197,32 @@
         var(--mica-easing-standard);
     }
     .mica-nav-item-item:hover {
-      background: color-mix(
+      --fill: color-mix(
         in srgb,
         var(--mica-on-surface) var(--mica-state-hover),
         transparent
       );
     }
     .mica-nav-item-item:active {
-      background: color-mix(
+      --fill: color-mix(
         in srgb,
         var(--mica-on-surface) var(--mica-state-pressed),
         transparent
       );
     }
     .mica-nav-item-item.active {
-      background: var(--mica-secondary-container);
+      --fill: var(--mica-secondary-container);
       color: var(--mica-on-secondary-container);
     }
     .mica-nav-item-item.active:hover {
-      background: color-mix(
+      --fill: color-mix(
         in srgb,
         var(--mica-on-secondary-container) var(--mica-state-hover),
         var(--mica-secondary-container)
       );
     }
     .mica-nav-item-item.active:active {
-      background: color-mix(
+      --fill: color-mix(
         in srgb,
         var(--mica-on-secondary-container) var(--mica-state-pressed),
         var(--mica-secondary-container)
@@ -229,7 +230,7 @@
     }
     /* A row dragged in a ListDrag over this item goes into it. */
     .mica-nav-item-item.drop {
-      background: var(--mica-secondary-container);
+      --fill: var(--mica-secondary-container);
       box-shadow: inset 0 0 0 var(--mica-line-width-strong) var(--mica-primary);
       color: var(--mica-on-secondary-container);
     }
@@ -253,8 +254,8 @@
       opacity: var(--mica-muted-opacity);
     }
     .mica-nav-item-icon :global(svg:not([width])) {
-      width: 100%;
-      height: 100%;
+      width: var(--mica-icon-xl);
+      height: var(--mica-icon-xl);
     }
     /* For the keyboard alone, since the whole item drags: it shows in the
        icon's place while it has focus, or before the label with no icon. */
@@ -361,6 +362,64 @@
       color: inherit;
       font-weight: var(--mica-weight-medium);
       font-variant-numeric: tabular-nums;
+    }
+    /* In a collapsed Sidebar, Material's rail item: 64 high, the icon in a
+       56x32 indicator over the name, and the count a badge on it. */
+    :global(.mica-sidebar.collapsed) {
+      .mica-nav-item-fold,
+      .mica-nav-item-children,
+      .mica-nav-item-item
+        > :global(
+          :not(.mica-nav-item-icon, .mica-nav-item-label, .mica-nav-item-count)
+        ) {
+        display: none;
+      }
+      .mica-nav-item-item {
+        flex-direction: column;
+        justify-content: center;
+        gap: var(--mica-space-1);
+        height: auto;
+        min-height: var(--mica-space-16);
+        padding: 0;
+        background: none;
+        outline: none;
+      }
+      .mica-nav-item-icon {
+        width: 56px;
+        height: var(--mica-space-8);
+        border-radius: var(--mica-shape-full);
+        background: var(--fill);
+      }
+      .mica-nav-item-item:focus-visible .mica-nav-item-icon {
+        outline: var(--mica-focus-outline);
+        outline-offset: var(--mica-focus-offset);
+      }
+      .mica-nav-item-label {
+        flex: none;
+        max-width: 100%;
+        color: var(--mica-on-surface-variant);
+        font: var(--mica-type-label-medium);
+        letter-spacing: var(--mica-tracking-label-medium);
+        text-align: center;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      .active .mica-nav-item-label {
+        color: var(--mica-secondary);
+      }
+      .mica-nav-item-count {
+        position: absolute;
+        top: var(--mica-space-1);
+        left: calc(50% + var(--mica-space-1));
+        min-width: var(--mica-space-4);
+        padding: 0 var(--mica-space-1);
+        border-radius: var(--mica-shape-full);
+        background: var(--mica-error);
+        color: var(--mica-on-error);
+        font: var(--mica-type-label-small);
+        letter-spacing: var(--mica-tracking-label-small);
+        text-align: center;
+      }
     }
     /* No keyboard to press the hint on. */
     @media (hover: none) {

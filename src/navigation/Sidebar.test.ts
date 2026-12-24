@@ -76,6 +76,51 @@ describe("Sidebar", () => {
     expect(menu).toHaveFocus();
   });
 
+  it("has no menu button until it is given collapsed, nor as an overlay", () => {
+    const { unmount } = render(SidebarHarness);
+    expect(screen.queryByRole("button", { name: /sidebar$/ })).toBeNull();
+    unmount();
+    render(SidebarHarness, {
+      props: { overlay: true, open: true, collapsed: true },
+    });
+    expect(screen.queryByRole("button", { name: /sidebar$/ })).toBeNull();
+    expect(screen.getByRole("complementary")).not.toHaveClass("collapsed");
+  });
+
+  it("collapses to a rail and back, and tells the app and its header", async () => {
+    render(SidebarHarness, { props: { collapsed: false } });
+    const user = userEvent.setup();
+    const aside = screen.getByRole("complementary");
+    const menu = screen.getByRole("button", { name: "Collapse sidebar" });
+    expect(menu).toHaveAttribute("aria-expanded", "true");
+    expect(screen.getByText("Acme")).toBeTruthy();
+    await user.click(menu);
+    expect(aside).toHaveClass("collapsed");
+    expect(screen.getByRole("group", { name: "Projects" })).toHaveClass(
+      "secondary",
+    );
+    expect(screen.getByText("collapsed true")).toBeTruthy();
+    expect(menu).toHaveAccessibleName("Expand sidebar");
+    expect(menu).toHaveAttribute("aria-expanded", "false");
+    expect(menu).toHaveFocus();
+    expect(screen.queryByText("Acme")).toBeNull();
+    expect(screen.getByText("+")).toBeTruthy();
+    await user.keyboard("{Enter}");
+    expect(aside).not.toHaveClass("collapsed");
+    expect(screen.getByText("New")).toBeTruthy();
+  });
+
+  it("moves focus from an item that collapsing hides to the menu button", async () => {
+    const { rerender } = render(SidebarHarness, {
+      props: { collapsed: false },
+    });
+    screen.getByRole("link", { name: /Beta launch/ }).focus();
+    await rerender({ collapsed: true });
+    expect(
+      screen.getByRole("button", { name: "Expand sidebar" }),
+    ).toHaveFocus();
+  });
+
   it("draws a line under the header, as above the footer", () => {
     const here = dirname(fileURLToPath(import.meta.url));
     const source = readFileSync(join(here, "Sidebar.svelte"), "utf8");

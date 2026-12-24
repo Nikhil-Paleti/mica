@@ -15,6 +15,7 @@
   import Section from "./Section.svelte";
 
   let page = $state("Inbox");
+  let collapsed = $state(false);
   let made = $state("nothing yet");
   const create: MenuItem[] = [
     { label: "Issue", keys: "C", onselect: () => (made = "an issue") },
@@ -55,14 +56,21 @@
 
 <Section
   title="Sidebar, NavSection and NavItem"
-  note="Material 3's expanded navigation rail, 240px wide (set --mica-sidebar-width to 360px for the full navigation drawer). One global New menu at the top, as the interaction patterns say. The current page's icon is filled. The Projects caption opens a page of its own. Captions are as high as the items, as in Material; set --mica-nav-caption-height for a tighter sidebar. Product holds nested items: its arrow folds them, and its name still opens its page. Drag a nested project onto another item to move it there (hold it first on touch), or use its handle from the keyboard: Space picks it up, the arrows choose where, Space drops it. Conference talk is paused, so it is muted."
+  note="Material 3's expanded navigation rail, 240px wide (set --mica-sidebar-width to 360px for the full navigation drawer). Its menu button collapses it to icons, 80px wide (bind:collapsed); Projects, a secondary section, waits for the wide sidebar. One global New menu at the top, as the interaction patterns say. The current page's icon is filled. The Projects caption opens a page of its own. Captions are as high as the items, as in Material; set --mica-nav-caption-height for a tighter sidebar. Product holds nested items: its arrow folds them, and its name still opens its page. Drag a nested project onto another item to move it there (hold it first on touch), or use its handle from the keyboard: Space picks it up, the arrows choose where, Space drops it. Conference talk is paused, so it is muted."
 >
   <div class="frame">
-    <Sidebar>
-      {#snippet header()}
+    <Sidebar bind:collapsed>
+      {#snippet brand()}<span class="brand">Acme</span>{/snippet}
+      {#snippet header(collapsed)}
         <Menu label="Create" items={create}>
           {#snippet trigger(props)}
-            <Button {...props} size="sm" class="new">New</Button>
+            {#if collapsed}
+              <Button {...props} label="New">
+                {#snippet icon()}<Icon name="plus" />{/snippet}
+              </Button>
+            {:else}
+              <Button {...props} class="new">New</Button>
+            {/if}
           {/snippet}
         </Menu>
       {/snippet}
@@ -83,6 +91,7 @@
       <ListDrag reorder={false} onmove={move}>
         <NavSection
           title="Projects"
+          secondary
           active={page === "Projects"}
           onclick={() => (page = "Projects")}
         >
@@ -154,6 +163,9 @@
   }
   .frame :global(.new) {
     width: 100%;
+  }
+  .brand {
+    font: var(--mica-type-title-medium);
   }
   .content {
     flex: 1;

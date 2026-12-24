@@ -129,6 +129,25 @@ For an app with a sidebar, put `.mica-frame` (from `base.css`) on the element th
 </div>
 ```
 
+Give the Sidebar `bind:collapsed` and it gets a menu button that shrinks it to a rail of icons, and the pages take the room. Keep the value in the app to remember it or to give it a key. `brand` holds the app's logo and name beside that button, and `header` and `footer` get `collapsed`, to draw their buttons as icons alone. Sections marked `secondary` wait for the wide sidebar.
+
+```svelte
+<Sidebar bind:collapsed>
+  {#snippet brand()}Acme{/snippet}
+  {#snippet header(collapsed)}
+    {#if collapsed}
+      <Button label="New">
+        {#snippet icon()}<Icon name="plus" />{/snippet}
+      </Button>
+    {:else}
+      <Button>New</Button>
+    {/if}
+  {/snippet}
+  <NavSection label="Places">…</NavSection>
+  <NavSection title="Projects" secondary>…</NavSection>
+</Sidebar>
+```
+
 For a side panel that opens and closes, like a task's detail, put a `SplitView` straight in the frame with the page's Panel inside it. While docked, its `SidePanel` is a Panel of its own on the frame, with the frame gap between it and the page and the drag handle in that gap; on narrower screens it opens as a Sheet, as anywhere else.
 
 ```svelte
