@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **A click on a `TimeField`'s clock icon, or beside the time, puts you in the field**, on the hour. Before, it did nothing.
+
 ## 0.23.12
 
 Light backgrounds that match their buttons, and icons in menus. Most apps on 0.23.10 or 0.23.11 can move to `#v0.23.12` with no edits.

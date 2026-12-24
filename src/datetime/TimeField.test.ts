@@ -79,3 +79,30 @@ describe("TimeField display", () => {
     expect(group).not.toHaveAttribute("data-empty");
   });
 });
+
+describe("TimeField's clock icon", () => {
+  it("puts focus in the hour, or leaves it on the part that has it", async () => {
+    const onmousedown = vi.fn();
+    const { container } = render(TimeField, {
+      props: { label: "Start", value: "21:30", onmousedown },
+    });
+    const user = userEvent.setup();
+    const icon = container.querySelector(".mica-field-lead svg")!;
+    const [hour, minute] = screen.getAllByRole("spinbutton");
+    await user.click(icon);
+    expect(hour).toHaveFocus();
+    minute!.focus();
+    await user.click(icon);
+    expect(minute).toHaveFocus();
+    // An app's own handler still runs.
+    expect(onmousedown).toHaveBeenCalledTimes(2);
+  });
+
+  it("does nothing while disabled", async () => {
+    const { container } = render(TimeField, {
+      props: { label: "Start", value: "21:30", disabled: true },
+    });
+    await userEvent.setup().click(container.querySelector(".mica-field-lead")!);
+    expect(document.body).toHaveFocus();
+  });
+});
