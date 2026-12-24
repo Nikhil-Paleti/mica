@@ -8,6 +8,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - **A `quiet` `TextField` looks disabled when it is,** and takes presses 48px high on touch screens, as the other quiet fields do.
 - **A `ListRow` can hold `quiet` fields as its text**, for a thing's details: an icon in `leading` and the value beside it. With one field, a press anywhere on the row goes to it, and hover and focus show on the whole row. Several share a row and wrap. A past date in a `DateField` with `warnPast` turns the row's icon red with it.
 - **A whole `ListRow` can open a `Menu` or `Popover`**: pass the props from its `trigger` snippet as the row's new `trigger`. They go on the row's button, so its name, state and keys are right for screen readers.
+- **A `ListRow`'s second line can hold small text actions**, such as "Add time": `ghost` Buttons at `sm` in `description`. They line up with the text above, wrap, and work on their own.
 - **Fix: a press on a row's icon opens the row.** On a `ListRow` that opens, the icon in `leading` or `end` did nothing. Controls there still work on their own.
 
 ## 0.23.13

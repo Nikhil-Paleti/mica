@@ -61,7 +61,7 @@
   let status = $state<ItemStatus>("in_progress");
   let from = $state<string | undefined>("2027-03-02");
   let to = $state<string | undefined>("2027-03-04");
-  let at = $state<string | undefined>("09:30");
+  let at = $state<string | undefined>();
   let due = $state<string | undefined>();
   let labels = $state<string[]>([]);
   const labelItems = $derived(
@@ -146,7 +146,7 @@
 
 <Section
   title="A thing's details"
-  note="Small rows of an icon and a value, which is a quiet field. With one field, a press anywhere on the row goes to it. With several, each takes its own. An empty value shows its placeholder. The last row opens a menu: it takes the menu's trigger props, and is muted while it has no value."
+  note="Small rows of an icon and a value, which is a quiet field. With one field, a press anywhere on the row goes to it. With several, each takes its own. An empty value shows its placeholder. The last row opens a menu: it takes the menu's trigger props, and is muted while it has no value. What else a value can have is a small text button on the second line."
 >
   <ul class="list details">
     <ListRow size="sm">
@@ -158,12 +158,26 @@
         bind:value={status}
       />
     </ListRow>
-    <ListRow size="sm">
+    {#snippet more()}
+      <Button variant="ghost" size="sm" onclick={() => (at = "09:30")}>
+        Add time
+      </Button>
+      <Button
+        variant="ghost"
+        size="sm"
+        onclick={() => ([from, to] = ["2027-03-01", "2027-03-05"])}
+      >
+        Whole week
+      </Button>
+    {/snippet}
+    <ListRow size="sm" description={at ? undefined : more}>
       {#snippet leading()}<Icon name="calendar" />{/snippet}
       <DateField quiet label="First day" bind:value={from} />
       <span class="word">to</span>
       <DateField quiet label="Last day" bind:value={to} />
-      <TimeField quiet label="Start time" bind:value={at} />
+      {#if at}
+        <TimeField quiet label="Start time" bind:value={at} />
+      {/if}
     </ListRow>
     <ListRow size="sm">
       {#snippet leading()}<Icon name="flag" />{/snippet}

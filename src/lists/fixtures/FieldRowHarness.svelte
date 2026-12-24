@@ -1,8 +1,11 @@
 <script lang="ts">
   import DateField from "../../datetime/DateField.svelte";
   import Icon from "../../icons/Icon.svelte";
+  import Button from "../../inputs/Button.svelte";
   import Select from "../../inputs/Select.svelte";
   import ListRow from "../ListRow.svelte";
+
+  let { onadd }: { onadd?: () => void } = $props();
 
   const sizes = [
     { value: "s", label: "Small" },
@@ -24,5 +27,8 @@
     <DateField quiet label="First day" value="2026-12-08" />
     <span>to</span>
     <DateField quiet label="Last day" value="2026-12-11" />
+    {#snippet description()}
+      <Button variant="ghost" size="sm" onclick={onadd}>Add time</Button>
+    {/snippet}
   </ListRow>
 </ul>
