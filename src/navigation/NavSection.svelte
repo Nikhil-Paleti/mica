@@ -24,6 +24,8 @@
     active?: boolean;
     /** Name for a group with no caption. */
     label?: string;
+    /** Only in the wide sidebar: a collapsed Sidebar leaves it out. For the person's own lists, such as projects, since Material's rail holds three to seven places. */
+    secondary?: boolean;
     /** A small action on the caption's right, e.g. a ghost "+" button. */
     action?: Snippet;
     children: Snippet;
@@ -38,6 +40,7 @@
     onclick,
     active = false,
     label,
+    secondary = false,
     action,
     children,
     ref = $bindable(null),
@@ -58,6 +61,7 @@
   {...rest}
   bind:this={ref}
   class={["mica-nav-section", className]}
+  class:secondary
   role={grouped ? "group" : undefined}
   aria-labelledby={labelledby}
   aria-label={title ? undefined : label}
@@ -155,6 +159,10 @@
     .mica-nav-section-link:focus-visible {
       outline: var(--mica-focus-outline);
       outline-offset: calc(-1 * var(--mica-focus-offset));
+    }
+    :global(.mica-sidebar.collapsed)
+      :is(.secondary, .mica-nav-section-caption) {
+      display: none;
     }
     ul {
       display: flex;

@@ -536,6 +536,9 @@
        its expanded navigation rail, the drawer's newer form, so the page
        keeps the room. Set it to 360 for the full navigation drawer. */
     --mica-sidebar-width: 240px;
+    /* Collapsed, Material's narrow rail: its icons stand where the wide
+       sidebar's do. */
+    --mica-sidebar-collapsed-width: 80px;
     /* Nav items: a NavItem and a Sidebar's Switcher, 56 high as Material's
      navigation drawer items, and a NavSection's caption, as high as they
      are there. Set the caption's own height for a tighter sidebar. */
@@ -637,6 +640,9 @@
     );
     --mica-easing-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
     --mica-easing-emphasized-accelerate: cubic-bezier(0.3, 0, 0.8, 0.15);
+    /* spatial: Material's standard default spring for things that move or
+       change size, as a curve, over long2. */
+    --mica-easing-spatial: cubic-bezier(0.27, 1.06, 0.18, 1);
     --mica-duration-short1: 50ms;
     --mica-duration-short2: 100ms;
     --mica-duration-short3: 150ms;

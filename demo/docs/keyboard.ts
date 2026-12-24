@@ -208,6 +208,7 @@ export const keyboard: Record<string, Keys> = {
 
   // Navigation
   Sidebar: [
+    ["Enter, Space", "On the menu button, collapses or expands the sidebar"],
     ["Esc", "Closes the sidebar when it opens over the page (overlay)"],
     [
       "Tab, Shift+Tab",

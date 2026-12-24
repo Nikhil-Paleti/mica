@@ -89,6 +89,7 @@
     Inbox: "inbox",
   };
   let page = $state("Today");
+  let collapsed = $state(false);
   // The demo is a box on the page, narrower than the window, so it takes its
   // layout from its own width where an app goes by the screen's: under 640 px the places move to a TabBar.
   let frameWidth = $state(0);
@@ -109,7 +110,7 @@
 >
   <div class="mica-frame frame" bind:clientWidth={frameWidth}>
     {#if !phone}
-      <Sidebar label="App">
+      <Sidebar label="App" bind:collapsed>
         <NavSection label="Places">
           {#each places as place (place)}
             <NavItem
