@@ -127,7 +127,8 @@
   ],
   "sideEffects": [
     "**/*.css",
-    "**/utils/modal.ts"
+    "**/utils/modal.ts",
+    "**/holiday/*.ts"
   ],
   "scripts": {
     "dev": "vite demo",

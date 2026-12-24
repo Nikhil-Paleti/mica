@@ -7,8 +7,10 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 - **mica has a new logo**: the same hexagon in three layers, now on a slant, in violet, pink and cyan. The files in `mica/logo/` keep their names. `mark` and `wordmark` still take the text color, and the `-accent` versions and the favicon have the three colors. If your app shows one of them, it changes with this version.
 - **Fix: a `quiet` `Select` or `Combobox` no longer cuts its text** inside something that is only as wide as the field, such as a label in a toolbar. "Python" could show as "Pyth". Fields without `quiet`, and quiet fields that are a `ListRow`'s text, keep their widths.
 - **It snows every year.** `snow()` now runs from the Monday of Black Friday's week through January 10, by the visitor's clock, with no date to edit. `on` in `snow.json` still turns it off everywhere. A switch file of your own no longer needs `lastDay`.
-- **Snow piles up.** With `snow()`, the snow now collects in a low drift along the bottom of the window, behind the page's text, over about a minute and a half. Visitors who ask for less motion get a still drift, where they had no snow before.
+- **Snow piles up.** With `snow()`, the snow now collects in a low drift along the bottom of the window, over about a minute and a half. Visitors who ask for less motion get a still drift, where they had no snow before.
 - **Characters in the snow.** A snowman, a penguin, a fox and a polar bear stand in the drift. Each ducks into the snow while text, a picture or a control is where it stands.
+- **Holiday themes in one line.** A website or an app can load `https://nikhil-paleti.github.io/mica/holiday/v1.js` and get the snow, and any theme added later, with no version to move to. [Theming](docs/theming.md#holiday-themes) has the line and what a security policy must allow.
+- **Snow lies over the page.** It is blended in front of the page instead of behind it, so app panels don't hide it and text still shows through. It takes no clicks.
 
 ## 0.23.15
 
