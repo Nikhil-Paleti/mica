@@ -35,23 +35,6 @@ describe("the app frame", () => {
     expect(panel).toContain("background: var(--mica-panel)");
   });
 
-  it("sets a SplitView's docked SidePanel on the frame as its own Panel", () => {
-    const split = read("layout/SplitView.svelte");
-    expect(split).toMatch(
-      /:global\(\.mica-frame\) > \.mica-split-view\.open \{\s*grid-template-columns: minmax\(0, 1fr\) var\(--mica-frame-gap\) var\(--panel\);/,
-    );
-    // Beside the page its column slides open and closed, but follows a drag.
-    expect(split).toMatch(
-      /\.docked:not\(:has\(> \.mica-split-view-handle:active\)\) \{\s*transition: grid-template-columns/,
-    );
-    const side = read("layout/SidePanel.svelte");
-    const rule = side.match(
-      /:global\(\.mica-frame > \.mica-split-view\)\s+\.mica-side-panel\s+:global\(\.mica-side-panel-panel\) \{([^}]*)\}/,
-    )![1]!;
-    expect(rule).toContain("border-radius: var(--mica-panel-radius)");
-    expect(rule).toContain("background: var(--mica-panel)");
-  });
-
   it("stacks the pages over a TabBar set in the frame, in the layout", () => {
     expect(rule(".mica-frame:has(> .mica-tab-bar)")).toContain(
       "flex-direction: column",

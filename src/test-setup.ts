@@ -42,10 +42,6 @@ if (typeof Element !== "undefined") {
   Element.prototype.getBoundingClientRect = function () {
     const rect = zero.call(this);
     if (rect.width || rect.height) return rect;
-    // A SplitView docks only with room for its panel and content: give it
-    // a wide box, as on a desktop.
-    if (this.classList.contains("mica-split-view"))
-      return DOMRect.fromRect({ x: 0, y: 0, width: 1600, height: 900 });
     return DOMRect.fromRect({ x: 0, y: 0, width: 100, height: 20 });
   };
   // Bits UI treats an element with no client rects as hidden.

@@ -63,12 +63,12 @@ import RadioDemo from "./RadioDemo.svelte";
 import SegmentedDemo from "./SegmentedDemo.svelte";
 import SelectDemo from "./SelectDemo.svelte";
 import SheetDemo from "./SheetDemo.svelte";
+import SidePanelDemo from "./SidePanelDemo.svelte";
 import SidebarDemo from "./SidebarDemo.svelte";
 import SkeletonDemo from "./SkeletonDemo.svelte";
 import SliderDemo from "./SliderDemo.svelte";
 import SlotMeterDemo from "./SlotMeterDemo.svelte";
 import SparkbarsDemo from "./SparkbarsDemo.svelte";
-import SplitDemo from "./SplitDemo.svelte";
 import StatusDemo from "./StatusDemo.svelte";
 import SwitchDemo from "./SwitchDemo.svelte";
 import SwitcherDemo from "./SwitcherDemo.svelte";
@@ -192,15 +192,12 @@ export const groups: Group[] = [
   {
     id: "layout",
     name: "Layout",
-    about: "Panels, cards, split views, headers and disclosures.",
+    about: "Panels, cards, headers and disclosures.",
     entries: [
       e("panel", "Panel", PanelDemo, ["Panel"]),
       e("app-frame", "App frame", AppFrameDemo),
       e("card", "Card", CardDemo, ["Card"]),
-      e("split-view", "SplitView and SidePanel", SplitDemo, [
-        "SplitView",
-        "SidePanel",
-      ]),
+      e("side-panel", "SidePanel", SidePanelDemo, ["SidePanel"]),
       e("page-header", "PageHeader and Subhead", HeaderDemo, [
         "PageHeader",
         "Subhead",

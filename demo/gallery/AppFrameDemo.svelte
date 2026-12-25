@@ -9,9 +9,7 @@
     NavSection,
     PageHeader,
     Panel,
-    SidePanel,
     Sidebar,
-    SplitView,
     StatusIcon,
     TabBar,
     TextField,
@@ -95,18 +93,13 @@
   let frameWidth = $state(0);
   const phone = $derived(frameWidth > 0 && frameWidth < breakpoints.sm);
   let open = $state("Draft the launch post");
-  // The task's detail starts open only where it docks beside the page, not
-  // as a Sheet over it.
-  let docked = $state(false);
-  let detail = $state(false);
-  $effect(() => {
-    detail = docked;
-  });
+  // A second Panel shows the open task where the frame has room for both.
+  const beside = $derived(frameWidth >= breakpoints.md);
 </script>
 
 <Section
   title="App frame"
-  note="Add .mica-frame to the element that holds the Sidebar and the pages: the sidebar sits on the frame and each page is a Panel inset on it. A SplitView set straight in the frame docks its SidePanel as a Panel of its own; apps dock from 1400 px, this demo from 900, and only where the panel and the page both fit. Below the sm breakpoint the panels go edge to edge, and a TabBar set in the frame sits under them in place of the Sidebar."
+  note="Add .mica-frame to the element that holds the Sidebar and the pages: the sidebar sits on the frame and each page is a Panel inset on it. A second Panel sits beside the page where the frame has room for both, here from 900 px. Below the sm breakpoint the panels go edge to edge, and a TabBar set in the frame sits under them in place of the Sidebar."
 >
   <div class="mica-frame frame" bind:clientWidth={frameWidth}>
     {#if !phone}
@@ -126,51 +119,39 @@
         </NavSection>
       </Sidebar>
     {/if}
-    <SplitView dockFrom={breakpoints.md} width={300} bind:docked>
-      <Panel element="div" label={page} padded={false} class="page">
-        <PageHeader title={page} description="Sunday, December 20" size="lg">
-          {#snippet actions()}
-            <Button size="sm">New task</Button>
-          {/snippet}
-        </PageHeader>
-        <div class="lists">
-          {#each groups as group (group.title)}
-            <ListGroup title={group.title} count={group.tasks.length}>
-              {#each group.tasks as task (task.title)}
-                <ListRow
-                  current={open === task.title}
-                  onclick={() => {
-                    open = task.title;
-                    detail = true;
-                  }}
-                >
-                  {#snippet leading()}
-                    <StatusIcon status={task.status} priority={task.priority} />
-                  {/snippet}
-                  {task.title}
-                  {#snippet description()}
-                    {task.when}
-                    <Badge size="sm" color={task.color}>{task.label}</Badge>
-                  {/snippet}
-                </ListRow>
-              {/each}
-            </ListGroup>
-          {/each}
-        </div>
+    <Panel element="div" label={page} padded={false} class="page">
+      <PageHeader title={page} description="Sunday, December 20" size="lg">
+        {#snippet actions()}
+          <Button size="sm">New task</Button>
+        {/snippet}
+      </PageHeader>
+      <div class="lists">
+        {#each groups as group (group.title)}
+          <ListGroup title={group.title} count={group.tasks.length}>
+            {#each group.tasks as task (task.title)}
+              <ListRow
+                current={open === task.title}
+                onclick={() => (open = task.title)}
+              >
+                {#snippet leading()}
+                  <StatusIcon status={task.status} priority={task.priority} />
+                {/snippet}
+                {task.title}
+                {#snippet description()}
+                  {task.when}
+                  <Badge size="sm" color={task.color}>{task.label}</Badge>
+                {/snippet}
+              </ListRow>
+            {/each}
+          </ListGroup>
+        {/each}
+      </div>
+    </Panel>
+    {#if beside}
+      <Panel title={open} class="detail">
+        <TextField label="Title" value={open} />
       </Panel>
-      {#snippet panel()}
-        {#if detail}
-          <SidePanel
-            open
-            title={open}
-            focusOnOpen={false}
-            onclose={() => (detail = false)}
-          >
-            <TextField label="Title" value={open} />
-          </SidePanel>
-        {/if}
-      {/snippet}
-    </SplitView>
+    {/if}
     {#if phone}
       <TabBar
         tabs={places.map((place) => ({ value: place, label: place }))}
@@ -194,6 +175,9 @@
   }
   .frame :global(.page) {
     flex: 1;
+  }
+  .frame :global(.detail) {
+    width: 300px;
   }
   .lists {
     padding: 0 var(--mica-space-4);
