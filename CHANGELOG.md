@@ -5,6 +5,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 ## Unreleased
 
 - **Breaking: `SplitView` is removed**, and with it a `SidePanel` that sits beside the page, its `focusOnOpen` prop and the `panel-open` icon. No app used them. Open an item on a page of its own or in a `Sheet`; to keep something beside the page all the time, put a second `Panel` in the `.mica-frame`. A `SidePanel` outside a `SplitView` works as before, as a `Sheet` with the same props.
+- **The mouse brushes the snow aside.** Move it through the pile and the snow there clears, and the characters standing on it come down with it. The falling flakes slowly fill it back in. A finger doesn't clear it, and neither does a mouse for visitors who ask for less motion.
 
 ## 0.23.16
 

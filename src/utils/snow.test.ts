@@ -58,6 +58,39 @@ describe("snow", () => {
     expect(pile.style.clipPath).not.toBe(before);
   });
 
+  it("is brushed aside by a mouse, but not by a finger", async () => {
+    answer('{ "on": true }');
+    await snow();
+    const pile = document.querySelector<HTMLElement>(".mica-snow div")!;
+    // Of the 64 spots across. The polygon starts with a corner at 100% too.
+    const bare = () => pile.style.clipPath.match(/ 100%,/g)!.length - 1;
+    // test-setup.ts makes the pile 100px wide and 20px high.
+    const move = (pointerType: string, clientX: number, clientY: number) =>
+      document.dispatchEvent(
+        new PointerEvent("pointermove", { pointerType, clientX, clientY }),
+      );
+    move("touch", 0, 19);
+    move("mouse", 0, 0);
+    expect(bare()).toBe(0);
+    move("mouse", 0, 19);
+    expect(bare()).toBe(1);
+    // A quick mouse clears all it passed since its last move.
+    move("mouse", 100, 19);
+    expect(bare()).toBe(64);
+  });
+
+  it("stays as it is for visitors who ask for less motion", async () => {
+    vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    answer('{ "on": true }');
+    await snow();
+    const pile = document.querySelector<HTMLElement>(".mica-snow div")!;
+    const before = pile.style.clipPath;
+    document.dispatchEvent(
+      new PointerEvent("pointermove", { pointerType: "mouse", clientY: 19 }),
+    );
+    expect(pile.style.clipPath).toBe(before);
+  });
+
   it("has four characters, who duck behind what scrolls to them", async () => {
     answer('{ "on": true }');
     await snow();

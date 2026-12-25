@@ -44,7 +44,7 @@
         light-dark(#edf4f8, #232c2f)
       )
       bottom / 100% calc(var(--deepest) * 100%) no-repeat;
-    transition: clip-path 1s;
+    transition: clip-path var(--pace, 1s);
   }
   /* The characters, behind the pile's front. "down" is into the snow. */
   .mica-snow b {
@@ -53,7 +53,7 @@
     right: var(--edge);
     bottom: calc(var(--depth) * var(--pile) - 7px);
     width: clamp(50px, 7vw, 72px);
-    transition: bottom 1s;
+    transition: bottom var(--pace, 1s);
   }
   .mica-snow b:nth-of-type(even) {
     --edge: calc(clamp(12px, 3vw, 56px) + clamp(54px, 7.6vw, 76px));
