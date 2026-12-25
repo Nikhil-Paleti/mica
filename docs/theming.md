@@ -232,7 +232,7 @@ A site that loads this file runs whatever mica's `main` holds, so leave it off p
 
 ### Snow
 
-Every year from the Monday of Black Friday's week through January 10, by the visitor's clock, light snow falls and piles up along the bottom of the window around a snowman, a penguin, a fox and a polar bear. It lies over the page and its panels, but blended, so text shows through, and it takes no clicks. A character ducks into the snow while text, a picture or a control is where it stands, which is often on a phone. Visitors who ask for less motion get a still pile and nothing falling.
+Every year from the Monday of Black Friday's week through January 10, by the visitor's clock, light snow falls and piles up along the bottom of the window around a snowman, a penguin, a fox and a polar bear. It lies over the page and its panels, but blended, so text shows through, and it takes no clicks. A mouse that moves through the pile brushes it aside, and the falling flakes slowly fill it back in; a finger leaves it alone. A character ducks into the snow while text, a picture or a control is where it stands, which is often on a phone. Visitors who ask for less motion get a still pile and nothing falling.
 
 `on` in [`snow.json`](../snow.json) turns it off everywhere: edit it on GitHub, on `main`. `lastDay` is only for sites still on 0.23.15, which stop after that day.
 
