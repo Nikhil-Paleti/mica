@@ -8,9 +8,9 @@ export const breakpoints = {
   sm: 640,
   /** Tablets and narrow windows: sidebar can dock. */
   md: 900,
-  /** Wide screens: room for a side panel next to content. */
+  /** Wide screens: room for a second Panel beside the page. */
   lg: 1200,
-  /** Very wide screens: a side panel can stay open beside the content (SplitView). */
+  /** Very wide screens: room for more columns, or for lists side by side. */
   xl: 1400,
 } as const;
 

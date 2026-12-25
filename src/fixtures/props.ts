@@ -87,7 +87,6 @@ export const props: Record<string, Record<string, unknown>> = {
   Combobox: { label: "Project", options, open: true },
   Panel: { children: snippet, title: "Panel" },
   Card: { children: snippet },
-  SplitView: { children: snippet, side: snippet, open: true },
   SidePanel: { children: snippet, title: "Side", open: true },
   Accordion: { items: [{ value: "a", label: "A" }], content: snippet },
   PageHeader: { title: "Page", breadcrumb: [{ label: "Home", href: "/" }] },

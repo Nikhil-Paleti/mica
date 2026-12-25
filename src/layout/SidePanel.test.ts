@@ -11,9 +11,8 @@ afterEach(() => {
   document.body.innerHTML = "";
 });
 
-// Outside a SplitView there is nothing to dock beside, so it is a Sheet.
-describe("SidePanel on its own", () => {
-  it("opens as a Sheet named by its title, with its body and footer", async () => {
+describe("SidePanel", () => {
+  it("is a Sheet named by its title, with its body and footer", async () => {
     render(SidePanel, {
       props: {
         open: true,

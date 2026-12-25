@@ -2,6 +2,10 @@
 
 Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md).
 
+## Unreleased
+
+- **Breaking: `SplitView` is removed**, and with it a `SidePanel` that sits beside the page, its `focusOnOpen` prop and the `panel-open` icon. No app used them. Open an item on a page of its own or in a `Sheet`; to keep something beside the page all the time, put a second `Panel` in the `.mica-frame`. A `SidePanel` outside a `SplitView` works as before, as a `Sheet` with the same props.
+
 ## 0.23.16
 
 A sidebar that collapses to icons, holiday themes in one line, and mica's new logo. Apps on 0.23.14 or 0.23.15 can move to `#v0.23.16` with no edits.

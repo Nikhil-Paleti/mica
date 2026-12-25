@@ -193,14 +193,6 @@ export const keyboard: Record<string, Keys> = {
     ["Home, End", "Moves to the first or last heading"],
   ],
   CardDisclosure: [["Enter, Space", "Shows or hides the details"]],
-  SplitView: [
-    [
-      "← →",
-      "Widens or narrows the side panel 16 px at a time, from its resize line",
-    ],
-    ["Shift+← →", "Widens or narrows it 64 px at a time"],
-    ["Home, End", "Makes the panel its narrowest or widest"],
-  ],
   SidePanel: [
     ["Esc", "Closes the panel and returns focus to where it was"],
     ["Tab, Shift+Tab", "Stays inside the panel when it opens as a modal sheet"],

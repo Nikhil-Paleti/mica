@@ -10,7 +10,6 @@ import { afterEach, describe, expect, it } from "vitest";
 import { exported, props } from "./fixtures/props";
 import * as rooted from "./index";
 import * as canvas from "./canvas";
-import SidePanelAttrs from "./layout/fixtures/SidePanelAttrs.svelte";
 import ColumnRowAttrs from "./lists/fixtures/ColumnRowAttrs.svelte";
 import BindRef from "./fixtures/BindRef.svelte";
 
@@ -39,7 +38,6 @@ describe("class and ref", () => {
 /** Components that need others around them render in a fixture. */
 const fixtures: Record<string, unknown> = {
   ColumnRow: ColumnRowAttrs,
-  SidePanel: SidePanelAttrs,
 };
 
 async function check(name: string, classAndRef = false) {

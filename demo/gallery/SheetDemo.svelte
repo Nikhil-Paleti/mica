@@ -34,7 +34,7 @@
 
 <Section
   title="Bottom sheet"
-  note="With bottom, a phone gets a sheet as tall as its content: half the screen at first, the rest by dragging or pressing the handle. Drag it down to close. On wider screens it is the same side sheet as above, or a SidePanel docked in a SplitView, which takes bottom too."
+  note="With bottom, a phone gets a sheet as tall as its content: half the screen at first, the rest by dragging or pressing the handle. Drag it down to close. On wider screens it is the same side sheet as above."
 >
   <div class="v3-row">
     <Button onclick={() => (detailsOpen = true)}>Details</Button>
