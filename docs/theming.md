@@ -211,24 +211,25 @@ A token set on an element applies to everything inside it. Set app-wide tokens o
 
 ## Holiday themes
 
-One line puts mica's holiday themes on a website or an app, before `</head>`:
+Holiday themes moved to [confetti](https://github.com/Nikhil-Paleti/confetti). One line puts them on a website or an app, before `</head>`:
 
 ```html
 <script
   type="module"
-  src="https://nikhil-paleti.github.io/mica/holiday/v1.js"
+  async
+  src="https://nikhil-paleti.github.io/confetti/v1.js"
 ></script>
 ```
 
-What runs, and on which days, is set in mica alone. A change merged here reaches every site within minutes of the docs site's build, with no version to move to and nothing to deploy. A change that would break a site goes in a `v2` file, and `v1` stays as it is. The `v1` is that file's version, not mica's.
+`https://nikhil-paleti.github.io/mica/holiday/v1.js` stays live and forwards to `confetti/v1.js` so existing sites pick up the change automatically.
 
-If your page has a Content-Security-Policy, add the file to `script-src`. Nothing else is needed:
+If your page has a Content-Security-Policy, add the `/confetti/` directory (with the trailing slash, so lazy-loaded theme chunks can load) to `script-src`. Nothing else is needed:
 
 ```
-script-src 'self' https://nikhil-paleti.github.io/mica/holiday/v1.js
+script-src 'self' https://nikhil-paleti.github.io/confetti/
 ```
 
-A site that loads this file runs whatever mica's `main` holds, so leave it off pages that must not run code from elsewhere, such as a sign-in page.
+A site that loads this file runs whatever confetti's `main` holds, so leave it off pages that must not run code from elsewhere, such as a sign-in page.
 
 ### Snow
 
