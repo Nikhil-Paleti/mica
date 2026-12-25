@@ -12,3 +12,5 @@ if (
   script.src = CONFETTI_URL;
   document.head.append(script);
 }
+
+export {};
