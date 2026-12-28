@@ -34,6 +34,13 @@ describe("connected buttons", () => {
     expect(picked).toContain("container: var(--mica-secondary)");
   });
 
+  it("give up the space at their sides before a label is cut", () => {
+    expect(rule(".mica-segment")).toContain("padding: 0 var(--segment-tight)");
+    expect(rule(".mica-segment > :first-child")).toMatch(
+      /max\(\s*2 \* \(var\(--segment-space\) - var\(--segment-tight\)\) - 100%,\s*0px\s*\)/,
+    );
+  });
+
   const icon = (el: HTMLElement) => el.querySelector("svg path");
 
   it("SegmentedControl checks the picked one only when it has no icon", () => {
