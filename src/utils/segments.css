@@ -24,6 +24,7 @@
   /* Half the height, not shape-full, so a change of corner can animate. */
   .mica-segment {
     --segment-round: calc(var(--segment-height) / 2);
+    --segment-tight: var(--mica-space-2);
     --segment-container: var(--mica-secondary-container);
     --segment-label: var(--mica-on-secondary-container);
     --mica-icon-md: var(--mica-icon-lg);
@@ -33,7 +34,7 @@
     gap: var(--segment-gap);
     min-width: var(--mica-control-lg);
     height: var(--segment-height);
-    padding: 0 var(--segment-space);
+    padding: 0 var(--segment-tight);
     border: 0;
     border-radius: var(--segment-inner);
     background: var(--segment-container);
@@ -49,7 +50,17 @@
   }
   /* An icon has clear space of its own, so it sits 4px closer to the edge. */
   .mica-segment:not(.icon-only):has(svg) {
-    padding-inline-start: calc(var(--segment-space) - var(--mica-space-1));
+    padding-inline-start: calc(var(--segment-tight) - var(--mica-space-1));
+  }
+  /* The rest of the space at the sides, which goes before a label is cut
+     (Material: narrower buttons, on one line). While a button's width is worked
+     out, 100% is 0 and this margin adds to it; then 100% is the button, the
+     margin is 0 and the content sits in the middle of what it got. */
+  .mica-segment > :first-child {
+    margin-inline-start: max(
+      2 * (var(--segment-space) - var(--segment-tight)) - 100%,
+      0px
+    );
   }
   /* Pressed, the inner corners tighten; picked, the button is fully round. */
   .mica-segment:is([data-state="checked"], [data-state="on"]) {
@@ -105,7 +116,7 @@
     );
     cursor: not-allowed;
   }
-  /* Labels are cut before the buttons would wrap. */
+  /* With no space left at the sides, labels are cut: the row never wraps. */
   .mica-segment > span {
     /* Room for the last letter, which can reach past its advance. */
     margin-inline-end: -2px;
