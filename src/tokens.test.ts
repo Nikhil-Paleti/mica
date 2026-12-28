@@ -367,7 +367,6 @@ describe("fonts", () => {
     // A variable path keeps Vite from rewriting new URL() into an asset URL.
     const licenses = [
       "fonts/GoogleSansFlex-OFL.txt",
-      "fonts/RobotoFlex-OFL.txt",
       "fonts/GoogleSansCode-OFL.txt",
     ];
     for (const file of [...files, ...licenses]) {
@@ -388,11 +387,15 @@ describe("fonts", () => {
 
   it("names the families the font stacks lead with", () => {
     expect(fonts).toContain('font-family: "Google Sans Flex"');
-    expect(fonts).toContain('font-family: "Roboto Flex"');
     expect(fonts).toContain('font-family: "Google Sans Code"');
     expect(tokens).toMatch(/--mica-font-web:\s*"Google Sans Flex"/);
-    expect(tokens).toMatch(/--mica-font-app:\s*"Roboto Flex"/);
     expect(tokens).toMatch(/--mica-font-mono:\s*"Google Sans Code"/);
+  });
+
+  it("sets one sans face on every screen", () => {
+    expect(tokens.match(/--mica-font-sans:[^;]*;/g)).toEqual([
+      "--mica-font-sans: var(--mica-font-web);",
+    ]);
   });
 });
 

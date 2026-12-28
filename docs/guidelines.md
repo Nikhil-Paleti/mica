@@ -20,7 +20,7 @@ The rules every app follows. Short on purpose: if a rule isn't here, choose the 
 
 mica sets all type. Apps import `mica/base.css` and use the roles; they never load fonts or pick sizes of their own.
 
-- Fonts: Google Sans Flex on wide screens and Roboto Flex on phones (`--mica-font-sans` switches between them at the `sm` breakpoint), Google Sans Code for code and IDs. All three ship inside the package (`fonts.css`, imported by `base.css`), so nothing loads from outside, and a browser loads only the face it uses. If the files fail, the stacks fall back to the system font.
+- Fonts: Google Sans Flex for text (`--mica-font-sans`), on every screen, and Google Sans Code for code and IDs. Both ship inside the package (`fonts.css`, imported by `base.css`), so nothing loads from outside, and a browser loads only the face it uses. If the files fail, the stacks fall back to the system font.
 - Type scale: Material 3's fifteen roles, `--mica-type-display-large` to `--mica-type-label-small`, each with its `--mica-tracking-*`. Body text is body-medium, list row titles body-large, secondary text body-medium in `--mica-text-2`, buttons, tabs and navigation label-large.
 - Use a role, not loose sizes: `font: var(--mica-type-body)`. Roles set weight, size, line height and family together.
 

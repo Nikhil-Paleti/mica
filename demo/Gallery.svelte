@@ -284,8 +284,8 @@
         <p>
           A design system for Svelte 5 apps: CSS design tokens, guidelines and
           more than seventy components built on Bits UI. Quiet and dense, with
-          Material 3 colors, type and shapes, Google Sans Flex on the web and
-          Roboto Flex on phones, in light and dark.
+          Material 3 colors, type and shapes, set in Google Sans Flex, in light
+          and dark.
         </p>
       </div>
       <section class="start" aria-labelledby="install">

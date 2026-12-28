@@ -381,17 +381,14 @@
     --mica-space-16: 64px;
 
     /* Type. Families: fonts.css (imported by base.css) serves Google Sans
-     Flex, Roboto Flex and Google Sans Code from the package. font-web is
-     the face on wide screens and font-app the face on phones (below the sm
-     breakpoint), as Google sets its web apps and Android apps; font-sans is
-     whichever of the two the screen takes, and what everything uses. Set
-     font-sans yourself to keep one face everywhere. */
+     Flex and Google Sans Code from the package. font-sans is what everything
+     uses. font-web and font-app are its deprecated names from when phones
+     had a face of their own; they work through 0.24.x, and font-web holds
+     the stack so that an app that points font-sans at it still works. */
     --mica-font-web:
-      "Google Sans Flex", "Roboto Flex", -apple-system, BlinkMacSystemFont,
-      "Segoe UI", system-ui, sans-serif;
-    --mica-font-app:
-      "Roboto Flex", "Google Sans Flex", -apple-system, BlinkMacSystemFont,
-      "Segoe UI", system-ui, sans-serif;
+      "Google Sans Flex", -apple-system, BlinkMacSystemFont, "Segoe UI",
+      system-ui, sans-serif;
+    --mica-font-app: var(--mica-font-web);
     --mica-font-sans: var(--mica-font-web);
     --mica-font-mono:
       "Google Sans Code", ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -681,14 +678,6 @@
     --mica-z-popover: 60;
     --mica-z-toast: 70;
     --mica-z-tooltip: 80;
-  }
-
-  /* Phones take the app face, as Android apps do; the sm breakpoint. */
-  @media (max-width: 639.98px) {
-    :root,
-    [data-theme] {
-      --mica-font-sans: var(--mica-font-app);
-    }
   }
 
   @media (prefers-reduced-motion: reduce) {
