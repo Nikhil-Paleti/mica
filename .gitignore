@@ -6,3 +6,5 @@ shots/
 .ssr/
 .build/
 .swiftpm/
+.dart_tool/
+flutter/build/
