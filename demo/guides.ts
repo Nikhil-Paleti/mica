@@ -40,6 +40,13 @@ export const guides: Guide[] = [
     about:
       "Where actions go and how they behave in every app built on mica, from creating things to confirmations.",
   },
+  {
+    id: "apple-apps",
+    name: "Apple apps",
+    file: "apple.md",
+    about:
+      "How an iPhone, iPad, Mac or Watch app looks: Apple's parts and text, mica's colors, and what differs from the web.",
+  },
 ];
 
 /**

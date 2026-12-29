@@ -32,7 +32,7 @@ Everything runs in Docker through one script, `./dev.sh`, so Docker is the only 
 - `src/tokens.css`, `base.css`, `fonts.css`, `prose.css`: the CSS apps import.
 - `demo/showcase/`: the sheet of mica components that the README pictures show, with no app around them. Redraw the pictures with `./dev.sh readme` after a change that shows there.
 - `demo/`: the docs site. One demo per component in `demo/gallery/*Demo.svelte`, listed in its group in `demo/gallery/registry.ts`. The props tables are read from each component's `Props` type and JSDoc.
-- `docs/`: the [guidelines](docs/guidelines.md), [interaction patterns](docs/patterns.md), [versioning](docs/versioning.md) and migration guides.
+- `docs/`: the [guidelines](docs/guidelines.md), [interaction patterns](docs/patterns.md), [Apple apps](docs/apple.md), [versioning](docs/versioning.md) and migration guides.
 
 ## How a component is written
 
