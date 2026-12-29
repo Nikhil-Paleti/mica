@@ -1,27 +1,73 @@
 // What Flutter apps have in common with the web: tokens.css is the source.
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mica/mica.dart';
 
 final css = File('../src/tokens.css').readAsStringSync();
+double px(String token) => double.parse(
+  RegExp('--mica-$token: (-?[\\d.]+)px;').firstMatch(css)!.group(1)!,
+);
 
-Future<BuildContext> pump(WidgetTester tester, Brightness brightness) async {
-  await tester.pumpWidget(
-    MaterialApp(
-      theme: ThemeData(brightness: brightness),
-      home: const SizedBox(),
-    ),
-  );
+Future<BuildContext> pump(WidgetTester tester, ThemeData theme) async {
+  await tester.pumpWidget(MaterialApp(theme: theme, home: const SizedBox()));
   return tester.element(find.byType(SizedBox));
 }
 
 void main() {
+  // Weights, line heights and letter spacing are the Flutter theme's own.
+  testWidgets(
+    'text has the web\'s sizes, and on a phone its reading text is '
+    'one step larger',
+    (tester) async {
+      final text = TextTheme.of(await pump(tester, MicaAccent.blue.light));
+      final phone = defaultTargetPlatform == TargetPlatform.iOS;
+      final larger = phone ? 1 : 0;
+      final styles = {
+        'display-large': (text.displayLarge, 0),
+        'display-medium': (text.displayMedium, 0),
+        'display-small': (text.displaySmall, 0),
+        'headline-large': (text.headlineLarge, 0),
+        'headline-medium': (text.headlineMedium, 0),
+        'headline-small': (text.headlineSmall, 0),
+        'title-large': (text.titleLarge, 0),
+        'title-medium': (text.titleMedium, larger),
+        'title-small': (text.titleSmall, larger),
+        'body-large': (text.bodyLarge, larger),
+        'body-medium': (text.bodyMedium, larger),
+        'body-small': (text.bodySmall, 0),
+        'label-large': (text.labelLarge, larger),
+        'label-medium': (text.labelMedium, 0),
+        'label-small': (text.labelSmall, 0),
+      };
+      for (final MapEntry(key: name, value: (style, more)) in styles.entries) {
+        final web = RegExp('--mica-type-$name: \\d+ (\\d+)px').firstMatch(css)!;
+        expect(style!.fontSize, int.parse(web.group(1)!) + more, reason: name);
+        expect(style.letterSpacing, 0, reason: name);
+        expect(style.fontFamily, 'packages/mica/Google Sans Flex');
+      }
+    },
+    variant: TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.macOS}),
+  );
+
+  test('corners and the tab bar have the web\'s sizes', () {
+    final theme = MicaAccent.blue.light;
+    final large = BorderRadius.circular(px('shape-large'));
+    final field = theme.inputDecorationTheme.border! as OutlineInputBorder;
+    final menu = theme.popupMenuTheme.shape! as RoundedRectangleBorder;
+    expect(field.borderRadius, large);
+    expect(menu.borderRadius, large);
+    expect(theme.navigationBarTheme.height, px('tab-bar-height'));
+  });
+
   testWidgets('labels follow light and dark', (tester) async {
-    final light = MicaLabel.green.color(await pump(tester, Brightness.light));
+    final light = MicaLabel.green.color(
+      await pump(tester, MicaAccent.blue.light),
+    );
     await tester.pumpAndSettle();
-    final context = await pump(tester, Brightness.dark);
+    final context = await pump(tester, MicaAccent.blue.dark);
     await tester.pumpAndSettle();
     final dark = MicaLabel.green.color(context);
     String hex(Color c) => c.toARGB32().toRadixString(16).substring(2);

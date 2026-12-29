@@ -1,0 +1,138 @@
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'palette.dart';
+
+/// Flutter's Material theme in an accent's colors, with mica's font, text sizes
+/// and shapes.
+extension MicaTheme on MicaAccent {
+  /// For `MaterialApp.theme`.
+  ThemeData get light => _theme(lightColors);
+
+  /// For `MaterialApp.darkTheme`.
+  ThemeData get dark => _theme(darkColors);
+}
+
+/// Google Sans Flex, drawn for the size it is used at.
+TextStyle _text(double size, double line, [FontWeight? weight]) => TextStyle(
+  fontFamily: 'Google Sans Flex',
+  package: 'mica',
+  fontSize: size,
+  height: line / size,
+  fontWeight: weight,
+  fontVariations: [FontVariation.opticalSize(size)],
+  letterSpacing: 0,
+);
+
+/// Only what differs from Flutter's defaults.
+ThemeData _theme(ColorScheme colors) {
+  // A computer has the website's text sizes and denser rows. A phone or tablet
+  // has text a step larger and room for fingers.
+  final computer = switch (defaultTargetPlatform) {
+    TargetPlatform.macOS ||
+    TargetPlatform.windows ||
+    TargetPlatform.linux => true,
+    _ => false,
+  };
+  final large = computer ? 16.0 : 17.0;
+  final medium = computer ? 14.0 : 15.0;
+  final text = TextTheme(
+    displayLarge: _text(57, 64),
+    displayMedium: _text(45, 52),
+    displaySmall: _text(36, 44),
+    headlineLarge: _text(32, 40),
+    headlineMedium: _text(28, 36),
+    headlineSmall: _text(24, 32),
+    titleLarge: _text(22, 28),
+    titleMedium: _text(large, 22, FontWeight.w600),
+    titleSmall: _text(medium, 20, FontWeight.w600),
+    bodyLarge: _text(large, 22),
+    bodyMedium: _text(medium, 20),
+    bodySmall: _text(12, 16),
+    labelLarge: _text(medium, 20),
+    labelMedium: _text(12, 16),
+    labelSmall: _text(11, 16),
+  );
+  final second = colors.onSurfaceVariant;
+
+  const round = BorderRadius.all(Radius.circular(16));
+  const menuShape = RoundedRectangleBorder(borderRadius: round);
+  const field = InputDecorationThemeData(
+    border: OutlineInputBorder(borderRadius: round),
+    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 17),
+  );
+  final menu = MenuStyle(
+    backgroundColor: WidgetStatePropertyAll(colors.surfaceContainerLow),
+    shape: const WidgetStatePropertyAll(menuShape),
+  );
+
+  return ThemeData(
+    colorScheme: colors,
+    textTheme: text,
+    visualDensity: VisualDensity.standard,
+    inputDecorationTheme: field,
+    menuTheme: MenuThemeData(style: menu),
+    dropdownMenuTheme: DropdownMenuThemeData(
+      inputDecorationTheme: field,
+      menuStyle: menu,
+    ),
+    popupMenuTheme: PopupMenuThemeData(
+      color: colors.surfaceContainerLow,
+      shape: menuShape,
+    ),
+    listTileTheme: ListTileThemeData(
+      contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 20),
+      horizontalTitleGap: 12,
+      minLeadingWidth: 0,
+      minVerticalPadding: computer ? 7 : 9.5,
+      minTileHeight: computer ? 40 : 56,
+      // As high as the title's line, so a time or a count sits on the same line.
+      leadingAndTrailingTextStyle: _text(medium, 22).copyWith(color: second),
+      selectedColor: colors.onSecondaryContainer,
+      selectedTileColor: colors.secondaryContainer,
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      elevation: 3,
+      extendedIconLabelSpacing: 6,
+      extendedTextStyle: _text(large, 22, FontWeight.w500),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      height: 64,
+      indicatorShape: const _Pill(),
+      labelTextStyle: WidgetStateProperty.resolveWith((states) {
+        final selected = states.contains(WidgetState.selected);
+        return _text(
+          12,
+          16,
+          selected ? FontWeight.w600 : FontWeight.w500,
+        ).copyWith(color: selected ? colors.onSurface : second);
+      }),
+    ),
+    searchBarTheme: const SearchBarThemeData(
+      elevation: WidgetStatePropertyAll(0),
+      padding: WidgetStatePropertyAll(
+        EdgeInsetsDirectional.only(start: 8, end: 4),
+      ),
+    ),
+    // Material's newer slider and progress bar, which Flutter has behind a flag.
+    // ignore: deprecated_member_use
+    sliderTheme: const SliderThemeData(year2023: false),
+    // ignore: deprecated_member_use
+    progressIndicatorTheme: const ProgressIndicatorThemeData(year2023: false),
+  );
+}
+
+/// The current tab's pill, 56 wide where Flutter's is always 64.
+class _Pill extends StadiumBorder {
+  const _Pill();
+
+  @override
+  bool get preferPaintInterior => false;
+
+  @override
+  Path getOuterPath(Rect rect, {TextDirection? textDirection}) =>
+      super.getOuterPath(
+        const EdgeInsets.symmetric(horizontal: 4).deflateRect(rect),
+        textDirection: textDirection,
+      );
+}
