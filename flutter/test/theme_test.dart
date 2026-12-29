@@ -77,11 +77,7 @@ void main() {
     );
   });
 
-  testWidgets('a phone\'s rows are rounder at both ends of a group', (
-    tester,
-  ) async {
-    tester.view.physicalSize = const Size(1200, 2400);
-    addTearDown(tester.view.reset);
+  testWidgets('rows are rounder at both ends of a group', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: MicaAccent.blue.light,

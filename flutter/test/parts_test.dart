@@ -40,12 +40,12 @@ void main() {
     expect(color('Finished'), colors.onSurfaceVariant);
   });
 
-  testWidgets('rows are lines in a wide window and blocks on a phone', (
+  testWidgets('rows are higher and further in in a wide window', (
     tester,
   ) async {
     addTearDown(tester.view.reset);
     for (final (width, left, height) in [
-      (800.0, 0.0, 40.0),
+      (800.0, 16.0, 56.0),
       (400.0, 8.0, 40.0),
     ]) {
       tester.view
@@ -67,6 +67,50 @@ void main() {
       expect(row.height, height);
     }
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('a row opens its corners as the web\'s does', (tester) async {
+    Future<void> row({bool selected = false}) => pump(
+      tester,
+      MicaListRow(
+        index: 1,
+        count: 3,
+        selected: selected,
+        child: ListTile(onTap: () {}, title: const Text('Seeds')),
+      ),
+    );
+    void expectCorners(double radius) {
+      final material = find.ancestor(
+        of: find.byType(ListTile),
+        matching: find.byType(Material),
+      );
+      expect(
+        tester.widget<Material>(material.first).shape,
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius)),
+      );
+    }
+
+    await row();
+    expectCorners(4);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(find.text('Seeds')));
+    await tester.pump();
+    expectCorners(12);
+    await mouse.down(tester.getCenter(find.text('Seeds')));
+    await tester.pump();
+    expectCorners(16);
+    await mouse.up();
+    await mouse.removePointer();
+    await tester.pump();
+    expectCorners(4);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expectCorners(16);
+    FocusManager.instance.primaryFocus!.unfocus();
+    await tester.pump();
+    expectCorners(4);
+    await row(selected: true);
+    expectCorners(16);
+  });
 
   testWidgets('a row\'s actions show under the pointer and with the keyboard', (
     tester,

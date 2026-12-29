@@ -57,6 +57,8 @@ ThemeData _theme(ColorScheme colors) {
   ).copyWith(color: colors.onSurface);
   final other = _text(12, 16, FontWeight.w500).copyWith(color: second);
 
+  final pressed = colors.onSurface.withValues(alpha: 0.1);
+
   const round = BorderRadius.all(Radius.circular(16));
   const menuShape = RoundedRectangleBorder(borderRadius: round);
   const field = InputDecorationThemeData(
@@ -73,6 +75,9 @@ ThemeData _theme(ColorScheme colors) {
     textTheme: text,
     visualDensity: VisualDensity.standard,
     hoverColor: colors.onSurface.withValues(alpha: 0.08),
+    focusColor: pressed,
+    highlightColor: pressed,
+    splashColor: pressed,
     inputDecorationTheme: field,
     menuTheme: MenuThemeData(style: menu),
     dropdownMenuTheme: DropdownMenuThemeData(
