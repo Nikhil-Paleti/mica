@@ -8,7 +8,9 @@
 #   ./dev.sh readme      redraw the README's showcase pictures
 #   ./dev.sh theme '#hex' Material 3 colors from a seed, to paste in an app
 #   ./dev.sh theme --accents  rewrite the ready-made accents, accents.css, and
-#                        the same colors for Apple apps, swift/Palette.swift
+#                        the same colors for Apple and Flutter apps
+#   ./dev.sh flutter     check the Flutter package: format, analyze, test
+#   ./dev.sh flutter|dart ... any of their commands, e.g. ./dev.sh dart format .
 #   ./dev.sh npm ...     any npm command, e.g. ./dev.sh npm install bits-ui
 #   ./dev.sh shell       a shell inside the image
 #
@@ -19,7 +21,12 @@
 set -eu
 
 cd "$(dirname "$0")"
+cmd=${1:-serve}
+[ $# -gt 0 ] && shift
+
 image=mica-dev
+stage=node
+case "$cmd" in flutter | dart) image=mica-flutter stage=flutter ;; esac
 port=${MICA_PORT:-5173}
 host=${MICA_HOST:-127.0.0.1}
 
@@ -34,10 +41,10 @@ ca=${NODE_EXTRA_CA_CERTS:-}
 if [ -n "$ca" ] && [ ! -s "$ca" ]; then ca=""; fi
 
 if [ -n "$ca" ]; then
-  docker build --quiet --tag "$image" --secret id=extra_ca,src="$ca" \
+  docker build --quiet --tag "$image" --target "$stage" --secret id=extra_ca,src="$ca" \
     --build-arg UID="$(id -u)" --build-arg GID="$(id -g)" . >/dev/null
 else
-  docker build --quiet --tag "$image" \
+  docker build --quiet --tag "$image" --target "$stage" \
     --build-arg UID="$(id -u)" --build-arg GID="$(id -g)" . >/dev/null
 fi
 
@@ -62,9 +69,6 @@ run() {
     "$@"
 }
 
-cmd=${1:-serve}
-[ $# -gt 0 ] && shift
-
 case "$cmd" in
   serve)
     # One gallery at a time: replace one left running, e.g. from before a
@@ -87,6 +91,20 @@ case "$cmd" in
   readme)
     run "$image" node scripts/readme.mjs
     ;;
+  flutter | dart)
+    if [ "$cmd $#" = "flutter 0" ]; then
+      set -- sh -c "dart format --output none --set-exit-if-changed . &&
+        flutter analyze && flutter test"
+    else
+      set -- "$cmd" "$@"
+    fi
+    # Packages sit in a volume of their own, so they download once.
+    set -- --volume mica-pub:/tmp/home/.pub-cache "$image" "$@"
+    if [ -n "$ca" ]; then
+      set -- --volume "$ca:/etc/ssl/certs/ca-certificates.crt:ro" "$@"
+    fi
+    run "$@"
+    ;;
   npm)
     run "$image" npm "$@"
     ;;
@@ -94,7 +112,7 @@ case "$cmd" in
     run "$image" bash
     ;;
   -h | --help | help)
-    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'
     ;;
   *)
     echo "unknown command: $cmd (try ./dev.sh help)" >&2

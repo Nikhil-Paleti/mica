@@ -3,7 +3,7 @@
 // writes the file whenever it writes one of those, and a test fails when it
 // doesn't match them.
 const pair = /--mica-([\w-]+): light-dark\(#([0-9a-f]{6}), #([0-9a-f]{6})\);/g;
-const pairs = (css) =>
+export const pairs = (css) =>
   Object.fromEntries(
     [...css.matchAll(pair)].map(([, name, light, dark]) => [
       name,
@@ -29,16 +29,20 @@ const roles = {
   switchOn: (c) => ({ light: c.primary.light, dark: c.primary.light }),
   control: (c) => c.outline,
 };
+/** Each accent's name and colors, in an accents.css. */
+export const accentPairs = (accents) =>
+  accents
+    .split(/(?=:root\[data-mica-accent=)/)
+    .slice(1)
+    .map((block) => [block.match(/"(\w+)"/)[1], pairs(block)]);
+
 const upper = (word) => word[0].toUpperCase() + word.slice(1);
 const hex = ({ light, dark }) => `(0x${light}, 0x${dark})`;
 
 /** The Swift file for some tokens.css and accents.css. */
 export function palette(tokens, accents) {
   const fixed = pairs(tokens);
-  const schemes = accents
-    .split(/(?=:root\[data-mica-accent=)/)
-    .slice(1)
-    .map((block) => [block.match(/"(\w+)"/)[1], pairs(block)]);
+  const schemes = accentPairs(accents);
   const labels = Object.keys(fixed).filter((name) =>
     /^label-[a-z]+$/.test(name),
   );

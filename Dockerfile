@@ -1,7 +1,19 @@
 # syntax=docker/dockerfile:1
-# One image for all of mica's tooling: Node, npm and a headless Chromium.
+# Flutter, for the package in flutter/. Only ./dev.sh flutter and dart build it.
+FROM buildpack-deps:noble AS flutter
+ARG UID=1000
+ARG GID=1000
+ENV HOME=/tmp/home PATH="/opt/flutter/bin:$PATH"
+RUN mkdir -p /app /opt/flutter "$HOME/.pub-cache" && chown -R "$UID:$GID" /app /opt/flutter "$HOME"
+USER $UID:$GID
+RUN --mount=type=secret,id=extra_ca,target=/etc/ssl/certs/ca-certificates.crt,mode=0444,required=false \
+    git clone --quiet --depth 1 --branch 3.50.4 https://github.com/flutter/flutter.git /opt/flutter && \
+    flutter config --no-analytics && flutter precache --universal
+WORKDIR /app/flutter
+
+# One image for the rest of mica's tooling: Node, npm and a headless Chromium.
 # Nothing gets installed on the host; ./dev.sh is the only entry point.
-FROM mcr.microsoft.com/playwright:v1.65.2-noble
+FROM mcr.microsoft.com/playwright:v1.65.2-noble AS node
 
 # Run as the host user, so files written into the mounted repo (builds,
 # lockfile, formatting) belong to you rather than root.

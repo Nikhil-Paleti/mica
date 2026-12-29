@@ -1,0 +1,18 @@
+name: mica
+description: mica's colors for Flutter's Material widgets.
+publish_to: none
+repository: https://github.com/Nikhil-Paleti/mica
+
+environment:
+  sdk: ^3.14.0
+  flutter: ">=3.50.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter

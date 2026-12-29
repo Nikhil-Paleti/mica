@@ -16,6 +16,7 @@ Everything runs in Docker through one script, `./dev.sh`, so Docker is the only 
 ./dev.sh build          # build the docs site
 ./dev.sh shots [id...]  # screenshot components, light, dark and at phone width, into shots/
 ./dev.sh readme         # redraw the README's showcase pictures in .github/assets/
+./dev.sh flutter        # check the Flutter package: format, analyze, test
 ./dev.sh npm ...        # any npm command, such as ./dev.sh npm install some-package
 ./dev.sh shell          # a shell inside the image
 ./dev.sh help           # this list
@@ -31,6 +32,7 @@ Everything runs in Docker through one script, `./dev.sh`, so Docker is the only 
 - `src/<group>/`: components and helpers, in twelve groups (foundations, inputs, datetime, overlays, layout, navigation, lists, display, feedback, charts, icons, patterns) plus `utils`, and the opt-in `canvas`. Each group has an `index.ts`; `src/index.ts` re-exports every group but `canvas`, which apps import from `mica/canvas` alone so the rest carry none of its code.
 - `src/tokens.css`, `base.css`, `fonts.css`, `prose.css`: the CSS apps import.
 - `swift/` and `Package.swift`: the colors and the font as a Swift package, for [Apple apps](docs/apple.md#in-your-app). `./dev.sh theme` writes `swift/Palette.swift` from the CSS; don't edit it by hand.
+- `flutter/`: the colors as a Dart package, for Flutter apps. `./dev.sh theme` writes `flutter/lib/src/palette.dart` from the CSS; don't edit it by hand.
 - `demo/showcase/`: the sheet of mica components that the README pictures show, with no app around them. Redraw the pictures with `./dev.sh readme` after a change that shows there.
 - `demo/`: the docs site. One demo per component in `demo/gallery/*Demo.svelte`, listed in its group in `demo/gallery/registry.ts`. The props tables are read from each component's `Props` type and JSDoc.
 - `docs/`: the [guidelines](docs/guidelines.md), [interaction patterns](docs/patterns.md), [Apple apps](docs/apple.md), [versioning](docs/versioning.md) and migration guides.
@@ -60,7 +62,7 @@ The [guidelines](docs/guidelines.md) are the rules for how mica looks and behave
 - **Tests.** Add or update tests for what you change, next to the component (`Name.test.ts`). Every exported component needs a test that renders it and a demo that draws it; tests fail until both exist.
 - **Demo.** A new component gets a demo in `demo/gallery/` and a line in its group in `demo/gallery/registry.ts`. Check it with `./dev.sh` (or `./dev.sh shots <id>`) in light, dark and at phone width.
 - **Changelog.** Add a line for anything someone using mica would notice under `## Unreleased` at the top of `CHANGELOG.md` (add the heading if it isn't there). Mark anything that breaks with **Breaking**.
-- **Green checks.** Run `./dev.sh verify` and say in the PR that it passed. GitHub runs the same command on every pull request that isn't a draft, as the CI check. `./dev.sh format` fixes formatting.
+- **Green checks.** Run `./dev.sh verify` and say in the PR that it passed. After a change in `flutter/`, run `./dev.sh flutter` too. GitHub runs `./dev.sh verify` on every pull request that isn't a draft, as the CI check. `./dev.sh format` fixes formatting.
 - **Describe it plainly**: what was wrong, what changes for someone using mica, and how you did it. The pull request template has the sections.
 
 ## Reporting bugs and asking for features
