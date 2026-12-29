@@ -493,10 +493,13 @@ class _Columns extends StatelessWidget {
       leadingAndTrailingTextStyle: style,
       leading: const SizedBox(width: 52),
       title: const Text('Title'),
-      trailing: _cells(context, const Text('List'), const Text('Time'), const [
-        Text('Day'),
-        Text('Due'),
-      ]),
+      trailing: _cells(
+        context,
+        const Text('List'),
+        const Text('Time'),
+        const Text('Day'),
+        const Text('Due'),
+      ),
     );
   }
 }
@@ -507,20 +510,27 @@ Widget _cells(
   BuildContext context,
   Widget list,
   Widget length,
-  List<Widget> days, [
+  Widget day,
+  Widget due, [
   List<IconButton> actions = const [],
 ]) {
   final last = Row(
     mainAxisSize: MainAxisSize.min,
-    children: [for (final day in days) SizedBox(width: 82, child: day)],
+    children: [
+      SizedBox(width: 116, child: day),
+      SizedBox(
+        width: 48,
+        child: Align(alignment: AlignmentDirectional.centerEnd, child: due),
+      ),
+    ],
   );
   return Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      if (MediaQuery.sizeOf(context).width >= 900)
+      if (MediaQuery.sizeOf(context).width >= 1100)
         SizedBox(width: 132, child: list),
       SizedBox(
-        width: 100,
+        width: 124,
         child: Align(
           alignment: AlignmentDirectional.centerStart,
           child: length,
@@ -605,7 +615,8 @@ class _Task extends StatelessWidget {
           context,
           Text(list, maxLines: 1, overflow: TextOverflow.ellipsis),
           _Length(length),
-          [when, Text(due)],
+          when,
+          Text(due),
           [
             for (final (icon, name) in [
               (Icons.start, 'Move to tomorrow'),
