@@ -2,7 +2,7 @@
 
 One Flutter app runs on iPhone, iPad, Mac, Windows and Android. Its parts are Flutter's own Material ones; mica gives them its colors, font and shapes, and adds a frame for the whole app and a few small parts of its own.
 
-[The example](../flutter/example/main.dart) shows it: a phone [in light](../flutter/test/today-light.png), [in dark](../flutter/test/today-dark.png) and [with large text](../flutter/test/today-large-text.png), and [a wide window](../flutter/test/today-wide.png).
+[The example](../flutter/example/main.dart) shows it: a wide window with its menu [open](../flutter/test/today-wide-light.png) and [closed](../flutter/test/today-wide-closed-light.png), and a phone [in light](../flutter/test/today-light.png), [in dark](../flutter/test/today-dark.png), [with its menu](../flutter/test/today-menu-light.png) and [with large text](../flutter/test/today-large-text.png).
 
 ## Add it
 

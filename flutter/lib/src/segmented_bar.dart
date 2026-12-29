@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'layout.dart';
+
 /// A bar split into parts, each with a length and a color.
 class MicaSegmentedBar extends StatelessWidget {
   const MicaSegmentedBar(this.parts, {super.key, required this.semanticLabel});
@@ -20,7 +22,7 @@ class MicaSegmentedBar extends StatelessWidget {
           Expanded(
             flex: length,
             child: Container(
-              height: 10,
+              height: context.isWide ? 6 : 8,
               decoration: BoxDecoration(
                 color: color,
                 borderRadius: BorderRadius.circular(4),
