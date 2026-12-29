@@ -635,3 +635,6 @@ enum MicaLabel {
   static Color _pick(BuildContext context, Color light, Color dark) =>
       Theme.brightnessOf(context) == Brightness.light ? light : dark;
 }
+
+/// A list row's fill, as a share of the text color.
+const rowOpacity = 0.06;
