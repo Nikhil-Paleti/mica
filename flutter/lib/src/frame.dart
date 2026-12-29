@@ -1,16 +1,21 @@
 import 'dart:math';
 
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'layout.dart';
+import 'shrink.dart';
 
-/// An app's frame: its places, its menu, a search bar and the current page.
+// Material's widths for a navigation rail, closed and open.
+const _iconsWidth = 80.0, _menuWidth = 256.0;
+
+/// An app's frame: its menu, its places, a search bar and the current page.
 ///
-/// In a wide window it has a top bar, a narrow strip with the [places], the
-/// [menu] beside it and the page in a rounded panel. The menu button closes
-/// only the menu. Below 900 pixels the menu starts closed and slides over the
-/// page. On a phone the menu button sits in the search bar, the menu slides
-/// over everything, and the places are tabs at the bottom.
+/// A wide window has a top bar, the [menu] at the side and the page in a
+/// rounded panel. The menu button shrinks the menu to its icons, and the page
+/// takes the room. Below 900 pixels the menu starts as icons, and opens over
+/// the page. On a phone the menu button sits in the search bar, the menu slides
+/// over everything, and the [places] are tabs at the bottom.
 ///
 /// Put one around all of an app's pages, below the app's [Navigator], so the
 /// menu stays as it was left when the page changes.
@@ -34,7 +39,8 @@ class MicaFrame extends StatefulWidget {
   final Widget logo;
   final String name;
 
-  /// The app's main places, two to five of them.
+  /// A phone's tabs: the app's main places, two to five of them. A wide window
+  /// has only the [menu], so put them there too.
   final List<NavigationDestination> places;
 
   /// The current place's index, or null on a page that only the menu has.
@@ -42,15 +48,15 @@ class MicaFrame extends StatefulWidget {
 
   final ValueChanged<int> onPlace;
 
-  /// `MicaMenuItem`s and `MicaMenuHeading`s. A [Divider] between them shows on
-  /// a phone only.
+  /// `MicaMenuItem`s, `MicaMenuHeading`s and [Divider]s.
   final List<Widget> menu;
 
   /// Returns a [SearchBar] with this `leading` and `trailing`.
   final Widget Function(Widget leading, List<Widget> trailing) search;
 
-  /// The app's main action, a [FloatingActionButton.extended]. It is on top of
-  /// the menu in a wide window, and at the bottom of the screen on a phone.
+  /// The app's main action, a [FloatingActionButton.extended] with an icon. It
+  /// is on top of the menu in a wide window, and at the bottom of the screen on
+  /// a phone.
   final Widget? action;
 
   /// Icon buttons at the end of the top bar, or of a phone's search bar.
@@ -68,12 +74,64 @@ class MicaFrame extends StatefulWidget {
   State<MicaFrame> createState() => _MicaFrameState();
 }
 
-class _MicaFrameState extends State<MicaFrame> {
-  // The keys keep the page and the menu as they are when the window's width
-  // changes the layout around them.
-  final _scaffold = GlobalKey<ScaffoldState>();
+class _MicaFrameState extends State<MicaFrame>
+    with SingleTickerProviderStateMixin {
+  // The key keeps the page as it is when the window's width changes the layout
+  // around it.
   final _page = GlobalKey();
+  final _scaffold = GlobalKey<ScaffoldState>();
+  final _focus = FocusNode(skipTraversal: true);
+
+  /// How open the menu is, from 0 to 1.
+  late final _slide = AnimationController(vsync: this);
   bool _open = true;
+
+  /// Whether the menu is beside the page, and not over it.
+  bool? _docked;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final docked = MediaQuery.sizeOf(context).width >= 900;
+    if (docked == _docked) return;
+    _docked = docked;
+    _shown.value = docked && _open;
+    _slide.value = _shown.value ? 1 : 0;
+  }
+
+  @override
+  void dispose() {
+    _slide.dispose();
+    _shown.dispose();
+    _focus.dispose();
+    super.dispose();
+  }
+
+  /// Whether the menu is open, or on its way there.
+  final _shown = ValueNotifier(true);
+
+  /// Whether it is open over the page.
+  bool get _over => !_docked! && _shown.value;
+
+  /// Opens or closes the menu, as its button does.
+  void _toggleMenu() {
+    if (_scaffold.currentState case final phone?) {
+      return phone.isDrawerOpen ? phone.closeDrawer() : phone.openDrawer();
+    }
+    setState(() => _shown.value = !_shown.value);
+    _slide.animateTo(
+      _shown.value ? 1 : 0,
+      duration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : Durations.medium2,
+      curve: Easing.standard,
+    );
+    if (_docked!) {
+      _open = _shown.value;
+    } else if (_over) {
+      _focus.requestFocus();
+    }
+  }
 
   @override
   Widget build(BuildContext context) =>
@@ -93,6 +151,7 @@ class _MicaFrameState extends State<MicaFrame> {
   Widget get _content => KeyedSubtree(key: _page, child: widget.child);
 
   Widget _brand(TextStyle style) => Row(
+    mainAxisSize: MainAxisSize.min,
     spacing: 10,
     children: [
       SizedBox.square(dimension: 28, child: widget.logo),
@@ -107,25 +166,16 @@ class _MicaFrameState extends State<MicaFrame> {
     ],
   );
 
-  Widget _menuButton({required bool docked}) {
+  Widget _menuButton({bool? open}) {
     final words = MaterialLocalizations.of(context);
     return MergeSemantics(
       child: Semantics(
-        expanded: docked ? _open : null,
+        expanded: open,
         child: IconButton(
-          tooltip: docked && _open
+          tooltip: open ?? false
               ? words.closeButtonTooltip
               : words.openAppDrawerTooltip,
-          onPressed: () {
-            final scaffold = _scaffold.currentState!;
-            if (docked) {
-              setState(() => _open = !_open);
-            } else if (scaffold.isDrawerOpen) {
-              scaffold.closeDrawer();
-            } else {
-              scaffold.openDrawer();
-            }
-          },
+          onPressed: _toggleMenu,
           icon: const Icon(Icons.menu),
         ),
       ),
@@ -134,18 +184,27 @@ class _MicaFrameState extends State<MicaFrame> {
 
   Widget _wide(BuildContext context) {
     final colors = ColorScheme.of(context);
-    final docked = MediaQuery.sizeOf(context).width >= 900;
-    final still = MediaQuery.disableAnimationsOf(context);
+    // In line with the menu's icons.
+    final start = max(16.0, widget.barInset);
 
     final top = Row(
       children: [
-        SizedBox(width: 12 + widget.barInset),
-        _menuButton(docked: docked),
-        const SizedBox(width: 24),
-        // It gives up the inset, so the search bar stays above the page.
-        SizedBox(
-          width: max(0, 234 - widget.barInset),
-          child: _brand(TextTheme.of(context).titleLarge!),
+        SizedBox(width: start),
+        TapRegion(
+          groupId: this,
+          child: _menuButton(open: _shown.value),
+        ),
+        const SizedBox(width: 8),
+        // The search bar starts above the page, unless the name is longer.
+        ConstrainedBox(
+          constraints: BoxConstraints(
+            minWidth: max(0, _menuWidth - start - 56),
+            maxWidth: 234,
+          ),
+          child: Padding(
+            padding: const EdgeInsetsDirectional.only(end: 12),
+            child: _brand(TextTheme.of(context).titleLarge!),
+          ),
         ),
         Expanded(
           child: Align(
@@ -173,68 +232,90 @@ class _MicaFrameState extends State<MicaFrame> {
       ],
     );
 
-    final strip = Padding(
-      padding: const EdgeInsets.only(top: 2),
-      child: NavigationRail(
-        backgroundColor: Colors.transparent,
-        minWidth: 72,
-        labelType: NavigationRailLabelType.all,
-        scrollable: true,
-        selectedIndex: widget.place,
-        onDestinationSelected: widget.onPlace,
-        destinations: [
-          for (final place in widget.places)
-            NavigationRailDestination(
-              icon: place.icon,
-              selectedIcon: place.selectedIcon,
-              label: Text(place.label),
-              padding: EdgeInsets.zero,
+    final menu = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 10),
+        if (widget.action case final action?)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 16),
+            child: FloatingActionButtonTheme(
+              data: FloatingActionButtonTheme.of(context).copyWith(
+                elevation: 0,
+                focusElevation: 0,
+                hoverElevation: 0,
+                highlightElevation: 0,
+                extendedIconLabelSpacing: 16,
+                extendedPadding: const EdgeInsetsDirectional.only(
+                  start: 16,
+                  end: 24,
+                ),
+                extendedTextStyle: TextTheme.of(context).labelLarge,
+              ),
+              child: ShrinkToIcon(radius: 16, child: action),
             ),
-        ],
+          ),
+        Expanded(
+          child: DividerTheme(
+            data: const DividerThemeData(space: 17),
+            child: ListView(
+              padding: const EdgeInsets.only(bottom: 16),
+              children: widget.menu,
+            ),
+          ),
+        ),
+      ],
+    );
+
+    final side = Focus(
+      focusNode: _focus,
+      onKeyEvent: (_, event) {
+        if (!_over || event.logicalKey != LogicalKeyboardKey.escape) {
+          return KeyEventResult.ignored;
+        }
+        if (event is KeyDownEvent) _toggleMenu();
+        return KeyEventResult.handled;
+      },
+      child: TapRegion(
+        groupId: this,
+        onTapOutside: _over ? (_) => _toggleMenu() : null,
+        consumeOutsideTaps: _over,
+        child: Material(
+          color: colors.surfaceContainerLow,
+          elevation: _over ? 3 : 0,
+          shadowColor: colors.shadow,
+          borderRadius: const BorderRadiusDirectional.horizontal(
+            end: Radius.circular(16),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            // The menu is always laid out open, so nothing in it moves: only
+            // what shows of it changes.
+            child: ClipRect(
+              child: OverflowBox(
+                alignment: AlignmentDirectional.centerStart,
+                minWidth: _menuWidth - 24,
+                maxWidth: _menuWidth - 24,
+                child: MenuScope(
+                  open: _shown,
+                  slide: _slide,
+                  close: () => _over ? _toggleMenu() : null,
+                  child: menu,
+                ),
+              ),
+            ),
+          ),
+        ),
       ),
     );
 
-    // From the strip to the page.
-    final menu = SizedBox(
-      width: 246,
-      child: Padding(
-        padding: const EdgeInsetsDirectional.only(start: 2, top: 10, end: 12),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (widget.action case final action?)
-              Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: FloatingActionButtonTheme(
-                  data: FloatingActionButtonTheme.of(context).copyWith(
-                    elevation: 0,
-                    focusElevation: 0,
-                    hoverElevation: 0,
-                    highlightElevation: 0,
-                    extendedIconLabelSpacing: 12,
-                    extendedPadding: const EdgeInsetsDirectional.only(
-                      start: 16,
-                      end: 24,
-                    ),
-                    extendedTextStyle: TextTheme.of(context).labelLarge,
-                  ),
-                  child: action,
-                ),
-              ),
-            Expanded(
-              child: DividerTheme(
-                data: const DividerThemeData(
-                  color: Colors.transparent,
-                  space: 0,
-                ),
-                child: ListView(
-                  padding: const EdgeInsets.only(bottom: 16),
-                  children: widget.menu,
-                ),
-              ),
-            ),
-          ],
-        ),
+    final page = Padding(
+      padding: const EdgeInsetsDirectional.only(end: 16, bottom: 16),
+      child: Material(
+        color: colors.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(16),
+        clipBehavior: Clip.antiAlias,
+        child: _content,
       ),
     );
 
@@ -249,81 +330,33 @@ class _MicaFrameState extends State<MicaFrame> {
               child: _bar(top),
             ),
             Expanded(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  strip,
-                  Expanded(
-                    // Cuts the menu's shadow at the strip and the top bar.
-                    child: ClipRect(
-                      child: Scaffold(
-                        key: _scaffold,
-                        backgroundColor: Colors.transparent,
-                        drawerScrimColor: Colors.transparent,
-                        drawer: docked
-                            ? null
-                            : Drawer(
-                                width: 246,
-                                elevation: 3,
-                                shadowColor: colors.shadow,
-                                shape: const RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadiusDirectional.horizontal(
-                                        end: Radius.circular(16),
-                                      ),
-                                ),
-                                child: menu,
-                              ),
-                        body: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            if (docked)
-                              // The menu slides under the strip as the page
-                              // takes its room. It stays built when closed, so
-                              // opening it is as quick as closing it.
-                              TweenAnimationBuilder(
-                                tween: Tween(end: _open ? 246.0 : 12.0),
-                                duration: still
-                                    ? Duration.zero
-                                    : Durations.medium2,
-                                curve: Easing.standard,
-                                builder: (context, width, menu) => SizedBox(
-                                  width: width,
-                                  child: OverflowBox(
-                                    alignment: AlignmentDirectional.centerEnd,
-                                    minWidth: 246,
-                                    maxWidth: 246,
-                                    child: Visibility(
-                                      visible: width > 12,
-                                      maintainState: true,
-                                      child: menu!,
-                                    ),
-                                  ),
-                                ),
-                                child: RepaintBoundary(child: menu),
-                              )
-                            else
-                              const SizedBox(width: 12),
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsetsDirectional.only(
-                                  end: 16,
-                                  bottom: 16,
-                                ),
-                                child: Material(
-                                  color: colors.surfaceContainerLowest,
-                                  borderRadius: BorderRadius.circular(16),
-                                  clipBehavior: Clip.antiAlias,
-                                  child: _content,
-                                ),
-                              ),
-                            ),
-                          ],
+              // Cuts the menu's shadow at the top bar.
+              child: ClipRect(
+                child: AnimatedBuilder(
+                  animation: _slide,
+                  builder: (context, _) {
+                    final width =
+                        _iconsWidth + (_menuWidth - _iconsWidth) * _slide.value;
+                    return Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Padding(
+                          padding: EdgeInsetsDirectional.only(
+                            start: _docked! ? width : _iconsWidth,
+                          ),
+                          child: page,
                         ),
-                      ),
-                    ),
-                  ),
-                ],
+                        PositionedDirectional(
+                          start: 0,
+                          top: 0,
+                          bottom: 0,
+                          width: width,
+                          child: side,
+                        ),
+                      ],
+                    );
+                  },
+                ),
               ),
             ),
           ],
@@ -383,9 +416,7 @@ class _MicaFrameState extends State<MicaFrame> {
                     EdgeInsets.symmetric(horizontal: 4),
                   ),
                 ),
-                child: _bar(
-                  widget.search(_menuButton(docked: false), widget.actions),
-                ),
+                child: _bar(widget.search(_menuButton(), widget.actions)),
               ),
             ),
             Expanded(child: _content),

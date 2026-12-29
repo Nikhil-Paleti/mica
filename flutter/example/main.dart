@@ -30,6 +30,7 @@ class Home extends StatelessWidget {
     final colors = ColorScheme.of(context);
     final blue = MicaLabel.blue.color(context);
     final green = MicaLabel.green.color(context);
+    final wide = context.isWide;
 
     return MicaFrame(
       logo: Icon(Icons.task_alt, size: 28, color: colors.primary),
@@ -40,7 +41,7 @@ class Home extends StatelessWidget {
         trailing: trailing,
       ),
       actions: [
-        if (context.isWide)
+        if (wide)
           IconButton(
             tooltip: 'Synced',
             onPressed: () {},
@@ -83,7 +84,7 @@ class Home extends StatelessWidget {
           selected: true,
           onTap: () {},
         ),
-        const Divider(),
+        if (!wide) const Divider(),
         MicaMenuItem(
           icon: Icons.inbox_outlined,
           label: 'Inbox',
@@ -95,19 +96,28 @@ class Home extends StatelessWidget {
           label: 'Upcoming',
           onTap: () {},
         ),
+        // A phone has these two as tabs.
+        if (wide) ...[
+          MicaMenuItem(
+            icon: Icons.date_range_outlined,
+            label: 'Calendar',
+            onTap: () {},
+          ),
+          MicaMenuItem(icon: Icons.repeat, label: 'Habits', onTap: () {}),
+        ],
         MicaMenuItem(
           icon: Icons.sticky_note_2_outlined,
           label: 'Notes',
           onTap: () {},
         ),
-        const Divider(),
+        if (!wide) const Divider(),
         MicaMenuItem(icon: Icons.bar_chart, label: 'Review', onTap: () {}),
         MicaMenuItem(
           icon: Icons.archive_outlined,
           label: 'Archive',
           onTap: () {},
         ),
-        if (context.isWide) const SizedBox(height: 20) else const Divider(),
+        const Divider(),
         // Only these items are built again when one opens or closes.
         ValueListenableBuilder(
           valueListenable: _open,
