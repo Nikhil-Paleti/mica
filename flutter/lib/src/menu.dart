@@ -1,13 +1,15 @@
 import 'dart:math';
+import 'dart:ui';
 
 import 'package:material_ui/material_ui.dart';
 
 import 'layout.dart';
+import 'part_ink.dart';
 import 'shrink.dart';
 
 /// A page in a `MicaFrame`'s menu. On a phone, and wherever the menu opens over
-/// the page, pressing it closes the menu too. In a closed menu only its icon
-/// shows: its name is a tooltip, and its count a badge.
+/// the page, pressing it closes the menu too. A closed menu has its name under
+/// its icon, and its count as a badge.
 ///
 /// It can have [children]: a line joins them to it, and an arrow at its end
 /// opens and closes them. Those can have children too.
@@ -55,6 +57,9 @@ class MicaMenuItem extends StatefulWidget {
   final String moreLabel;
 
   final VoidCallback onTap;
+
+  /// Whether this or an item under it is the current page.
+  bool get _current => selected || children.any((item) => item._current);
 
   @override
   State<MicaMenuItem> createState() => _MicaMenuItemState();
@@ -197,82 +202,264 @@ class _MicaMenuItemState extends State<MicaMenuItem> {
         ? colors.onSecondaryContainer
         : colors.onSurfaceVariant;
 
-    final menu = MenuScope.of(context);
-    final slide = menu?.slide ?? kAlwaysCompleteAnimation;
+    final menu = nested ? null : MenuScope.of(context);
+    final slide = MenuScope.of(context)?.slide ?? kAlwaysCompleteAnimation;
+    // In a closed menu the items under this one are hidden, so it stands in.
+    final current = widget._current && !nested;
+    final names = NavigationRailTheme.of(context);
+    final fill = colors.secondaryContainer;
 
-    final leading = Container(
-      width: nested ? 48 : 56,
-      height: _height,
-      alignment: AlignmentDirectional.centerStart,
-      padding: EdgeInsetsDirectional.only(start: nested ? 8 : 16),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Icon(icon, size: _icon, color: iconColor ?? second),
-          // In a closed menu, for the count at the end.
-          if (menu != null && count != null)
-            FadeTransition(
-              opacity: ReverseAnimation(slide),
-              child: Badge(
-                label: Text('$count'),
-                child: SizedBox.square(dimension: _icon),
-              ),
-            ),
-        ],
-      ),
+    final style = text.labelLarge!.copyWith(
+      fontSize: onComputer ? null : 16,
+      color: second,
+    );
+    final scale = MediaQuery.textScalerOf(context);
+    final small = scale.clamp(maxScaleFactor: 1.3);
+
+    final layout = _RowLayout(
+      slide: menu?.slide ?? kAlwaysCompleteAnimation,
+      open: max(_height, scale.scale(style.fontSize!) * style.height!),
+      closed: 48 + small.scale(16),
+      icon: _icon,
+      start: nested ? 8 : 16,
+      end: buttons.isNotEmpty ? (onComputer ? 8 : 0) : (onComputer ? 16 : 20),
+      direction: Directionality.of(context),
     );
 
-    final row = ListTile(
-      onTap: onTap,
-      selected: selected,
-      textColor: second,
-      shape: const StadiumBorder(),
-      minTileHeight: _height,
-      minVerticalPadding: 0,
-      contentPadding: EdgeInsetsDirectional.only(
-        end: buttons.isNotEmpty ? (onComputer ? 8 : 0) : (onComputer ? 16 : 20),
+    return ValueListenableBuilder(
+      valueListenable: menu?.open ?? const AlwaysStoppedAnimation(true),
+      builder: (context, open, row) => Semantics(
+        button: true,
+        enabled: true,
+        selected: open ? selected : current,
+        child: row,
       ),
-      horizontalTitleGap: 0,
-      leading: menu == null || nested
-          ? leading
-          : IconTooltip(label, child: leading),
-      titleTextStyle: text.labelLarge!.copyWith(
-        fontSize: onComputer ? null : 16,
-      ),
-      title: FadeTransition(
-        opacity: slide,
-        alwaysIncludeSemantics: true,
-        child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-      ),
-      leadingAndTrailingTextStyle: text.labelLarge!.copyWith(
-        fontSize: 14,
-        color: second,
-      ),
-      trailing: count == null && buttons.isEmpty
-          ? null
-          : IconButtonTheme(
-              data: IconButtonThemeData(
-                style: IconButton.styleFrom(
-                  foregroundColor: second,
-                  iconSize: 20,
-                  fixedSize: Size.square(onComputer ? 40 : 48),
-                  minimumSize: Size.zero,
-                  padding: EdgeInsets.zero,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      child: CustomPaint(
+        painter: _Pill(
+          layout,
+          open: selected ? fill : fill.withValues(alpha: 0),
+          closed: current ? fill : fill.withValues(alpha: 0),
+        ),
+        // A Material of its own, so that a fold cuts its highlights too.
+        child: Material(
+          type: MaterialType.transparency,
+          child: PartInk(
+            onTap: onTap,
+            part: layout.pill,
+            customBorder: const StadiumBorder(),
+            child: CustomMultiChildLayout(
+              delegate: layout,
+              children: [
+                LayoutId(
+                  id: _Part.icon,
+                  child: Stack(
+                    clipBehavior: Clip.none,
+                    children: [
+                      Icon(icon, size: _icon, color: iconColor ?? second),
+                      // In a closed menu, for the count at the end.
+                      if (menu != null && count != null)
+                        FadeTransition(
+                          opacity: ReverseAnimation(slide),
+                          child: Badge(
+                            label: Text('$count'),
+                            child: SizedBox.square(dimension: _icon),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
-              child: OnlyOpen(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [if (count != null) Text('$count'), ...buttons],
+                LayoutId(
+                  id: _Part.name,
+                  child: FadeTransition(
+                    opacity: slide,
+                    alwaysIncludeSemantics: true,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: style,
+                    ),
+                  ),
                 ),
-              ),
+                if (menu != null)
+                  LayoutId(
+                    id: _Part.under,
+                    child: ExcludeSemantics(
+                      child: FadeTransition(
+                        opacity: ReverseAnimation(slide),
+                        // Not a Text, so that an app's tests find a name once.
+                        child: RichText(
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.center,
+                          textScaler: small,
+                          text: TextSpan(
+                            text: label,
+                            style: current
+                                ? names.selectedLabelTextStyle
+                                : names.unselectedLabelTextStyle,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                if (count != null || buttons.isNotEmpty)
+                  LayoutId(
+                    id: _Part.end,
+                    child: IconButtonTheme(
+                      data: IconButtonThemeData(
+                        style: IconButton.styleFrom(
+                          foregroundColor: second,
+                          iconSize: 20,
+                          fixedSize: Size.square(onComputer ? 40 : 48),
+                          minimumSize: Size.zero,
+                          padding: EdgeInsets.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                        ),
+                      ),
+                      child: OnlyOpen(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (count != null)
+                              Text(
+                                '$count',
+                                style: text.labelLarge!.copyWith(
+                                  fontSize: 14,
+                                  color: second,
+                                ),
+                              ),
+                            ...buttons,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
             ),
+          ),
+        ),
+      ),
     );
-    return menu == null || nested
-        ? row
-        : ShrinkToIcon(radius: _height / 2, child: row);
   }
+}
+
+enum _Part { icon, name, under, end }
+
+/// Places a row's parts. In an open menu they are beside each other. A closed
+/// one is as Material's navigation rail: the icon in a pill of 56 by 32, and the
+/// name under it. The icon only moves up and down.
+class _RowLayout extends MultiChildLayoutDelegate {
+  _RowLayout({
+    required this.slide,
+    required this.open,
+    required this.closed,
+    required this.icon,
+    required this.start,
+    required this.end,
+    required this.direction,
+  }) : super(relayout: slide);
+
+  final Animation<double> slide;
+
+  /// The row's height in an open and in a closed menu.
+  final double open, closed;
+  final double icon, start, end;
+  final TextDirection direction;
+
+  double _between(double closed, double open) =>
+      lerpDouble(closed, open, slide.value)!;
+
+  /// What a selected row fills, and what lights up under the pointer.
+  Rect pill(Size size) {
+    final width = _between(56, size.width);
+    return Rect.fromLTWH(
+      direction == TextDirection.ltr ? 0 : size.width - width,
+      _between(4, 0),
+      width,
+      _between(32, open),
+    );
+  }
+
+  @override
+  Size getSize(BoxConstraints constraints) =>
+      Size(constraints.maxWidth, _between(closed, open));
+
+  @override
+  void performLayout(Size size) {
+    final middle = pill(size).center.dy;
+
+    void place(_Part part, double start, Size child, [double? top]) =>
+        positionChild(
+          part,
+          Offset(
+            direction == TextDirection.ltr
+                ? start
+                : size.width - start - child.width,
+            top ?? middle - child.height / 2,
+          ),
+        );
+
+    final icon = layoutChild(_Part.icon, const BoxConstraints());
+    place(_Part.icon, start, icon);
+    var room = size.width - end;
+    if (hasChild(_Part.end)) {
+      final child = layoutChild(_Part.end, BoxConstraints.loose(size));
+      place(_Part.end, room -= child.width, child);
+    }
+    final name = start + 40;
+    place(
+      _Part.name,
+      name,
+      layoutChild(_Part.name, BoxConstraints(maxWidth: max(0, room - name))),
+    );
+    if (hasChild(_Part.under)) {
+      // Almost as wide as the menu, which is wider than the pill.
+      const width = 72.0;
+      place(
+        _Part.under,
+        (56 - width) / 2,
+        layoutChild(_Part.under, const BoxConstraints.tightFor(width: width)),
+        40,
+      );
+    }
+  }
+
+  @override
+  bool shouldRelayout(_RowLayout old) =>
+      slide != old.slide ||
+      open != old.open ||
+      closed != old.closed ||
+      icon != old.icon ||
+      start != old.start ||
+      end != old.end ||
+      direction != old.direction;
+}
+
+/// Behind the current page's row.
+class _Pill extends CustomPainter {
+  _Pill(this.layout, {required this.open, required this.closed})
+    : super(repaint: layout.slide);
+
+  final _RowLayout layout;
+
+  /// Its color in an open and in a closed menu.
+  final Color open, closed;
+
+  @override
+  void paint(Canvas canvas, Size size) => canvas.drawRRect(
+    RRect.fromRectAndRadius(
+      layout.pill(size),
+      Radius.circular(size.height / 2),
+    ),
+    Paint()..color = Color.lerp(closed, open, layout.slide.value)!,
+  );
+
+  @override
+  bool shouldRepaint(_Pill old) =>
+      open != old.open ||
+      closed != old.closed ||
+      layout.shouldRelayout(old.layout);
 }
 
 /// Folds its child away, and leaves it out once closed.

@@ -49,38 +49,8 @@ class OnlyOpen extends StatelessWidget {
   }
 }
 
-/// Shows an icon's name beside a closed menu. It is around the icon alone,
-/// because a [Tooltip] builds its child again when it is turned on or off.
-class IconTooltip extends StatelessWidget {
-  const IconTooltip(this.name, {super.key, required this.child});
-
-  final String name;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: MenuScope.of(context)!.open,
-    builder: (context, open, child) =>
-        TooltipVisibility(visible: !open, child: child!),
-    child: Tooltip(
-      message: name,
-      excludeFromSemantics: true,
-      positionDelegate: (place) {
-        final away = place.targetSize.width / 2 + 20;
-        return Offset(
-          Directionality.of(context) == TextDirection.ltr
-              ? place.target.dx + away
-              : place.target.dx - away - place.tooltipSize.width,
-          place.target.dy - place.tooltipSize.height / 2,
-        );
-      },
-      child: child,
-    ),
-  );
-}
-
-/// Cuts a button or a row down to the 56 pixels around its icon as the menu
-/// closes. Only drawing changes, so it costs no layout.
+/// Cuts a button down to the 56 pixels around its icon as the menu closes. Only
+/// drawing changes, so it costs no layout.
 class ShrinkToIcon extends StatelessWidget {
   const ShrinkToIcon({super.key, required this.radius, required this.child});
 
@@ -94,8 +64,7 @@ class ShrinkToIcon extends StatelessWidget {
         ? child
         : ClipRRect(
             clipper: _Clip(slide, radius, Directionality.of(context)),
-            // A row's fill is drawn on the nearest Material: this one is cut too.
-            child: Material(type: MaterialType.transparency, child: child),
+            child: child,
           );
   }
 }
