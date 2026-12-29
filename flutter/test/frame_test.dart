@@ -14,6 +14,7 @@ void main() {
     int? place = 0,
     double textScale = 1,
     TextDirection direction = TextDirection.ltr,
+    double barInset = 0,
   }) async {
     tester.view
       ..physicalSize = Size(width, 700)
@@ -69,6 +70,7 @@ void main() {
               onTap: () => pressed.add('kitchen'),
             ),
           ],
+          barInset: barInset,
           child: const TextField(key: Key('page')),
         ),
       ),
@@ -128,6 +130,20 @@ void main() {
     await tester.pump();
     await tester.pump();
     expect(tester.getTopLeft(page).dx, 84);
+  });
+
+  testWidgets('the bar leaves room for a window\'s buttons', (tester) async {
+    await pump(tester, 1200);
+    final search = tester.getRect(find.byType(SearchBar));
+    await pump(tester, 1200, barInset: 80);
+    expect(tester.getRect(find.byType(SearchBar)), search);
+    expect(tester.getTopLeft(find.byType(IconButton).first).dx, 92);
+
+    await pump(tester, 400, barInset: 80);
+    expect(tester.getTopLeft(find.byType(SearchBar)).dx, 96);
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.byKey(logo)), const Offset(104, 22));
   });
 
   testWidgets('below 900 pixels the menu starts closed and slides over', (
