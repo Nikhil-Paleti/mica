@@ -204,8 +204,7 @@ class _MicaFrameState extends State<MicaFrame> {
                       start: 16,
                       end: 24,
                     ),
-                    extendedTextStyle: TextTheme.of(context).labelLarge!
-                        .copyWith(fontWeight: FontWeight.w500),
+                    extendedTextStyle: TextTheme.of(context).labelLarge,
                   ),
                   child: action,
                 ),

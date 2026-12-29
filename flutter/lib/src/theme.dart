@@ -13,7 +13,8 @@ extension MicaTheme on MicaAccent {
   ThemeData get dark => _theme(darkColors);
 }
 
-/// Google Sans Flex, drawn for the size it is used at.
+/// Google Sans Flex, drawn for the size it is used at. With no [weight], a style
+/// in the [TextTheme] has Material's, which is the web's.
 TextStyle _text(double size, double line, [FontWeight? weight]) => TextStyle(
   fontFamily: 'Google Sans Flex',
   package: 'mica',
@@ -21,7 +22,8 @@ TextStyle _text(double size, double line, [FontWeight? weight]) => TextStyle(
   height: line / size,
   fontWeight: weight,
   fontVariations: [FontVariation.opticalSize(size)],
-  letterSpacing: 0,
+  // A computer has Material's letter spacing, as the web does.
+  letterSpacing: onComputer ? null : 0,
 );
 
 /// Only what differs from Flutter's defaults.
@@ -31,6 +33,7 @@ ThemeData _theme(ColorScheme colors) {
   final computer = onComputer;
   final large = computer ? 16.0 : 17.0;
   final medium = computer ? 14.0 : 15.0;
+  final line = computer ? 24.0 : 22.0;
   final text = TextTheme(
     displayLarge: _text(57, 64),
     displayMedium: _text(45, 52),
@@ -39,9 +42,9 @@ ThemeData _theme(ColorScheme colors) {
     headlineMedium: _text(28, 36),
     headlineSmall: _text(24, 32),
     titleLarge: _text(22, 28),
-    titleMedium: _text(large, 22, FontWeight.w600),
-    titleSmall: _text(medium, 20, FontWeight.w600),
-    bodyLarge: _text(large, 22),
+    titleMedium: _text(large, line),
+    titleSmall: _text(medium, 20),
+    bodyLarge: _text(large, line),
     bodyMedium: _text(medium, 20),
     bodySmall: _text(12, 16),
     labelLarge: _text(medium, 20),
@@ -50,12 +53,9 @@ ThemeData _theme(ColorScheme colors) {
   );
   final second = colors.onSurfaceVariant;
   // The names of an app's places, in a phone's tabs and a window's strip.
-  final current = _text(
-    12,
-    16,
-    FontWeight.w600,
-  ).copyWith(color: colors.onSurface);
-  final other = _text(12, 16, FontWeight.w500).copyWith(color: second);
+  final place = _text(12, 16, FontWeight.w500);
+  final current = place.copyWith(color: colors.onSurface);
+  final other = place.copyWith(color: second);
 
   final pressed = colors.onSurface.withValues(alpha: 0.1);
 
@@ -95,7 +95,7 @@ ThemeData _theme(ColorScheme colors) {
       minVerticalPadding: computer ? 7 : 9.5,
       minTileHeight: computer ? 40 : 56,
       // As high as the title's line, so a time or a count sits on the same line.
-      leadingAndTrailingTextStyle: _text(medium, 22).copyWith(color: second),
+      leadingAndTrailingTextStyle: _text(medium, line).copyWith(color: second),
       selectedColor: colors.onSecondaryContainer,
       selectedTileColor: colors.secondaryContainer,
     ),

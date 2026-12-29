@@ -34,7 +34,7 @@ Import `material_ui`, not `flutter/material.dart`. It is the same library, which
 ## Use it
 
 - **Colors:** `ColorScheme.of(context).primary` and Material's other roles, the same as the web's [tokens](theming.md).
-- **Text:** `TextTheme.of(context).titleMedium` and Material's other styles, in Google Sans Flex. On Mac, Windows and Linux it has the web's sizes. On a phone or tablet, the text people read is one step larger and rows are taller. Your app does nothing for this.
+- **Text:** `TextTheme.of(context).titleMedium` and Material's other styles, in Google Sans Flex. On Mac, Windows and Linux it has the web's sizes, weights and spacing. On a phone or tablet the weights are the same, the text people read is one step larger and rows are taller. Your app does nothing for this.
 - **The app's color:** one of eight `MicaAccent`s. For a picker, list `MicaAccent.values`, show each one's `lightColors.primary`, save its `name` and read it back with `MicaAccent.values.byName(name)`.
 - **Tags, projects and dots:** `MicaLabel.green.color(context)`, and `onColor(context)` for what sits on it.
 - **A wide window or a phone:** `context.isWide` is true from 640 pixels. `MicaFrame` and `MicaListRow` change there by themselves; use it where your page does too.

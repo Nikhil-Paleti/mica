@@ -17,10 +17,9 @@ Future<BuildContext> pump(WidgetTester tester, ThemeData theme) async {
 }
 
 void main() {
-  // Weights, line heights and letter spacing are the Flutter theme's own.
   testWidgets(
-    'text has the web\'s sizes, and on a phone its reading text is '
-    'one step larger',
+    'text has the web\'s sizes and weights, and on a phone its reading text '
+    'is one step larger',
     (tester) async {
       final text = TextTheme.of(await pump(tester, MicaAccent.blue.light));
       final phone = defaultTargetPlatform == TargetPlatform.iOS;
@@ -43,9 +42,17 @@ void main() {
         'label-small': (text.labelSmall, 0),
       };
       for (final MapEntry(key: name, value: (style, more)) in styles.entries) {
-        final web = RegExp('--mica-type-$name: \\d+ (\\d+)px').firstMatch(css)!;
-        expect(style!.fontSize, int.parse(web.group(1)!) + more, reason: name);
-        expect(style.letterSpacing, 0, reason: name);
+        final web = RegExp('--mica-type-$name: (\\d+) (\\d+)px / (\\d+)px')
+            .firstMatch(css)!;
+        final [weight, size, line] = [
+          for (var i = 1; i < 4; i++) double.parse(web.group(i)!),
+        ];
+        expect(style!.fontWeight!.value, weight, reason: name);
+        expect(style.fontSize, size + more, reason: name);
+        if (!phone) {
+          expect(style.height! * size, closeTo(line, 0.01), reason: name);
+        }
+        expect(style.letterSpacing, phone ? 0 : px('tracking-$name'));
         expect(style.fontFamily, 'packages/mica/Google Sans Flex');
       }
     },
