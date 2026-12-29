@@ -15,6 +15,13 @@ class ExampleApp extends StatelessWidget {
   );
 }
 
+/// The menu items that show the ones under them. An app would save it.
+final _open = ValueNotifier({'Lists', 'Work'});
+
+void _fold(String name) => _open.value = _open.value.contains(name)
+    ? _open.value.difference({name})
+    : {..._open.value, name};
+
 class Home extends StatelessWidget {
   const Home({super.key});
 
@@ -100,42 +107,53 @@ class Home extends StatelessWidget {
           label: 'Archive',
           onTap: () {},
         ),
-        const Divider(),
-        MicaMenuHeading(
-          'Lists',
-          action: IconButton(
-            tooltip: 'New list',
-            onPressed: () {},
-            icon: const Icon(Icons.add),
-          ),
-        ),
-        MicaMenuItem(
-          icon: Icons.home_outlined,
-          iconColor: blue,
-          label: 'Personal',
-          onTap: () {},
-        ),
-        MicaMenuItem(
-          icon: Icons.work_outline,
-          iconColor: green,
-          label: 'Work',
-          expanded: true,
-          onExpand: () {},
-          onTap: () {},
-        ),
-        for (final name in ['Release tools', 'Office move'])
-          MicaMenuItem(
-            icon: Icons.folder_outlined,
-            iconColor: green,
-            label: name,
-            nested: true,
+        if (context.isWide) const SizedBox(height: 20) else const Divider(),
+        // Only these items are built again when one opens or closes.
+        ValueListenableBuilder(
+          valueListenable: _open,
+          builder: (context, open, _) => MicaMenuItem(
+            icon: Icons.grid_view_outlined,
+            label: 'Lists',
+            action: IconButton(
+              tooltip: 'New list',
+              onPressed: () {},
+              icon: const Icon(Icons.add),
+            ),
+            expanded: open.contains('Lists'),
+            onExpand: () => _fold('Lists'),
             onTap: () {},
+            children: [
+              MicaMenuItem(
+                icon: Icons.home_outlined,
+                iconColor: blue,
+                label: 'Personal',
+                onTap: () {},
+              ),
+              MicaMenuItem(
+                icon: Icons.work_outline,
+                iconColor: green,
+                label: 'Work',
+                expanded: open.contains('Work'),
+                onExpand: () => _fold('Work'),
+                onTap: () {},
+                children: [
+                  for (final name in ['Release tools', 'Office move'])
+                    MicaMenuItem(
+                      icon: Icons.folder_outlined,
+                      iconColor: green,
+                      label: name,
+                      onTap: () {},
+                    ),
+                ],
+              ),
+              MicaMenuItem(
+                icon: Icons.menu_book_outlined,
+                iconColor: MicaLabel.purple.color(context),
+                label: 'Reading',
+                onTap: () {},
+              ),
+            ],
           ),
-        MicaMenuItem(
-          icon: Icons.menu_book_outlined,
-          iconColor: MicaLabel.purple.color(context),
-          label: 'Reading',
-          onTap: () {},
         ),
       ],
       child: const _Today(),

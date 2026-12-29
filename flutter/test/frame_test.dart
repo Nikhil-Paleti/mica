@@ -254,4 +254,77 @@ void main() {
       }
     }
   });
+
+  testWidgets('a menu item folds the ones under it', (tester) async {
+    final semantics = tester.ensureSemantics();
+    var open = true;
+    var selected = -1;
+    Future<void> pumpItem() => tester.pumpWidget(
+      MaterialApp(
+        theme: MicaAccent.blue.light,
+        home: Scaffold(
+          body: StatefulBuilder(
+            builder: (context, setState) => ListView(
+              children: [
+                MicaMenuItem(
+                  icon: Icons.home_outlined,
+                  label: 'House',
+                  action: IconButton(
+                    tooltip: 'Add',
+                    onPressed: () => pressed.add('add'),
+                    icon: const Icon(Icons.add),
+                  ),
+                  expanded: open,
+                  onExpand: () => setState(() => open = !open),
+                  onTap: () => pressed.add('house'),
+                  children: [
+                    for (var i = 1; i < 10; i++)
+                      MicaMenuItem(
+                        icon: Icons.bed_outlined,
+                        label: 'Room $i',
+                        selected: i == selected,
+                        onTap: () => pressed.add('room $i'),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await pumpItem();
+    expect(find.textContaining('Room'), findsNWidgets(7));
+    await tester.tap(find.text('Show more'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Room'), findsNWidgets(9));
+    expect(find.text('Show more'), findsNothing);
+
+    // Each part does only its own work, and the keyboard reaches them all.
+    await tester.tap(find.text('House'));
+    await tester.tap(find.byTooltip('Add'));
+    await tester.tap(find.text('Room 9'));
+    expect(pressed, ['house', 'add', 'room 9']);
+    expect(open, isTrue);
+    for (final _ in ['House', 'Add', 'the arrow']) {
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Room'), findsNothing);
+    expect(
+      tester.getSemantics(find.byTooltip('Expand')),
+      isSemantics(hasExpandedState: true, isExpanded: false, isButton: true),
+    );
+
+    // The current page always shows.
+    await tester.pumpWidget(const SizedBox());
+    open = true;
+    selected = 9;
+    await pumpItem();
+    await tester.pumpAndSettle();
+    expect(find.text('Room 9'), findsOne);
+    semantics.dispose();
+  });
 }
