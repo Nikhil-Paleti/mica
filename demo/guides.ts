@@ -45,7 +45,7 @@ export const guides: Guide[] = [
     name: "Apple apps",
     file: "apple.md",
     about:
-      "How an iPhone, iPad, Mac or Watch app looks: Apple's parts and text, mica's colors, and what differs from the web.",
+      "How an iPhone, iPad, Mac or Watch app looks: Apple's parts, mica's colors and font, and what differs from the web.",
   },
 ];
 
