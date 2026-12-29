@@ -1,14 +1,14 @@
 # Apple apps
 
-How an iPhone, iPad, Mac or Apple Watch app built on SwiftUI looks. mica's components are for the web, so these apps use Apple's own parts and take only the colors from mica.
+How an iPhone, iPad, Mac or Apple Watch app built on SwiftUI looks. mica's components are for the web, so these apps use Apple's own parts and take the colors and the font from mica.
 
 ## The rule
 
-**Follow Apple on Apple devices and Google on the web. mica's colors are the same on both.**
+**Follow Apple on Apple devices and Google on the web. mica's colors and font are the same on both.**
 
 When something about a screen is open, ask in this order:
 
-1. **Is it about color?** Use mica's colors.
+1. **Is it about color or the font?** Use mica's.
 2. **Is it anything else in an Apple app?** Do what Apple's [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines) say.
 3. **Is it anything else on the web?** Do what Google's [Material 3](https://m3.material.io) says, as the [guidelines](guidelines.md) do.
 
@@ -87,7 +87,8 @@ struct HomeView: View {
 
 ## Text
 
-- **San Francisco, in Apple's text styles**, so text grows with the size people set. Never a size in points.
+- **Google Sans Flex, in Apple's text styles**, so text grows with the size people set. Never a size in points. [In your app](#in-your-app) has the code.
+- **What the system draws stays in Apple's font:** the clock, menus, alerts, the keyboard, and probably the tab bar and segmented controls. Don't work around it.
 - **Weights:** bold for page titles (`largeTitle`) and an open item's name (`title`), semibold for section titles (`title3`) and buttons (`headline`), regular for the rest: `body` for rows, `subheadline` for second lines, `footnote` for hints.
 - **Capitals:** titles, buttons, menus and the names of settings capitalize each main word ("Mark as Done"). Messages and hints are normal sentences ("Couldn't save. Try again.").
 - **Titles wrap** and are never cut. At the largest sizes, things side by side move under each other.
@@ -130,7 +131,6 @@ Before a screen is done, look at it in light, in dark, at the largest text size 
 |                | On the web                           | In an Apple app                      |
 | -------------- | ------------------------------------ | ------------------------------------ |
 | Parts          | mica's components                    | SwiftUI's                            |
-| Font           | Google Sans Flex                     | San Francisco                        |
 | Icons          | `Icon`, from Material Symbols        | SF Symbols                           |
 | Page titles    | Regular                              | Bold                                 |
 | Lists          | Each row is its own shape            | One rounded group with thin lines    |

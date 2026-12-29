@@ -4,7 +4,7 @@ Every release of mica. Versioning rules: [docs/versioning.md](docs/versioning.md
 
 ## Unreleased
 
-- **A guide for Apple apps.** [Apple apps](docs/apple.md) says how a native iPhone, iPad, Mac or Watch app looks: Apple's parts, text and gestures, and mica's colors. Nothing changes for web apps.
+- **A guide for Apple apps.** [Apple apps](docs/apple.md) says how a native iPhone, iPad, Mac or Watch app looks: Apple's parts and gestures, and mica's colors and font. Nothing changes for web apps.
 - **mica's colors for Apple apps.** The repo is a Swift package too: add it in Xcode, set `.micaAccent(.blue)` on the root view and use `MicaColor`, light and dark, in all eight accents. The colors come from `tokens.css` and `accents.css`, so the web and Apple apps can't drift apart. The npm package doesn't contain it.
 - **Google Sans Flex for Apple apps.** The Swift package brings the web's font: `.micaFont(.body)` on the root view, and `.micaFont(.title3)` or another of Apple's text styles where text needs one. It follows the text size and Bold Text settings. It adds about 280 KB to an app.
 - **Google Sans Flex on phones too.** One text face at every width. Roboto Flex is no longer in the package. A phone now loads 94 KB for text (Latin), where Roboto Flex was 57 KB. `--mica-font-web` and `--mica-font-app` are deprecated and both mean `--mica-font-sans`; they go in 0.25.0. If your CSS sets `--mica-font-sans` to one of them to keep one face, delete that line.
