@@ -1,29 +1,35 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/semantics.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'layout.dart';
 
-/// A list row: put a [ListTile] in each. In a wide window the rows are lines
-/// with a hairline under each. On a phone each row is a block of its own, 8
-/// pixels from the screen's edges. It works in a [Column] and in a
-/// [ListView.builder].
+/// A list row, the web's `ListRow` in Flutter: put a [ListTile] in each. Each
+/// row is a block of its own, 2 pixels from the next. Its corners open up under
+/// the pointer, and more when it is pressed, focused or selected. It works in a
+/// [Column] and in a [ListView.builder].
 class MicaListRow extends StatefulWidget {
   const MicaListRow({
     super.key,
     required this.index,
     required this.count,
     this.muted = false,
+    this.selected = false,
     required this.child,
   });
 
   /// The row's place in its group, from 0.
   final int index;
 
-  /// How many rows the group has. Its first and last block are rounder outside.
+  /// How many rows the group has. Its first and last row are rounder outside.
   final int count;
 
-  /// Makes the row's title lighter, for something finished.
+  /// Makes the row's title gray, for something finished.
   final bool muted;
+
+  /// Gives the row the accent's soft fill, for the row that is open or picked.
+  /// Set the [ListTile]'s own `selected` too, and a screen reader says it.
+  final bool selected;
 
   final Widget child;
 
@@ -34,54 +40,68 @@ class MicaListRow extends StatefulWidget {
 class _MicaListRowState extends State<MicaListRow> {
   bool _pointed = false;
   bool _focused = false;
+  bool _pressed = false;
+
+  void _press(bool pressed) => setState(() => _pressed = pressed);
 
   @override
   Widget build(BuildContext context) {
-    const large = Radius.circular(16);
-    const small = Radius.circular(4);
     final colors = ColorScheme.of(context);
     final text = TextTheme.of(context);
     final wide = context.isWide;
     final last = widget.index == widget.count - 1;
-    final title = wide ? text.titleSmall : text.titleMedium;
+    final selected = widget.selected;
+    final second = selected
+        ? colors.onSecondaryContainer
+        : colors.onSurfaceVariant;
+    const outer = Radius.circular(16);
+    final inner = selected || _pressed || _focused
+        ? outer
+        : Radius.circular(_pointed ? 12 : 4);
+    final edge = wide ? 16.0 : 8.0;
 
     return Padding(
-      padding: wide
-          ? EdgeInsets.zero
-          : EdgeInsets.fromLTRB(8, 0, 8, last ? 0 : 2),
+      padding: EdgeInsets.fromLTRB(edge, 0, edge, last ? 0 : 2),
       child: Material(
-        color: colors.surfaceContainerLowest,
-        shape: wide
-            ? Border(bottom: BorderSide(color: colors.surfaceContainerHigh))
-            : RoundedRectangleBorder(
-                borderRadius: BorderRadius.vertical(
-                  top: widget.index == 0 ? large : small,
-                  bottom: last ? large : small,
+        // A window's rows are gray on white, a phone's are white on gray.
+        color: selected
+            ? colors.secondaryContainer
+            : (wide ? colors.surfaceContainer : colors.surfaceContainerLowest),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(
+            top: widget.index == 0 ? outer : inner,
+            bottom: last ? outer : inner,
+          ),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Listener(
+          onPointerDown: (event) =>
+              _press(event.kind == PointerDeviceKind.mouse),
+          onPointerUp: (_) => _press(false),
+          onPointerCancel: (_) => _press(false),
+          child: MouseRegion(
+            onEnter: (_) => setState(() => _pointed = true),
+            onExit: (_) => setState(() => _pointed = false),
+            child: Focus(
+              canRequestFocus: false,
+              skipTraversal: true,
+              onFocusChange: (focused) => setState(() => _focused = focused),
+              child: _Active(
+                active: _pointed || _focused,
+                child: ListTileTheme.merge(
+                  contentPadding: wide
+                      ? const EdgeInsets.symmetric(horizontal: 16)
+                      : const EdgeInsetsDirectional.only(start: 25, end: 16),
+                  horizontalTitleGap: wide ? 12 : 17,
+                  minTileHeight: wide ? 56 : null,
+                  minVerticalPadding: wide ? 14 : null,
+                  titleTextStyle: text.bodyLarge,
+                  leadingAndTrailingTextStyle: text.bodyMedium!.copyWith(
+                    color: second,
+                  ),
+                  textColor: widget.muted || selected ? second : null,
+                  child: widget.child,
                 ),
-              ),
-        clipBehavior: wide ? Clip.none : Clip.antiAlias,
-        child: MouseRegion(
-          onEnter: (_) => setState(() => _pointed = true),
-          onExit: (_) => setState(() => _pointed = false),
-          child: Focus(
-            canRequestFocus: false,
-            skipTraversal: true,
-            onFocusChange: (focused) => setState(() => _focused = focused),
-            child: _Active(
-              active: _pointed || _focused,
-              child: ListTileTheme.merge(
-                contentPadding: wide
-                    ? const EdgeInsetsDirectional.only(start: 17, end: 24)
-                    : const EdgeInsetsDirectional.only(start: 25, end: 16),
-                horizontalTitleGap: wide ? 12 : 17,
-                titleTextStyle: widget.muted
-                    ? title!.copyWith(fontWeight: FontWeight.w400)
-                    : title,
-                leadingAndTrailingTextStyle: text.bodyMedium!.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-                textColor: widget.muted ? colors.onSurfaceVariant : null,
-                child: widget.child,
               ),
             ),
           ),
