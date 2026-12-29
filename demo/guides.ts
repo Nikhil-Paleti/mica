@@ -45,7 +45,7 @@ export const guides: Guide[] = [
     name: "Apple apps",
     file: "apple.md",
     about:
-      "How an iPhone, iPad, Mac or Watch app looks: Apple's parts, mica's colors and font, and what differs from the web.",
+      "Flutter on iPhone, iPad and Mac, and mica's colors and font in a Watch app.",
   },
   {
     id: "flutter-apps",
