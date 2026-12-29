@@ -34,6 +34,46 @@ The names are the roles of [theming](theming.md#your-apps-color), under the word
 | **Problem:** late, failed and urgent                        | `error`                                    |
 | **Labels:** tiles, dots and bars for things people name     | `label-red` and the others                 |
 
+### In your app
+
+mica is a Swift package too, with these colors and nothing else, made from the web's own. In Xcode, choose File > Add Package Dependencies, enter `https://github.com/Nikhil-Paleti/mica` and pick **Up to Next Minor Version**. It needs iOS 17, macOS 14 or watchOS 10.
+
+```swift
+import Mica
+import SwiftUI
+
+@main
+struct ExampleApp: App {
+  var body: some Scene {
+    WindowGroup {
+      HomeView().micaAccent(.blue)  // once, on the root view
+    }
+  }
+}
+
+struct HomeView: View {
+  @State private var isOn = true
+
+  var body: some View {
+    List {
+      Group {
+        Text("Since Monday").foregroundStyle(MicaColor.secondText)
+        Toggle("Reminders", isOn: $isOn).tint(MicaColor.switchOn)
+      }
+      .listRowBackground(Rectangle().fill(MicaColor.row))
+    }
+    .scrollContentBackground(.hidden)
+    .background(MicaColor.page)
+  }
+}
+```
+
+- **`MicaColor`** follows light, dark, Increase Contrast and the accent by itself. Use it wherever SwiftUI takes a style.
+- **`MicaAccent`** is a `String`, so `@AppStorage` can keep it, and `MicaAccent.allCases` lists the eight for a picker.
+- **Where SwiftUI takes only a `Color`,** as `listRowSeparatorTint` does, read `@Environment(\.self) private var environment` and pass `Color(MicaColor.line.resolve(in: environment))`.
+
+### Rules
+
 - **The page is almost white or almost black**, and rows are one step darker or lighter than it.
 - **Color stays small:** icons, dots and bars, not large areas.
 - **One accent at a time.** An app starts with one of the eight [accents](theming.md#ready-made-accents), and people can change it in its settings. An app with workspaces can keep one for each.

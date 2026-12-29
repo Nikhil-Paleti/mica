@@ -2,6 +2,7 @@
 //   ./dev.sh theme '#0b57d0'           print a :root, [data-theme] block to paste in an app
 //   ./dev.sh theme '#0b57d0' --tokens  rewrite mica's own defaults in tokens.css
 //   ./dev.sh theme --accents           rewrite the ready-made accents in accents.css
+// The last two also rewrite the same colors for Apple apps, swift/Palette.swift.
 // The colored roles come from Google's material-color-utilities (Tonal Spot,
 // Material 3's default scheme, unchanged), light and dark, so apps ship no
 // color code. The neutral ones are mica's: a page closer to white or black, as on
@@ -9,6 +10,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { transform } from "lightningcss"; // comes with Vite
 import { createServer } from "vite";
+import { palette } from "./swift.mjs";
 
 // The accents' seeds, from Material's palettes. Their names are also in
 // src/foundations/accents.ts, for apps.
@@ -169,6 +171,13 @@ const colors = (seed, names) => {
   });
 };
 
+/** The same colors for Apple apps, from the CSS as it is now. */
+const writeSwift = async () => {
+  const css = ["src/tokens.css", "src/accents.css"];
+  const files = await Promise.all(css.map((file) => readFile(file, "utf8")));
+  await writeFile("swift/Palette.swift", palette(...files));
+};
+
 if (seed === "--accents") {
   // The error roles are the same in every scheme, so tokens.css has them.
   const names = [
@@ -202,6 +211,7 @@ ${blocks.join("\n\n")}
 }
 `,
   );
+  await writeSwift();
   console.log(`src/accents.css: ${Object.keys(accents).join(", ")}`);
   process.exit();
 }
@@ -253,6 +263,7 @@ if (flag === "--tokens") {
     file,
     `${css.slice(0, from + start.length)}\n${block}\n${indent}${css.slice(to)}`,
   );
+  await writeSwift();
   console.log(`${file}: colors from ${seed}`);
 } else {
   console.log(
