@@ -1,6 +1,6 @@
 # Flutter apps
 
-One Flutter app runs on iPhone, iPad, Mac, Windows and Android. Its parts are Flutter's own Material ones; mica gives them its colors, font and shapes, and adds a few small parts of its own.
+One Flutter app runs on iPhone, iPad, Mac, Windows and Android. Its parts are Flutter's own Material ones; mica gives them its colors, font and shapes, and adds a frame for the whole app and a few small parts of its own.
 
 [The example](../flutter/example/main.dart) shows it: a phone [in light](../flutter/test/today-light.png), [in dark](../flutter/test/today-dark.png) and [with large text](../flutter/test/today-large-text.png), and [a wide window](../flutter/test/today-wide.png).
 
@@ -37,7 +37,7 @@ Import `material_ui`, not `flutter/material.dart`. It is the same library, which
 - **Text:** `TextTheme.of(context).titleMedium` and Material's other styles, in Google Sans Flex. On Mac, Windows and Linux it has the web's sizes. On a phone or tablet, the text people read is one step larger and rows are taller. Your app does nothing for this.
 - **The app's color:** one of eight `MicaAccent`s. For a picker, list `MicaAccent.values`, show each one's `lightColors.primary`, save its `name` and read it back with `MicaAccent.values.byName(name)`.
 - **Tags, projects and dots:** `MicaLabel.green.color(context)`, and `onColor(context)` for what sits on it.
-- **A wide window or a phone:** `context.isWide` is true from 640 pixels. `MicaListRow` changes there by itself; use it where your page does too.
+- **A wide window or a phone:** `context.isWide` is true from 640 pixels. `MicaFrame` and `MicaListRow` change there by themselves; use it where your page does too.
 - **List rows:** put each `ListTile` in a `MicaListRow`, and give the list no padding at its sides. In a wide window the rows are lines with a hairline under each. On a phone each is a block of its own. `muted: true` makes the title of something finished lighter.
 - **Actions on a row:** `trailing: MicaRowActions(actions: [IconButton(...)], child: Text('9 AM'))` shows the actions in place of the time while the row is under the pointer or has the keyboard's focus. Give each one a `tooltip`: a screen reader offers them by that name.
 - **A circle to tick:** `MicaStatusCircle(MicaStatus.half, label: MicaLabel.amber, semanticLabel: 'Started', onTap: ...)` is empty, half full or done. It fits in a `ListTile`'s `leading`.
@@ -54,6 +54,46 @@ ListView.builder(
   ),
 )
 ```
+
+## The frame
+
+`MicaFrame` goes around all of your app's pages: as `home`, with the current page as its `child`, or in a router's shell. Don't put it in `MaterialApp.builder`, where Flutter has no place for tooltips yet.
+
+```dart
+MicaFrame(
+  logo: Image.asset('assets/logo.png'),
+  name: 'Garden',
+  search: (leading, trailing) => SearchBar(
+    hintText: 'Search',
+    leading: leading,
+    trailing: trailing,
+    onSubmitted: search,
+  ),
+  places: const [
+    NavigationDestination(icon: Icon(Icons.yard_outlined), label: 'Beds'),
+    NavigationDestination(icon: Icon(Icons.grass), label: 'Seeds'),
+  ],
+  place: 0, // null on a page that only the menu has
+  onPlace: (i) => ...,
+  action: FloatingActionButton.extended(
+    onPressed: add,
+    icon: const Icon(Icons.add),
+    label: const Text('New'),
+  ),
+  menu: [
+    MicaMenuItem(icon: Icons.inbox_outlined, label: 'Inbox', count: 3, onTap: ...),
+    const Divider(),
+    MicaMenuHeading('Rooms', action: IconButton(...)),
+    MicaMenuItem(icon: Icons.home_outlined, label: 'Kitchen', onTap: ...),
+  ],
+  actions: [IconButton(...)],
+  child: page,
+)
+```
+
+- **A wide window** has a top bar, a strip with the places, the menu with the action on top, and the page in a rounded panel. The menu button closes only the menu: the logo, the search bar and the strip stay where they are, and the page takes the room.
+- **From 640 to 900 pixels** the menu starts closed and slides over the page.
+- **A phone** has the menu button in the search bar, the places as tabs, and the action above them. Leave 88 pixels free at the end of a list, so the action doesn't cover its last row. A `Divider` in the menu shows here only.
 
 ## Change it
 
