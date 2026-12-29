@@ -1,7 +1,9 @@
 // What Flutter apps have in common with the web: tokens.css is the source.
 import 'dart:io';
+import 'dart:ui';
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mica/mica.dart';
@@ -14,6 +16,30 @@ double px(String token) => double.parse(
 Future<BuildContext> pump(WidgetTester tester, ThemeData theme) async {
   await tester.pumpWidget(MaterialApp(theme: theme, home: const SizedBox()));
   return tester.element(find.byType(SizedBox));
+}
+
+/// How wide a line of text is, and how much of it is covered.
+Future<(double, double)> _ink(BuildContext context, FontWeight weight) async {
+  final painter = TextPainter(
+    text: TextSpan(
+      text: 'Send the parcel back',
+      style: TextTheme.of(context).bodyMedium!
+          .copyWith(fontWeight: weight, color: Colors.black),
+    ),
+    textDirection: TextDirection.ltr,
+  )..layout();
+  final recorder = PictureRecorder();
+  painter.paint(Canvas(recorder)..scale(8), Offset.zero);
+  final image = await recorder.endRecording().toImage(1600, 160);
+  final bytes = (await image.toByteData())!.buffer.asUint8List();
+  var ink = 0.0;
+  for (var i = 3; i < bytes.length; i += 4) {
+    ink += bytes[i];
+  }
+  final width = painter.width;
+  painter.dispose();
+  image.dispose();
+  return (width, ink);
 }
 
 void main() {
@@ -58,6 +84,35 @@ void main() {
     },
     variant: TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.macOS}),
   );
+
+  testWidgets('a Mac app draws text lighter, in the same widths', (
+    tester,
+  ) async {
+    await (FontLoader(
+      'packages/mica/Google Sans Flex',
+    )..addFont(rootBundle.load('fonts/GoogleSansFlex.ttf'))).load();
+    // Every weight, an app's own bold too.
+    Future<List<(double, double)>> measure() async {
+      final context = await pump(tester, MicaAccent.blue.light);
+      return [
+        for (final weight in [
+          FontWeight.w400,
+          FontWeight.w500,
+          FontWeight.w700,
+        ])
+          await tester.runAsync(() => _ink(context, weight)) ?? (0, 0),
+      ];
+    }
+
+    final mac = await measure();
+    debugDefaultTargetPlatformOverride = TargetPlatform.windows;
+    final other = await measure();
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    for (final (i, (width, ink)) in mac.indexed) {
+      expect(width, other[i].$1);
+      expect(ink / other[i].$2, inInclusiveRange(0.7, 0.95));
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   test('corners and the tab bar have the web\'s sizes', () {
     final theme = MicaAccent.blue.light;
