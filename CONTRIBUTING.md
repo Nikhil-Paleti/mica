@@ -30,7 +30,7 @@ Everything runs in Docker through one script, `./dev.sh`, so Docker is the only 
 
 - `src/<group>/`: components and helpers, in twelve groups (foundations, inputs, datetime, overlays, layout, navigation, lists, display, feedback, charts, icons, patterns) plus `utils`, and the opt-in `canvas`. Each group has an `index.ts`; `src/index.ts` re-exports every group but `canvas`, which apps import from `mica/canvas` alone so the rest carry none of its code.
 - `src/tokens.css`, `base.css`, `fonts.css`, `prose.css`: the CSS apps import.
-- `swift/` and `Package.swift`: the colors as a Swift package, for [Apple apps](docs/apple.md#in-your-app). `./dev.sh theme` writes `swift/Palette.swift` from the CSS; don't edit it by hand.
+- `swift/` and `Package.swift`: the colors and the font as a Swift package, for [Apple apps](docs/apple.md#in-your-app). `./dev.sh theme` writes `swift/Palette.swift` from the CSS; don't edit it by hand.
 - `demo/showcase/`: the sheet of mica components that the README pictures show, with no app around them. Redraw the pictures with `./dev.sh readme` after a change that shows there.
 - `demo/`: the docs site. One demo per component in `demo/gallery/*Demo.svelte`, listed in its group in `demo/gallery/registry.ts`. The props tables are read from each component's `Props` type and JSDoc.
 - `docs/`: the [guidelines](docs/guidelines.md), [interaction patterns](docs/patterns.md), [Apple apps](docs/apple.md), [versioning](docs/versioning.md) and migration guides.
