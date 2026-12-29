@@ -77,7 +77,11 @@ void main() {
     );
   });
 
-  testWidgets('rows are rounder at both ends of a group', (tester) async {
+  testWidgets('a phone\'s rows are rounder at both ends of a group', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1200, 2400);
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
         theme: MicaAccent.blue.light,
@@ -91,11 +95,13 @@ void main() {
     );
     final large = Radius.circular(px('shape-large'));
     final small = Radius.circular(px('shape-extra-small'));
-    BorderRadiusGeometry? corners(int i) => tester
-        .widget<Material>(
-          find.ancestor(of: find.text('$i'), matching: find.byType(Material)),
-        )
-        .borderRadius;
+    BorderRadiusGeometry corners(int i) {
+      final row = tester.widget<Material>(
+        find.ancestor(of: find.text('$i'), matching: find.byType(Material)),
+      );
+      return (row.shape! as RoundedRectangleBorder).borderRadius;
+    }
+
     expect(corners(0), BorderRadius.vertical(top: large, bottom: small));
     expect(corners(1), BorderRadius.all(small));
     expect(corners(2), BorderRadius.vertical(top: small, bottom: large));

@@ -100,24 +100,27 @@ class _Today extends StatelessWidget {
     final colors = ColorScheme.of(context);
     final text = TextTheme.of(context);
     final second = text.bodyMedium!.copyWith(color: colors.onSurfaceVariant);
-    const inset = EdgeInsets.symmetric(horizontal: 4);
+    const inset = EdgeInsets.symmetric(horizontal: 12);
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 88),
+      padding: const EdgeInsets.fromLTRB(8, 0, 8, 88),
       children: [
-        SearchBar(
-          hintText: 'Search',
-          leading: const Padding(
-            padding: EdgeInsets.only(left: 8, right: 6),
-            child: Icon(Icons.search),
-          ),
-          trailing: [
-            IconButton(
-              tooltip: 'More',
-              onPressed: () {},
-              icon: const Icon(Icons.more_horiz),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: SearchBar(
+            hintText: 'Search',
+            leading: const Padding(
+              padding: EdgeInsets.only(left: 8, right: 6),
+              child: Icon(Icons.search),
             ),
-          ],
+            trailing: [
+              IconButton(
+                tooltip: 'More',
+                onPressed: () {},
+                icon: const Icon(Icons.more_horiz),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 11),
         Padding(
@@ -231,7 +234,7 @@ class _Heading extends StatelessWidget {
     children: [
       Expanded(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(4, 14, 4, 6),
+          padding: const EdgeInsets.fromLTRB(12, 14, 4, 6),
           child: Text(title, style: TextTheme.of(context).titleMedium),
         ),
       ),
@@ -241,7 +244,7 @@ class _Heading extends StatelessWidget {
           style: TextButton.styleFrom(
             minimumSize: Size.zero,
             tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            padding: const EdgeInsets.fromLTRB(12, 12, 4, 6),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
           ),
           child: Text(action),
         ),

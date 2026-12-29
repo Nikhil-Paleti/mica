@@ -1,6 +1,7 @@
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'layout.dart';
 import 'palette.dart';
 
 /// How far something is.
@@ -12,6 +13,7 @@ class MicaStatusCircle extends StatelessWidget {
     this.status, {
     super.key,
     this.label,
+    this.size,
     this.onTap,
     required this.semanticLabel,
   });
@@ -20,6 +22,9 @@ class MicaStatusCircle extends StatelessWidget {
 
   /// Its color. Without one it is gray when empty and the app's color after.
   final MicaLabel? label;
+
+  /// Its width. Without one it is 18 on a computer and 22 on a phone or tablet.
+  final double? size;
 
   /// Presses count a little outside the circle too, so it is easy to hit.
   final VoidCallback? onTap;
@@ -40,7 +45,10 @@ class MicaStatusCircle extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: CustomPaint(
-            size: Size.square(MediaQuery.textScalerOf(context).scale(22)),
+            size: Size.square(
+              MediaQuery.textScalerOf(context)
+                  .scale(size ?? (onComputer ? 18 : 22)),
+            ),
             painter: _Painter(
               status,
               label?.color(context) ?? color,
@@ -78,7 +86,7 @@ class _Painter extends CustomPainter {
           ..lineTo(15.4, 7.8),
         line
           ..color = onColor
-          ..strokeWidth = 1.8
+          ..strokeWidth = 1.9
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round,
       );

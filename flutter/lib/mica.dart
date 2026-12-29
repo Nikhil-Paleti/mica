@@ -2,6 +2,7 @@
 /// parts that Flutter doesn't have.
 library;
 
+export 'src/layout.dart' show MicaLayout;
 export 'src/list_row.dart';
 export 'src/palette.dart' show MicaAccent, MicaLabel;
 export 'src/segmented_bar.dart';
