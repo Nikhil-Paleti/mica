@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import 'layout.dart';
@@ -24,6 +26,7 @@ class MicaFrame extends StatefulWidget {
     required this.search,
     this.action,
     this.actions = const [],
+    this.barInset = 0,
     required this.child,
   });
 
@@ -52,6 +55,11 @@ class MicaFrame extends StatefulWidget {
 
   /// Icon buttons at the end of the top bar, or of a phone's search bar.
   final List<Widget> actions;
+
+  /// Room to leave free at the start of the top bar, or before a phone's search
+  /// bar: about 80 for a Mac window's buttons when the window has no title bar,
+  /// and none in full screen.
+  final double barInset;
 
   /// The current page.
   final Widget child;
@@ -131,10 +139,14 @@ class _MicaFrameState extends State<MicaFrame> {
 
     final top = Row(
       children: [
-        const SizedBox(width: 12),
+        SizedBox(width: 12 + widget.barInset),
         _menuButton(docked: docked),
         const SizedBox(width: 24),
-        SizedBox(width: 234, child: _brand(TextTheme.of(context).titleLarge!)),
+        // It gives up the inset, so the search bar stays above the page.
+        SizedBox(
+          width: max(0, 234 - widget.barInset),
+          child: _brand(TextTheme.of(context).titleLarge!),
+        ),
         Expanded(
           child: Align(
             alignment: AlignmentDirectional.centerStart,
@@ -332,12 +344,18 @@ class _MicaFrameState extends State<MicaFrame> {
           data: const DividerThemeData(space: 17),
           child: ListView(
             padding: EdgeInsets.only(
-              top: padding.top + 6,
+              // On the search bar's line where no status bar is above.
+              top: max(padding.top + 6, 22),
               bottom: padding.bottom + 16,
             ),
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 18),
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  24 + widget.barInset,
+                  0,
+                  24,
+                  18,
+                ),
                 child: _brand(
                   TextTheme.of(context).titleLarge!
                       .copyWith(fontSize: 24, height: 28 / 24),
@@ -354,7 +372,10 @@ class _MicaFrameState extends State<MicaFrame> {
         child: Column(
           children: [
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
+              padding: EdgeInsetsDirectional.only(
+                start: 16 + widget.barInset,
+                end: 16,
+              ),
               child: SearchBarTheme(
                 data: SearchBarTheme.of(context).copyWith(
                   constraints: const BoxConstraints(minHeight: 56),
