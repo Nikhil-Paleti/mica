@@ -153,6 +153,11 @@ void main() {
     await mouse.addPointer(location: tester.getCenter(find.byType(ListTile)));
     await tester.pump();
     expect(find.text('9 AM'), findsNothing);
+    await mouse.moveTo(tester.getCenter(archive));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('Archive'), findsNothing);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Archive'), findsOne);
     await tester.tap(archive);
     await mouse.removePointer();
     await tester.pump();
