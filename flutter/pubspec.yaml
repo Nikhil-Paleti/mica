@@ -1,5 +1,5 @@
 name: mica
-description: mica's colors for Flutter's Material widgets.
+description: mica's colors, font and shapes for Flutter's Material widgets.
 publish_to: none
 repository: https://github.com/Nikhil-Paleti/mica
 
@@ -16,3 +16,10 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: Google Sans Flex
+      fonts:
+        - asset: fonts/GoogleSansFlex.ttf
