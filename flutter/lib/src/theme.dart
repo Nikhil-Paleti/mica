@@ -119,6 +119,10 @@ ThemeData _theme(ColorScheme colors) {
       shape: RoundedRectangleBorder(),
       scrimColor: Color(0x80000000),
     ),
+    // As the web's: none flash by while the pointer crosses a row's actions.
+    tooltipTheme: const TooltipThemeData(
+      waitDuration: Duration(milliseconds: 400),
+    ),
     searchBarTheme: const SearchBarThemeData(
       elevation: WidgetStatePropertyAll(0),
       padding: WidgetStatePropertyAll(
