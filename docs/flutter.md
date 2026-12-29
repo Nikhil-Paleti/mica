@@ -104,6 +104,21 @@ MicaFrame(
 - **The menu has every page.** The `places` are a phone's tabs and nothing else, so a wide window needs them in the `menu` too. `if (context.isWide)` leaves an item or a `Divider` out on a phone.
 - **From 640 to 900 pixels** the menu starts as icons and opens over the page.
 - **A phone** has the menu button in the search bar, the places as tabs, and the action above them. Leave 88 pixels free at the end of a list, so the action doesn't cover its last row.
+- **Remember the menu, or open it from code:** `initiallyOpen` and `onMenuChanged` are for a window of 900 pixels or more. `toggleMenu` does what the menu button does, at any size:
+
+```dart
+final frame = GlobalKey<MicaFrameState>();
+
+MicaFrame(
+  key: frame,
+  initiallyOpen: menuWasOpen,
+  onMenuChanged: (open) => save(open),
+  ...
+)
+
+frame.currentState!.toggleMenu(); // from a keyboard shortcut, for example
+```
+
 - **A Mac window without a title bar** has its buttons over the app. `barInset: 80` leaves room for them at the start of the top bar, whose search bar moves over only for a long name, and before the search bar in a narrow window. Pass 0 in full screen.
 - **Items under an item** go in its `children`, joined to it by a line. Its arrow opens and closes them, and its name still opens its own page. Your app keeps `expanded`, so it can remember it. Keep it in a `ValueNotifier` or a small widget of its own, so that only these items are built again and the fold starts at once. After seven items, a "Show more" row opens the rest: `moreLabel` is its text. `MicaMenuHeading` is for a plain heading above items.
 
