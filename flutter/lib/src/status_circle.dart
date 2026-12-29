@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -7,7 +9,8 @@ import 'palette.dart';
 /// How far something is.
 enum MicaStatus { empty, half, done }
 
-/// A circle that says how far something is. It grows with the text beside it.
+/// A circle that says how far something is, the web's `StatusIcon` in Flutter.
+/// It grows with the text beside it.
 class MicaStatusCircle extends StatelessWidget {
   const MicaStatusCircle(
     this.status, {
@@ -35,7 +38,9 @@ class MicaStatusCircle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = ColorScheme.of(context);
-    final color = status == MicaStatus.empty ? colors.outline : colors.primary;
+    final color = status == MicaStatus.empty
+        ? (onComputer ? colors.onSurfaceVariant : colors.outline)
+        : colors.primary;
 
     return _TouchArea(
       child: Semantics(
@@ -69,33 +74,33 @@ class _Painter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / 22);
-    const center = Offset(11, 11);
+    // The web's drawing, without the empty half unit around it.
+    canvas.scale(size.width / 13);
+    const center = Offset(6.5, 6.5);
     final fill = Paint()..color = color;
     final line = Paint()
       ..color = color
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 2;
+      ..strokeWidth = 1.5;
 
     if (status == MicaStatus.done) {
-      canvas.drawCircle(center, 11, fill);
+      canvas.drawCircle(center, 6.25, fill);
       canvas.drawPath(
         Path()
-          ..moveTo(6.6, 11.4)
-          ..lineTo(9.6, 14.4)
-          ..lineTo(15.4, 7.8),
+          ..moveTo(3.8, 6.7)
+          ..relativeLineTo(1.9, 1.9)
+          ..relativeLineTo(3.6, -3.9),
         line
           ..color = onColor
-          ..strokeWidth = 1.9
           ..strokeCap = StrokeCap.round
           ..strokeJoin = StrokeJoin.round,
       );
       return;
     }
-    canvas.drawCircle(center, 10, line);
+    canvas.drawCircle(center, 5.75, line);
     if (status == MicaStatus.half) {
-      final rect = Rect.fromCircle(center: center, radius: 10);
-      canvas.drawArc(rect, 1.5708, 3.1416, true, fill);
+      final rect = Rect.fromCircle(center: center, radius: 4);
+      canvas.drawArc(rect, -pi / 2, pi, true, fill);
     }
   }
 
