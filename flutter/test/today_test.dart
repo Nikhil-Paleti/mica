@@ -57,7 +57,8 @@ void main() {
   });
 
   final phone = TargetPlatformVariant.only(TargetPlatform.iOS);
-  final computer = TargetPlatformVariant.only(TargetPlatform.macOS);
+  // Not a Mac, whose text is lighter to make up for macOS.
+  final computer = TargetPlatformVariant.only(TargetPlatform.windows);
   const small = Size(402, 874), large = Size(1538, 920);
 
   void onPhone(WidgetTester tester) =>
