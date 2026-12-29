@@ -80,5 +80,5 @@ For bigger changes, copy the component's `.svelte` file into your app and edit i
 
 - [Guidelines](guidelines.md): the rules for type, color, layout, motion, accessibility and writing.
 - [Interaction patterns](patterns.md): where actions go and how they behave.
-- [Apple apps](apple.md): how a native app looks beside your web one.
+- [Apple apps](apple.md): Flutter on iPhone and Mac, and mica's colors and font in a Watch app.
 - [Flutter apps](flutter.md): mica's colors, font and shapes in a Flutter app.
