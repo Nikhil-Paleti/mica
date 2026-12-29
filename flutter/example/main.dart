@@ -246,7 +246,8 @@ class _Today extends StatelessWidget {
       'Personal',
       MicaLabel.blue,
       '15 min',
-      'Today',
+      'Fri',
+      due: 'Today',
       priority: 2,
     ),
   ];
@@ -355,6 +356,7 @@ class _Today extends StatelessWidget {
               ),
             ],
           ),
+        if (wide) const _Columns(),
         const _Heading('Late', count: '2', action: 'Move all to today'),
         ..._rows(_late),
         const _Heading('Planned', count: '8'),
@@ -430,10 +432,11 @@ class _Heading extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = TextTheme.of(context);
     final wide = context.isWide;
+    final second = ColorScheme.of(context).onSurfaceVariant;
 
     return Padding(
       padding: wide
-          ? const EdgeInsets.fromLTRB(16, 13, 24, 9)
+          ? const EdgeInsets.fromLTRB(32, 14, 32, 14)
           : const EdgeInsets.fromLTRB(20, 13, 20, 7),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -445,14 +448,16 @@ class _Heading extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Flexible(child: Text(title, style: text.titleMedium)),
-                if (wide)
-                  Text(
-                    count,
-                    style: text.bodyMedium!.copyWith(
-                      color: ColorScheme.of(context).onSurfaceVariant,
-                    ),
+                Flexible(
+                  child: Text(
+                    title,
+                    style: wide
+                        ? text.titleSmall!.copyWith(color: second)
+                        : text.titleMedium,
                   ),
+                ),
+                if (wide)
+                  Text(count, style: text.bodyMedium!.copyWith(color: second)),
               ],
             ),
           ),
@@ -463,9 +468,7 @@ class _Heading extends StatelessWidget {
                 minimumSize: Size.zero,
                 tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 padding: EdgeInsets.zero,
-                textStyle: text.labelLarge!.copyWith(
-                  fontWeight: FontWeight.w500,
-                ),
+                textStyle: text.labelLarge,
               ),
               child: Text(action),
             ),
@@ -475,7 +478,68 @@ class _Heading extends StatelessWidget {
   }
 }
 
-/// One line in a wide window, and two or three on a phone.
+/// The names of the columns in a wide window.
+class _Columns extends StatelessWidget {
+  const _Columns();
+
+  @override
+  Widget build(BuildContext context) {
+    final style = TextTheme.of(context).titleSmall!
+        .copyWith(color: ColorScheme.of(context).onSurfaceVariant);
+    return ListTile(
+      minTileHeight: 48,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 32),
+      titleTextStyle: style,
+      leadingAndTrailingTextStyle: style,
+      leading: const SizedBox(width: 52),
+      title: const Text('Title'),
+      trailing: _cells(context, const Text('List'), const Text('Time'), const [
+        Text('Day'),
+        Text('Due'),
+      ]),
+    );
+  }
+}
+
+/// A row's cells after its title, as wide in every row. A narrow window has no
+/// room for the list.
+Widget _cells(
+  BuildContext context,
+  Widget list,
+  Widget length,
+  List<Widget> days, [
+  List<IconButton> actions = const [],
+]) {
+  final last = Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [for (final day in days) SizedBox(width: 82, child: day)],
+  );
+  return Row(
+    mainAxisSize: MainAxisSize.min,
+    children: [
+      if (MediaQuery.sizeOf(context).width >= 900)
+        SizedBox(width: 132, child: list),
+      SizedBox(
+        width: 100,
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: length,
+        ),
+      ),
+      SizedBox(
+        width: 164,
+        child: Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: actions.isEmpty
+              ? last
+              : MicaRowActions(actions: actions, child: last),
+        ),
+      ),
+    ],
+  );
+}
+
+/// Columns in a wide window, and two or three lines on a phone.
 class _Task extends StatelessWidget {
   const _Task(
     this.title,
@@ -486,10 +550,11 @@ class _Task extends StatelessWidget {
     this.time, {
     this.priority = 0,
     this.late = false,
+    this.due = '',
     this.status = MicaStatus.empty,
   });
 
-  final String title, list, length, time;
+  final String title, list, length, time, due;
   final String? note;
   final MicaLabel color;
 
@@ -502,7 +567,6 @@ class _Task extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = ColorScheme.of(context);
     final text = TextTheme.of(context);
-    final open = status != MicaStatus.done;
     final wide = context.isWide;
     final second = colors.onSurfaceVariant;
 
@@ -520,12 +584,11 @@ class _Task extends StatelessWidget {
       },
       onTap: () {},
     );
-    final dot = CircleAvatar(radius: 5, backgroundColor: color.color(context));
     final when = Text(
       time,
-      style: text.titleSmall!.copyWith(
-        fontSize: wide ? 13 : 14,
-        color: late ? colors.error : (open ? colors.onSurface : second),
+      style: text.bodyMedium!.copyWith(
+        fontWeight: late ? FontWeight.w500 : null,
+        color: late ? colors.error : second,
       ),
     );
 
@@ -534,42 +597,16 @@ class _Task extends StatelessWidget {
         onTap: () {},
         leading: Row(
           mainAxisSize: MainAxisSize.min,
-          children: [
-            circle,
-            const SizedBox(width: 11),
-            SizedBox(width: 20, child: _Priority(priority, 20)),
-            const SizedBox(width: 13),
-            dot,
-            const SizedBox(width: 17),
-            SizedBox(
-              width: 188,
-              child: Text(
-                list,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: open
-                    ? text.titleSmall
-                    : text.bodyMedium!.copyWith(color: second),
-              ),
-            ),
-          ],
+          spacing: 14,
+          children: [_Priority(priority, 20), circle],
         ),
-        title: Text.rich(
-          TextSpan(
-            text: title,
-            children: [
-              if (note != null)
-                TextSpan(
-                  text: ' - $note',
-                  style: TextStyle(color: second, fontWeight: FontWeight.w400),
-                ),
-            ],
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-        ),
-        trailing: MicaRowActions(
-          actions: [
+        title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+        trailing: _cells(
+          context,
+          Text(list, maxLines: 1, overflow: TextOverflow.ellipsis),
+          _Length(length),
+          [when, Text(due)],
+          [
             for (final (icon, name) in [
               (Icons.start, 'Move to tomorrow'),
               (Icons.calendar_today_outlined, 'Pick a day'),
@@ -578,22 +615,11 @@ class _Task extends StatelessWidget {
             ])
               IconButton(tooltip: name, onPressed: () {}, icon: Icon(icon)),
           ],
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(length),
-              SizedBox(
-                width: 84,
-                child: Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: when,
-                ),
-              ),
-            ],
-          ),
         ),
       );
     }
+
+    final dot = CircleAvatar(radius: 5, backgroundColor: color.color(context));
 
     return ListTile(
       onTap: () {},
@@ -610,7 +636,7 @@ class _Task extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          _Priority(priority, 16),
+          if (priority > 0) _Priority(priority, 16),
           when,
         ],
       ),
@@ -635,7 +661,39 @@ class _Task extends StatelessWidget {
   }
 }
 
-/// A red mark when urgent, and one to three bars otherwise.
+/// How long a task takes, as the web's outlined `Badge`.
+class _Length extends StatelessWidget {
+  const _Length(this.length);
+
+  final String length;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = ColorScheme.of(context);
+    return Container(
+      height: 20,
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      decoration: BoxDecoration(
+        border: Border.all(color: colors.outline),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: 4,
+        children: [
+          Icon(Icons.hourglass_empty, size: 12, color: colors.onSurfaceVariant),
+          Text(
+            length,
+            style: TextTheme.of(context).labelSmall!
+                .copyWith(color: colors.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A red mark when urgent, one or two bars out of three, and dashes for none.
 class _Priority extends StatelessWidget {
   const _Priority(this.level, this.size);
 
@@ -644,12 +702,16 @@ class _Priority extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (level == 0) return const SizedBox();
     final colors = ColorScheme.of(context);
     final unit = size / 14;
 
     return Semantics(
-      label: const ['', 'Low priority', 'Medium priority', 'Urgent'][level],
+      label: const [
+        'No priority',
+        'Low priority',
+        'Medium priority',
+        'Urgent',
+      ][level],
       child: Container(
         width: size - 2 * unit,
         height: size - 2 * unit,
@@ -665,17 +727,19 @@ class _Priority extends StatelessWidget {
                 color: colors.surfaceContainerLowest,
               )
             : Row(
-                crossAxisAlignment: CrossAxisAlignment.end,
+                crossAxisAlignment: level == 0
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.end,
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: unit,
                 children: [
                   for (var i = 0; i < 3; i++)
                     Container(
                       width: 3 * unit,
-                      height: (4.5 + 3 * i) * unit,
+                      height: (level == 0 ? 1.5 : 4.5 + 3 * i) * unit,
                       decoration: BoxDecoration(
                         color: colors.onSurfaceVariant.withValues(
-                          alpha: i < level ? 1 : 0.25,
+                          alpha: level == 0 || i < level ? 1 : 0.25,
                         ),
                         borderRadius: BorderRadius.circular(unit),
                       ),
