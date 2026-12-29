@@ -48,7 +48,7 @@ class MicaMenuItem extends StatelessWidget {
     final second = selected
         ? colors.onSecondaryContainer
         : colors.onSurfaceVariant;
-    final height = onComputer ? 32.0 : 48.0;
+    const height = 48.0;
     final text = TextTheme.of(context);
 
     return Padding(
@@ -69,19 +69,22 @@ class MicaMenuItem extends StatelessWidget {
             minVerticalPadding: 0,
             contentPadding: EdgeInsetsDirectional.only(
               start: !nested ? 16 : (onComputer ? 26 : 32),
-              end: onComputer ? 12 : 20,
+              end: onComputer ? 16 : 20,
             ),
-            horizontalTitleGap: onComputer ? 16 : 20,
-            leading: Icon(icon, size: 20, color: iconColor ?? second),
+            horizontalTitleGap: onComputer ? 12 : 20,
+            leading: Icon(
+              icon,
+              size: onComputer ? 24 : 20,
+              color: iconColor ?? second,
+            ),
             titleTextStyle: text.labelLarge!.copyWith(
               fontSize: onComputer ? null : 16,
             ),
             title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-            leadingAndTrailingTextStyle:
-                (onComputer
-                        ? text.labelMedium!
-                        : text.labelLarge!.copyWith(fontSize: 14))
-                    .copyWith(color: second),
+            leadingAndTrailingTextStyle: text.labelLarge!.copyWith(
+              fontSize: 14,
+              color: second,
+            ),
             trailing: count == null ? null : Text('$count'),
           ),
           if (onExpand != null)
@@ -94,7 +97,7 @@ class MicaMenuItem extends StatelessWidget {
                     : words.collapsedIconTapHint,
                 iconSize: 20,
                 style: IconButton.styleFrom(
-                  fixedSize: Size(20, height),
+                  fixedSize: const Size(20, height),
                   minimumSize: Size.zero,
                   padding: EdgeInsets.zero,
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
