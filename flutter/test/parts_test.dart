@@ -1,3 +1,7 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/semantics.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mica/mica.dart';
@@ -35,6 +39,107 @@ void main() {
     expect(color('To do'), colors.onSurface);
     expect(color('Finished'), colors.onSurfaceVariant);
   });
+
+  testWidgets('rows are lines in a wide window and blocks on a phone', (
+    tester,
+  ) async {
+    addTearDown(tester.view.reset);
+    for (final (width, left, height) in [
+      (800.0, 0.0, 40.0),
+      (400.0, 8.0, 40.0),
+    ]) {
+      tester.view
+        ..physicalSize = Size(width, 600)
+        ..devicePixelRatio = 1;
+      await pump(
+        tester,
+        const Align(
+          alignment: Alignment.topLeft,
+          child: MicaListRow(
+            index: 0,
+            count: 1,
+            child: ListTile(title: Text('Seeds')),
+          ),
+        ),
+      );
+      final row = tester.getRect(find.byType(ListTile));
+      expect((row.left, row.right), (left, width - left));
+      expect(row.height, height);
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+  testWidgets('a row\'s actions show under the pointer and with the keyboard', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final pressed = <String>[];
+    await pump(
+      tester,
+      MicaListRow(
+        index: 0,
+        count: 1,
+        child: ListTile(
+          onTap: () => pressed.add('row'),
+          title: const Text('Water the plants'),
+          trailing: MicaRowActions(
+            actions: [
+              IconButton(
+                tooltip: 'Archive',
+                onPressed: () => pressed.add('archive'),
+                icon: const Icon(Icons.archive_outlined),
+              ),
+            ],
+            child: const Text('9 AM'),
+          ),
+        ),
+      ),
+    );
+    final archive = find.byIcon(Icons.archive_outlined);
+    expect(find.text('9 AM'), findsOne);
+    expect(archive, findsNothing);
+    // Without either, a screen reader still offers them.
+    expect(
+      tester.getSemantics(find.text('9 AM')),
+      isSemantics(
+        customActions: [const CustomSemanticsAction(label: 'Archive')],
+      ),
+    );
+
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(find.byType(ListTile)));
+    await tester.pump();
+    expect(find.text('9 AM'), findsNothing);
+    await tester.tap(archive);
+    await mouse.removePointer();
+    await tester.pump();
+    expect(archive, findsNothing);
+
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pump();
+    expect(archive, findsOne);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(pressed, ['archive', 'archive']);
+    semantics.dispose();
+  });
+
+  testWidgets(
+    'a circle is smaller on a computer',
+    (tester) async {
+      await pump(
+        tester,
+        const Center(
+          child: MicaStatusCircle(MicaStatus.empty, semanticLabel: ''),
+        ),
+      );
+      final computer = defaultTargetPlatform == TargetPlatform.macOS;
+      expect(
+        tester.getSize(find.byType(MicaStatusCircle)).width,
+        computer ? 18 : 22,
+      );
+    },
+    variant: TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.macOS}),
+  );
 
   testWidgets('a circle takes a press beside it, not the row\'s', (
     tester,

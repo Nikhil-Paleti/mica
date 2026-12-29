@@ -1,6 +1,6 @@
 // flutter/lib/src/palette.dart, mica's colors for Flutter apps, from the web's
 // own CSS, as swift.mjs does for Apple apps.
-import { accentPairs, pairs, rowPercent } from "./swift.mjs";
+import { accentPairs, pairs } from "./swift.mjs";
 
 // Material's roles in Flutter's ColorScheme, by their names in tokens.css. The
 // error roles are the same for every accent, so only tokens.css has them.
@@ -107,9 +107,6 @@ export function palette(tokens, accents) {
     "  static Color _pick(BuildContext context, Color light, Color dark) =>",
     "      Theme.brightnessOf(context) == Brightness.light ? light : dark;",
     "}",
-    "",
-    "/// A list row's fill, as a share of the text color.",
-    `const rowOpacity = ${rowPercent(tokens) / 100};`,
     "",
   ].join("\n");
 }

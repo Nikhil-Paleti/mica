@@ -1,6 +1,6 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'layout.dart';
 import 'palette.dart';
 
 /// Flutter's Material theme in an accent's colors, with mica's font, text sizes
@@ -28,12 +28,7 @@ TextStyle _text(double size, double line, [FontWeight? weight]) => TextStyle(
 ThemeData _theme(ColorScheme colors) {
   // A computer has the website's text sizes and denser rows. A phone or tablet
   // has text a step larger and room for fingers.
-  final computer = switch (defaultTargetPlatform) {
-    TargetPlatform.macOS ||
-    TargetPlatform.windows ||
-    TargetPlatform.linux => true,
-    _ => false,
-  };
+  final computer = onComputer;
   final large = computer ? 16.0 : 17.0;
   final medium = computer ? 14.0 : 15.0;
   final text = TextTheme(
@@ -70,6 +65,7 @@ ThemeData _theme(ColorScheme colors) {
     colorScheme: colors,
     textTheme: text,
     visualDensity: VisualDensity.standard,
+    hoverColor: colors.onSurface.withValues(alpha: 0.08),
     inputDecorationTheme: field,
     menuTheme: MenuThemeData(style: menu),
     dropdownMenuTheme: DropdownMenuThemeData(
