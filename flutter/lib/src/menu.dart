@@ -3,9 +3,11 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import 'layout.dart';
+import 'shrink.dart';
 
-/// A page in a `MicaFrame`'s menu. On a phone, and wherever the menu slides
-/// over the page, pressing it closes the menu too.
+/// A page in a `MicaFrame`'s menu. On a phone, and wherever the menu opens over
+/// the page, pressing it closes the menu too. In a closed menu only its icon
+/// shows: its name is a tooltip, and its count a badge.
 ///
 /// It can have [children]: a line joins them to it, and an arrow at its end
 /// opens and closes them. Those can have children too.
@@ -66,6 +68,7 @@ class _MicaMenuItemState extends State<MicaMenuItem> {
   @override
   Widget build(BuildContext context) {
     final MicaMenuItem(:children, :expanded, :onExpand) = widget;
+    final menu = MenuScope.of(context);
     final nested =
         context.findAncestorWidgetOfExactType<MicaMenuItem>() != null;
     final words = MaterialLocalizations.of(context);
@@ -87,6 +90,37 @@ class _MicaMenuItemState extends State<MicaMenuItem> {
       child: Padding(
         padding: EdgeInsetsDirectional.only(start: start + 16),
         child: child,
+      ),
+    );
+
+    final fold = _Fold(
+      open: expanded,
+      still: _still,
+      child: Column(
+        children: [
+          for (final (i, item) in children.take(_few).indexed)
+            line(item, last: i == children.length - 1),
+          if (!all)
+            line(
+              last: true,
+              _row(
+                icon: Icons.keyboard_arrow_down,
+                label: widget.moreLabel,
+                nested: true,
+                onTap: () => setState(() => _all = true),
+              ),
+            ),
+          _Fold(
+            open: all,
+            still: _still,
+            child: Column(
+              children: [
+                for (var i = _few; i < children.length; i++)
+                  line(children[i], last: i == children.length - 1),
+              ],
+            ),
+          ),
+        ],
       ),
     );
 
@@ -125,46 +159,27 @@ class _MicaMenuItemState extends State<MicaMenuItem> {
             ],
             onTap: () {
               Scaffold.maybeOf(context)?.closeDrawer();
+              menu?.close();
               widget.onTap();
             },
           ),
-          _Fold(
-            open: expanded,
-            still: _still,
-            child: Column(
-              children: [
-                for (final (i, item) in children.take(_few).indexed)
-                  line(item, last: i == children.length - 1),
-                if (!all)
-                  line(
-                    last: true,
-                    _row(
-                      icon: Icons.keyboard_arrow_down,
-                      label: widget.moreLabel,
-                      nested: true,
-                      onTap: () => setState(() => _all = true),
-                    ),
-                  ),
-                _Fold(
-                  open: all,
-                  still: _still,
-                  child: Column(
-                    children: [
-                      for (var i = _few; i < children.length; i++)
-                        line(children[i], last: i == children.length - 1),
-                    ],
-                  ),
-                ),
-              ],
+          if (menu == null || nested)
+            fold
+          else
+            OnlyOpen(
+              child: SizeTransition(
+                sizeFactor: menu.slide,
+                alignment: Alignment.topCenter,
+                child: fold,
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 
   bool get _still => MediaQuery.disableAnimationsOf(context);
-  double get _icon => onComputer ? 24 : 20;
+  double get _icon => onComputer || context.isWide ? 24 : 20;
 
   Widget _row({
     required IconData icon,
@@ -182,7 +197,32 @@ class _MicaMenuItemState extends State<MicaMenuItem> {
         ? colors.onSecondaryContainer
         : colors.onSurfaceVariant;
 
-    return ListTile(
+    final menu = MenuScope.of(context);
+    final slide = menu?.slide ?? kAlwaysCompleteAnimation;
+
+    final leading = Container(
+      width: nested ? 48 : 56,
+      height: _height,
+      alignment: AlignmentDirectional.centerStart,
+      padding: EdgeInsetsDirectional.only(start: nested ? 8 : 16),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Icon(icon, size: _icon, color: iconColor ?? second),
+          // In a closed menu, for the count at the end.
+          if (menu != null && count != null)
+            FadeTransition(
+              opacity: ReverseAnimation(slide),
+              child: Badge(
+                label: Text('$count'),
+                child: SizedBox.square(dimension: _icon),
+              ),
+            ),
+        ],
+      ),
+    );
+
+    final row = ListTile(
       onTap: onTap,
       selected: selected,
       textColor: second,
@@ -190,15 +230,20 @@ class _MicaMenuItemState extends State<MicaMenuItem> {
       minTileHeight: _height,
       minVerticalPadding: 0,
       contentPadding: EdgeInsetsDirectional.only(
-        start: nested ? 8 : 16,
         end: buttons.isNotEmpty ? (onComputer ? 8 : 0) : (onComputer ? 16 : 20),
       ),
-      horizontalTitleGap: onComputer ? 12 : 20,
-      leading: Icon(icon, size: _icon, color: iconColor ?? second),
+      horizontalTitleGap: 0,
+      leading: menu == null || nested
+          ? leading
+          : IconTooltip(label, child: leading),
       titleTextStyle: text.labelLarge!.copyWith(
         fontSize: onComputer ? null : 16,
       ),
-      title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      title: FadeTransition(
+        opacity: slide,
+        alwaysIncludeSemantics: true,
+        child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+      ),
       leadingAndTrailingTextStyle: text.labelLarge!.copyWith(
         fontSize: 14,
         color: second,
@@ -216,12 +261,17 @@ class _MicaMenuItemState extends State<MicaMenuItem> {
                   tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                 ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [if (count != null) Text('$count'), ...buttons],
+              child: OnlyOpen(
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [if (count != null) Text('$count'), ...buttons],
+                ),
               ),
             ),
     );
+    return menu == null || nested
+        ? row
+        : ShrinkToIcon(radius: _height / 2, child: row);
   }
 }
 
@@ -297,7 +347,7 @@ class _Line extends CustomPainter {
       direction != old.direction;
 }
 
-/// A heading in a `MicaFrame`'s menu.
+/// A heading in a `MicaFrame`'s menu. In a closed menu its place stays empty.
 class MicaMenuHeading extends StatelessWidget {
   const MicaMenuHeading(this.title, {super.key, this.action});
 
@@ -309,7 +359,8 @@ class MicaMenuHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = context.isWide;
-    return Padding(
+    final menu = MenuScope.of(context);
+    final heading = Padding(
       padding: wide
           ? const EdgeInsets.only(top: 12)
           : const EdgeInsets.symmetric(horizontal: 8),
@@ -334,5 +385,10 @@ class MicaMenuHeading extends StatelessWidget {
         ),
       ),
     );
+    return menu == null
+        ? heading
+        : OnlyOpen(
+            child: FadeTransition(opacity: menu.slide, child: heading),
+          );
   }
 }

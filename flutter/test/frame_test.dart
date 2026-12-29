@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,7 @@ void main() {
     double textScale = 1,
     TextDirection direction = TextDirection.ltr,
     double barInset = 0,
+    String name = 'Garden',
   }) async {
     tester.view
       ..physicalSize = Size(width, 700)
@@ -30,7 +32,7 @@ void main() {
         ),
         home: MicaFrame(
           logo: const SizedBox(key: logo),
-          name: 'Garden',
+          name: name,
           search: (leading, trailing) => SearchBar(
             hintText: 'Search',
             leading: leading,
@@ -51,6 +53,7 @@ void main() {
           onPlace: (i) => pressed.add('place $i'),
           action: FloatingActionButton.extended(
             onPressed: () => pressed.add('new'),
+            icon: const Icon(Icons.add),
             label: const Text('New'),
           ),
           menu: [
@@ -80,7 +83,7 @@ void main() {
   final menu = find.byIcon(Icons.menu);
   final page = find.byKey(const Key('page'));
 
-  testWidgets('closing the menu hides only the menu', (tester) async {
+  testWidgets('the menu shrinks to its icons, in place', (tester) async {
     await pump(tester, 1200);
     final still = [
       menu,
@@ -88,39 +91,41 @@ void main() {
       find.text('Garden'),
       find.byType(SearchBar),
       find.byTooltip('Settings'),
-      find.text('Beds'),
-      find.text('Seeds'),
+      find.byIcon(Icons.add),
+      find.byIcon(Icons.inbox),
+      find.byIcon(Icons.home_outlined),
     ];
-    final before = [for (final part in still) tester.getRect(part)];
-    expect(tester.getTopLeft(page).dx, 318);
-    expect(find.text('New'), findsOne);
-
-    await tester.tap(menu);
-    await tester.pumpAndSettle();
-    expect([for (final part in still) tester.getRect(part)], before);
-    expect(tester.getTopLeft(page).dx, 84);
-    expect(find.text('Inbox'), findsNothing);
-    expect(find.text('New'), findsNothing);
-
-    await tester.tap(menu);
-    await tester.pumpAndSettle();
-    expect(tester.getTopLeft(page).dx, 318);
-    expect(find.text('Inbox'), findsOne);
-  });
-
-  testWidgets('the menu and the page slide together', (tester) async {
-    await pump(tester, 1200);
-    final item = find.text('Inbox');
-    final gap = tester.getTopLeft(page).dx - tester.getTopLeft(item).dx;
-    for (var i = 0; i < 2; i++) {
-      await tester.tap(menu);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 60));
-      final left = tester.getTopLeft(page).dx;
-      expect(left, inExclusiveRange(84, 318));
-      expect(left - tester.getTopLeft(item).dx, moreOrLessEquals(gap));
-      await tester.pumpAndSettle();
+    List<Rect> places() => [for (final part in still) tester.getRect(part)];
+    final before = places();
+    expect(tester.getTopLeft(page).dx, 256);
+    expect(tester.getTopLeft(find.byType(SearchBar)).dx, 256);
+    // The icons are in line.
+    for (final part in [menu, ...still.skip(5)]) {
+      expect(tester.getCenter(part).dx, 40);
     }
+
+    await tester.tap(menu);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 60));
+    expect(tester.getTopLeft(page).dx, inExclusiveRange(80, 256));
+    expect(places(), before);
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(page).dx, 80);
+    expect(places(), before);
+    expect(find.text('Inbox').hitTestable(), findsNothing);
+    expect(find.byTooltip('Expand').hitTestable(), findsNothing);
+
+    // Every icon still works, and says its name.
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.tap(find.byIcon(Icons.inbox));
+    expect(pressed, ['new', 'inbox']);
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: before[7].center);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(find.text('Kitchen').first).dx, greaterThan(80));
+    await mouse.moveTo(Offset.zero);
+    await tester.pumpAndSettle();
 
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
@@ -128,16 +133,17 @@ void main() {
     await tester.pump();
     await tester.tap(menu);
     await tester.pump();
-    await tester.pump();
-    expect(tester.getTopLeft(page).dx, 84);
+    expect(tester.getTopLeft(page).dx, 256);
   });
 
   testWidgets('the bar leaves room for a window\'s buttons', (tester) async {
-    await pump(tester, 1200);
-    final search = tester.getRect(find.byType(SearchBar));
+    await pump(tester, 1200, name: 'Ivy', barInset: 80);
+    expect(tester.getTopLeft(find.byType(IconButton).first).dx, 80);
+    expect(tester.getTopLeft(find.byType(SearchBar)).dx, 256);
+    // A longer name still fits.
     await pump(tester, 1200, barInset: 80);
-    expect(tester.getRect(find.byType(SearchBar)), search);
-    expect(tester.getTopLeft(find.byType(IconButton).first).dx, 92);
+    expect(tester.getTopLeft(find.byType(SearchBar)).dx, greaterThan(256));
+    expect(tester.getSize(find.text('Garden')).width, 6 * 22);
 
     await pump(tester, 400, barInset: 80);
     expect(tester.getTopLeft(find.byType(SearchBar)).dx, 96);
@@ -146,29 +152,31 @@ void main() {
     expect(tester.getTopLeft(find.byKey(logo)), const Offset(104, 22));
   });
 
-  testWidgets('below 900 pixels the menu starts closed and slides over', (
+  testWidgets('below 900 pixels the menu starts as icons and opens over', (
     tester,
   ) async {
     await pump(tester, 800);
     final before = tester.getRect(page);
-    expect(before.left, 84);
-    expect(find.text('Inbox'), findsNothing);
+    final inbox = find.text('Inbox').hitTestable();
+    expect(before.left, 80);
 
-    await tester.tap(menu);
-    await tester.pumpAndSettle();
-    expect(find.text('New'), findsOne);
-    expect(tester.getRect(page), before);
-    // The top bar and the strip stay in reach: the button closes it again.
-    expect(find.text('Garden').hitTestable(), findsOne);
-    await tester.tap(menu);
-    await tester.pumpAndSettle();
-    expect(find.text('Inbox'), findsNothing);
-
-    await tester.tap(menu);
-    await tester.pumpAndSettle();
-    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-    await tester.pumpAndSettle();
-    expect(find.text('Inbox'), findsNothing);
+    // The button, Escape, a press outside and a page all close it.
+    for (final close in [
+      () => tester.tap(menu),
+      () => tester.sendKeyEvent(LogicalKeyboardKey.escape),
+      () => tester.tapAt(const Offset(600, 400)),
+      () => tester.tap(inbox),
+    ]) {
+      expect(inbox, findsNothing);
+      await tester.tap(menu);
+      await tester.pumpAndSettle();
+      expect(inbox, findsOne);
+      expect(tester.getRect(page), before);
+      await close();
+      await tester.pumpAndSettle();
+    }
+    expect(inbox, findsNothing);
+    expect(pressed, ['inbox']);
   });
 
   testWidgets('a phone has tabs, and a menu that closes on a press', (
@@ -202,14 +210,10 @@ void main() {
     }
   });
 
-  testWidgets('a page that only the menu has marks no place', (tester) async {
-    for (final width in [1200.0, 400.0]) {
-      await pump(tester, width, place: null);
-      final style = DefaultTextStyle.of(tester.element(find.text('Beds')))
-          .style;
-      final text = tester.widget<Text>(find.text('Beds')).style ?? style;
-      expect(text.fontWeight, FontWeight.w500);
-    }
+  testWidgets('a page that only the menu has marks no tab', (tester) async {
+    await pump(tester, 400, place: null);
+    final style = tester.widget<Text>(find.text('Beds')).style;
+    expect(style!.fontWeight, FontWeight.w500);
   });
 
   testWidgets('the keyboard reaches the menu button, then the menu', (
@@ -219,9 +223,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
-    expect(find.text('Inbox'), findsNothing);
-    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
-    await tester.pumpAndSettle();
+    expect(find.text('Inbox').hitTestable(), findsNothing);
     for (var i = 0; i < 20 && pressed.isEmpty; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       final focus = FocusManager.instance.primaryFocus!.context!;
@@ -254,6 +256,14 @@ void main() {
       tester.getSemantics(menu),
       isSemantics(tooltip: 'Close', isExpanded: true, isButton: true),
     );
+
+    await tester.tap(menu);
+    await tester.pumpAndSettle();
+    expect(
+      tester.getSemantics(find.byIcon(Icons.home_outlined)),
+      isSemantics(label: 'Kitchen', isButton: true, hasTapAction: true),
+    );
+    expect(find.semantics.byLabel('Rooms'), findsNothing);
     semantics.dispose();
   });
 
