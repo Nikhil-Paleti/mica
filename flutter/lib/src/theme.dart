@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'layout.dart';
@@ -13,6 +14,12 @@ extension MicaTheme on MicaAccent {
   ThemeData get dark => _theme(darkColors);
 }
 
+/// How much lighter a Mac app draws every weight, in the font's grade: it goes
+/// down to -200, about 200 of weight, and leaves the widths as they are. macOS
+/// thickens text and has no setting for it. A browser doesn't, on a Mac too.
+/// It is a first value, not measured on a Mac yet.
+const _macGrade = -120.0;
+
 /// Google Sans Flex, drawn for the size it is used at. With no [weight], a style
 /// in the [TextTheme] has Material's, which is the web's.
 TextStyle _text(double size, double line, [FontWeight? weight]) => TextStyle(
@@ -21,7 +28,11 @@ TextStyle _text(double size, double line, [FontWeight? weight]) => TextStyle(
   fontSize: size,
   height: line / size,
   fontWeight: weight,
-  fontVariations: [FontVariation.opticalSize(size)],
+  fontVariations: [
+    FontVariation.opticalSize(size),
+    if (!kIsWeb && defaultTargetPlatform == TargetPlatform.macOS)
+      const FontVariation('GRAD', _macGrade),
+  ],
   // A computer has Material's letter spacing, as the web does.
   letterSpacing: onComputer ? null : 0,
 );
