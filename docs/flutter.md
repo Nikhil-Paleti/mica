@@ -83,8 +83,17 @@ MicaFrame(
   menu: [
     MicaMenuItem(icon: Icons.inbox_outlined, label: 'Inbox', count: 3, onTap: ...),
     const Divider(),
-    MicaMenuHeading('Rooms', action: IconButton(...)),
-    MicaMenuItem(icon: Icons.home_outlined, label: 'Kitchen', onTap: ...),
+    MicaMenuItem(
+      icon: Icons.home_outlined,
+      label: 'Rooms',
+      action: IconButton(...), // adds one, for example
+      expanded: roomsOpen,
+      onExpand: () => setState(() => roomsOpen = !roomsOpen),
+      onTap: ...,
+      children: [
+        MicaMenuItem(icon: Icons.kitchen_outlined, label: 'Kitchen', onTap: ...),
+      ],
+    ),
   ],
   actions: [IconButton(...)],
   child: page,
@@ -94,6 +103,8 @@ MicaFrame(
 - **A wide window** has a top bar, a strip with the places, the menu with the action on top, and the page in a rounded panel. The menu button closes only the menu: the logo, the search bar and the strip stay where they are, and the page takes the room.
 - **From 640 to 900 pixels** the menu starts closed and slides over the page.
 - **A phone** has the menu button in the search bar, the places as tabs, and the action above them. Leave 88 pixels free at the end of a list, so the action doesn't cover its last row. A `Divider` in the menu shows here only.
+
+- **Items under an item** go in its `children`, joined to it by a line. Its arrow opens and closes them, and its name still opens its own page. Your app keeps `expanded`, so it can remember it. Keep it in a `ValueNotifier` or a small widget of its own, so that only these items are built again and the fold starts at once. After seven items, a "Show more" row opens the rest: `moreLabel` is its text. `MicaMenuHeading` is for a plain heading above items.
 
 ## Change it
 
