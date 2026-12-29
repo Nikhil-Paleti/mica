@@ -49,6 +49,13 @@ ThemeData _theme(ColorScheme colors) {
     labelSmall: _text(11, 16),
   );
   final second = colors.onSurfaceVariant;
+  // The names of an app's places, in a phone's tabs and a window's strip.
+  final current = _text(
+    12,
+    16,
+    FontWeight.w600,
+  ).copyWith(color: colors.onSurface);
+  final other = _text(12, 16, FontWeight.w500).copyWith(color: second);
 
   const round = BorderRadius.all(Radius.circular(16));
   const menuShape = RoundedRectangleBorder(borderRadius: round);
@@ -89,20 +96,23 @@ ThemeData _theme(ColorScheme colors) {
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       elevation: 3,
-      extendedIconLabelSpacing: 6,
       extendedTextStyle: _text(large, 22, FontWeight.w500),
     ),
     navigationBarTheme: NavigationBarThemeData(
       height: 64,
       indicatorShape: const _Pill(),
-      labelTextStyle: WidgetStateProperty.resolveWith((states) {
-        final selected = states.contains(WidgetState.selected);
-        return _text(
-          12,
-          16,
-          selected ? FontWeight.w600 : FontWeight.w500,
-        ).copyWith(color: selected ? colors.onSurface : second);
-      }),
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected) ? current : other,
+      ),
+    ),
+    navigationRailTheme: NavigationRailThemeData(
+      selectedLabelTextStyle: current,
+      unselectedLabelTextStyle: other,
+    ),
+    drawerTheme: const DrawerThemeData(
+      width: 320,
+      shape: RoundedRectangleBorder(),
+      scrimColor: Color(0x80000000),
     ),
     searchBarTheme: const SearchBarThemeData(
       elevation: WidgetStatePropertyAll(0),
