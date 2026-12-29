@@ -17,7 +17,6 @@ extension MicaTheme on MicaAccent {
 /// How much lighter a Mac app draws every weight, in the font's grade: it goes
 /// down to -200, about 200 of weight, and leaves the widths as they are. macOS
 /// thickens text and has no setting for it. A browser doesn't, on a Mac too.
-/// It is a first value, not measured on a Mac yet.
 const _macGrade = -120.0;
 
 /// Google Sans Flex, drawn for the size it is used at. With no [weight], a style
