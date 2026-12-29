@@ -36,6 +36,11 @@ export const accentPairs = (accents) =>
     .slice(1)
     .map((block) => [block.match(/"(\w+)"/)[1], pairs(block)]);
 
+/** A list row's share of the text color, in percent, in a tokens.css. */
+export const rowPercent = (tokens) =>
+  tokens.match(
+    /--mica-list-item-container: color-mix\(\s*in srgb,\s*var\(--mica-on-surface\) (\d+)%/,
+  )[1];
 const upper = (word) => word[0].toUpperCase() + word.slice(1);
 const hex = ({ light, dark }) => `(0x${light}, 0x${dark})`;
 
@@ -46,9 +51,6 @@ export function palette(tokens, accents) {
   const labels = Object.keys(fixed).filter((name) =>
     /^label-[a-z]+$/.test(name),
   );
-  const row = tokens.match(
-    /--mica-list-item-container: color-mix\(\s*in srgb,\s*var\(--mica-on-surface\) (\d+)%/,
-  )[1];
   const byAccent = (role, indent) =>
     schemes.map(([name, c]) => `${indent}case .${name}: ${hex(role(c))}`);
 
@@ -68,7 +70,7 @@ export function palette(tokens, accents) {
     "}",
     "",
     "extension MicaColor {",
-    `  static let rowOpacity: Float = ${row / 100}`,
+    `  static let rowOpacity: Float = ${rowPercent(tokens) / 100}`,
     "",
     "  func hex(_ accent: MicaAccent) -> (light: UInt32, dark: UInt32) {",
     "    switch self {",

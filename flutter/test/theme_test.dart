@@ -76,4 +76,28 @@ void main() {
       contains('--mica-label-green: light-dark(#${hex(light)}, #${hex(dark)})'),
     );
   });
+
+  testWidgets('rows are rounder at both ends of a group', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: MicaAccent.blue.light,
+        home: Column(
+          children: [
+            for (var i = 0; i < 3; i++)
+              MicaListRow(index: i, count: 3, child: Text('$i')),
+          ],
+        ),
+      ),
+    );
+    final large = Radius.circular(px('shape-large'));
+    final small = Radius.circular(px('shape-extra-small'));
+    BorderRadiusGeometry? corners(int i) => tester
+        .widget<Material>(
+          find.ancestor(of: find.text('$i'), matching: find.byType(Material)),
+        )
+        .borderRadius;
+    expect(corners(0), BorderRadius.vertical(top: large, bottom: small));
+    expect(corners(1), BorderRadius.all(small));
+    expect(corners(2), BorderRadius.vertical(top: small, bottom: large));
+  });
 }
