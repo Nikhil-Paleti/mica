@@ -6,6 +6,7 @@ export 'src/frame.dart';
 export 'src/layout.dart' show MicaLayout;
 export 'src/list_row.dart';
 export 'src/menu.dart';
+export 'src/menu_option.dart' show MicaMenuOption;
 export 'src/palette.dart' show MicaAccent, MicaLabel;
 export 'src/segmented_bar.dart';
 export 'src/status_circle.dart';
