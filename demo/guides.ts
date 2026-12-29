@@ -47,6 +47,13 @@ export const guides: Guide[] = [
     about:
       "How an iPhone, iPad, Mac or Watch app looks: Apple's parts, mica's colors and font, and what differs from the web.",
   },
+  {
+    id: "flutter-apps",
+    name: "Flutter apps",
+    file: "flutter.md",
+    about:
+      "Add mica's colors, font and shapes to a Flutter app, for iPhone, Mac, Windows and Android.",
+  },
 ];
 
 /**
