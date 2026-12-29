@@ -106,6 +106,30 @@ void main() {
     expect(find.text('Inbox'), findsOne);
   });
 
+  testWidgets('the menu and the page slide together', (tester) async {
+    await pump(tester, 1200);
+    final item = find.text('Inbox');
+    final gap = tester.getTopLeft(page).dx - tester.getTopLeft(item).dx;
+    for (var i = 0; i < 2; i++) {
+      await tester.tap(menu);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      final left = tester.getTopLeft(page).dx;
+      expect(left, inExclusiveRange(84, 318));
+      expect(left - tester.getTopLeft(item).dx, moreOrLessEquals(gap));
+      await tester.pumpAndSettle();
+    }
+
+    tester.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    await tester.pump();
+    await tester.tap(menu);
+    await tester.pump();
+    await tester.pump();
+    expect(tester.getTopLeft(page).dx, 84);
+  });
+
   testWidgets('below 900 pixels the menu starts closed and slides over', (
     tester,
   ) async {

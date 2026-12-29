@@ -265,16 +265,33 @@ class _MicaFrameState extends State<MicaFrame> {
                         body: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            AnimatedSize(
-                              duration: still
-                                  ? Duration.zero
-                                  : const Duration(milliseconds: 200),
-                              curve: Curves.easeInOutCubicEmphasized,
-                              alignment: AlignmentDirectional.topStart,
-                              child: docked && _open
-                                  ? menu
-                                  : const SizedBox(width: 12),
-                            ),
+                            if (docked)
+                              // The menu slides under the strip as the page
+                              // takes its room. It stays built when closed, so
+                              // opening it is as quick as closing it.
+                              TweenAnimationBuilder(
+                                tween: Tween(end: _open ? 246.0 : 12.0),
+                                duration: still
+                                    ? Duration.zero
+                                    : Durations.medium2,
+                                curve: Easing.standard,
+                                builder: (context, width, menu) => SizedBox(
+                                  width: width,
+                                  child: OverflowBox(
+                                    alignment: AlignmentDirectional.centerEnd,
+                                    minWidth: 246,
+                                    maxWidth: 246,
+                                    child: Visibility(
+                                      visible: width > 12,
+                                      maintainState: true,
+                                      child: menu!,
+                                    ),
+                                  ),
+                                ),
+                                child: RepaintBoundary(child: menu),
+                              )
+                            else
+                              const SizedBox(width: 12),
                             Expanded(
                               child: Padding(
                                 padding: const EdgeInsetsDirectional.only(
