@@ -50,7 +50,6 @@ class MicaMenuItem extends StatelessWidget {
         : colors.onSurfaceVariant;
     final height = onComputer ? 32.0 : 48.0;
     final text = TextTheme.of(context);
-    final weight = selected ? FontWeight.w600 : null;
 
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: context.isWide ? 0 : 8),
@@ -64,6 +63,7 @@ class MicaMenuItem extends StatelessWidget {
               onTap();
             },
             selected: selected,
+            textColor: second,
             shape: const StadiumBorder(),
             minTileHeight: height,
             minVerticalPadding: 0,
@@ -73,15 +73,15 @@ class MicaMenuItem extends StatelessWidget {
             ),
             horizontalTitleGap: onComputer ? 16 : 20,
             leading: Icon(icon, size: 20, color: iconColor ?? second),
-            titleTextStyle: onComputer
-                ? text.bodyMedium!.copyWith(fontWeight: weight)
-                : text.bodyLarge!.copyWith(fontSize: 16, fontWeight: weight),
+            titleTextStyle: text.labelLarge!.copyWith(
+              fontSize: onComputer ? null : 16,
+            ),
             title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
             leadingAndTrailingTextStyle:
                 (onComputer
-                        ? text.bodySmall!
-                        : text.bodyMedium!.copyWith(fontSize: 14))
-                    .copyWith(fontWeight: weight, color: second),
+                        ? text.labelMedium!
+                        : text.labelLarge!.copyWith(fontSize: 14))
+                    .copyWith(color: second),
             trailing: count == null ? null : Text('$count'),
           ),
           if (onExpand != null)
@@ -136,8 +136,8 @@ class MicaMenuHeading extends StatelessWidget {
                 header: true,
                 child: Text(
                   title,
-                  style: TextTheme.of(context).bodyLarge!
-                      .copyWith(fontSize: 16, fontWeight: FontWeight.w500),
+                  style: TextTheme.of(context).titleMedium!
+                      .copyWith(fontSize: 16),
                 ),
               ),
             ),

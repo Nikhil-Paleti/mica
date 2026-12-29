@@ -89,7 +89,6 @@ class MicaWeekStrip extends StatelessWidget {
                     style: (wide ? text.bodyMedium : text.bodyLarge)!.copyWith(
                       fontSize: wide ? 14 : 18,
                       color: current ? colors.onPrimary : null,
-                      fontWeight: current ? FontWeight.w600 : null,
                     ),
                   ),
                 ),
