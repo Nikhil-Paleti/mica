@@ -28,6 +28,8 @@ class MicaFrame extends StatefulWidget {
     required this.place,
     required this.onPlace,
     required this.menu,
+    this.initiallyOpen = true,
+    this.onMenuChanged,
     required this.search,
     this.action,
     this.actions = const [],
@@ -51,6 +53,13 @@ class MicaFrame extends StatefulWidget {
   /// `MicaMenuItem`s, `MicaMenuHeading`s and [Divider]s.
   final List<Widget> menu;
 
+  /// Whether the menu of a window of 900 pixels or more starts open.
+  final bool initiallyOpen;
+
+  /// Called when that menu opens or closes, so an app can remember it. To open
+  /// or close the menu from code, see [MicaFrameState.toggleMenu].
+  final ValueChanged<bool>? onMenuChanged;
+
   /// Returns a [SearchBar] with this `leading` and `trailing`.
   final Widget Function(Widget leading, List<Widget> trailing) search;
 
@@ -71,10 +80,11 @@ class MicaFrame extends StatefulWidget {
   final Widget child;
 
   @override
-  State<MicaFrame> createState() => _MicaFrameState();
+  State<MicaFrame> createState() => MicaFrameState();
 }
 
-class _MicaFrameState extends State<MicaFrame>
+/// Reach it with a `GlobalKey<MicaFrameState>` on the frame.
+class MicaFrameState extends State<MicaFrame>
     with SingleTickerProviderStateMixin {
   // The key keeps the page as it is when the window's width changes the layout
   // around it.
@@ -84,7 +94,7 @@ class _MicaFrameState extends State<MicaFrame>
 
   /// How open the menu is, from 0 to 1.
   late final _slide = AnimationController(vsync: this);
-  bool _open = true;
+  late bool _open = widget.initiallyOpen;
 
   /// Whether the menu is beside the page, and not over it.
   bool? _docked;
@@ -114,7 +124,7 @@ class _MicaFrameState extends State<MicaFrame>
   bool get _over => !_docked! && _shown.value;
 
   /// Opens or closes the menu, as its button does.
-  void _toggleMenu() {
+  void toggleMenu() {
     if (_scaffold.currentState case final phone?) {
       return phone.isDrawerOpen ? phone.closeDrawer() : phone.openDrawer();
     }
@@ -127,7 +137,7 @@ class _MicaFrameState extends State<MicaFrame>
       curve: Easing.standard,
     );
     if (_docked!) {
-      _open = _shown.value;
+      widget.onMenuChanged?.call(_open = _shown.value);
     } else if (_over) {
       _focus.requestFocus();
     }
@@ -175,7 +185,7 @@ class _MicaFrameState extends State<MicaFrame>
           tooltip: open ?? false
               ? words.closeButtonTooltip
               : words.openAppDrawerTooltip,
-          onPressed: _toggleMenu,
+          onPressed: toggleMenu,
           icon: const Icon(Icons.menu),
         ),
       ),
@@ -273,12 +283,12 @@ class _MicaFrameState extends State<MicaFrame>
         if (!_over || event.logicalKey != LogicalKeyboardKey.escape) {
           return KeyEventResult.ignored;
         }
-        if (event is KeyDownEvent) _toggleMenu();
+        if (event is KeyDownEvent) toggleMenu();
         return KeyEventResult.handled;
       },
       child: TapRegion(
         groupId: this,
-        onTapOutside: _over ? (_) => _toggleMenu() : null,
+        onTapOutside: _over ? (_) => toggleMenu() : null,
         consumeOutsideTaps: _over,
         child: Material(
           color: colors.surfaceContainerLow,
@@ -299,7 +309,7 @@ class _MicaFrameState extends State<MicaFrame>
                 child: MenuScope(
                   open: _shown,
                   slide: _slide,
-                  close: () => _over ? _toggleMenu() : null,
+                  close: () => _over ? toggleMenu() : null,
                   child: menu,
                 ),
               ),

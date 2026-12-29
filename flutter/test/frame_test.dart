@@ -6,8 +6,13 @@ import 'package:mica/mica.dart';
 
 void main() {
   const logo = Key('logo');
+  final frame = GlobalKey<MicaFrameState>();
   final pressed = <String>[];
-  setUp(pressed.clear);
+  final changes = <bool>[];
+  setUp(() {
+    pressed.clear();
+    changes.clear();
+  });
 
   Future<void> pump(
     WidgetTester tester,
@@ -16,6 +21,7 @@ void main() {
     double textScale = 1,
     TextDirection direction = TextDirection.ltr,
     double barInset = 0,
+    bool open = true,
     String name = 'Garden',
   }) async {
     tester.view
@@ -31,6 +37,9 @@ void main() {
           child: Directionality(textDirection: direction, child: child!),
         ),
         home: MicaFrame(
+          key: frame,
+          initiallyOpen: open,
+          onMenuChanged: changes.add,
           logo: const SizedBox(key: logo),
           name: name,
           search: (leading, trailing) => SearchBar(
@@ -114,6 +123,7 @@ void main() {
     expect(places(), before);
     expect(find.text('Inbox').hitTestable(), findsNothing);
     expect(find.byTooltip('Expand').hitTestable(), findsNothing);
+    expect(changes, [false]);
 
     // Every icon still works, and says its name.
     await tester.tap(find.byIcon(Icons.add));
@@ -134,6 +144,22 @@ void main() {
     await tester.tap(menu);
     await tester.pump();
     expect(tester.getTopLeft(page).dx, 256);
+    expect(changes, [false, true]);
+  });
+
+  testWidgets('an app can open the menu, and remember it', (tester) async {
+    await pump(tester, 1200, open: false);
+    expect(tester.getTopLeft(page).dx, 80);
+    frame.currentState!.toggleMenu();
+    await tester.pumpAndSettle();
+    expect(tester.getTopLeft(page).dx, 256);
+    expect(changes, [true]);
+
+    await pump(tester, 400);
+    frame.currentState!.toggleMenu();
+    await tester.pumpAndSettle();
+    expect(find.text('Inbox').hitTestable(), findsOne);
+    expect(changes, [true]);
   });
 
   testWidgets('the bar leaves room for a window\'s buttons', (tester) async {
@@ -177,6 +203,7 @@ void main() {
     }
     expect(inbox, findsNothing);
     expect(pressed, ['inbox']);
+    expect(changes, isEmpty);
   });
 
   testWidgets('a phone has tabs, and a menu that closes on a press', (
@@ -223,7 +250,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
-    expect(find.text('Inbox').hitTestable(), findsNothing);
+    expect(changes, [false]);
     for (var i = 0; i < 20 && pressed.isEmpty; i++) {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       final focus = FocusManager.instance.primaryFocus!.context!;
