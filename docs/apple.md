@@ -36,7 +36,7 @@ The names are the roles of [theming](theming.md#your-apps-color), under the word
 
 ### In your app
 
-mica is a Swift package too, with these colors and nothing else, made from the web's own. In Xcode, choose File > Add Package Dependencies, enter `https://github.com/Nikhil-Paleti/mica` and pick **Up to Next Minor Version**. It needs iOS 17, macOS 14 or watchOS 10.
+mica is a Swift package too, with the web's own colors and font and nothing else. In Xcode, choose File > Add Package Dependencies, enter `https://github.com/Nikhil-Paleti/mica` and pick **Up to Next Minor Version**. It needs iOS 17, macOS 14 or watchOS 10.
 
 ```swift
 import Mica
@@ -46,7 +46,7 @@ import SwiftUI
 struct ExampleApp: App {
   var body: some Scene {
     WindowGroup {
-      HomeView().micaAccent(.blue)  // once, on the root view
+      HomeView().micaAccent(.blue).micaFont(.body)  // once, on the root view
     }
   }
 }
@@ -56,6 +56,7 @@ struct HomeView: View {
 
   var body: some View {
     List {
+      Text("Planned").micaFont(.title3)
       Group {
         Text("Since Monday").foregroundStyle(MicaColor.secondText)
         Toggle("Reminders", isOn: $isOn).tint(MicaColor.switchOn)
@@ -69,6 +70,8 @@ struct HomeView: View {
 ```
 
 - **`MicaColor`** follows light, dark, Increase Contrast and the accent by itself. Use it wherever SwiftUI takes a style.
+- **`micaFont`** takes one of Apple's text styles and sets its size and weight in Google Sans Flex. It follows the text size and Bold Text settings by itself. `.body` on the root view covers everything without a style of its own.
+- **A page title** stays in Apple's font when it comes from `navigationTitle`. From iOS 26, add `ToolbarItem(placement: .largeTitle) { Text("Today").micaFont(.largeTitle) }` to its toolbar.
 - **`MicaAccent`** is a `String`, so `@AppStorage` can keep it, and `MicaAccent.allCases` lists the eight for a picker.
 - **Where SwiftUI takes only a `Color`,** as `listRowSeparatorTint` does, read `@Environment(\.self) private var environment` and pass `Color(MicaColor.line.resolve(in: environment))`.
 
