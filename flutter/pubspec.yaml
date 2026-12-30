@@ -23,3 +23,6 @@ flutter:
     - family: Google Sans Flex
       fonts:
         - asset: fonts/GoogleSansFlex.ttf
+    - family: Google Sans Code
+      fonts:
+        - asset: fonts/GoogleSansCode.ttf
