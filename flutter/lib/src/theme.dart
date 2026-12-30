@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'layout.dart';
+import 'menu_option.dart';
 import 'palette.dart';
 
 /// Flutter's Material theme in an accent's colors, with mica's font, text sizes
@@ -70,14 +71,20 @@ ThemeData _theme(ColorScheme colors) {
   final pressed = colors.onSurface.withValues(alpha: 0.1);
 
   const round = BorderRadius.all(Radius.circular(16));
-  const menuShape = RoundedRectangleBorder(borderRadius: round);
+  // A menu's edge has the menu's own color. It lies over the rows, so it rounds
+  // the outer corners of the first and the last one.
+  RoundedRectangleBorder menuShape(double edge) => RoundedRectangleBorder(
+    borderRadius: round,
+    side: BorderSide(color: colors.surfaceContainerLow, width: edge),
+  );
   const field = InputDecorationThemeData(
     border: OutlineInputBorder(borderRadius: round),
     contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 17),
   );
   final menu = MenuStyle(
     backgroundColor: WidgetStatePropertyAll(colors.surfaceContainerLow),
-    shape: const WidgetStatePropertyAll(menuShape),
+    shape: WidgetStatePropertyAll(menuShape(4)),
+    padding: const WidgetStatePropertyAll(EdgeInsets.all(4)),
   );
 
   return ThemeData(
@@ -90,13 +97,16 @@ ThemeData _theme(ColorScheme colors) {
     splashColor: pressed,
     inputDecorationTheme: field,
     menuTheme: MenuThemeData(style: menu),
+    menuButtonTheme: MenuButtonThemeData(style: menuRow(colors)),
     dropdownMenuTheme: DropdownMenuThemeData(
       inputDecorationTheme: field,
       menuStyle: menu,
     ),
     popupMenuTheme: PopupMenuThemeData(
       color: colors.surfaceContainerLow,
-      shape: menuShape,
+      // Its rows have square corners, which would show past an edge of 4.
+      shape: menuShape(5),
+      menuPadding: const EdgeInsets.all(5),
     ),
     listTileTheme: ListTileThemeData(
       contentPadding: const EdgeInsetsDirectional.only(start: 16, end: 20),
