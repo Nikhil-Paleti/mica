@@ -58,10 +58,9 @@ class _MicaListRowState extends State<MicaListRow> {
     final inner = selected || _pressed || _focused
         ? outer
         : Radius.circular(_pointed ? 12 : 4);
-    final edge = wide ? 16.0 : 8.0;
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(edge, 0, edge, last ? 0 : 2),
+      padding: EdgeInsets.fromLTRB(16, 0, 16, last ? 0 : 2),
       child: Material(
         // A window's rows are gray on white, a phone's are white on gray.
         color: selected
@@ -91,10 +90,10 @@ class _MicaListRowState extends State<MicaListRow> {
                 child: ListTileTheme.merge(
                   contentPadding: wide
                       ? const EdgeInsets.symmetric(horizontal: 16)
-                      : const EdgeInsetsDirectional.only(start: 25, end: 16),
+                      : const EdgeInsetsDirectional.only(start: 17, end: 16),
                   horizontalTitleGap: wide ? 12 : 17,
-                  minTileHeight: wide ? 56 : null,
-                  minVerticalPadding: wide ? 14 : null,
+                  minTileHeight: wide ? 56 : 72,
+                  minVerticalPadding: wide ? 14 : 15,
                   titleTextStyle: text.bodyLarge,
                   leadingAndTrailingTextStyle: text.bodyMedium!.copyWith(
                     color: second,
