@@ -96,6 +96,7 @@ class MicaWeekStrip extends StatelessWidget {
           children: [
             Column(
               mainAxisSize: MainAxisSize.min,
+              spacing: wide ? 0 : 4,
               children: [
                 Text(
                   words.narrowWeekdays[date.weekday % 7],
