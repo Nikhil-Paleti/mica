@@ -103,7 +103,7 @@ MicaFrame(
 )
 ```
 
-- **A wide window** has a top bar, the menu with the action on top, and the page in a rounded panel. The menu button shrinks the menu to its icons, and the page takes the room. The icons stay where they are, pointing at one shows its name, and a count becomes a badge. The items under an item are hidden until the menu opens again.
+- **A wide window** has a top bar, the menu with the action on top, and the page in a rounded panel. The menu button shrinks the menu to its icons, with their names under them as in Material's navigation rail, and the page takes the room. A name that is too long ends in dots, and a count becomes a badge. The items under an item are hidden until the menu opens again: when one of them is the current page, the item above it is marked.
 - **The menu has every page.** The `places` are a phone's tabs and nothing else, so a wide window needs them in the `menu` too. `if (context.isWide)` leaves an item or a `Divider` out on a phone.
 - **From 640 to 900 pixels** the menu starts as icons and opens over the page.
 - **A phone** has the menu button in the search bar, the places as tabs, and the action above them. Leave 88 pixels free at the end of a list, so the action doesn't cover its last row.

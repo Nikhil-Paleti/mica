@@ -12,10 +12,11 @@ const _iconsWidth = 80.0, _menuWidth = 256.0;
 /// An app's frame: its menu, its places, a search bar and the current page.
 ///
 /// A wide window has a top bar, the [menu] at the side and the page in a
-/// rounded panel. The menu button shrinks the menu to its icons, and the page
-/// takes the room. Below 900 pixels the menu starts as icons, and opens over
-/// the page. On a phone the menu button sits in the search bar, the menu slides
-/// over everything, and the [places] are tabs at the bottom.
+/// rounded panel. The menu button shrinks the menu to its icons, with their
+/// names under them, and the page takes the room. Below 900 pixels the menu
+/// starts that way, and opens over the page. On a phone the menu button sits in
+/// the search bar, the menu slides over everything, and the [places] are tabs at
+/// the bottom.
 ///
 /// Put one around all of an app's pages, below the app's [Navigator], so the
 /// menu stays as it was left when the page changes.
@@ -248,7 +249,7 @@ class MicaFrameState extends State<MicaFrame>
         const SizedBox(height: 10),
         if (widget.action case final action?)
           Padding(
-            padding: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsetsDirectional.only(start: 8, bottom: 16),
             child: FloatingActionButtonTheme(
               data: FloatingActionButtonTheme.of(context).copyWith(
                 elevation: 0,
@@ -266,10 +267,17 @@ class MicaFrameState extends State<MicaFrame>
             ),
           ),
         Expanded(
-          child: DividerTheme(
-            data: const DividerThemeData(space: 17),
+          child: AnimatedBuilder(
+            animation: _slide,
+            builder: (context, child) => DividerTheme(
+              data: DividerThemeData(
+                space: 17,
+                endIndent: (_menuWidth - _iconsWidth) * (1 - _slide.value),
+              ),
+              child: child!,
+            ),
             child: ListView(
-              padding: const EdgeInsets.only(bottom: 16),
+              padding: const EdgeInsets.fromLTRB(8, 0, 8, 16),
               children: widget.menu,
             ),
           ),
@@ -298,14 +306,16 @@ class MicaFrameState extends State<MicaFrame>
             end: Radius.circular(16),
           ),
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12),
-            // The menu is always laid out open, so nothing in it moves: only
-            // what shows of it changes.
+            // The rows are 12 from the sides. The names in a closed menu may be
+            // wider than that.
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            // The menu is always as wide as when it is open, so its icons don't
+            // move sideways: only what shows of it changes.
             child: ClipRect(
               child: OverflowBox(
                 alignment: AlignmentDirectional.centerStart,
-                minWidth: _menuWidth - 24,
-                maxWidth: _menuWidth - 24,
+                minWidth: _menuWidth - 8,
+                maxWidth: _menuWidth - 8,
                 child: MenuScope(
                   open: _shown,
                   slide: _slide,
