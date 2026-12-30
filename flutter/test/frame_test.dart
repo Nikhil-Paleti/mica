@@ -1,4 +1,6 @@
-import 'package:flutter/gestures.dart';
+import 'dart:ui';
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -23,6 +25,7 @@ void main() {
     double barInset = 0,
     bool open = true,
     String name = 'Garden',
+    List<MicaMenuItem> under = const [],
   }) async {
     tester.view
       ..physicalSize = Size(width, 700)
@@ -80,6 +83,8 @@ void main() {
               label: 'Kitchen',
               onExpand: () => pressed.add('expand'),
               onTap: () => pressed.add('kitchen'),
+              expanded: under.isNotEmpty,
+              children: under,
             ),
           ],
           barInset: barInset,
@@ -92,50 +97,54 @@ void main() {
   final menu = find.byIcon(Icons.menu);
   final page = find.byKey(const Key('page'));
 
-  testWidgets('the menu shrinks to its icons, in place', (tester) async {
+  testWidgets('a closed menu has its names under its icons', (tester) async {
     await pump(tester, 1200);
-    final still = [
-      menu,
-      find.byKey(logo),
-      find.text('Garden'),
-      find.byType(SearchBar),
-      find.byTooltip('Settings'),
-      find.byIcon(Icons.add),
-      find.byIcon(Icons.inbox),
-      find.byIcon(Icons.home_outlined),
+    final inbox = find.byIcon(Icons.inbox);
+    final icons = [menu, find.byIcon(Icons.add), inbox];
+    icons.add(find.byIcon(Icons.home_outlined));
+    List<Rect> still() => [
+      for (final part in [
+        menu,
+        find.byKey(logo),
+        find.text('Garden'),
+        find.byType(SearchBar),
+        find.byTooltip('Settings'),
+        find.byIcon(Icons.add),
+      ])
+        tester.getRect(part),
     ];
-    List<Rect> places() => [for (final part in still) tester.getRect(part)];
-    final before = places();
+    void expectInLine() {
+      for (final icon in icons) {
+        expect(tester.getCenter(icon).dx, 40);
+      }
+    }
+
+    final before = still();
+    final top = tester.getCenter(inbox).dy;
     expect(tester.getTopLeft(page).dx, 256);
     expect(tester.getTopLeft(find.byType(SearchBar)).dx, 256);
-    // The icons are in line.
-    for (final part in [menu, ...still.skip(5)]) {
-      expect(tester.getCenter(part).dx, 40);
-    }
+    expectInLine();
 
     await tester.tap(menu);
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 60));
     expect(tester.getTopLeft(page).dx, inExclusiveRange(80, 256));
-    expect(places(), before);
+    expectInLine();
     await tester.pumpAndSettle();
     expect(tester.getTopLeft(page).dx, 80);
-    expect(places(), before);
+    expectInLine();
+    expect(still(), before);
+    final name = find.text('Inbox', findRichText: true).last;
+    expect(tester.getCenter(name), Offset(40, top - 24 + 48));
     expect(find.text('Inbox').hitTestable(), findsNothing);
     expect(find.byTooltip('Expand').hitTestable(), findsNothing);
     expect(changes, [false]);
 
-    // Every icon still works, and says its name.
+    // An icon and the name under it both work.
     await tester.tap(find.byIcon(Icons.add));
-    await tester.tap(find.byIcon(Icons.inbox));
-    expect(pressed, ['new', 'inbox']);
-    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-    await mouse.addPointer(location: before[7].center);
-    await tester.pump(const Duration(seconds: 1));
-    await tester.pumpAndSettle();
-    expect(tester.getTopLeft(find.text('Kitchen').first).dx, greaterThan(80));
-    await mouse.moveTo(Offset.zero);
-    await tester.pumpAndSettle();
+    await tester.tap(inbox);
+    await tester.tap(name);
+    expect(pressed, ['new', 'inbox', 'inbox']);
 
     tester.platformDispatcher.accessibilityFeaturesTestValue =
         const FakeAccessibilityFeatures(disableAnimations: true);
@@ -145,6 +154,57 @@ void main() {
     await tester.pump();
     expect(tester.getTopLeft(page).dx, 256);
     expect(changes, [false, true]);
+  });
+
+  testWidgets('a closed menu shows nothing of the items under an item', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pump(
+      tester,
+      1200,
+      under: [
+        MicaMenuItem(
+          icon: Icons.flatware,
+          label: 'Drawer',
+          selected: true,
+          onTap: () {},
+        ),
+      ],
+    );
+    final kitchen = find.byIcon(Icons.home_outlined);
+    expect(tester.getSemantics(kitchen), isSemantics(isSelected: false));
+    // It is lit up under the pointer too.
+    final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+    await mouse.addPointer(location: tester.getCenter(find.text('Drawer')));
+    await tester.pumpAndSettle();
+    frame.currentState!.toggleMenu();
+    await tester.pumpAndSettle();
+
+    final colors = MicaAccent.blue.light.colorScheme;
+    final view = tester.binding.renderViews.first;
+    final row = tester.getCenter(kitchen).dy;
+    await tester.runAsync(() async {
+      final picture = await (view.debugLayer! as OffsetLayer).toImage(
+        const Rect.fromLTWH(0, 0, 80, 700),
+      );
+      final pixels = (await picture.toByteData())!;
+      Color at(int x, int y) {
+        final rgba = pixels.getUint32((y * 80 + x) * 4);
+        return Color(rgba >> 8 | (rgba & 0xff) << 24);
+      }
+
+      for (var y = row.round() + 48; y < 700; y++) {
+        for (var x = 0; x < 80; x++) {
+          expect(at(x, y), colors.surfaceContainerLow, reason: '$x, $y');
+        }
+      }
+      // The item above them is the current one now.
+      expect(at(16, row.round()), colors.secondaryContainer);
+      picture.dispose();
+    });
+    expect(tester.getSemantics(kitchen), isSemantics(isSelected: true));
+    semantics.dispose();
   });
 
   testWidgets('an app can open the menu, and remember it', (tester) async {

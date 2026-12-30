@@ -16,6 +16,7 @@ class MicaStatusCircle extends StatelessWidget {
     this.status, {
     super.key,
     this.label,
+    this.ring,
     this.size,
     this.onTap,
     required this.semanticLabel,
@@ -25,6 +26,10 @@ class MicaStatusCircle extends StatelessWidget {
 
   /// Its color. Without one it is gray when empty and the app's color after.
   final MicaLabel? label;
+
+  /// The color of its ring until it is done, for something else that the circle
+  /// can show, such as how urgent it is. The half inside keeps the other color.
+  final Color? ring;
 
   /// Its width. Without one it is 18 on a computer and 22 on a phone or tablet.
   final double? size;
@@ -57,6 +62,7 @@ class MicaStatusCircle extends StatelessWidget {
             painter: _Painter(
               status,
               label?.color(context) ?? color,
+              ring ?? label?.color(context) ?? color,
               label?.onColor(context) ?? colors.onPrimary,
             ),
           ),
@@ -67,10 +73,10 @@ class MicaStatusCircle extends StatelessWidget {
 }
 
 class _Painter extends CustomPainter {
-  const _Painter(this.status, this.color, this.onColor);
+  const _Painter(this.status, this.color, this.ring, this.onColor);
 
   final MicaStatus status;
-  final Color color, onColor;
+  final Color color, ring, onColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -97,7 +103,7 @@ class _Painter extends CustomPainter {
       );
       return;
     }
-    canvas.drawCircle(center, 5.75, line);
+    canvas.drawCircle(center, 5.75, line..color = ring);
     if (status == MicaStatus.half) {
       final rect = Rect.fromCircle(center: center, radius: 4);
       canvas.drawArc(rect, -pi / 2, pi, true, fill);
@@ -106,7 +112,10 @@ class _Painter extends CustomPainter {
 
   @override
   bool shouldRepaint(_Painter old) =>
-      status != old.status || color != old.color || onColor != old.onColor;
+      status != old.status ||
+      color != old.color ||
+      ring != old.ring ||
+      onColor != old.onColor;
 }
 
 /// Takes presses a little outside its child, without making it larger.
