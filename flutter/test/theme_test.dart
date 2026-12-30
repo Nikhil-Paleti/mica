@@ -114,6 +114,36 @@ void main() {
     }
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
+  testWidgets('code keeps the size, weight and color of the text around it', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      (FontLoader(
+        'packages/mica/Google Sans Code',
+      )..addFont(rootBundle.load('fonts/GoogleSansCode.ttf'))).load,
+    );
+    final context = await pump(tester, MicaAccent.blue.light);
+    final around = TextTheme.of(context).titleMedium!;
+    final style = around.merge(micaCode);
+    expect(
+      (style.fontSize, style.fontWeight, style.color),
+      (around.fontSize, around.fontWeight, around.color),
+    );
+    // Every letter is as wide, which only the real font gives.
+    double width(String text) {
+      final painter = TextPainter(
+        text: TextSpan(text: text, style: style),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      addTearDown(painter.dispose);
+      return painter.width;
+    }
+
+    expect(width('iiii'), closeTo(4 * 0.6 * style.fontSize!, 0.01));
+    expect(width('WWWW'), width('iiii'));
+    expect(width('ŁŁŁŁ'), width('iiii'));
+  });
+
   test('corners and the tab bar have the web\'s sizes', () {
     final theme = MicaAccent.blue.light;
     final large = BorderRadius.circular(px('shape-large'));

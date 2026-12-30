@@ -37,6 +37,14 @@ TextStyle _text(double size, double line, [FontWeight? weight]) => TextStyle(
   letterSpacing: onComputer ? null : 0,
 );
 
+/// Google Sans Code, for code, IDs and patterns: `Text(id, style: micaCode)`. The
+/// size, weight and color stay those of the text around it.
+const micaCode = TextStyle(
+  fontFamily: 'Google Sans Code',
+  package: 'mica',
+  letterSpacing: 0,
+);
+
 /// Only what differs from Flutter's defaults.
 ThemeData _theme(ColorScheme colors) {
   // A computer has the website's text sizes and denser rows. A phone or tablet
