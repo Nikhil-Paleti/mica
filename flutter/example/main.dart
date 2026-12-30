@@ -177,7 +177,6 @@ class _Today extends StatelessWidget {
   static const _late = [
     _Task(
       'Send the parcel back',
-      'The label is already on the box',
       'Personal',
       MicaLabel.blue,
       '30 min',
@@ -187,7 +186,6 @@ class _Today extends StatelessWidget {
     ),
     _Task(
       'Renew the library card',
-      'They need to see a photo ID',
       'Reading',
       MicaLabel.purple,
       '15 min',
@@ -198,7 +196,6 @@ class _Today extends StatelessWidget {
   static const _planned = [
     _Task(
       'Fix the build script',
-      'Most of the nine minutes is spent downloading the same packages',
       'Release tools',
       MicaLabel.green,
       '1 h',
@@ -207,24 +204,15 @@ class _Today extends StatelessWidget {
       status: MicaStatus.half,
     ),
     _Task(
-      'Call the dentist',
-      'Ask for a morning in January',
+      'Compare the three heat pump quotes and pick one before Friday',
       'Personal',
       MicaLabel.blue,
       '15 min',
       '12:30 PM',
     ),
-    _Task(
-      'Read chapter 4',
-      'Stop at the end of part one',
-      'Reading',
-      MicaLabel.purple,
-      '45 min',
-      '1:30 PM',
-    ),
+    _Task('Read chapter 4', 'Reading', MicaLabel.purple, '45 min', '1:30 PM'),
     _Task(
       'Plan the week',
-      'Start from what was left over last week',
       'Work',
       MicaLabel.green,
       '1 h',
@@ -233,24 +221,15 @@ class _Today extends StatelessWidget {
     ),
     _Task(
       'Check the release notes',
-      'Two sections still need a second read',
       'Release tools',
       MicaLabel.green,
       '30 min',
       '4:30 PM',
       priority: 1,
     ),
-    _Task(
-      'Back up the old photos',
-      null,
-      'Personal',
-      MicaLabel.blue,
-      '30 min',
-      '',
-    ),
+    _Task('Back up the old photos', 'Personal', MicaLabel.blue, '30 min', ''),
     _Task(
       'Pay the rent',
-      null,
       'Personal',
       MicaLabel.blue,
       '15 min',
@@ -259,7 +238,6 @@ class _Today extends StatelessWidget {
     ),
     _Task(
       'Answer the team’s questions',
-      null,
       'Work',
       MicaLabel.green,
       '30 min',
@@ -270,7 +248,6 @@ class _Today extends StatelessWidget {
   static const _due = [
     _Task(
       'Cancel the old phone plan',
-      'The contract ends this month',
       'Personal',
       MicaLabel.blue,
       '15 min',
@@ -361,28 +338,28 @@ class _Today extends StatelessWidget {
             ),
           )
         else
-          Column(
-            children: [
-              const SizedBox(height: 12),
-              _Ends(
-                Text(
-                  'Today',
-                  style: second.copyWith(fontWeight: FontWeight.w500),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 24, 18, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 24),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    spacing: 2,
+                    children: [
+                      Text('Today', style: text.headlineMedium),
+                      Text(
+                        'Tuesday, December 29 · 4 h 45 min left',
+                        style: second,
+                      ),
+                    ],
+                  ),
                 ),
-                date,
-              ),
-              const SizedBox(height: 10),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 15),
-                child: week,
-              ),
-              const SizedBox(height: 18),
-              _Ends(left, done),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 7, 20, 7),
-                child: bar,
-              ),
-            ],
+                week,
+              ],
+            ),
           ),
         if (wide) const _Columns(),
         const _Heading('Late', count: '2', action: 'Move all to today'),
@@ -393,7 +370,7 @@ class _Today extends StatelessWidget {
         ..._rows(_due),
         const _Heading('Habits', count: '2 of 4'),
         Padding(
-          padding: EdgeInsets.fromLTRB(wide ? 16 : 20, 6, 20, 0),
+          padding: EdgeInsets.fromLTRB(wide ? 16 : 32, 6, wide ? 20 : 32, 0),
           child: Wrap(
             spacing: 32,
             runSpacing: 12,
@@ -436,20 +413,6 @@ class _Today extends StatelessWidget {
   ];
 }
 
-/// Two texts at the ends of a line, or under each other when they don't fit.
-class _Ends extends StatelessWidget {
-  const _Ends(this.start, this.end);
-
-  final Widget start, end;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: double.infinity,
-    padding: const EdgeInsets.symmetric(horizontal: 20),
-    child: Wrap(alignment: WrapAlignment.spaceBetween, children: [start, end]),
-  );
-}
-
 class _Heading extends StatelessWidget {
   const _Heading(this.title, {required this.count, this.action});
 
@@ -465,7 +428,7 @@ class _Heading extends StatelessWidget {
     return Padding(
       padding: wide
           ? const EdgeInsets.fromLTRB(32, 14, 32, 14)
-          : const EdgeInsets.fromLTRB(20, 13, 20, 7),
+          : const EdgeInsets.fromLTRB(32, 30, 32, 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
@@ -479,9 +442,7 @@ class _Heading extends StatelessWidget {
                 Flexible(
                   child: Text(
                     title,
-                    style: wide
-                        ? text.titleSmall!.copyWith(color: second)
-                        : text.titleMedium,
+                    style: text.titleSmall!.copyWith(color: second),
                   ),
                 ),
                 if (wide)
@@ -577,11 +538,11 @@ Widget _cells(
   );
 }
 
-/// Columns in a wide window, and two or three lines on a phone.
+/// Columns in a wide window. On a phone, a name and a quiet line under it: the
+/// circle's ring shows the priority, and the rest is on the task's own page.
 class _Task extends StatelessWidget {
   const _Task(
     this.title,
-    this.note,
     this.list,
     this.color,
     this.length,
@@ -593,7 +554,6 @@ class _Task extends StatelessWidget {
   });
 
   final String title, list, length, time, due;
-  final String? note;
   final MicaLabel color;
 
   /// From 0, none, to 3, urgent.
@@ -615,11 +575,22 @@ class _Task extends StatelessWidget {
         MicaStatus.half => MicaLabel.amber,
         MicaStatus.done => MicaLabel.green,
       },
-      semanticLabel: switch (status) {
-        MicaStatus.empty => 'To do',
-        MicaStatus.half => 'In progress',
-        MicaStatus.done => 'Done',
-      },
+      ring: wide
+          ? null
+          : [
+              null,
+              colors.onSurfaceVariant,
+              colors.onSurface,
+              colors.error,
+            ][priority],
+      semanticLabel: [
+        switch (status) {
+          MicaStatus.empty => 'To do',
+          MicaStatus.half => 'In progress',
+          MicaStatus.done => 'Done',
+        },
+        if (!wide && priority > 0) _Priority.names[priority],
+      ].join(', '),
       onTap: () {},
     );
     final when = Text(
@@ -658,42 +629,21 @@ class _Task extends StatelessWidget {
       );
     }
 
-    final dot = CircleAvatar(radius: 5, backgroundColor: color.color(context));
-
     return ListTile(
       onTap: () {},
-      titleAlignment: ListTileTitleAlignment.top,
       leading: circle,
-      title: Row(
-        spacing: 8,
-        children: [
-          // Large text leaves little room beside the time.
-          Expanded(
-            child: Text(
-              title,
-              maxLines: MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 3 : 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          if (priority > 0) _Priority(priority, 16),
-          when,
-        ],
+      title: Text(
+        title,
+        maxLines: MediaQuery.textScalerOf(context).scale(1) > 1.3 ? 3 : 2,
+        overflow: TextOverflow.ellipsis,
       ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      subtitle: Row(
+        spacing: 12,
         children: [
-          Row(
-            spacing: 8,
-            children: [
-              dot,
-              Expanded(
-                child: Text(list, maxLines: 1, overflow: TextOverflow.ellipsis),
-              ),
-              Text(length),
-            ],
+          if (time.isNotEmpty) Text(time),
+          Expanded(
+            child: Text(list, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
-          if (note != null && status == MicaStatus.half)
-            Text(note!, maxLines: 1, overflow: TextOverflow.ellipsis),
         ],
       ),
     );
@@ -736,6 +686,13 @@ class _Length extends StatelessWidget {
 class _Priority extends StatelessWidget {
   const _Priority(this.level, this.size);
 
+  static const names = [
+    'No priority',
+    'Low priority',
+    'Medium priority',
+    'Urgent',
+  ];
+
   final int level;
   final double size;
 
@@ -745,12 +702,7 @@ class _Priority extends StatelessWidget {
     final unit = size / 14;
 
     return Semantics(
-      label: const [
-        'No priority',
-        'Low priority',
-        'Medium priority',
-        'Urgent',
-      ][level],
+      label: names[level],
       child: Container(
         width: size - 2 * unit,
         height: size - 2 * unit,

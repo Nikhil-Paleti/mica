@@ -40,13 +40,11 @@ void main() {
     expect(color('Finished'), colors.onSurfaceVariant);
   });
 
-  testWidgets('rows are higher and further in in a wide window', (
-    tester,
-  ) async {
+  testWidgets('rows are higher on a phone', (tester) async {
     addTearDown(tester.view.reset);
     for (final (width, left, height) in [
       (800.0, 16.0, 56.0),
-      (400.0, 8.0, 40.0),
+      (400.0, 16.0, 72.0),
     ]) {
       tester.view
         ..physicalSize = Size(width, 600)
@@ -189,6 +187,31 @@ void main() {
     },
     variant: TargetPlatformVariant({TargetPlatform.iOS, TargetPlatform.macOS}),
   );
+
+  testWidgets('a circle\'s ring can have a color of its own until it is done', (
+    tester,
+  ) async {
+    const red = Color(0xffba1a1a);
+    for (final (status, half, ring) in [
+      (MicaStatus.empty, false, true),
+      (MicaStatus.half, true, true),
+      (MicaStatus.done, false, false),
+    ]) {
+      await pump(
+        tester,
+        MicaStatusCircle(
+          status,
+          label: MicaLabel.amber,
+          ring: red,
+          semanticLabel: 'Urgent',
+        ),
+      );
+      final circle = find.byType(MicaStatusCircle);
+      final color = MicaLabel.amber.color(tester.element(circle));
+      expect(circle, paints..circle(color: ring ? red : color));
+      if (half) expect(circle, paints..arc(color: color));
+    }
+  });
 
   testWidgets('a circle takes a press beside it, not the row\'s', (
     tester,
