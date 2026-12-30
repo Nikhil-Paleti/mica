@@ -125,18 +125,29 @@ void main() {
   });
 
   testWidgets('labels follow light and dark', (tester) async {
-    final light = MicaLabel.green.color(
-      await pump(tester, MicaAccent.blue.light),
-    );
+    List<Color> colors(BuildContext context) => [
+      MicaLabel.green.color(context),
+      MicaLabel.green.softColor(context),
+      MicaLabel.green.onColor(context),
+    ];
+    final light = colors(await pump(tester, MicaAccent.blue.light));
     await tester.pumpAndSettle();
     final context = await pump(tester, MicaAccent.blue.dark);
     await tester.pumpAndSettle();
-    final dark = MicaLabel.green.color(context);
+    final dark = colors(context);
     String hex(Color c) => c.toARGB32().toRadixString(16).substring(2);
-    expect(
-      css,
-      contains('--mica-label-green: light-dark(#${hex(light)}, #${hex(dark)})'),
-    );
+    for (final (i, name) in [
+      'label-green',
+      'label-green-soft',
+      'on-label-green',
+    ].indexed) {
+      expect(
+        css,
+        contains(
+          '--mica-$name: light-dark(#${hex(light[i])}, #${hex(dark[i])})',
+        ),
+      );
+    }
   });
 
   testWidgets('rows are rounder at both ends of a group', (tester) async {

@@ -577,53 +577,76 @@ enum MicaLabel {
     Color(0xffffb1c1),
     Color(0xffffffff),
     Color(0xff66002b),
+    Color(0xffffd9df),
+    Color(0xff8f003f),
   ),
   orange(
     Color(0xffb12d1a),
     Color(0xffffb4a6),
     Color(0xffffffff),
     Color(0xff670600),
+    Color(0xffffdad4),
+    Color(0xff8f1203),
   ),
   amber(
     Color(0xff855300),
     Color(0xffffb95f),
     Color(0xffffffff),
     Color(0xff472a00),
+    Color(0xffffddb8),
+    Color(0xff653e00),
   ),
   green(
     Color(0xff006b56),
     Color(0xff5ddbb9),
     Color(0xffffffff),
     Color(0xff00382c),
+    Color(0xff7bf8d5),
+    Color(0xff005140),
   ),
   teal(
     Color(0xff00696b),
     Color(0xff4cdadd),
     Color(0xffffffff),
     Color(0xff003738),
+    Color(0xff6ff6f9),
+    Color(0xff004f51),
   ),
   blue(
     Color(0xff005cbb),
     Color(0xffabc7ff),
     Color(0xffffffff),
     Color(0xff002f66),
+    Color(0xffd7e2ff),
+    Color(0xff00458f),
   ),
   purple(
     Color(0xff6646c4),
     Color(0xffcdbdff),
     Color(0xffffffff),
     Color(0xff370095),
+    Color(0xffe8deff),
+    Color(0xff4e2aab),
   ),
   pink(
     Color(0xffa31ca3),
     Color(0xffffaaf5),
     Color(0xffffffff),
     Color(0xff5b005c),
+    Color(0xffffd7f6),
+    Color(0xff800082),
   );
 
-  const MicaLabel(this._light, this._dark, this._onLight, this._onDark);
+  const MicaLabel(
+    this._light,
+    this._dark,
+    this._onLight,
+    this._onDark,
+    this._softLight,
+    this._softDark,
+  );
 
-  final Color _light, _dark, _onLight, _onDark;
+  final Color _light, _dark, _onLight, _onDark, _softLight, _softDark;
 
   /// The label's color, for a dot, a bar or text, in light or dark as
   /// [context] is.
@@ -631,6 +654,11 @@ enum MicaLabel {
 
   /// Text and icons on [color].
   Color onColor(BuildContext context) => _pick(context, _onLight, _onDark);
+
+  /// A soft fill in the label's color, such as a tile behind an icon. What
+  /// sits on it is in [color].
+  Color softColor(BuildContext context) =>
+      _pick(context, _softLight, _softDark);
 
   static Color _pick(BuildContext context, Color light, Color dark) =>
       Theme.brightnessOf(context) == Brightness.light ? light : dark;
