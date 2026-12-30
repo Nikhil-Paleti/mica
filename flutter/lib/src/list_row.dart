@@ -16,7 +16,19 @@ class MicaListRow extends StatefulWidget {
     this.muted = false,
     this.selected = false,
     required this.child,
-  });
+  }) : _plain = false;
+
+  /// A row with no fill until it is [selected], for a list to pick from, such as
+  /// one with the picked item's page beside it. Its text starts 8 pixels
+  /// further out than in a row with a fill.
+  const MicaListRow.plain({
+    super.key,
+    this.muted = false,
+    this.selected = false,
+    required this.child,
+  }) : index = 0,
+       count = 1,
+       _plain = true;
 
   /// The row's place in its group, from 0.
   final int index;
@@ -32,6 +44,8 @@ class MicaListRow extends StatefulWidget {
   final bool selected;
 
   final Widget child;
+
+  final bool _plain;
 
   @override
   State<MicaListRow> createState() => _MicaListRowState();
@@ -54,17 +68,20 @@ class _MicaListRowState extends State<MicaListRow> {
     final second = selected
         ? colors.onSecondaryContainer
         : colors.onSurfaceVariant;
+    final edge = widget._plain ? 8.0 : 16.0;
     const outer = Radius.circular(16);
     final inner = selected || _pressed || _focused
         ? outer
         : Radius.circular(_pointed ? 12 : 4);
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, last ? 0 : 2),
+      padding: EdgeInsets.fromLTRB(edge, 0, edge, last ? 0 : 2),
       child: Material(
         // A window's rows are gray on white, a phone's are white on gray.
         color: selected
             ? colors.secondaryContainer
+            : widget._plain
+            ? Colors.transparent
             : (wide ? colors.surfaceContainer : colors.surfaceContainerLowest),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(

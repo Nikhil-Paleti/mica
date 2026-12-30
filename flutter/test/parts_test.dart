@@ -110,6 +110,45 @@ void main() {
     expectCorners(16);
   });
 
+  testWidgets('a plain row has a fill only when it is selected', (
+    tester,
+  ) async {
+    final colors = MicaAccent.blue.light.colorScheme;
+    for (final (selected, fill, text) in [
+      (false, Colors.transparent, colors.onSurface),
+      (true, colors.secondaryContainer, colors.onSecondaryContainer),
+    ]) {
+      await pump(
+        tester,
+        Align(
+          alignment: Alignment.topLeft,
+          child: MicaListRow.plain(
+            selected: selected,
+            child: ListTile(
+              selected: selected,
+              onTap: () {},
+              title: const Text('Seeds'),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final title = find.text('Seeds');
+      final row = find
+          .ancestor(of: title, matching: find.byType(Material))
+          .first;
+      final material = tester.widget<Material>(row);
+      expect(material.color, fill);
+      expect(
+        material.shape,
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      );
+      expect(DefaultTextStyle.of(tester.element(title)).style.color, text);
+      expect(tester.getRect(row), const Rect.fromLTRB(8, 0, 792, 56));
+      expect(tester.getTopLeft(title).dx, 24);
+    }
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
   testWidgets('a row\'s actions show under the pointer and with the keyboard', (
     tester,
   ) async {
